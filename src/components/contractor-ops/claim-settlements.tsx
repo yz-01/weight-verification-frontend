@@ -19,17 +19,24 @@
  * itself is 「已结算（在杂费报销付款）」 with those payments listed
  * (`SundryPaidBlock`); a package holding a 杂费报销 another package keeps shows a
  * red 「异常」 (`SundryAnomalyTag`, `SundryAnomalyBanner`).
+ *
+ * JB317 (客户 11-30 事项 7): a Progress Claim is paid to its 分包商 or its
+ * 收款对象（Payee）; one with neither says why it is 不需要结算, and an archived
+ * one takes its 收款对象 afterwards (`FillPayeeButton`, PIN-signed).
  */
 
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, ExternalLink, Inbox } from "lucide-react";
+import { AlertTriangle, ExternalLink, Inbox, UserPen } from "lucide-react";
 import { useState } from "react";
 
 import { ReturnCheckWindow, SettlementWindow } from "@/components/contractor-ops/return-checks";
 import { clickOpensRow } from "@/components/shared/inside-row-control";
-import { EmptyState, StatusBadge } from "@/components/shared/page-primitives";
+import { EmptyState, FieldWrapper, StatusBadge } from "@/components/shared/page-primitives";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useSeesAmounts } from "@/hooks/use-sees-amounts";
 import type {
@@ -39,6 +46,7 @@ import type {
   SundryPaidRow,
 } from "@/interfaces/contractor-ops";
 import { useDateFormat } from "@/lib/dates";
+import { setClaimPayee } from "@/services/return-check.service";
 
 /** 「待核对｜已核对｜已结算｜全部 Claim」, kept in the address as `?settle=…`. */
 export type ClaimSettleTab = "pending" | "checked" | "settled" | "all";
@@ -127,11 +135,19 @@ export function ClaimSettleCell({
   onOpenSettlement: (id: string) => void;
 }) {
   const t = useTranslations(WORDS[kindOf(row)]);
+  const t317 = useTranslations("jb317");
   const info = row.claim_settlement;
   if (!info) return <span className="text-muted-foreground">—</span>;
   return (
     <div className="flex flex-col items-start gap-0.5">
       <StatusBadge label={t(`state.${info.state}`)} tone={STATE_TONE[info.state]} />
+      {/* JB317: 「不需要结算」 says why - and how to make it payable. */}
+      {info.state === "NOT_NEEDED" && info.not_needed_reason ? (
+        <span className="max-w-60 text-xs text-muted-foreground" data-slot="claim-not-needed-reason">
+          {t317(`notNeeded.${info.not_needed_reason}`)}
+        </span>
+      ) : null}
+      {info.can_fill_payee ? <FillPayeeButton row={row} /> : null}
       {info.check_no && info.check_id ? (
         <button
           type="button"
@@ -151,6 +167,68 @@ export function ClaimSettleCell({
         </button>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * JB317 【填写收款对象】 on an archived Progress Claim with no 分包商 and no
+ * 收款对象: the 收款对象 and the six-digit PIN (the API client asks for it);
+ * nothing else of the package changes, and it moves to 待核对.
+ */
+export function FillPayeeButton({ row }: { row: EvidencePackageRow }) {
+  const t = useTranslations("jb317");
+  const common = useTranslations("common");
+  const queryClient = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [payee, setPayee] = useState("");
+  const save = useMutation({
+    mutationFn: () => setClaimPayee(row.id, payee),
+    onSuccess: () => {
+      setOpen(false);
+      setPayee("");
+      for (const key of [["evidence-packages"], ["contractor-reports"], ["site-cost-overview"]]) {
+        void queryClient.invalidateQueries({ queryKey: key });
+      }
+    },
+  });
+  return (
+    <>
+      <Button size="sm" variant="outline" data-slot="claim-fill-payee" onClick={() => setOpen(true)}>
+        <UserPen className="size-4" />
+        {t("fill")}
+      </Button>
+      {open ? (
+        <Dialog open onOpenChange={(next) => !next && setOpen(false)}>
+          <DialogContent data-slot="claim-fill-payee-dialog" className="sm:max-w-lg">
+            <DialogHeader>
+              <DialogTitle>{t("fillTitle", { reference: row.package_no ?? row.name })}</DialogTitle>
+              <DialogDescription>{t("fillHelp")}</DialogDescription>
+            </DialogHeader>
+            <FieldWrapper label={t("payee")} required hint={t("payeeHint")}>
+              <Input
+                value={payee}
+                maxLength={120}
+                placeholder={t("payeePlaceholder")}
+                onChange={(event) => setPayee(event.target.value)}
+              />
+            </FieldWrapper>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setOpen(false)}>
+                {common("cancel")}
+              </Button>
+              <Button
+                requires={[[payee.trim(), t("payee")]]}
+                disabled={save.isPending}
+                disabledReason={common("saving")}
+                onClick={() => save.mutate()}
+              >
+                {t("fillSave")}
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      ) : null}
+    </>
   );
 }
 
@@ -272,6 +350,7 @@ export function ClaimSettleTable({
 }) {
   const t = useTranslations("jb298");
   const t315 = useTranslations("jb315");
+  const t317 = useTranslations("jb317");
   const df = useDateFormat();
   const money = useSeesAmounts();
   const sundry = kind === "SUNDRY";
@@ -288,7 +367,7 @@ export function ClaimSettleTable({
         <TableHeader>
           <TableRow>
             <TableHead>{t("col.package")}</TableHead>
-            <TableHead>{sundry ? t315("col.payee") : t("col.subcontractor")}</TableHead>
+            <TableHead>{sundry ? t315("col.payee") : t317("party")}</TableHead>
             {sundry ? null : <TableHead>{t("col.period")}</TableHead>}
             <TableHead>{t("col.appliedAt")}</TableHead>
             <TableHead>{t("col.archivedAt")}</TableHead>
@@ -322,7 +401,9 @@ export function ClaimSettleTable({
                   {sundry ? <SundryAnomalyTag anomaly={row.sundry_anomaly} /> : null}
                 </TableCell>
                 <TableCell>
-                  {sundry ? info?.payee_name || "—" : row.claim_info?.subcontractor_name || "—"}
+                  {sundry
+                    ? info?.payee_name || "—"
+                    : row.claim_info?.subcontractor_name || row.claim_info?.payee || "—"}
                 </TableCell>
                 {sundry ? null : (
                   <TableCell className="tabular whitespace-nowrap">

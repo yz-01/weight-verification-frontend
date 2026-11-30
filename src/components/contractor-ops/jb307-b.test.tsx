@@ -136,9 +136,10 @@ describe("JB307-4 head office approves, the project manager archives", () => {
 describe("JB307-5 【核对与结算】 on 全部类型 too", () => {
   it("shows on 全部类型 and Progress Claim, greyed with the reason for who may not", () => {
     const page = read("src/components/contractor-ops/multi-engine.tsx");
-    expect(page).toContain('const settleWhere = isClaimTab || type === "";');
+    // JB315: the Sundry Claim tab has its own 【核对与结算】 too.
+    expect(page).toContain('const settleWhere = isSettleTab || type === "";');
     expect(page).toContain("locked={settleLocked}");
-    expect(page).toContain('writeParams({ type: "PROGRESS_CLAIM", settle: "checked" })');
+    expect(page).toContain('writeParams({ type: isSundryTab ? "SUNDRY_CLAIM" : "PROGRESS_CLAIM", settle: "checked" })');
     for (const reason of ["settleNoManage", "settleNoAmounts", "settleBothOff"]) expect(page).toContain(reason);
   });
 

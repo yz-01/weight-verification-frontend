@@ -97,7 +97,12 @@ export interface ClaimInfoValue {
   workFrom: string;
   workTo: string;
   refNo: string;
+  /** JB317 (客户 11-30 事项 7): 收款对象（Payee）, beside the 分包商; optional. */
+  payee: string;
 }
+
+/** JB317: the most a 收款对象 holds (the server's `CLAIM_PAYEE_MAX`). */
+export const CLAIM_PAYEE_MAX = 120;
 
 export const EMPTY_CLAIM_INFO: ClaimInfoValue = {
   period: "",
@@ -107,7 +112,22 @@ export const EMPTY_CLAIM_INFO: ClaimInfoValue = {
   workFrom: "",
   workTo: "",
   refNo: "",
+  payee: "",
 };
+
+/** JB317: who the claim is paid to - its 分包商, or else its 收款对象. */
+export function claimHasParty(value: Pick<ClaimInfoValue, "fields" | "payee">): boolean {
+  return Boolean(value.fields.subcontractor || value.payee.trim());
+}
+
+/**
+ * JB317: whether the JB309 application rules apply - a subcontractor's 分类
+ * (JB307-3), or a claim paid to a 收款对象 with no 分包商 (the 收款对象 is then
+ * the 「分包商」 side).
+ */
+export function claimIsApplication(needsSub: boolean, value: Pick<ClaimInfoValue, "fields" | "payee">): boolean {
+  return needsSub || (!value.fields.subcontractor && Boolean(value.payee.trim()));
+}
 
 /** The form's value from a package's own claim fields. */
 export function claimInfoValue(pkg: Pick<EvidencePackageRow, "claim_info" | "claim_other_name">): ClaimInfoValue {
@@ -126,6 +146,7 @@ export function claimInfoValue(pkg: Pick<EvidencePackageRow, "claim_info" | "cla
     workFrom: info.work_from ?? "",
     workTo: info.work_to ?? "",
     refNo: info.ref_no ?? "",
+    payee: info.payee ?? "",
   };
 }
 
@@ -145,6 +166,7 @@ export function claimInfoPayload(value: ClaimInfoValue, application = true): Req
     claim_work_from: application ? value.workFrom : "",
     claim_work_to: application ? value.workTo : "",
     claim_ref_no: application ? value.refNo.trim() : "",
+    claim_payee: value.payee.trim(),
   };
 }
 
@@ -153,7 +175,7 @@ export function useClaimIsApplication(project: string, value: ClaimInfoValue): b
   // query-failure: the same query ClaimInfoFields draws, with its own note there.
   const categories = useClaimCategories(project, { offered: true });
   const chosen = (categories.data?.results ?? []).find((row) => row.id === value.fields.category);
-  return claimNeedsSubcontractor(chosen, value.fields.otherName);
+  return claimIsApplication(claimNeedsSubcontractor(chosen, value.fields.otherName), value);
 }
 
 /** The work dates end before they start (JB309-1). */
@@ -182,16 +204,20 @@ export function ClaimInfoFields({
   const claims = useTranslations("claims");
   const words = useTranslations("jb307b");
   const jb309 = useTranslations("jb309d");
+  const t317 = useTranslations("jb317");
   // query-failure: passed to ClaimFieldsForm, which shows QueryFailedNote under the picker.
   const categories = useClaimCategories(project, { offered: true });
   const chosen = (categories.data?.results ?? []).find((row) => row.id === value.fields.category);
-  const needsSub = claimNeedsSubcontractor(chosen, value.fields.otherName);
+  const needsParty = claimNeedsSubcontractor(chosen, value.fields.otherName);
+  // JB317: 分包商 or 收款对象 - one of the two.
+  const needsSub = needsParty && !value.payee.trim();
+  const application = claimIsApplication(needsParty, value);
   return (
     <div className="space-y-4 rounded-lg border bg-muted/20 p-3" data-claim-info-fields>
       <p className="text-sm font-medium">{t("claimInfo.title")}</p>
       <p className="text-xs text-muted-foreground">{words("required")}</p>
-      {needsSub && <p className="text-xs text-muted-foreground">{jb309("required")}</p>}
-      <FieldWrapper label={t("claimInfo.period")} required={needsSub}>
+      {application && <p className="text-xs text-muted-foreground">{jb309("required")}</p>}
+      <FieldWrapper label={t("claimInfo.period")} required={application}>
         <Input
           type="month"
           value={value.period}
@@ -229,7 +255,17 @@ export function ClaimInfoFields({
         subcontractorRequired={needsSub}
         subcontractorHint={chosen ? (needsSub ? words("subRequired") : words("subOptional")) : undefined}
       />
-      {needsSub && <ApplicationFields project={project} value={value} onChange={onChange} packageId={packageId} />}
+      {/* JB317 (客户 11-30 事项 7): 「请保留原有「分包商」选项，同时支持填写「收款对象（Payee）」」. */}
+      <FieldWrapper label={t317("payee")} required={needsParty && !value.fields.subcontractor} hint={t317("payeeHint")}>
+        <Input
+          value={value.payee}
+          maxLength={CLAIM_PAYEE_MAX}
+          placeholder={t317("payeePlaceholder")}
+          onChange={(event) => onChange({ ...value, payee: event.target.value })}
+          data-claim-payee
+        />
+      </FieldWrapper>
+      {application && <ApplicationFields project={project} value={value} onChange={onChange} packageId={packageId} />}
     </div>
   );
 }
@@ -261,14 +297,16 @@ function ApplicationFields({
   const options = (phases.data?.results ?? []).filter((row) => row.is_active || row.id === value.phase);
   const reversed = workDatesReversed(value);
   const subcontractor = value.fields.subcontractor;
+  // JB317: a claim paid to a 收款对象 looks up that 收款对象's applications.
+  const payee = subcontractor ? "" : value.payee.trim();
   const datesReady = Boolean(value.workFrom && value.workTo && !reversed);
-  const asked = Boolean(project && subcontractor && (value.period || datesReady));
+  const asked = Boolean(project && (subcontractor || payee) && (value.period || datesReady));
   const history = useQuery({
-    queryKey: ["package-claim-history", project, subcontractor, value.period, datesReady ? value.workFrom : "", datesReady ? value.workTo : "", packageId ?? ""],
+    queryKey: ["package-claim-history", project, subcontractor, payee, value.period, datesReady ? value.workFrom : "", datesReady ? value.workTo : "", packageId ?? ""],
     queryFn: () =>
       getPackageClaimHistory({
         project,
-        subcontractor,
+        ...(subcontractor ? { subcontractor } : { payee }),
         ...(value.period ? { period: value.period } : {}),
         ...(datesReady ? { work_from: value.workFrom, work_to: value.workTo } : {}),
         ...(packageId ? { exclude: packageId } : {}),
@@ -452,13 +490,16 @@ export function useClaimInfoMissing(project: string, value: ClaimInfoValue, amou
   // query-failure: the same query ClaimInfoFields draws, with its own note there.
   const categories = useClaimCategories(project, { offered: true });
   const chosen = (categories.data?.results ?? []).find((row) => row.id === value.fields.category);
+  const t317 = useTranslations("jb317");
   const missing: string[] = [];
   if (!value.kind) missing.push(t("claimInfo.kind"));
   if (!value.fields.category) missing.push(t("claimInfo.category"));
   if (chosen?.is_other && !value.fields.otherName.trim()) missing.push(claims("field.otherName"));
-  const application = claimNeedsSubcontractor(chosen, value.fields.otherName);
-  if (application && !value.fields.subcontractor) {
-    missing.push(t("claimInfo.subcontractor"));
+  const needsParty = claimNeedsSubcontractor(chosen, value.fields.otherName);
+  const application = claimIsApplication(needsParty, value);
+  // JB317: a subcontractor's 分类 needs its 分包商 or a 收款对象.
+  if (needsParty && !claimHasParty(value)) {
+    missing.push(t317("subOrPayee"));
   }
   // JB309-1: a subcontractor's claim, in the client's order. `amount`
   // undefined: the amount is not on this form.
@@ -502,6 +543,7 @@ export function ClaimInfoBlock({
   const t = useTranslations("multiEngine");
   const claims = useTranslations("claims");
   const jb309 = useTranslations("jb309d");
+  const t317 = useTranslations("jb317");
   const formatter = useDateFormat();
   const [editing, setEditing] = useState(false);
   const info = pkg.claim_info;
@@ -526,6 +568,8 @@ export function ClaimInfoBlock({
         <Fact label={t("claimInfo.kind")} value={info.kind ? claims(`kind.${info.kind}`) : none} />
         <Fact label={t("claimInfo.category")} value={info.category_name || none} />
         <Fact label={t("claimInfo.subcontractor")} value={info.subcontractor_name || none} />
+        {/* JB317: 收款对象（Payee）. */}
+        <Fact label={t317("payee")} value={info.payee || none} />
         {/* JB309-1: shown when the package has them (older packages do not). */}
         {info.phase_name && <Fact label={jb309("phase")} value={info.phase_name} />}
         {info.work_from && info.work_to && (

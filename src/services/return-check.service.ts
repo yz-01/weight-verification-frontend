@@ -137,6 +137,8 @@ export interface ClaimCheckRow {
   checked_amount?: string | null;
   checked_reason?: string;
   settle_state: "PENDING" | "CHECKED" | "SETTLED" | "WAITING" | "NOT_NEEDED" | "PAID_IN_SUNDRY" | null;
+  /** JB317: 收款对象（Payee）, when the claim has no 分包商. */
+  payee?: string;
   /** JB315: a Sundry Claim package's 杂费报销 (CLM-…), 「、」-joined. */
   claim_numbers?: string;
   /** JB315: what is still to pay - the 核对金额 starts here (批准金额 less what 杂费报销 paid). */
@@ -152,6 +154,16 @@ export const getPendingClaims = (supplier: string, project?: string, kind: "CLAI
       ...(project ? { project } : {}),
     },
   );
+
+/**
+ * JB317 【填写收款对象】: an archived Progress Claim with no 分包商 and no 收款对象
+ * gets its 收款对象 (PIN-signed, in the audit log) and moves to 待核对.
+ */
+export async function setClaimPayee(packageId: string, payee: string) {
+  const row = await api.post<ClaimCheckRow>("/api/claim-settlements/set_payee/", { package: packageId, payee: payee.trim() });
+  toastSuccess("jb317.filled", { reference: row.package_no });
+  return row;
+}
 
 /** A supplier (or 所属公司 / equipment company) with records waiting, and how many. */
 export interface PendingReturnSupplier {

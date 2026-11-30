@@ -2310,6 +2310,8 @@ export interface PackageClaimInfo {
   work_from?: string | null;
   work_to?: string | null;
   ref_no?: string;
+  /** JB317: 收款对象（Payee）; empty for none. */
+  payee?: string;
 }
 
 /**
@@ -2487,8 +2489,12 @@ export interface ClaimSettlementInfo {
   /** 核对金额 (RM); null before 核对 or without 金额查看. */
   checked_amount: string | null;
   checked_reason: string;
-  /** JB315 (Sundry Claim): who is paid - the 报销人. */
+  /** JB315 (Sundry Claim): who is paid - the 报销人; JB317 (Progress Claim): the 分包商 or 收款对象. */
   payee_name?: string;
+  /** JB317: why a claim is 不需要结算 - no 分包商 nor 收款对象, or no 批准金额. */
+  not_needed_reason?: "NO_PARTY" | "NO_AMOUNT" | "";
+  /** JB317: whether the reader may fill in its 收款对象 now (【填写收款对象】). */
+  can_fill_payee?: boolean;
   /** JB315: what is still to pay (待核对 / 待归档), RM. */
   due_amount?: string | null;
   /** JB315: its 杂费报销 already paid in 杂费报销 itself. */
