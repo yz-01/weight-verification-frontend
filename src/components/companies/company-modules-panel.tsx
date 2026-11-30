@@ -31,7 +31,14 @@ export function toggleModule(disabled: readonly string[], key: string, on: boole
  * leaves out shows unticked and grey, since the package decides that one.
  * Records stay; switching a module on again brings them back.
  */
-export function CompanyModulesPanel({ companyId }: { companyId: string }) {
+export function CompanyModulesPanel({
+  companyId,
+  inDialog = false,
+}: {
+  companyId: string;
+  /** Opened from a list row (JB319): the window's title already names it. */
+  inDialog?: boolean;
+}) {
   const t = useTranslations();
   const words = useTranslations("jb250");
   const notes = useTranslations("jb250fix");
@@ -55,10 +62,11 @@ export function CompanyModulesPanel({ companyId }: { companyId: string }) {
         ? t(`nav.${key}`)
         : key;
 
+  const frame = inDialog ? "space-y-3" : "scroll-mt-20 space-y-3 border-t p-4 sm:p-6";
   if (!modules.data) {
     return (
-      <section id="company-modules" className="scroll-mt-20 space-y-3 border-t p-4 sm:p-6">
-        <h2 className="text-base font-semibold">{words("title")}</h2>
+      <section id={inDialog ? undefined : "company-modules"} className={frame}>
+        {!inDialog && <h2 className="text-base font-semibold">{words("title")}</h2>}
         <QueryFailedNote query={modules} what={words("title")} />
       </section>
     );
@@ -71,10 +79,10 @@ export function CompanyModulesPanel({ companyId }: { companyId: string }) {
   const changed = draft !== null && draft.join(",") !== data.disabled.join(",");
 
   return (
-    <section id="company-modules" className="scroll-mt-20 space-y-3 border-t p-4 sm:p-6" data-company-modules="">
+    <section id={inDialog ? undefined : "company-modules"} className={frame} data-company-modules="">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
-          <h2 className="text-base font-semibold">{words("title")}</h2>
+          {!inDialog && <h2 className="text-base font-semibold">{words("title")}</h2>}
           <p className="text-sm text-muted-foreground">{words("help")}</p>
           <p className="text-xs text-muted-foreground">{words("alwaysOn")}</p>
         </div>

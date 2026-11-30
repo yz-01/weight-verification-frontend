@@ -24009,7 +24009,7 @@
     "soon": "Akan datang"
   },
   "jb250": {
-    "title": "Modul perniagaan",
+    "title": "Konfigurasi modul perniagaan (hidup / mati ikut syarikat)",
     "help": "Modul yang ditanda boleh digunakan oleh syarikat ini. Buang tanda dan modul itu hilang dari pejabat dan telefon syarikat ini, dan membukanya melalui pautan atau API akan ditolak. Rekod disimpan; tanda semula untuk memulihkannya.",
     "alwaysOn": "Papan pemuka, pemberitahuan, pengguna, peranan, tetapan syarikat dan log sentiasa hidup untuk setiap syarikat dan tidak disenaraikan di sini.",
     "count": "{on} daripada {total} modul hidup",
@@ -25919,5 +25919,10 @@
       "button": "Hantar kepada QS dan ibu pejabat"
     },
     "qsCompletesOnProject": "Pengurus projek menekan “Selesai dan arkibkan”; QS tidak perlu."
+  },
+  "jb319": {
+    "modulesMenu": "Konfigurasi modul perniagaan",
+    "notDone": "Ini tidak berjaya (pelayan tidak selesai). Apa yang anda isi masih ada; cuba lagi, dan jika masih gagal, hubungi pengurus sistem.",
+    "noOtherPlan": "Tiada pakej lain untuk ditukar: Pengurusan pakej perlu ada pakej lain yang aktif untuk jenis syarikat ini dan dipaparkan dalam pilihan pakej."
   }
 }
