@@ -4101,6 +4101,8 @@
       "labour_settled": "人工结算单结算",
       "progress_claim_checked": "Progress Claim 核对",
       "progress_claim_settled": "Progress Claim 结算",
+      "sundry_claim_checked": "Sundry Claim 核对",
+      "sundry_claim_settled": "Sundry Claim 结算",
       "disposal_settlement_payment_recorded": "上传清运结算付款凭证",
       "disposal_settlement_voucher_added": "补上传清运结算付款凭证",
       "material_request_spec_matched": "选择进场 / 退场 / 领用的材料归入 MR 的哪一项（规格核对）"
@@ -9890,6 +9892,11 @@
       "claim_not_settleable": "{reference} 现在不能核对：要审批完成并归档，并有分包商和批准金额。",
       "claim_check_reason_required": "{reference} 改了核对金额，请写原因。",
       "claim_check_amount_invalid": "{reference} 的核对金额要大于 0。",
+      "sundry_not_settleable": "{reference} 现在不能核对：要审批完成并归档、有批准金额，而且还有没付款的杂费报销（已经在杂费报销付款的不能再结算）。",
+      "sundry_check_other_payee": "{reference} 是付给另一个报销人的；一次核对只核对同一个报销人的资料包。",
+      "sundry_claim_settled_in_package": "{reference} 已经在 Multi Engine 资料包 {package_no} 核对与结算，不能在这里再付款一次。",
+      "package_sundry_duplicate": "{records} 已经在 {packages} 里。同一张杂费报销只能在一个资料包里提交、审批和结算。请先把它移出这个资料包；已经送审的，审批人只能退回这一笔。已经通知相关负责人。",
+      "package_sundry_paid": "{records} 已经在杂费报销付款，不能再提交审批。请先把它移出这个资料包。已经通知相关负责人。",
       "labour_amounts_off": "你的账号没有开「金额查看」，不能设定人工单价。",
       "disposal_settlement_payment_missing": "{settlement_no} 还没有上传付款凭证和付款编号，不能确认结算完毕。请先上传付款凭证并填写付款编号。",
       "disposal_payment_no_required": "请填写付款编号。",
@@ -22456,6 +22463,8 @@
       "labour_settle": "结算人工结算单",
       "progress_claim_check": "核对 Progress Claim",
       "progress_claim_settle": "结算 Progress Claim",
+      "sundry_claim_check": "核对 Sundry Claim",
+      "sundry_claim_settle": "结算 Sundry Claim",
       "disposal_settlement_voucher": "补上传清运结算的付款凭证"
     },
     "firstTitle": "第一次设定签核密码",
@@ -25683,6 +25692,58 @@
       "notCounted": "还有 {amount} 未结算，不算在内",
       "basis": "只算已结算的，按审核归档日期"
     }
+  },
+  "jb315": {
+    "state": {
+      "PENDING": "待核对",
+      "CHECKED": "已核对",
+      "SETTLED": "已结算",
+      "WAITING": "待归档",
+      "NOT_NEEDED": "不需要结算",
+      "PAID_IN_SUNDRY": "已结算（在杂费报销付款）"
+    },
+    "tab": {
+      "pending": "待核对",
+      "checked": "已核对",
+      "settled": "已结算",
+      "all": "全部 Sundry Claim"
+    },
+    "tabsLabel": "Sundry Claim 的核对与结算页签",
+    "tabHelp": {
+      "pending": "审批完成并归档、有批准金额、还有杂费报销没付款的资料包，在这里等核对。",
+      "checked": "已核对、还没结算的资料包。按【核对与结算】去结算。",
+      "settled": "已结算的资料包，也包括杂费报销本身已经付款的（「已结算（在杂费报销付款）」）——这些不能再结算一次。",
+      "all": "全部 Sundry Claim 资料包，「结算状态」一栏说明到了哪一步。"
+    },
+    "empty": {
+      "pending": "现在没有待核对的杂费报销资料包。资料包审批完成并归档后，会自动出现在这里。",
+      "checked": "现在没有已核对、待结算的杂费报销资料包。",
+      "settled": "还没有已结算的杂费报销资料包。"
+    },
+    "col": {
+      "payee": "报销人（收款对象）",
+      "claims": "杂费报销",
+      "approved": "批准金额 / 还要付（RM）"
+    },
+    "checkTitle": "Sundry Claim · 核对与结算",
+    "checkHelp": "先选报销人，再勾选付给这个人的待核对资料包。核对金额先填好还要付的金额（批准金额减去已经在杂费报销付款的），可以改；改了要写原因。",
+    "checkChoosePayee": "选择报销人",
+    "checkNoPending": "现在没有待核对的杂费报销资料包。资料包审批完成并归档后，会自动出现在这里；有「异常」的资料包不会出现。",
+    "checkPickTitle": "付给 {name} 的待核对资料包",
+    "checkWindowTitle": "杂费报销核对 {number}",
+    "checkClaimsTitle": "这次核对的资料包（{count} 个）",
+    "dueLine": "还要付 {due}",
+    "paidInSundryTitle": "已经在杂费报销付款",
+    "paidInSundryHelp": "下面的杂费报销已经在杂费报销本身上传付款凭证并确认已付款，所以不会再在 Multi Engine 结算一次。",
+    "paidInSundryRow": "{claim} · RM {amount} · {who} {when} · {count} 张付款凭证",
+    "openClaim": "打开杂费报销",
+    "anomaly": "异常",
+    "anomalyTitle": "重复报销，已拦截",
+    "anomalyDuplicate": "{records} 已经在 {packages} 里。这个资料包不能再审批、归档、核对或结算；请把重复的那张移出（草稿或退回补充时），或撤回这个资料包。已经通知打包人、项目经理和总部。",
+    "payee": "报销人：{name}",
+    "claimInPackageTitle": "Multi Engine 核对与结算",
+    "claimInPackage": "这张杂费报销放在资料包 {package} 里，已经在 Multi Engine 核对，付款在那里记录，这里不能再上传付款凭证或确认已付款。",
+    "openPackage": "打开资料包"
   },
   "jb309d": {
     "required": "分包商的 Claim 还要填：施工分类、实际施工日期范围、Claim 申请期数、分包商工程款申请编号（Claim No.）和申请金额。系统用这些资料检查有没有重复申请。",

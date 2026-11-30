@@ -21,7 +21,12 @@ import { getLabourPendingCompanies } from "@/services/labour-statement.service";
 import type { RentalStatementRow } from "@/services/rental-statement.service";
 
 /** What a 核对 / 结算 is about - each its own numbers and lists. */
-export type ReconKind = "RETURN" | "ISSUE" | "RENTAL" | "LABOUR" | "CLAIM";
+export type ReconKind = "RETURN" | "ISSUE" | "RENTAL" | "LABOUR" | "CLAIM" | "SUNDRY";
+
+/** JB315: the kinds whose records are Multi Engine packages (Progress / Sundry Claim). */
+export function isPackageKind(kind: ReconKind | undefined): kind is "CLAIM" | "SUNDRY" {
+  return kind === "CLAIM" || kind === "SUNDRY";
+}
 
 /**
  * Where a kind's calls live. JB295: 人工结算单 under `/api/labour-statements/`;
@@ -29,13 +34,15 @@ export type ReconKind = "RETURN" | "ISSUE" | "RENTAL" | "LABOUR" | "CLAIM";
  */
 export function reconBase(kind: ReconKind): string {
   if (kind === "CLAIM") return "/api/claim-settlements/";
+  // JB315: Multi Engine's Sundry Claims.
+  if (kind === "SUNDRY") return "/api/sundry-settlements/";
   if (kind === "LABOUR") return "/api/labour-statements/";
   return kind === "RENTAL" ? "/api/equipment-rental-statements/" : "/api/material-return-checks/";
 }
 
 /** `?kind=` for the material calls; the rental and labour ones need none. */
 function kindQuery(kind: ReconKind): Record<string, string> {
-  return kind === "RENTAL" || kind === "LABOUR" || kind === "CLAIM" ? {} : { kind };
+  return kind === "RENTAL" || kind === "LABOUR" || isPackageKind(kind) ? {} : { kind };
 }
 
 /** One line of 「已核对」: 核对编号｜供应商｜笔数｜日期｜核对人. */
@@ -129,15 +136,22 @@ export interface ClaimCheckRow {
   /** 核对金额, once checked. */
   checked_amount?: string | null;
   checked_reason?: string;
-  settle_state: "PENDING" | "CHECKED" | "SETTLED" | "WAITING" | "NOT_NEEDED" | null;
+  settle_state: "PENDING" | "CHECKED" | "SETTLED" | "WAITING" | "NOT_NEEDED" | "PAID_IN_SUNDRY" | null;
+  /** JB315: a Sundry Claim package's 杂费报销 (CLM-…), 「、」-joined. */
+  claim_numbers?: string;
+  /** JB315: what is still to pay - the 核对金额 starts here (批准金额 less what 杂费报销 paid). */
+  due_amount?: string | null;
 }
 
-/** 核对's pick list: one 分包商's claims 待核对. */
-export const getPendingClaims = (supplier: string, project?: string) =>
-  api.get<{ results: ClaimCheckRow[] }>("/api/claim-settlements/get_pending_claims/", {
-    supplier,
-    ...(project ? { project } : {}),
-  });
+/** 核对's pick list: one 分包商's claims 待核对 (JB315: one 报销人's Sundry Claim packages). */
+export const getPendingClaims = (supplier: string, project?: string, kind: "CLAIM" | "SUNDRY" = "CLAIM") =>
+  api.get<{ results: ClaimCheckRow[] }>(
+    kind === "SUNDRY" ? "/api/sundry-settlements/get_pending_claims/" : "/api/claim-settlements/get_pending_claims/",
+    {
+      supplier,
+      ...(project ? { project } : {}),
+    },
+  );
 
 /** A supplier (or 所属公司 / equipment company) with records waiting, and how many. */
 export interface PendingReturnSupplier {
@@ -207,15 +221,17 @@ export async function createReturnCheck(payload: {
   } else {
     body.append("supplier", payload.supplier);
   }
-  const field = kind === "RENTAL" || kind === "LABOUR" ? "statements" : kind === "CLAIM" ? "claims" : "returns";
+  const field = kind === "RENTAL" || kind === "LABOUR" ? "statements" : isPackageKind(kind) ? "claims" : "returns";
   for (const id of payload.returns) body.append(field, id);
-  if (kind === "CLAIM" && payload.amounts) body.append("amounts", JSON.stringify(payload.amounts));
+  if (isPackageKind(kind) && payload.amounts) body.append("amounts", JSON.stringify(payload.amounts));
   body.append("voucher_no", payload.voucherNo.trim());
   if (payload.note.trim()) body.append("note", payload.note.trim());
   for (const file of payload.files) body.append("files", file);
   // Written out, so the route check (core.tests.test_ui_reachability) finds both.
   const url =
-    kind === "CLAIM"
+    kind === "SUNDRY"
+      ? "/api/sundry-settlements/create_check/"
+      : kind === "CLAIM"
       ? "/api/claim-settlements/create_check/"
       : kind === "LABOUR"
       ? "/api/labour-statements/create_check/"
@@ -299,13 +315,15 @@ export async function createSettlement(payload: {
   files: readonly File[];
 }): Promise<Settlement> {
   const body = new FormData();
-  if (payload.kind !== "RENTAL" && payload.kind !== "LABOUR" && payload.kind !== "CLAIM") body.append("kind", payload.kind);
+  if (payload.kind !== "RENTAL" && payload.kind !== "LABOUR" && !isPackageKind(payload.kind)) body.append("kind", payload.kind);
   for (const id of payload.checks) body.append("checks", id);
   body.append("voucher_no", payload.voucherNo.trim());
   if (payload.note.trim()) body.append("note", payload.note.trim());
   for (const file of payload.files) body.append("files", file);
   const url =
-    payload.kind === "CLAIM"
+    payload.kind === "SUNDRY"
+      ? "/api/sundry-settlements/create_settlement/"
+      : payload.kind === "CLAIM"
       ? "/api/claim-settlements/create_settlement/"
       : payload.kind === "LABOUR"
       ? "/api/labour-statements/create_settlement/"

@@ -30,6 +30,10 @@ import {
   ClaimSettleCell,
   ClaimSettleTable,
   ClaimSettleTabs,
+  SundryAnomalyBanner,
+  SundryAnomalyTag,
+  SundryPaidBlock,
+  type SettleKind,
   claimSettleTabOf,
   useClaimWindows,
 } from "@/components/contractor-ops/claim-settlements";
@@ -278,6 +282,10 @@ function PackageList({ type, ready }: { type: PackageType | ""; ready: boolean }
   // Progress Claim filters (JB52 第 3 点): 期数, 分类, 分包商 - in the address
   // and kept (JB300), so leaving the page no longer empties them.
   const isClaimTab = type === "PROGRESS_CLAIM";
+  // JB315 (客户 11-30 事项 5): Sundry Claim has the same 核对与结算 tabs.
+  const isSundryTab = type === "SUNDRY_CLAIM";
+  const isSettleTab = isClaimTab || isSundryTab;
+  const settleKind: SettleKind = isSundryTab ? "SUNDRY" : "CLAIM";
   const params = useSearchParams();
   const writeParams = useWriteSearchParams();
   const period = params.get("period") ?? "";
@@ -285,14 +293,14 @@ function PackageList({ type, ready }: { type: PackageType | ""; ready: boolean }
   const subcontractor = params.get("subcontractor") ?? "";
   // JB298: 待核对｜已核对｜已结算｜全部 Claim (全部 Claim = today's list).
   const settleTab = claimSettleTabOf(params.get("settle"));
-  const settleState = isClaimTab && settleTab !== "all" ? CLAIM_TAB_STATE[settleTab] : undefined;
+  const settleState = isSettleTab && settleTab !== "all" ? CLAIM_TAB_STATE[settleTab] : undefined;
   const seesAmounts = useSeesAmounts();
-  const claimWindows = useClaimWindows();
+  const claimWindows = useClaimWindows(settleKind);
   // JB307-5 (客户 11-28j: 「目前「全部类型」页面没有显示「核对与结算」按钮，进入
   // Progress Claim 分类后才出现」): 【核对与结算】 on 全部类型 too (it opens the
   // Progress Claim one). Who may: 「制作及发送资料包」 + 「金额查看」 + 「费用核对」
   // or 「结算确认」 (JB306) - anybody else sees it greyed with the reason.
-  const settleWhere = isClaimTab || type === "";
+  const settleWhere = isSettleTab || type === "";
   const checkStep = useMoneyStep("check");
   const settleStep = useMoneyStep("settle");
   const settleLocked = !can(CLAIM_SETTLE_PERMISSION)
@@ -303,7 +311,7 @@ function PackageList({ type, ready }: { type: PackageType | ""; ready: boolean }
         ? jb307("settleBothOff")
         : undefined;
   const settleFirstStep =
-    isClaimTab && settleTab === "checked" ? "settle" : checkStep.off ? "settle" : "check";
+    isSettleTab && settleTab === "checked" ? "settle" : checkStep.off ? "settle" : "check";
   const [managingCategories, setManagingCategories] = useState(false);
   const claimFilters = isClaimTab
     ? {
@@ -312,7 +320,9 @@ function PackageList({ type, ready }: { type: PackageType | ""; ready: boolean }
         subcontractor: subcontractor || undefined,
         settle_state: settleState,
       }
-    : {};
+    : isSundryTab
+      ? { settle_state: settleState }
+      : {};
   // Page 1 of the next project, and the one open on the last project closes
   // (B13 audit #8).
   useOnProjectChange(project, () => {
@@ -337,7 +347,7 @@ function PackageList({ type, ready }: { type: PackageType | ""; ready: boolean }
   const receivedOnly = headOffice && received;
 
   const query = useQuery({
-    queryKey: ["evidence-packages", project, search, page, type, receivedOnly, ...(isClaimTab ? [claimFilters] : [])],
+    queryKey: ["evidence-packages", project, search, page, type, receivedOnly, ...(isSettleTab ? [claimFilters] : [])],
     // JB300: not before a kept choice is back in the address.
     enabled: ready,
     queryFn: () =>
@@ -369,16 +379,16 @@ function PackageList({ type, ready }: { type: PackageType | ""; ready: boolean }
                   a step the Progress Claim tab shows where the claims went. */}
               {settleWhere && (
                 <ReconcileSettleButton
-                  kind="CLAIM"
+                  kind={settleKind}
                   step={settleFirstStep}
                   permission={CLAIM_SETTLE_PERMISSION}
                   locked={settleLocked}
                   onChecked={() => {
-                    writeParams({ type: "PROGRESS_CLAIM", settle: "checked" });
+                    writeParams({ type: isSundryTab ? "SUNDRY_CLAIM" : "PROGRESS_CLAIM", settle: "checked" });
                     setPage(1);
                   }}
                   onSettled={() => {
-                    writeParams({ type: "PROGRESS_CLAIM", settle: "settled" });
+                    writeParams({ type: isSundryTab ? "SUNDRY_CLAIM" : "PROGRESS_CLAIM", settle: "settled" });
                     setPage(1);
                   }}
                 />
@@ -499,8 +509,9 @@ function PackageList({ type, ready }: { type: PackageType | ""; ready: boolean }
         />
       </FilterBar>
 
-      {isClaimTab && (
+      {isSettleTab && (
         <ClaimSettleTabs
+          kind={settleKind}
           tab={settleTab}
           onChange={(next) => {
             writeParams({ settle: next === "all" ? undefined : next });
@@ -515,8 +526,9 @@ function PackageList({ type, ready }: { type: PackageType | ""; ready: boolean }
         <p role="alert" className="text-sm text-destructive">
           {t("failed")}
         </p>
-      ) : isClaimTab && settleTab !== "all" ? (
+      ) : isSettleTab && settleTab !== "all" ? (
         <ClaimSettleTable
+          kind={settleKind}
           tab={settleTab}
           rows={rows}
           onOpen={(id) => setOpenId(id)}
@@ -536,7 +548,7 @@ function PackageList({ type, ready }: { type: PackageType | ""; ready: boolean }
                 <TableHead className="text-right tabular">{t("column.items")}</TableHead>
                 <TableHead>{t("column.state")}</TableHead>
                 <TableHead>{t("column.review")}</TableHead>
-                {isClaimTab && <TableHead>{settleWords("col.state")}</TableHead>}
+                {isSettleTab && <TableHead>{settleWords("col.state")}</TableHead>}
                 <TableHead>{t("column.packedBy")}</TableHead>
                 <TableHead>{t("column.when")}</TableHead>
                 <TableHead className="text-right">{t("column.action")}</TableHead>
@@ -558,6 +570,8 @@ function PackageList({ type, ready }: { type: PackageType | ""; ready: boolean }
                       </span>
                     )}
                     {row.name}
+                    {/* JB315: a duplicate 杂费报销 - red 「异常」, the reason on hover. */}
+                    <SundryAnomalyTag anomaly={row.sundry_anomaly} />
                     <ClaimLine info={row.claim_info} />
                     {row.remarks && (
                       <span className="block max-w-88 truncate text-xs font-normal text-muted-foreground">
@@ -596,7 +610,7 @@ function PackageList({ type, ready }: { type: PackageType | ""; ready: boolean }
                     )}
                   </TableCell>
                   {/* JB298: 全部 Claim's 结算状态 and its numbers. */}
-                  {isClaimTab && (
+                  {isSettleTab && (
                     <TableCell>
                       <ClaimSettleCell
                         row={row}
@@ -1103,6 +1117,8 @@ function PackageWindowContent({
                 onOpenPackage={onOpenPackage}
               />
             )}
+            {/* JB315 第 3 点: 「异常」 on top of the window too. */}
+            {data.package_type === "SUNDRY_CLAIM" && <SundryAnomalyBanner anomaly={data.sundry_anomaly} />}
             {data.claim && data.package_type === "SUNDRY_CLAIM" && (
               <ClaimFacetBlock facet={data.claim} onChanged={refresh} />
             )}
@@ -1135,8 +1151,14 @@ function PackageWindowContent({
             {/* JB307-7 (客户 11-28j 第 7 点): 核对与结算 back on the package -
                 amounts, 凭证编号, the vouchers (查看 / 预览 / 打印 / 下载), who
                 and when; a locked line without 「金额查看」. */}
-            {data.package_type === "PROGRESS_CLAIM" && data.reconciliation ? (
+            {(data.package_type === "PROGRESS_CLAIM" || data.package_type === "SUNDRY_CLAIM") &&
+            data.reconciliation ? (
               <ReconciliationVouchers links={data.reconciliation} />
+            ) : null}
+            {/* JB315: 杂费报销 paid in 杂费报销 itself - 「已结算（在杂费报销付款）」,
+                with who paid, when and the 付款凭证 (on the claim). */}
+            {data.package_type === "SUNDRY_CLAIM" ? (
+              <SundryPaidBlock rows={data.claim_settlement?.paid_in_sundry} projectId={data.project} />
             ) : null}
 
             {data.merge_report.length > 0 && (

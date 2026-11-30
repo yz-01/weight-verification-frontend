@@ -4101,6 +4101,8 @@
       "labour_settled": "Labour statements settled",
       "progress_claim_checked": "Progress Claims checked",
       "progress_claim_settled": "Progress Claims settled",
+      "sundry_claim_checked": "Sundry Claims checked",
+      "sundry_claim_settled": "Sundry Claims settled",
       "disposal_settlement_payment_recorded": "Uploaded clearance settlement payment voucher",
       "disposal_settlement_voucher_added": "Added missing clearance settlement payment voucher",
       "material_request_spec_matched": "Chose which MR line a material record counts under (spec check)"
@@ -9890,6 +9892,11 @@
       "claim_not_settleable": "{reference} cannot be checked yet: it must be approved and archived, with a subcontractor and an approved amount.",
       "claim_check_reason_required": "You changed the checked amount of {reference}: say why.",
       "claim_check_amount_invalid": "The checked amount of {reference} must be above 0.",
+      "sundry_not_settleable": "{reference} cannot be checked yet: it must be approved and archived, with an approved amount and a sundry claim still unpaid (one already paid in Sundry Claims is never settled again).",
+      "sundry_check_other_payee": "{reference} is paid to another claimant; one check holds one claimant's packages.",
+      "sundry_claim_settled_in_package": "{reference} is checked and settled in Multi Engine package {package_no}; it cannot be paid here as well.",
+      "package_sundry_duplicate": "{records} is already in {packages}. One sundry claim is submitted, approved and settled in one package only. Take it out of this package first; once sent, the reviewer can only return it. The people responsible have been told.",
+      "package_sundry_paid": "{records} was already paid in Sundry Claims and cannot be sent for approval again. Take it out of this package first. The people responsible have been told.",
       "labour_amounts_off": "Amounts are switched off for your account, so you can't set labour rates.",
       "disposal_settlement_payment_missing": "{settlement_no} has no payment voucher and payment number yet, so it cannot be confirmed settled. Upload the payment voucher and enter the payment number first.",
       "disposal_payment_no_required": "Enter the payment number.",
@@ -22456,6 +22463,8 @@
       "labour_settle": "Settle labour statements",
       "progress_claim_check": "Check Progress Claims",
       "progress_claim_settle": "Settle Progress Claims",
+      "sundry_claim_check": "Check Sundry Claims",
+      "sundry_claim_settle": "Settle Sundry Claims",
       "disposal_settlement_voucher": "Add the payment voucher to a settled clearance settlement"
     },
     "firstTitle": "Set your sign-off PIN for the first time",
@@ -25683,6 +25692,58 @@
       "notCounted": "Another {amount} not settled yet, not counted",
       "basis": "Settled claims only, by the approval date"
     }
+  },
+  "jb315": {
+    "state": {
+      "PENDING": "To check",
+      "CHECKED": "Checked",
+      "SETTLED": "Settled",
+      "WAITING": "Waiting for archive",
+      "NOT_NEEDED": "No settlement needed",
+      "PAID_IN_SUNDRY": "Settled (paid in Sundry Claims)"
+    },
+    "tab": {
+      "pending": "To check",
+      "checked": "Checked",
+      "settled": "Settled",
+      "all": "All Sundry Claims"
+    },
+    "tabsLabel": "Sundry Claim check and settlement tabs",
+    "tabHelp": {
+      "pending": "Packages approved and archived, with an approved amount and a sundry claim still unpaid, wait here to be checked.",
+      "checked": "Checked packages not settled yet. Press Check and settle to settle them.",
+      "settled": "Settled packages, and those whose sundry claims were already paid in Sundry Claims (\"Settled (paid in Sundry Claims)\") - these are never settled again.",
+      "all": "Every Sundry Claim package; the Settlement column says how far each has gone."
+    },
+    "empty": {
+      "pending": "No sundry claim package is waiting to be checked. A package appears here once it is approved and archived.",
+      "checked": "No checked sundry claim package is waiting to be settled.",
+      "settled": "No sundry claim package has been settled yet."
+    },
+    "col": {
+      "payee": "Claimant (payee)",
+      "claims": "Sundry claims",
+      "approved": "Approved / still to pay (RM)"
+    },
+    "checkTitle": "Sundry Claim · Check and settle",
+    "checkHelp": "Choose the claimant first, then tick the packages waiting to be paid to them. The checked amount starts at what is still to pay (the approved amount less what was already paid in Sundry Claims); you can change it, with a reason.",
+    "checkChoosePayee": "Choose the claimant",
+    "checkNoPending": "No sundry claim package is waiting to be checked. A package appears here once it is approved and archived; a package marked Anomaly does not.",
+    "checkPickTitle": "Packages to check for {name}",
+    "checkWindowTitle": "Sundry claim check {number}",
+    "checkClaimsTitle": "Packages in this check ({count})",
+    "dueLine": "Still to pay {due}",
+    "paidInSundryTitle": "Already paid in Sundry Claims",
+    "paidInSundryHelp": "These sundry claims were paid in Sundry Claims itself (payment voucher uploaded and payment confirmed), so Multi Engine never settles them again.",
+    "paidInSundryRow": "{claim} · RM {amount} · {who} {when} · {count} payment vouchers",
+    "openClaim": "Open the sundry claim",
+    "anomaly": "Anomaly",
+    "anomalyTitle": "Duplicate claim blocked",
+    "anomalyDuplicate": "{records} is already in {packages}. This package cannot be approved, archived, checked or settled; take the duplicate out (while a draft or returned for more material) or withdraw this package. The packer, the project manager and head office have been told.",
+    "payee": "Claimant: {name}",
+    "claimInPackageTitle": "Multi Engine check and settlement",
+    "claimInPackage": "This sundry claim is in package {package}, already checked in Multi Engine. Its payment is recorded there, so no payment voucher or payment confirmation is added here.",
+    "openPackage": "Open the package"
   },
   "jb309d": {
     "required": "A subcontractor's claim also needs: construction phase, actual work dates, claim period, the subcontractor's Claim No. and the claim amount. The system uses them to catch repeated claims.",

@@ -1,3 +1,4 @@
+import type { LockedReconciliation, RecordReconciliation } from "@/interfaces/reconciliation";
 import type { RecordedBy } from "@/interfaces/recorder";
 
 /**
@@ -85,7 +86,20 @@ export interface SundryClaim extends RecordedBy {
   reminder_hours?: number;
   reminder_count?: number;
   reminded_at?: string | null;
+  /**
+   * JB315 (客户 11-30 事项 5 「状态同步」): the Multi Engine 核对与结算 that pays
+   * this claim - its Sundry Claim package, 核对 / 结算 numbers, amounts,
+   * 凭证编号 and voucher files; `{locked: true}` without 「金额查看」; null
+   * (or absent) while no package was checked for it. Detail only.
+   */
+  reconciliation?: SundryClaimReconciliation | null;
 }
+
+/** Where a 杂费报销 is paid in Multi Engine (JB315). */
+export type SundryClaimReconciliation = (RecordReconciliation | LockedReconciliation) & {
+  package_id: string;
+  package_no: string;
+};
 
 /** What one claim looks like to a person: its decision, or paid once paid. */
 export type SundryClaimStatus = SundryClaimState | "PAID";
