@@ -1204,6 +1204,14 @@ export function MaterialRequestDetail({
 }
 
 /** JB253: each material of an approved MR, received against approved. */
+/** 「多收 x」: received above approved, as text with three decimals, or "". */
+export function overBy(line: Pick<MaterialRequestExecutionLine, "received_quantity" | "approved_quantity">): string {
+  const received = Number(line.received_quantity);
+  const approved = Number(line.approved_quantity);
+  if (!Number.isFinite(received) || !Number.isFinite(approved) || received <= approved) return "";
+  return (Math.round((received - approved) * 1000) / 1000).toFixed(3);
+}
+
 export function ExecutionLines({ lines }: { lines: MaterialRequestExecutionLine[] }) {
   const t = useTranslations("materialRequest");
   const unitLabel = useUnitLabel();
@@ -1218,6 +1226,12 @@ export function ExecutionLines({ lines }: { lines: MaterialRequestExecutionLine[
               approved: line.approved_quantity,
               unit: unitLabel(line.unit),
             })}
+            {/* JB316: what came above approved stays on this MR - said, not moved. */}
+            {overBy(line) ? (
+              <span className="ml-1.5 text-xs font-normal text-warning">
+                {t("jb316.overBy", { quantity: overBy(line), unit: unitLabel(line.unit) })}
+              </span>
+            ) : null}
           </span>
         </li>
       ))}

@@ -19851,6 +19851,9 @@
     "cancel": "Cancel",
     "save": "Save correction",
     "tag": "Modified",
+    "filledTag": "Filled in",
+    "rowFilled": "Filled in",
+    "rowCorrected": "Corrected",
     "historyTitle": "Modification history",
     "historyWhat": "the corrections",
     "empty": "not filled",
@@ -20595,6 +20598,9 @@
         "MI": "Material In",
         "RN": "Return to supplier"
       }
+    },
+    "jb316": {
+      "overBy": "({quantity} {unit} over)"
     },
     "jb253": {
       "explain": "A material request's execution is compared automatically with the quantities signed for in Material In (same project, material, specification and unit) - nobody confirms it by hand. It shows \"Completed\" once everything is received; until then a reminder goes out every 24 hours.",

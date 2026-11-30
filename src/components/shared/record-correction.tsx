@@ -224,6 +224,13 @@ export function CorrectedTag({
   );
 }
 
+/** 「补填」 (JB316): grey, never gold - a blank filled in is no correction. */
+const FILLED_TAG =
+  "inline-flex shrink-0 items-center rounded-md border border-border bg-muted px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-muted-foreground";
+/** 「更正」 on one row of the history (JB316). */
+const ROW_CORRECTED_TAG =
+  "inline-flex shrink-0 items-center rounded-md border border-gold/60 bg-gold/15 px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-gold-fg";
+
 /** The gold frame round a corrected row (J1-3, Q1-2). */
 export const CORRECTED_ROW_CLASS = "outline outline-2 -outline-offset-2 outline-gold/70";
 
@@ -644,8 +651,22 @@ export function RecordCorrectionHistory({
   }
   const rows = history.data?.corrections ?? [];
   if (rows.length === 0) return null;
+  // JB316 (客户 11-30 事项 6): 「金色标记仅用于更正原有资料」 - a history of
+  // blanks filled in only (补填) wears a plain tag, not the gold one.
+  const gold = history.data?.was_corrected ?? rows.some((row) => !row.filled);
   return (
-    <ShellPanel title={t("historyTitle")} aside={<CorrectedTag />}>
+    <ShellPanel
+      title={t("historyTitle")}
+      aside={
+        gold ? (
+          <CorrectedTag />
+        ) : (
+          <span className={FILLED_TAG} data-filled-tag>
+            {t("filledTag")}
+          </span>
+        )
+      }
+    >
       <ol className="space-y-2" data-record-corrections={kind}>
         {groupCorrections(rows).map((group) => {
           const first = group[0];
@@ -653,7 +674,11 @@ export function RecordCorrectionHistory({
             <li key={first.batch} className="rounded-lg border p-3 text-sm">
               <ul className="space-y-0.5">
                 {group.map((row) => (
-                  <li key={row.id} className="break-words">
+                  <li key={row.id} className="break-words" data-correction-row={row.filled ? "filled" : "corrected"}>
+                    {/* 补填 (grey) or 更正 (gold) - JB316. */}
+                    <span className={cn("mr-1.5 align-middle", row.filled ? FILLED_TAG : ROW_CORRECTED_TAG)}>
+                      {row.filled ? t("rowFilled") : t("rowCorrected")}
+                    </span>
                     <span className="font-medium">
                       {fieldLabel(row.field)}
                       {row.item_label ? ` ${row.item_label}` : ""}

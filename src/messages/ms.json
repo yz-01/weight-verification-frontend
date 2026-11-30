@@ -19851,6 +19851,9 @@
     "cancel": "Batal",
     "save": "Simpan pembetulan",
     "tag": "Diubah",
+    "filledTag": "Diisi",
+    "rowFilled": "Diisi",
+    "rowCorrected": "Dibetulkan",
     "historyTitle": "Sejarah pengubahan",
     "historyWhat": "pembetulan",
     "empty": "tidak diisi",
@@ -20595,6 +20598,9 @@
         "MI": "Bahan Masuk",
         "RN": "Pulang kepada pembekal"
       }
+    },
+    "jb316": {
+      "overBy": "(lebih {quantity} {unit})"
     },
     "jb253": {
       "explain": "Pelaksanaan permohonan bahan dibandingkan secara automatik dengan kuantiti yang ditandatangani terima dalam Bahan Masuk (projek, bahan, spesifikasi dan unit yang sama) - tiada pengesahan manual. Ia menunjukkan \"Selesai\" apabila semuanya diterima; sebelum itu peringatan dihantar setiap 24 jam.",
