@@ -163,4 +163,12 @@ describe("the tracker uses it and no longer re-sends an old position as new", ()
   it("a time-out retries by itself; a refusal still waits for the worker", () => {
     expect(tracker).toContain('if (state !== "unavailable") return;');
   });
+  it("the 人员名单 location link wakes the same way", () => {
+    const link = readFileSync(
+      path.join(process.cwd(), "src", "components", "site-workers", "worker-location-link.tsx"),
+      "utf8",
+    );
+    expect(link).toContain("installLocationWake({");
+    expect(link).not.toContain('document.addEventListener("visibilitychange"');
+  });
 });
