@@ -43,7 +43,7 @@ import {
 } from "@/components/field-staff/field-evidence-grid";
 import { FieldSignaturePad } from "@/components/field-staff/field-signature-pad";
 import { LocationField } from "@/components/field-staff/location-field";
-import { RequestLinkPicker } from "@/components/material-requests/request-links";
+import { RequestLinkPicker, refreshLinkOptionsAfter } from "@/components/material-requests/request-links";
 import { useAuth } from "@/components/providers/auth-provider";
 import { FieldWrapper, QueryFailedNote, StatusBadge } from "@/components/shared/page-primitives";
 import { ProjectListFilter } from "@/components/shared/module-records-table";
@@ -424,6 +424,7 @@ export function IssueDialog({
   const taken = photos.filter((file): file is File => Boolean(file));
   const materialOf = (line: IssueLineDraft) => materialRows.find((row) => row.id === line.category);
   const allReady = lines.length > 0 && lines.every((line) => issueLineReady(line, materialOf(line)));
+  const linkQueries = useQueryClient();
   const save = useMutation({
     mutationFn: async () => {
       if (!user) throw new Error("Authentication required.");
@@ -453,12 +454,15 @@ export function IssueDialog({
       clearDraft();
       onSaved({ eventId, queued: outcome === "queued" });
     },
-    onError: (failure) =>
+    onError: (failure) => {
+      // JB313: an MR that became 已完成 meanwhile - offered no more; the form stays.
+      refreshLinkOptionsAfter(linkQueries, failure);
       setError(
         failure instanceof ApiError
           ? Object.values(failure.errors).flat().join("; ") || failure.message
           : t("issue.handoverFailed"),
-      ),
+      );
+    },
   });
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
