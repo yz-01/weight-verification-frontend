@@ -251,6 +251,13 @@ export const getConsultantApplications = (
     query,
   );
 
+/** The 申请类型 filter's choices (JB311): the types the reader's own applications use. */
+export const getApplicationTypeChoices = (project?: string) =>
+  api.get<{ results: Array<{ code: string; label: string }> }>(
+    "/api/consultant-applications/get_type_choices/",
+    project ? { project } : undefined,
+  );
+
 export const getConsultantDashboard = (project?: string) =>
   api.get<ConsultantDashboardData>(
     "/api/consultant-applications/get_dashboard/",

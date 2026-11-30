@@ -25919,5 +25919,22 @@
       "button": "发给 QS 和总部"
     },
     "qsCompletesOnProject": "「确认完毕并归档」由项目经理去按，QS 这里不用按。"
+  },
+  "jb311": {
+    "type": "申请类型",
+    "allTypes": "全部类型",
+    "number": "申请编号",
+    "numberHint": "例如 0003",
+    "material": "材料名称及规格",
+    "materialHint": "例如 BRC A7",
+    "consultant": "顾问名称",
+    "consultantHint": "顾问或顾问公司",
+    "fromArchived": "开始（按归档日期）",
+    "fromApplied": "开始（按申请日期）",
+    "to": "结束",
+    "clear": "清除筛选",
+    "nothingToClear": "还没有设筛选",
+    "byArchiveDate": "「归档」页的日期按归档日期筛选；其他页按申请日期。材料名称及规格只查材料申请一类的申请。",
+    "byApplicationDate": "日期按申请日期筛选；「归档」页按归档日期。材料名称及规格只查材料申请一类的申请。"
   }
 }

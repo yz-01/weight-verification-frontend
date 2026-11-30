@@ -18,6 +18,15 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
 
+import {
+  APPLICATION_FILTER_KEYS,
+  ApplicationFilterFields,
+  filterQuery,
+  filtersFrom,
+  tabHref,
+  type ApplicationFilterKey,
+} from "@/components/consultant-workflow/application-filters";
+
 import { usePackList } from "@/components/contractor-ops/pack-collect";
 import { PhotoThumb } from "@/components/shared/photo-thumb";
 import { useAuth } from "@/components/providers/auth-provider";
@@ -38,6 +47,7 @@ import { Input } from "@/components/ui/input";
 import type { ConsultantApplicationStatus } from "@/interfaces/consultant-workflow";
 import { CONSULTANT_ASK_TYPES } from "@/lib/consultant-task-title";
 import { useDateFormat } from "@/lib/dates";
+import { useKeptFilters, useWriteSearchParams } from "@/lib/kept-filters";
 import { exportConsultantApplications, getConsultantApplications } from "@/services/consultant-workflow.service";
 import { exportFieldTasks, getFieldTasks } from "@/services/contractor-ops.service";
 
@@ -99,6 +109,22 @@ export function ConsultantApplicationsList() {
     : "all";
   const onProjectChange = useCallback((id: string) => setProject(id), [setProject]);
   const needsProject = user?.account_type === "CONSULTANT";
+  // JB311: 申请类型 / 申请编号 / 材料名称及规格 / 顾问名称 / 日期, in the address
+  // (a tab, a page, a refresh keep them) and kept for this person (JB300).
+  const filters = filtersFrom(searchParams);
+  const kept = useKeptFilters("consultant-applications", APPLICATION_FILTER_KEYS);
+  const writeParams = useWriteSearchParams();
+  const page = Math.max(1, Number(searchParams.get("page")) || 1);
+  const setFilter = useCallback(
+    (key: ApplicationFilterKey, value: string) => writeParams({ [key]: value || undefined, page: undefined }),
+    [writeParams],
+  );
+  const clearFilters = () =>
+    writeParams({
+      ...Object.fromEntries(APPLICATION_FILTER_KEYS.map((key) => [key, undefined])),
+      page: undefined,
+    });
+  const serverFilters = filterQuery(stage, filters);
   // query-failure: only the tab's number; the tab itself says when it fails.
   const toOrganize = useQuery({
     queryKey: ["field-tasks", "to-organize", "count", project],
@@ -107,16 +133,18 @@ export function ConsultantApplicationsList() {
     enabled: canOrganize,
   });
   const rows = useQuery({
-    queryKey: ["consultant-applications", project, search, stage, waitingOnly],
+    queryKey: ["consultant-applications", project, search, stage, waitingOnly, serverFilters, page],
     queryFn: () =>
       getConsultantApplications({
         project: project || undefined,
         search: search || undefined,
         stage: stage === "all" ? undefined : stage,
         needs_action: waitingOnly ? "1" : undefined,
-        page_size: 200,
+        ...serverFilters,
+        page,
+        page_size: PAGE_SIZE,
       }),
-    enabled: stage !== "inbox" && (!needsProject || Boolean(project)),
+    enabled: kept.ready && stage !== "inbox" && (!needsProject || Boolean(project)),
   });
   // Multi Engine picks applications here too (2026-10-10, 补充 1): 「✅ 已打包
   // X 次」 on a row, and tick boxes while a package is being put together.
@@ -152,6 +180,7 @@ export function ConsultantApplicationsList() {
                       search: search || undefined,
                       stage: stage === "all" ? undefined : stage,
                       needs_action: waitingOnly ? "1" : undefined,
+                      ...serverFilters,
                     },
                     columns: [
                       { key: "application_no", label: tRoot("mySubmissions.field.application_no") },
@@ -261,6 +290,15 @@ export function ConsultantApplicationsList() {
             className="pl-9"
           />
         </div>
+        {stage !== "inbox" && (
+          <ApplicationFilterFields
+            stage={stage}
+            project={project}
+            filters={filters}
+            onChange={setFilter}
+            onClear={clearFilters}
+          />
+        )}
       </FilterBar>
 
       <nav
@@ -286,7 +324,8 @@ export function ConsultantApplicationsList() {
                   : value === "archive"
                     ? Archive
                     : Search;
-          const href = value === "all" ? "/consultant-applications" : `/consultant-applications?stage=${value}`;
+          // JB311: a tab keeps the filters chosen.
+          const href = tabHref(value, filters);
           return (
             <Link
               key={value}
@@ -393,9 +432,63 @@ export function ConsultantApplicationsList() {
               </div>
             ))}
           </div>
+          {rows.data.count > PAGE_SIZE && (
+            <ApplicationsPager
+              page={page}
+              count={rows.data.count}
+              onPage={(next) => writeParams({ page: next > 1 ? String(next) : undefined })}
+            />
+          )}
         </div>
       )}
       {pack.overlay}
+    </div>
+  );
+}
+
+/** The list's page size: the server pages a large archive (JB311). */
+const PAGE_SIZE = 50;
+
+function ApplicationsPager({
+  page,
+  count,
+  onPage,
+}: {
+  page: number;
+  count: number;
+  onPage: (page: number) => void;
+}) {
+  const t = useTranslations("table");
+  const common = useTranslations("common");
+  const pages = Math.max(1, Math.ceil(count / PAGE_SIZE));
+  const from = (page - 1) * PAGE_SIZE + 1;
+  const to = Math.min(count, page * PAGE_SIZE);
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-3" data-applications-pager="">
+      <span className="text-xs text-muted-foreground tabular-nums">
+        {t("showing", { from, to, total: count })}
+      </span>
+      <div className="flex items-center gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={page <= 1}
+          disabledReason={page <= 1 ? common("alreadyFirstPage") : undefined}
+          onClick={() => onPage(page - 1)}>
+          {t("previous")}
+        </Button>
+        <span className="text-xs tabular-nums">
+          {page} / {pages}
+        </span>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={page >= pages}
+          disabledReason={page >= pages ? common("alreadyLastPage") : undefined}
+          onClick={() => onPage(page + 1)}>
+          {t("next")}
+        </Button>
+      </div>
     </div>
   );
 }

@@ -25919,5 +25919,22 @@
       "button": "Send to the QS and head office"
     },
     "qsCompletesOnProject": "The project manager presses “Complete and archive”; the QS does not need to."
+  },
+  "jb311": {
+    "type": "Application type",
+    "allTypes": "All types",
+    "number": "Application no.",
+    "numberHint": "e.g. 0003",
+    "material": "Material name and specification",
+    "materialHint": "e.g. BRC A7",
+    "consultant": "Consultant",
+    "consultantHint": "Consultant or firm",
+    "fromArchived": "From (archive date)",
+    "fromApplied": "From (application date)",
+    "to": "To",
+    "clear": "Clear filters",
+    "nothingToClear": "No filter set yet",
+    "byArchiveDate": "On Archive the dates are archive dates; on the other tabs, application dates. Material name and specification searches material applications only.",
+    "byApplicationDate": "Dates are application dates; on Archive, archive dates. Material name and specification searches material applications only."
   }
 }
