@@ -16,7 +16,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import zh from "@/messages/zh.json";
 
-const list = vi.fn(async () => ({ count: 0, next: null, previous: null, results: [] }));
+type Page = { count: number; next: null; previous: null; results: never[] };
+const list = vi.fn<(...args: unknown[]) => Promise<Page>>(async () => ({ count: 0, next: null, previous: null, results: [] }));
 vi.mock("@/services/api-client", async (original) => ({
   ...(await original<typeof import("@/services/api-client")>()),
   api: { list },
