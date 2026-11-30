@@ -10446,7 +10446,7 @@
         "unsupported": "此瀏覽器不支持 GPS 定位。請在受支持手機的 Safari 或 Chrome 打開現場應用。",
         "upload": "位置暫時無法上傳。請檢查網絡；應用保持開啟時會繼續重試。"
       },
-      "foregroundOnly": "網頁應用只可在開啟期間上報位置。iPhone 或 Android 在應用關閉或進入後臺後可能暫停 GPS。",
+      "foregroundOnly": "回到 MSE Trace 時會自動重新定位，不用按任何東西。手機鎖屏、或正在打電話、用 WhatsApp、看影片時，網頁版手機端沒辦法定位。",
       "requiredBody": "這臺現場設備在使用應用時必須提供 GPS。",
       "requiredTitle": "開啟定位後才能繼續",
       "retry": "重新檢查定位",

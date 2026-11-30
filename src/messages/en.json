@@ -10446,7 +10446,7 @@
         "unsupported": "This browser does not support GPS location. Open the field app in Safari or Chrome on a supported phone.",
         "upload": "The location could not be sent. Check the connection; tracking will retry while the app remains open."
       },
-      "foregroundOnly": "Web apps can report location while open. iPhone and Android may pause GPS after the app is closed or put in the background.",
+      "foregroundOnly": "When you come back to MSE Trace it locates again by itself - no need to tap anything. While the phone is locked, or you are in a call, WhatsApp or a video, the web version of the phone app cannot locate.",
       "requiredBody": "This field device must provide GPS while the app is in use.",
       "requiredTitle": "Turn on location to continue",
       "retry": "Check location again",

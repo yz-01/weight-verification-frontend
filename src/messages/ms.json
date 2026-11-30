@@ -10446,7 +10446,7 @@
         "unsupported": "Pelayar ini tidak menyokong lokasi GPS. Buka aplikasi tapak dalam Safari atau Chrome pada telefon yang disokong.",
         "upload": "Lokasi tidak dapat dihantar. Semak sambungan; penjejakan akan cuba lagi selagi aplikasi dibuka."
       },
-      "foregroundOnly": "Aplikasi web boleh menghantar lokasi semasa dibuka. iPhone atau Android mungkin menghentikan GPS apabila aplikasi ditutup atau diletakkan di latar belakang.",
+      "foregroundOnly": "Apabila anda kembali ke MSE Trace, lokasi dikemas kini sendiri - tidak perlu tekan apa-apa. Semasa telefon dikunci, atau anda dalam panggilan, WhatsApp atau video, versi web aplikasi telefon tidak dapat mengesan lokasi.",
       "requiredBody": "Peranti kakitangan tapak ini mesti memberi GPS semasa aplikasi digunakan.",
       "requiredTitle": "Hidupkan lokasi untuk teruskan",
       "retry": "Semak lokasi sekali lagi",
