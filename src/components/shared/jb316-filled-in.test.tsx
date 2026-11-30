@@ -90,7 +90,7 @@ describe("修改记录: 补填 is not gold (JB316)", () => {
 
   it("is worded in all four languages, 你 not 您", () => {
     for (const catalogue of [zh, zhTW, en, ms]) {
-      const words = catalogue.recordCorrection as Record<string, string>;
+      const words = catalogue.recordCorrection as unknown as Record<string, string>;
       expect(words.filledTag).toBeTruthy();
       expect(words.rowFilled).toBeTruthy();
       expect(words.rowCorrected).toBeTruthy();
