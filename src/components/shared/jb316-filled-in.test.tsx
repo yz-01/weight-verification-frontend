@@ -126,4 +126,33 @@ describe("MR 已收 above approved stays on the MR (JB316)", () => {
     expect(html).toContain("已收 70.000 / 批准 60.000");
     expect(html).toContain("多收 10.000");
   });
+
+  it("says which part came from older records (before linking), counted by material - not a link", () => {
+    const client = new QueryClient();
+    const html = renderToStaticMarkup(
+      <QueryClientProvider client={client}>
+        <NextIntlClientProvider locale="zh" messages={zh} timeZone="Asia/Kuala_Lumpur">
+          <ExecutionLines
+            lines={[
+              {
+                position: 1,
+                material_name: "钢筋",
+                specification: "Y12",
+                unit: "TONNE",
+                approved_quantity: "10.000",
+                received_quantity: "10.000",
+                legacy_quantity: "6.000",
+              },
+            ]}
+          />
+        </NextIntlClientProvider>
+      </QueryClientProvider>,
+    );
+    expect(html).toContain('data-slot="execution-legacy"');
+    expect(html).toContain("其中 6.000");
+    expect(html).toContain("旧记录（关联功能上线前）按材料自动归入");
+    for (const catalogue of [zh, zhTW, en, ms]) {
+      expect((catalogue.materialRequest as unknown as { jb316: { legacy: string } }).jb316.legacy).toContain("{quantity}");
+    }
+  });
 });

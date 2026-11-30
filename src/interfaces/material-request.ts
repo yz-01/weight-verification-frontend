@@ -254,6 +254,11 @@ export interface MaterialRequestExecutionLine {
   unit: string;
   approved_quantity: string;
   received_quantity: string;
+  /**
+   * JB316 (coordinator 11-30): of `received_quantity`, what came from
+   * deliveries before linking existed, counted by material - not a link.
+   */
+  legacy_quantity?: string;
 }
 
 /** One group of the totals (C04): approved and pending are never added. */

@@ -1232,6 +1232,11 @@ export function ExecutionLines({ lines }: { lines: MaterialRequestExecutionLine[
                 {t("jb316.overBy", { quantity: overBy(line), unit: unitLabel(line.unit) })}
               </span>
             ) : null}
+            {Number(line.legacy_quantity ?? 0) > 0 ? (
+              <span className="block text-xs font-normal text-muted-foreground" data-slot="execution-legacy">
+                {t("jb316.legacy", { quantity: line.legacy_quantity ?? "", unit: unitLabel(line.unit) })}
+              </span>
+            ) : null}
           </span>
         </li>
       ))}

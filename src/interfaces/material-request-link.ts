@@ -131,6 +131,8 @@ export interface LinkedRecordTotal {
   issued_quantity: string | null;
   outstanding_quantity: string | null;
   over_quantity: string | null;
+  /** JB316: of 进场, deliveries from before linking existed, counted by material. */
+  legacy_quantity?: string | null;
 }
 
 export interface RequestLinkedRecords {

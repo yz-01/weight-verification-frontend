@@ -20600,7 +20600,8 @@
       }
     },
     "jb316": {
-      "overBy": "({quantity} {unit} over)"
+      "overBy": "({quantity} {unit} over)",
+      "legacy": "{quantity} {unit} of it from older records (before linking existed), counted by material - not linked"
     },
     "jb253": {
       "explain": "A material request's execution is compared automatically with the quantities signed for in Material In (same project, material, specification and unit) - nobody confirms it by hand. It shows \"Completed\" once everything is received; until then a reminder goes out every 24 hours.",

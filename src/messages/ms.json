@@ -20600,7 +20600,8 @@
       }
     },
     "jb316": {
-      "overBy": "(lebih {quantity} {unit})"
+      "overBy": "(lebih {quantity} {unit})",
+      "legacy": "{quantity} {unit} daripadanya dari rekod lama (sebelum pautan wujud), dikira mengikut bahan - bukan pautan"
     },
     "jb253": {
       "explain": "Pelaksanaan permohonan bahan dibandingkan secara automatik dengan kuantiti yang ditandatangani terima dalam Bahan Masuk (projek, bahan, spesifikasi dan unit yang sama) - tiada pengesahan manual. Ia menunjukkan \"Selesai\" apabila semuanya diterima; sebelum itu peringatan dihantar setiap 24 jam.",

@@ -527,7 +527,14 @@ export function RequestLinkedRecordsPanel({ requestId }: { requestId: string }) 
                       {row.specification ? <span className="text-muted-foreground"> · {row.specification}</span> : null}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">{quantity(row.applied_quantity, row.unit)}</TableCell>
-                    <TableCell className="text-right tabular-nums">{quantity(row.received_quantity, row.unit)}</TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {quantity(row.received_quantity, row.unit)}
+                      {Number(row.legacy_quantity ?? 0) > 0 ? (
+                        <span className="block text-xs text-muted-foreground" data-slot="totals-legacy">
+                          {tRoot("materialRequest.jb316.legacy", { quantity: row.legacy_quantity ?? "", unit: unitLabel(row.unit) })}
+                        </span>
+                      ) : null}
+                    </TableCell>
                     <TableCell className="text-right tabular-nums">
                       {row.over_quantity && Number(row.over_quantity) > 0
                         ? t("totals.overBy", { quantity: quantity(row.over_quantity, row.unit) })
