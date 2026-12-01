@@ -31,6 +31,7 @@ import { Input } from "@/components/ui/input";
 import { ApiError } from "@/interfaces/api";
 import type { WorkerLinkState } from "@/interfaces/site-workers";
 import { inAppBrowserName } from "@/lib/in-app-browser";
+import { installLocationWake } from "@/lib/location-wake";
 import { clockTime, reportIntervalMs, workerLinkOutcome, workerLinkToken } from "@/lib/site-workers";
 import { getOrCreateFieldDeviceId } from "@/services/field-access.service";
 import {
@@ -334,14 +335,22 @@ function Locating({ token, device, state }: { token: string; device: string; sta
 
   useEffect(() => {
     const startTimer = window.setTimeout(start, 0);
-    const onVisibility = () => (document.visibilityState === "hidden" ? stop() : start());
-    document.addEventListener("visibilitychange", onVisibility);
+    // JB321: every way the phone says "back" (and the gap an unlock without
+    // any event leaves) starts it again, with no tap needed.
+    const remove = installLocationWake({
+      doc: document,
+      win: window,
+      onWake: () => start(),
+      onSleep: stop,
+      lastFixAt: () => latest.current?.timestamp ?? 0,
+      intervalMs: () => interval,
+    });
     return () => {
       window.clearTimeout(startTimer);
-      document.removeEventListener("visibilitychange", onVisibility);
+      remove();
       stop();
     };
-  }, [start, stop]);
+  }, [interval, start, stop]);
 
   if (ended) return <Ended outcome={ended} inline />;
 
