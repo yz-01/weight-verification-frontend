@@ -9227,6 +9227,7 @@
       "company_onboarding_incomplete": "Syarikat ini tidak boleh diluluskan sebelum rekod pendaftarannya lengkap.",
       "company_required": "Pilih syarikat dahulu.",
       "company_seat_limit_reached": "Syarikat ini telah menggunakan semua akaun dalam pakejnya. Tingkatkan pakej untuk menambah lagi.",
+      "subscription_seats_below_used": "Syarikat ini sudah mempunyai {used} akaun yang digunakan, jadi had tidak boleh lebih rendah daripada itu. Gantung beberapa akaun dahulu, kemudian kurangkan had.",
       "company_subscription_expired": "Perbaharui langganan kontraktor ini sebelum mengaktifkan syarikat.",
       "company_suspended": "Akaun syarikat anda tidak aktif. Hubungi sokongan MSE Trace.",
       "config_invalid_value": "Semak nilai tetapan ini dan cuba lagi.",

@@ -9227,6 +9227,7 @@
       "company_onboarding_incomplete": "This company cannot be approved until its onboarding records are complete.",
       "company_required": "Choose a company first.",
       "company_seat_limit_reached": "This company has used every account included in its package. Upgrade the package to add more.",
+      "subscription_seats_below_used": "This company already has {used} accounts in use, so the allowance cannot be lower than that. Suspend some accounts first, then lower the allowance.",
       "company_subscription_expired": "Renew this contractor's subscription before activating the company.",
       "company_suspended": "Your company account is not active. Contact MSE Trace support.",
       "config_invalid_value": "Check this setting value and try again.",

@@ -9227,6 +9227,7 @@
       "company_onboarding_incomplete": "该公司的入驻资料未齐全，无法通过审核。",
       "company_required": "请先选择一家公司。",
       "company_seat_limit_reached": "该公司已用完套餐内的所有账号，请升级套餐后再新增。",
+      "subscription_seats_below_used": "这家公司已有 {used} 个账号在用，额度不能比这个少。请先停用一些账号，再调低额度。",
       "company_subscription_expired": "请先续订该建筑商的配套，再启用公司。",
       "company_suspended": "贵公司的账号已停用，请联系 MSE Trace 客服。",
       "config_invalid_value": "请检查该设置值后重试。",
