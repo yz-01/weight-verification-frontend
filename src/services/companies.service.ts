@@ -147,11 +147,18 @@ export function getSubscriptionPlans(
 export function getPlanPickerOptions(
   currentPlan?: string | null,
 ): Promise<Paginated<SubscriptionPlan>> {
-  return api.list<SubscriptionPlan>("/api/subscription-plans/get_plans/", {
-    for_picker: 1,
-    current_plan: currentPlan || undefined,
-    page_size: 100,
-  });
+  return api.list<SubscriptionPlan>(
+    "/api/subscription-plans/get_plans/",
+    {
+      for_picker: 1,
+      current_plan: currentPlan || undefined,
+      page_size: 100,
+    },
+    // JB318 (客户 11-30 事项 8): a list that cannot be read is said under the
+    // 套餐 field, with 【重试】 (`QueryFailedNote`), not as a bare 「出了点问题」
+    // at the top of the page on every refresh.
+    { silent: true },
+  );
 }
 
 export async function reviewCompany(
