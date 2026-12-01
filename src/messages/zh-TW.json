@@ -9223,6 +9223,7 @@
       "company_onboarding_incomplete": "該公司的入駐資料未齊全，無法通過審核。",
       "company_required": "請先選擇一家公司。",
       "company_seat_limit_reached": "該公司已用完套餐內的所有賬號，請升級套餐後再新增。",
+      "subscription_seats_below_used": "這家公司已有 {used} 個帳號在用，額度不能比這個少。請先停用一些帳號，再調低額度。",
       "company_subscription_expired": "請先續訂該建築商的配套，再啟用公司。",
       "company_suspended": "貴公司的賬號已停用，請聯繫 MSE Trace 客服。",
       "config_invalid_value": "請檢查該設置值後重試。",
