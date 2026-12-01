@@ -23,7 +23,7 @@
  * their links, archive refused while none); these only show it.
  */
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Link2, Loader2, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -67,6 +67,8 @@ import {
   setRecordSpecMatch,
 } from "@/services/material-request-link.service";
 
+const NO_PINNED: LinkableRequest[] = [];
+
 const STATUS_TONE = { SUBMITTED: "warning", APPROVED: "positive", RETURNED: "neutral" } as const;
 
 /** Where one linked record opens: its own module's page. */
@@ -95,19 +97,62 @@ export function requestSummary(
     .join("、");
 }
 
+const EXECUTION_TONE = { PENDING: "warning", IN_PROGRESS: "info", COMPLETED: "positive" } as const;
+
+/**
+ * JB313 (客户 11-30 事项 3): beside 已批准, the request's 执行状态 (待执行 /
+ * 处理中 / 已完成) and, for a material request, 「已收 x / 批准 y」 per line -
+ * the site sees how much is still to come.
+ */
 function RequestLine({ row }: { row: LinkableRequest }) {
   const t = useTranslations("materialRequest");
   const unitLabel = useUnitLabel();
+  const execution = row.status === "APPROVED" ? row.execution_status : "";
+  const received = row.execution_lines ?? [];
   return (
     <span className="min-w-0 flex-1 space-y-0.5">
       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="font-medium">{row.request_no}</span>
         <span className="text-xs text-muted-foreground">{row.request_kind_name || t(`type.${row.request_type}`)}</span>
         <StatusBadge label={t(`status.${row.status}`)} tone={STATUS_TONE[row.status]} />
+        {execution ? (
+          <span data-execution-status={execution}>
+            <StatusBadge label={t(`execution.${execution}`)} tone={EXECUTION_TONE[execution]} />
+          </span>
+        ) : null}
       </span>
       <span className="block text-sm text-muted-foreground">{requestSummary(row, unitLabel)}</span>
+      {received.length > 0 ? (
+        <span className="block text-xs text-muted-foreground" data-slot="request-link-received">
+          {received
+            .map((line) =>
+              [
+                received.length > 1 ? [line.material_name, line.specification].filter(Boolean).join(" ") : "",
+                t("jb253.receivedOf", {
+                  received: line.received_quantity,
+                  approved: line.approved_quantity,
+                  unit: unitLabel(line.unit),
+                }),
+              ]
+                .filter(Boolean)
+                .join(" "),
+            )
+            .join("；")}
+        </span>
+      ) : null}
     </span>
   );
+}
+
+/**
+ * After the server refused a request that became 已完成 while the form was
+ * open (JB313, `material_request_completed`): the pickers read the list
+ * again, so it is no longer offered - the rest of the form stays as it was.
+ */
+export function refreshLinkOptionsAfter(qc: QueryClient, reason: unknown) {
+  if (reason instanceof ApiError && reason.code === "material_request_completed") {
+    void qc.invalidateQueries({ queryKey: ["material-request-links", "options"] });
+  }
 }
 
 /**
@@ -120,22 +165,46 @@ export function RequestLinkPicker({
   value,
   onChange,
   disabled = false,
+  pinned = NO_PINNED,
+  kind = "MATERIAL_RECEIPT",
 }: {
   project: string;
   value: string[];
   onChange: (next: string[]) => void;
   disabled?: boolean;
+  /**
+   * The record's links already made (the office's window): kept in the list
+   * even once their request is 已完成 (JB313), so they can still be untaken.
+   */
+  pinned?: LinkableRequest[];
+  /**
+   * The record the list is for: a 材料进场 is not offered a 已完成 request
+   * (JB313); a 材料退场 / 领用 is, marked 已完成 (audit A1).
+   */
+  kind?: RequestLinkRecordKind;
 }) {
   const t = useTranslations("jb279.link");
   const unitLabel = useUnitLabel();
   const [search, setSearch] = useState("");
   const options = useQuery({
-    queryKey: ["material-request-links", "options", project],
-    queryFn: () => getLinkableRequests(project),
+    queryKey:
+      kind === "MATERIAL_RECEIPT"
+        ? ["material-request-links", "options", project]
+        : ["material-request-links", "options", project, kind],
+    queryFn: () => getLinkableRequests(project, kind),
     enabled: Boolean(project),
     staleTime: 30_000,
   });
-  const rows = useMemo(() => options.data?.results ?? [], [options.data]);
+  const rows = useMemo(() => {
+    const offered = options.data?.results ?? [];
+    const known = new Set(offered.map((row) => row.id));
+    return [...pinned.filter((row) => !known.has(row.id)), ...offered];
+  }, [options.data, pinned]);
+  // JB313: a request ticked on a form left open (a draft kept) that is
+  // 已完成 now is no longer offered - said so, with one press to untick it;
+  // sent anyway, the server refuses it by name.
+  const known = new Set(rows.map((row) => row.id));
+  const gone = options.isSuccess ? value.filter((id) => !known.has(id)) : [];
   const term = search.trim().toLowerCase();
   const shown = term
     ? rows.filter((row) =>
@@ -189,6 +258,20 @@ export function RequestLinkPicker({
         })}
       </ul>
       {value.length > 0 ? <p className="text-xs text-muted-foreground">{t("chosen", { count: value.length })}</p> : null}
+      {gone.length > 0 ? (
+        <div role="status" className="flex flex-wrap items-center gap-2 rounded-md bg-warning/10 px-2 py-1.5" data-slot="request-link-dropped">
+          <span className="text-xs font-medium text-warning">{t("completedDropped", { count: gone.length })}</span>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={disabled}
+            onClick={() => onChange(value.filter((id) => known.has(id)))}
+          >
+            {t("completedUntick")}
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -218,7 +301,10 @@ export function RecordRequestLinksPanel({ kind, recordId }: { kind: RequestLinkR
       setEditing(false);
       setError("");
     },
-    onError: (reason) => setError(reason instanceof ApiError ? reason.message : t("failed")),
+    onError: (reason) => {
+      refreshLinkOptionsAfter(qc, reason);
+      setError(reason instanceof ApiError ? reason.message : t("failed"));
+    },
   });
   const data = state.data;
   return (
@@ -287,7 +373,14 @@ export function RecordRequestLinksPanel({ kind, recordId }: { kind: RequestLinkR
               <DialogTitle>{t("dialogTitle", { reference: data.reference })}</DialogTitle>
               <DialogDescription>{t("help")}</DialogDescription>
             </DialogHeader>
-            <RequestLinkPicker project={data.project} value={chosen} onChange={setChosen} disabled={save.isPending} />
+            <RequestLinkPicker
+              project={data.project}
+              value={chosen}
+              onChange={setChosen}
+              disabled={save.isPending}
+              pinned={data.links}
+              kind={kind}
+            />
             {error ? <p className="text-sm text-destructive">{error}</p> : null}
             <DialogFooter>
               <Button variant="outline" onClick={() => setEditing(false)} disabled={save.isPending}>
@@ -527,7 +620,14 @@ export function RequestLinkedRecordsPanel({ requestId }: { requestId: string }) 
                       {row.specification ? <span className="text-muted-foreground"> · {row.specification}</span> : null}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">{quantity(row.applied_quantity, row.unit)}</TableCell>
-                    <TableCell className="text-right tabular-nums">{quantity(row.received_quantity, row.unit)}</TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {quantity(row.received_quantity, row.unit)}
+                      {Number(row.legacy_quantity ?? 0) > 0 ? (
+                        <span className="block text-xs text-muted-foreground" data-slot="totals-legacy">
+                          {tRoot("materialRequest.jb316.legacy", { quantity: row.legacy_quantity ?? "", unit: unitLabel(row.unit) })}
+                        </span>
+                      ) : null}
+                    </TableCell>
                     <TableCell className="text-right tabular-nums">
                       {row.over_quantity && Number(row.over_quantity) > 0
                         ? t("totals.overBy", { quantity: quantity(row.over_quantity, row.unit) })

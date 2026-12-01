@@ -9824,6 +9824,7 @@
       "invite_role_wrong_kind": "选的常用权限和「总部 / 项目」不一样，请重新选。",
       "material_request_link_required": "这笔记录（{reference}）还没有关联 MR／其他申请。未完成关联，不能确认归档。",
       "material_request_link_invalid": "只能关联本项目的 MR／其他申请（已退回的不能选）。",
+      "material_request_completed": "{reference} 已经收齐（已完成），不能再关联。请取消勾选后再提交。",
       "menu_names_not_enabled": "MSE 还没有为你们公司打开自定义菜单名称。",
       "menu_name_invalid": "菜单名称不对：每个名称 1–20 个字，不能换行，不能有尖括号。",
       "exit_pass_executor_missing": "还没有选择执行人，现在不能签出门条。请先在这笔清运按【选择执行人】。",
@@ -19851,6 +19852,9 @@
     "cancel": "取消",
     "save": "保存改正",
     "tag": "已修改",
+    "filledTag": "补填",
+    "rowFilled": "补填",
+    "rowCorrected": "更正",
     "historyTitle": "修改记录",
     "historyWhat": "改正记录",
     "empty": "未填",
@@ -20595,6 +20599,10 @@
         "MI": "材料进场",
         "RN": "材料退货"
       }
+    },
+    "jb316": {
+      "overBy": "（多收 {quantity} {unit}）",
+      "legacy": "其中 {quantity} {unit} 是旧记录（关联功能上线前）按材料自动归入，不是关联"
     },
     "jb253": {
       "explain": "材料申请的执行情况按「材料管理」材料进场的实际签收数量自动对比（同一项目、材料、规格、单位），不用人工确认。全部收齐后自动显示「已完成」；还没收齐之前，系统每 24 小时提醒一次。",
@@ -24392,6 +24400,8 @@
       "loading": "正在读取申请…",
       "what": "这个项目的申请",
       "none": "这个项目还没有可以关联的申请。",
+      "completedDropped": "你勾的申请里有 {count} 张已经收齐（已完成），不能再关联。",
+      "completedUntick": "取消勾选",
       "search": "搜索申请编号、材料或事项",
       "chosen": "已选 {count} 张",
       "missing": "还没有关联 MR／其他申请。未完成关联，不能确认归档。",

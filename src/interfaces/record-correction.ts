@@ -113,12 +113,19 @@ export interface RecordCorrectionEntry {
   reason: string;
   corrected_by_name: string;
   created_at: string;
+  /**
+   * JB316 (客户 11-30 事项 6): 「补填」 - a blank, or the phone's 「其他材料」 left
+   * untyped, filled in - rather than 「更正」 of a value the record held.
+   */
+  filled?: boolean;
 }
 
 export interface RecordCorrectionHistory {
   kind: CorrectionHistoryKind;
   record: string;
   corrections: RecordCorrectionEntry[];
+  /** JB316: whether the record wears the gold 「已修改」 (not for 补填 alone). */
+  was_corrected?: boolean;
 }
 
 export interface CorrectRecordResult {

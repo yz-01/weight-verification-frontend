@@ -9824,6 +9824,7 @@
       "invite_role_wrong_kind": "The saved permissions picked are not for the place chosen (head office or project). Pick again.",
       "material_request_link_required": "This record ({reference}) is not linked to an MR / other request yet. It cannot be archived until it is linked.",
       "material_request_link_invalid": "Only this project's MR / other requests can be linked (not a returned one).",
+      "material_request_completed": "{reference} is already fully received (completed) and can no longer be linked. Untick it and submit again.",
       "menu_names_not_enabled": "MSE has not turned on menu names for your company yet.",
       "menu_name_invalid": "Check the menu names: 1–20 characters each, no line breaks, no angle brackets.",
       "exit_pass_executor_missing": "No executor has been chosen yet, so the exit pass cannot be signed. Press [Choose executor] on this clearance first.",
@@ -19851,6 +19852,9 @@
     "cancel": "Cancel",
     "save": "Save correction",
     "tag": "Modified",
+    "filledTag": "Filled in",
+    "rowFilled": "Filled in",
+    "rowCorrected": "Corrected",
     "historyTitle": "Modification history",
     "historyWhat": "the corrections",
     "empty": "not filled",
@@ -20595,6 +20599,10 @@
         "MI": "Material In",
         "RN": "Return to supplier"
       }
+    },
+    "jb316": {
+      "overBy": "({quantity} {unit} over)",
+      "legacy": "{quantity} {unit} of it from older records (before linking existed), counted by material - not linked"
     },
     "jb253": {
       "explain": "A material request's execution is compared automatically with the quantities signed for in Material In (same project, material, specification and unit) - nobody confirms it by hand. It shows \"Completed\" once everything is received; until then a reminder goes out every 24 hours.",
@@ -24392,6 +24400,8 @@
       "loading": "Reading the requests…",
       "what": "this project's requests",
       "none": "This project has no request to link yet.",
+      "completedDropped": "{count} of the requests you ticked are fully received (completed) and can no longer be linked.",
+      "completedUntick": "Untick",
       "search": "Search request number, material or subject",
       "chosen": "{count} chosen",
       "missing": "Not linked to an MR / other request yet. It cannot be archived until it is linked.",

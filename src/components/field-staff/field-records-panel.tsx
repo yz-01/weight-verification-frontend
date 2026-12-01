@@ -45,7 +45,7 @@ import { SundryClaimCapture } from "@/components/field-staff/sundry-claim-captur
 import { SiteStaffHoursView } from "@/components/equipment-hours/site-staff-hours-view";
 import { RainInProgressMark, RainyWeatherCapture } from "@/components/field-staff/rainy-weather-capture";
 import { MaterialRequestForm } from "@/components/material-requests/request-form";
-import { RequestLinkPicker } from "@/components/material-requests/request-links";
+import { RequestLinkPicker, refreshLinkOptionsAfter } from "@/components/material-requests/request-links";
 import { GateRecordsPanel } from "@/components/site-access/gate-records";
 import { SupplierQrScanner } from "@/components/field-staff/supplier-qr-scanner";
 import { SupplierReturnBadge } from "@/components/suppliers/supplier-return-badge";
@@ -771,9 +771,13 @@ export function MaterialCapturePanel({
       clearDraft();
       onSaved();
     },
-    onError: (reason) => setError(
-      reason instanceof ApiError ? Object.values(reason.errors).join("; ") || reason.message : t("error.action"),
-    ),
+    onError: (reason) => {
+      // JB313: an MR that became 已完成 meanwhile - offered no more; the form stays.
+      refreshLinkOptionsAfter(qc, reason);
+      setError(
+        reason instanceof ApiError ? Object.values(reason.errors).join("; ") || reason.message : t("error.action"),
+      );
+    },
   });
 
   return (

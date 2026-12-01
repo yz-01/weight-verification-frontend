@@ -48,7 +48,7 @@ import { useRef, useState } from "react";
 
 import { AddToPackageButton } from "@/components/contractor-ops/add-to-package";
 import { CloseTaskButton } from "@/components/contractor-ops/close-task-button";
-import { RecordRequestLinksPanel, RequestLinkPicker } from "@/components/material-requests/request-links";
+import { RecordRequestLinksPanel, RequestLinkPicker, refreshLinkOptionsAfter } from "@/components/material-requests/request-links";
 import { useAuth } from "@/components/providers/auth-provider";
 import {
   useCurrentProject,
@@ -4177,6 +4177,7 @@ export function OutgoingDialog({
   );
   const set = (key: keyof typeof form, value: string) =>
     setForm((old) => ({ ...old, [key]: value }));
+  const linkQueries = useQueryClient();
   const save = useMutation({
     mutationFn: () => {
       if (!user) throw new Error("Authentication required.");
@@ -4206,7 +4207,8 @@ export function OutgoingDialog({
     onSuccess: () => {
       clearDraft();
       onSaved();
-    },
+    },    // JB313: an MR that became 已完成 meanwhile - offered no more; the form stays.
+    onError: (failure) => refreshLinkOptionsAfter(linkQueries, failure),
   });
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -4408,7 +4410,7 @@ export function OutgoingDialog({
           {/* JB279: 「必须能够选择并关联本项目对应的 MR／其他申请记录」 - optional
               here; the office links it before 确认归档 when the site did not. */}
           <FieldWrapper label={tLink("phoneLabel")} hint={tLink("phoneHelp")} className="sm:col-span-2">
-            <RequestLinkPicker project={project} value={linkedRequests} onChange={setLinkedRequests} />
+            <RequestLinkPicker project={project} value={linkedRequests} onChange={setLinkedRequests} kind="MATERIAL_OUTGOING" />
           </FieldWrapper>
         </div>
         <DialogFooter>

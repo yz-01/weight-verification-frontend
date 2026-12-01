@@ -9824,6 +9824,7 @@
       "invite_role_wrong_kind": "選的常用權限和「總部 / 項目」不一樣，請重新選。",
       "material_request_link_required": "這筆記錄（{reference}）還沒有關聯 MR／其他申請。未完成關聯，不能確認歸檔。",
       "material_request_link_invalid": "只能關聯本項目的 MR／其他申請（已退回的不能選）。",
+      "material_request_completed": "{reference} 已經收齊（已完成），不能再關聯。請取消勾選後再提交。",
       "menu_names_not_enabled": "MSE 還沒有為你們公司開啟自訂選單名稱。",
       "menu_name_invalid": "選單名稱不對：每個名稱 1–20 個字，不能換行，不能有尖括號。",
       "exit_pass_executor_missing": "還沒有選擇執行人，現在不能簽出門條。請先在這筆清運按【選擇執行人】。",
@@ -19851,6 +19852,9 @@
     "cancel": "取消",
     "save": "儲存改正",
     "tag": "已修改",
+    "filledTag": "補填",
+    "rowFilled": "補填",
+    "rowCorrected": "更正",
     "historyTitle": "修改記錄",
     "historyWhat": "改正記錄",
     "empty": "未填",
@@ -20595,6 +20599,10 @@
         "MI": "材料進場",
         "RN": "材料退貨"
       }
+    },
+    "jb316": {
+      "overBy": "（多收 {quantity} {unit}）",
+      "legacy": "其中 {quantity} {unit} 是舊記錄（關聯功能上線前）按材料自動歸入，不是關聯"
     },
     "jb253": {
       "explain": "材料申請的執行情況按「材料管理」材料進場的實際簽收數量自動對比（同一專案、材料、規格、單位），不用人工確認。全部收齊後自動顯示「已完成」；還沒收齊之前，系統每 24 小時提醒一次。",
@@ -24392,6 +24400,8 @@
       "loading": "正在讀取申請…",
       "what": "這個項目的申請",
       "none": "這個項目還沒有可以關聯的申請。",
+      "completedDropped": "你勾的申請裡有 {count} 張已經收齊（已完成），不能再關聯。",
+      "completedUntick": "取消勾選",
       "search": "搜尋申請編號、材料或事項",
       "chosen": "已選 {count} 張",
       "missing": "還沒有關聯 MR／其他申請。未完成關聯，不能確認歸檔。",
