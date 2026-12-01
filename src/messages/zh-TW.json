@@ -25929,5 +25929,22 @@
       "button": "發給 QS 和總部"
     },
     "qsCompletesOnProject": "「確認完畢並歸檔」由項目經理去按，QS 這裡不用按。"
+  },
+  "jb311": {
+    "type": "申請類型",
+    "allTypes": "全部類型",
+    "number": "申請編號",
+    "numberHint": "例如 0003",
+    "material": "材料名稱及規格",
+    "materialHint": "例如 BRC A7",
+    "consultant": "顧問名稱",
+    "consultantHint": "顧問或顧問公司",
+    "fromArchived": "開始（按歸檔日期）",
+    "fromApplied": "開始（按申請日期）",
+    "to": "結束",
+    "clear": "清除篩選",
+    "nothingToClear": "還沒有設篩選",
+    "byArchiveDate": "「歸檔」頁的日期按歸檔日期篩選；其他頁按申請日期。材料名稱及規格只查材料申請一類的申請。",
+    "byApplicationDate": "日期按申請日期篩選；「歸檔」頁按歸檔日期。材料名稱及規格只查材料申請一類的申請。"
   }
 }

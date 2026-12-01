@@ -25929,5 +25929,22 @@
       "button": "Hantar kepada QS dan ibu pejabat"
     },
     "qsCompletesOnProject": "Pengurus projek menekan “Selesai dan arkibkan”; QS tidak perlu."
+  },
+  "jb311": {
+    "type": "Jenis permohonan",
+    "allTypes": "Semua jenis",
+    "number": "No. permohonan",
+    "numberHint": "cth. 0003",
+    "material": "Nama dan spesifikasi bahan",
+    "materialHint": "cth. BRC A7",
+    "consultant": "Perunding",
+    "consultantHint": "Perunding atau firma",
+    "fromArchived": "Dari (tarikh arkib)",
+    "fromApplied": "Dari (tarikh permohonan)",
+    "to": "Hingga",
+    "clear": "Kosongkan penapis",
+    "nothingToClear": "Belum ada penapis",
+    "byArchiveDate": "Di Arkib, tarikh ialah tarikh arkib; di tab lain, tarikh permohonan. Nama dan spesifikasi bahan hanya mencari permohonan bahan.",
+    "byApplicationDate": "Tarikh ialah tarikh permohonan; di Arkib, tarikh arkib. Nama dan spesifikasi bahan hanya mencari permohonan bahan."
   }
 }
