@@ -2,13 +2,14 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import { Ban, Eye, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { Ban, Eye, LayoutGrid, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
 import { useAuth } from "@/components/providers/auth-provider";
+import { CompanyModulesDialog } from "@/components/companies/company-modules-dialog";
 import { CompanyAccessCell } from "@/components/platform-access/company-access-panel";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DataTable, SortableHeader } from "@/components/shared/data-table";
@@ -69,6 +70,8 @@ export function Companies({
   const list = useListQuery(FILTER_KEYS);
 
   const [pending, setPending] = useState<PendingAction | null>(null);
+  // JB319: 业务模块配置 from the row.
+  const [modulesFor, setModulesFor] = useState<{ id: string; name: string } | null>(null);
   const [reason, setReason] = useState("");
   const fixedQuery =
     section === "review"
@@ -444,6 +447,19 @@ export function Companies({
                 </Link>
               </Button>
 
+              {/* JB319 (客户 11-30 事项 9): 业务模块配置 where the client looked for it. */}
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7 text-primary hover:bg-primary/10"
+                title={t("jb319.modulesMenu")}
+                aria-label={t("jb319.modulesMenu")}
+                data-company-modules-open={company.id}
+                onClick={() => setModulesFor({ id: company.id, name: company.name })}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" />
+              </Button>
+
               {can("company.update") && (
                 <Button
                   asChild
@@ -738,6 +754,8 @@ export function Companies({
             onClearFilters={list.clearFilters}
           />
       </>
+
+      <CompanyModulesDialog company={modulesFor} onClose={() => setModulesFor(null)} />
 
       {pending?.kind === "remove" && (
         <ConfirmDialog

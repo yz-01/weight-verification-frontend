@@ -24017,7 +24017,7 @@
     "soon": "Coming soon"
   },
   "jb250": {
-    "title": "Business modules",
+    "title": "Business modules (switch on / off per company)",
     "help": "Ticked modules are available to this company. Untick one and it disappears from this company's back office and phones, and opening it by link or API is refused. Records are kept; tick it again to bring it back.",
     "alwaysOn": "Dashboard, notifications, users, roles, company settings and logs are always on for every company and are not listed here.",
     "count": "{on} of {total} modules on",
@@ -25946,5 +25946,10 @@
     "nothingToClear": "No filter set yet",
     "byArchiveDate": "On Archive the dates are archive dates; on the other tabs, application dates. Material name and specification searches material applications only.",
     "byApplicationDate": "Dates are application dates; on Archive, archive dates. Material name and specification searches material applications only."
+  },
+  "jb319": {
+    "modulesMenu": "Business modules",
+    "notDone": "This did not go through (the server did not finish). What you filled in is still here; try again, and if it keeps failing, contact whoever runs the system.",
+    "noOtherPlan": "There is no other package to change to: Package management needs another active package for this kind of company that is shown in package selection."
   }
 }

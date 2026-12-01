@@ -8,6 +8,7 @@ import {
   CirclePlay,
   EllipsisVertical,
   Filter,
+  LayoutGrid,
   SlidersHorizontal,
   SquarePen,
   UserRoundCog,
@@ -15,6 +16,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
+import { CompanyModulesDialog } from "@/components/companies/company-modules-dialog";
 import { useAuth } from "@/components/providers/auth-provider";
 import { DataTable, SortableHeader } from "@/components/shared/data-table";
 import { ExportButton } from "@/components/shared/export-button";
@@ -79,11 +81,14 @@ export function CompanySubscriptions({
 }) {
   const t = useTranslations("subscriptions");
   const common = useTranslations("common");
+  const words = useTranslations("jb319");
   const df = useDateFormat();
   const { can } = useAuth();
   const list = useListQuery(FILTER_KEYS);
   const [selected, setSelected] = useState<CompanySubscription | null>(null);
   const [action, setAction] = useState<SubscriptionActionMode>("plan");
+  // JB319: 业务模块配置 from the row's 「⋮」.
+  const [modulesFor, setModulesFor] = useState<{ id: string; name: string } | null>(null);
 
   const subscriptions = useQuery({
     queryKey: ["subscriptions", "list", list.query],
@@ -91,7 +96,9 @@ export function CompanySubscriptions({
   });
   const plans = useQuery({
     queryKey: ["subscription-plans", "options"],
-    queryFn: () => getSubscriptionPlans({ page_size: 100, sort_by: "sort_order" }),
+    // JB319: a list that cannot be read is said in 更换套餐's window (and the
+    // filter), not as a bare 「出了点问题」 over the page.
+    queryFn: () => getSubscriptionPlans({ page_size: 100, sort_by: "sort_order" }, { silent: true }),
   });
 
   function openAction(row: CompanySubscription, mode: SubscriptionActionMode) {
@@ -174,7 +181,10 @@ export function CompanySubscriptions({
           const rowCanStatus = canChangeStatus
             && row.original.subscription_state !== "EXPIRED"
             && row.original.subscription_state !== "NOT_STARTED";
-          if (!rowCanPlan && !rowCanSeats && !rowCanStatus) return null;
+          // 业务模块配置 (JB250) is every row's: MSE switches a company's
+          // modules whatever its subscription state (JB319).
+          const rowCanModules = can("company.view");
+          if (!rowCanPlan && !rowCanSeats && !rowCanStatus && !rowCanModules) return null;
           return <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" title={common("actions")}><EllipsisVertical className="h-4 w-4" /></Button>
@@ -191,6 +201,12 @@ export function CompanySubscriptions({
               ) : null}
               {rowCanStatus && (
                 <DropdownMenuItem className="text-destructive" onSelect={() => openAction(row.original, "terminate")}><CirclePause className="h-4 w-4" />{t("action.terminate.menu")}</DropdownMenuItem>
+              )}
+              {rowCanModules && (
+                <>
+                  {(rowCanPlan || rowCanSeats || rowCanStatus) && <DropdownMenuSeparator />}
+                  <DropdownMenuItem data-subscription-modules onSelect={() => setModulesFor({ id: row.original.id, name: row.original.company_name })}><LayoutGrid className="h-4 w-4" />{words("modulesMenu")}</DropdownMenuItem>
+                </>
               )}
             </DropdownMenuContent>
           </DropdownMenu>
@@ -211,7 +227,7 @@ export function CompanySubscriptions({
         : String(column.id ?? "");
       return visible.has(key);
     });
-  }, [can, common, df, mode, t]);
+  }, [can, common, df, mode, t, words]);
 
   const rows = subscriptions.data?.results ?? [];
   const totalCount = subscriptions.data?.count ?? 0;
@@ -295,6 +311,7 @@ export function CompanySubscriptions({
         plans={planRows}
         plansFailed={<QueryFailedNote query={plans} what={t("what.plans")} />}
       />
+      <CompanyModulesDialog company={modulesFor} onClose={() => setModulesFor(null)} />
     </div>
   );
 }
