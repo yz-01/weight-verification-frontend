@@ -22,7 +22,10 @@
  * equipment rental statements (`kind="RENTAL"`). JB295: the 人工结算单
  * (`kind="LABOUR"`, by 所属公司, LB-RC / LB-ST). JB298 (客户 11-28d 事项 1): Multi
  * Engine's Progress Claims (`kind="CLAIM"`, by 分包商, CL-RC / CL-ST), each with
- * its 核对金额 (the 批准金额 unless changed, then with a reason).
+ * its 核对金额 (the 批准金额 unless changed, then with a reason). JB315 (客户
+ * 11-30 事项 5): Multi Engine's Sundry Claims (`kind="SUNDRY"`, by 报销人,
+ * SC-RC / SC-ST) - the same pick list, the 核对金额 starting at what is still to
+ * pay.
  *
  * Reused, not rebuilt (「请尽量复用现有页面、文件上传、签核密码及历史记录机制」):
  * the picking list and the list inside a check are the badge's own table
@@ -88,6 +91,7 @@ import {
   getSettleable,
   getSettlement,
   getSettlements,
+  isPackageKind,
   returnCheckPdfFile,
   type ClaimCheckRow,
   type IssueCheckRow,
@@ -140,6 +144,8 @@ export const RETURN_CHECK_STALE_KEYS = [
   ["labour-statements"],
   // JB298: Multi Engine's Progress Claim tabs, the overview card, the report.
   ["evidence-packages"],
+  // JB315: a Sundry Claim 结算 marks its 杂费报销 「已收款」.
+  ["sundry-claims"],
   ["site-cost-overview"],
   ["contractor-reports"],
 ] as const;
@@ -230,6 +236,7 @@ export function ReconcileSettleButton({
   const tj = useTranslations("jb278");
   const t295 = useTranslations("jb295");
   const t298 = useTranslations("jb298");
+  const t315 = useTranslations("jb315");
   const { can, user } = useAuth();
   const [open, setOpen] = useState<"check" | "settle" | null>(null);
   if (locked && !user?.is_field_staff) {
@@ -252,7 +259,9 @@ export function ReconcileSettleButton({
           <DialogContent data-slot="reconcile-settle-dialog" className="max-h-[92dvh] overflow-y-auto sm:max-w-6xl">
             <DialogHeader>
               <DialogTitle>
-                {kind === "CLAIM"
+                {kind === "SUNDRY"
+                  ? t315("checkTitle")
+                  : kind === "CLAIM"
                   ? t298("checkTitle")
                   : kind === "LABOUR"
                     ? t295("checkTitle")
@@ -389,6 +398,7 @@ function CheckPicker({ kind, onSaved }: { kind: ReconKind; onSaved: (check: Retu
   // 「只有一家就直接选好」.
   const supplier = picked ?? (list.length === 1 ? list[0] : null);
   const t298 = useTranslations("jb298");
+  const t315 = useTranslations("jb315");
   const none =
     kind === "RETURN"
       ? t("noSuppliers")
@@ -398,7 +408,9 @@ function CheckPicker({ kind, onSaved }: { kind: ReconKind; onSaved: (check: Retu
           ? t295("checkNoPending")
           : kind === "CLAIM"
             ? t298("checkNoPending")
-            : tj("rentalNoPending");
+            : kind === "SUNDRY"
+              ? t315("checkNoPending")
+              : tj("rentalNoPending");
   const choose =
     kind === "RETURN"
       ? t("chooseSupplier")
@@ -408,7 +420,9 @@ function CheckPicker({ kind, onSaved }: { kind: ReconKind; onSaved: (check: Retu
           ? t295("checkChooseCompany")
           : kind === "CLAIM"
             ? t298("checkChooseSub")
-            : tj("chooseRentalCompany");
+            : kind === "SUNDRY"
+              ? t315("checkChoosePayee")
+              : tj("chooseRentalCompany");
   return (
     <div className="space-y-4">
       {kind !== "RETURN" ? (
@@ -419,7 +433,9 @@ function CheckPicker({ kind, onSaved }: { kind: ReconKind; onSaved: (check: Retu
               ? t295("checkHelp")
               : kind === "CLAIM"
                 ? t298("checkHelp")
-                : tj("rentalHelp")}
+                : kind === "SUNDRY"
+                  ? t315("checkHelp")
+                  : tj("rentalHelp")}
         </p>
       ) : null}
       <QueryFailedNote query={suppliers} what={t("suppliersWhat")} />
@@ -456,8 +472,14 @@ function CheckPicker({ kind, onSaved }: { kind: ReconKind; onSaved: (check: Retu
       {supplier && kind === "LABOUR" ? (
         <CompanyPendingLabourStatements key={supplier.id} company={supplier} project={project} onSaved={onSaved} />
       ) : null}
-      {supplier && kind === "CLAIM" ? (
-        <SubcontractorPendingClaims key={supplier.id} subcontractor={supplier} project={project} onSaved={onSaved} />
+      {supplier && isPackageKind(kind) ? (
+        <SubcontractorPendingClaims
+          key={supplier.id}
+          kind={kind}
+          subcontractor={supplier}
+          project={project}
+          onSaved={onSaved}
+        />
       ) : null}
     </div>
   );
@@ -656,11 +678,19 @@ export interface ClaimAmountEdit {
   reason: string;
 }
 
-/** Whether a typed 核对金额 differs from the 批准金额. */
-export function claimAmountChanged(row: { approved_amount: string | null }, edit: ClaimAmountEdit | undefined): boolean {
+/** The 核对金额 a row starts at: the 批准金额, or (JB315) what is still to pay. */
+export function claimAmountBase(row: { approved_amount: string | null; due_amount?: string | null }): string {
+  return row.due_amount ?? row.approved_amount ?? "";
+}
+
+/** Whether a typed 核对金额 differs from the 批准金额 (JB315: from what is still to pay). */
+export function claimAmountChanged(
+  row: { approved_amount: string | null; due_amount?: string | null },
+  edit: ClaimAmountEdit | undefined,
+): boolean {
   if (!edit) return false;
   const typed = claimAmountValue(edit.amount);
-  return typed === null || typed !== Number(row.approved_amount ?? 0);
+  return typed === null || typed !== Number(claimAmountBase(row) || 0);
 }
 
 /**
@@ -669,22 +699,26 @@ export function claimAmountChanged(row: { approved_amount: string | null }, edit
  * shows both. Then the shared confirmation (凭证编号 + voucher + PIN).
  */
 function SubcontractorPendingClaims({
+  kind = "CLAIM",
   subcontractor,
   project,
   onSaved,
 }: {
+  /** JB315: a 报销人's Sundry Claim packages - the same steps. */
+  kind?: "CLAIM" | "SUNDRY";
   subcontractor: { id: string; name: string };
   project: string;
   onSaved: (check: ReturnCheck) => void;
 }) {
   const t298 = useTranslations("jb298");
+  const t315 = useTranslations("jb315");
   const claims = useQuery({
-    queryKey: ["evidence-packages", "claims-pending", subcontractor.id, project],
-    queryFn: () => getPendingClaims(subcontractor.id, project || undefined),
+    queryKey: ["evidence-packages", "claims-pending", kind, subcontractor.id, project],
+    queryFn: () => getPendingClaims(subcontractor.id, project || undefined, kind),
   });
   const rows = claims.data?.results ?? [];
   const [edits, setEdits] = useState<Record<string, ClaimAmountEdit>>({});
-  const editOf = (row: ClaimCheckRow) => edits[row.id] ?? { amount: row.approved_amount ?? "", reason: "" };
+  const editOf = (row: ClaimCheckRow) => edits[row.id] ?? { amount: claimAmountBase(row), reason: "" };
   const amounts = rows.map((row) => {
     const edit = editOf(row);
     return { id: row.id, amount: edit.amount.replace(/,/g, "").trim(), reason: edit.reason.trim() };
@@ -692,15 +726,21 @@ function SubcontractorPendingClaims({
   return (
     <section className="space-y-3" data-slot="claim-check-pick">
       <div>
-        <h3 className="text-base font-semibold">{t298("checkPickTitle", { name: subcontractor.name })}</h3>
+        <h3 className="text-base font-semibold">
+          {kind === "SUNDRY"
+            ? t315("checkPickTitle", { name: subcontractor.name })
+            : t298("checkPickTitle", { name: subcontractor.name })}
+        </h3>
         <p className="text-sm text-muted-foreground">{t298("checkPickHelp")}</p>
       </div>
       <QueryFailedNote query={claims} what={t298("checkWhat")} />
       {claims.isLoading ? <Spinner /> : null}
-      {claims.isSuccess && !rows.length ? <EmptyNote>{t298("checkNoPending")}</EmptyNote> : null}
+      {claims.isSuccess && !rows.length ? (
+        <EmptyNote>{kind === "SUNDRY" ? t315("checkNoPending") : t298("checkNoPending")}</EmptyNote>
+      ) : null}
       {rows.length ? (
         <CheckConfirmForm
-          kind="CLAIM"
+          kind={kind}
           party={subcontractor}
           ids={rows.map((row) => row.id)}
           tickFirst={t298("checkTickFirst")}
@@ -720,6 +760,7 @@ function SubcontractorPendingClaims({
           }
           table={(selection) => (
             <ClaimRowsTable
+              kind={kind}
               rows={rows}
               selection={selection}
               edits={edits}
@@ -739,17 +780,22 @@ function SubcontractorPendingClaims({
  * the 核对金额 is a box that starts at the 批准金额.
  */
 export function ClaimRowsTable({
+  kind = "CLAIM",
   rows,
   selection,
   edits,
   onEdit,
 }: {
+  /** JB315: Sundry Claim packages show their 杂费报销 instead of 期数. */
+  kind?: "CLAIM" | "SUNDRY";
   rows: readonly ClaimCheckRow[];
   selection?: RowSelection;
   edits?: Record<string, ClaimAmountEdit>;
   onEdit?: (id: string, edit: ClaimAmountEdit) => void;
 }) {
   const t298 = useTranslations("jb298");
+  const t315 = useTranslations("jb315");
+  const sundry = kind === "SUNDRY";
   const df = useDateFormat();
   const month = (value: string | null) => (value ? value.slice(0, 7) : "—");
   return (
@@ -759,17 +805,17 @@ export function ClaimRowsTable({
           <TableRow>
             <TickHead selection={selection} rows={rows} />
             <TableHead>{t298("col.package")}</TableHead>
-            <TableHead>{t298("col.period")}</TableHead>
+            <TableHead>{sundry ? t315("col.claims") : t298("col.period")}</TableHead>
             <TableHead>{t298("col.appliedAt")}</TableHead>
             <TableHead>{t298("col.archivedAt")}</TableHead>
-            <TableHead className="text-right">{t298("col.approved")}</TableHead>
+            <TableHead className="text-right">{sundry ? t315("col.approved") : t298("col.approved")}</TableHead>
             <TableHead className="min-w-56 text-right">{t298("col.checked")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {rows.map((row) => {
             const editing = Boolean(onEdit);
-            const edit = edits?.[row.id] ?? { amount: row.approved_amount ?? "", reason: "" };
+            const edit = edits?.[row.id] ?? { amount: claimAmountBase(row), reason: "" };
             const changed = editing
               ? claimAmountChanged(row, edit)
               : row.checked_amount != null && Number(row.checked_amount) !== Number(row.approved_amount ?? 0);
@@ -783,12 +829,21 @@ export function ClaimRowsTable({
                     <span className="block text-xs text-muted-foreground">{row.category_name}</span>
                   ) : null}
                 </TableCell>
-                <TableCell className="tabular whitespace-nowrap">{month(row.claim_period)}</TableCell>
+                <TableCell className={sundry ? "text-xs tabular" : "tabular whitespace-nowrap"}>
+                  {sundry ? row.claim_numbers || "—" : month(row.claim_period)}
+                </TableCell>
                 <TableCell className="tabular whitespace-nowrap">{df.date(row.created_at)}</TableCell>
                 <TableCell className="tabular whitespace-nowrap">
                   {row.completed_at ? df.date(row.completed_at) : "—"}
                 </TableCell>
-                <TableCell className="tabular text-right font-semibold">{row.approved_amount ?? "—"}</TableCell>
+                <TableCell className="tabular text-right font-semibold">
+                  {row.approved_amount ?? "—"}
+                  {row.due_amount != null && Number(row.due_amount) !== Number(row.approved_amount ?? 0) ? (
+                    <span className="block text-xs font-normal text-warning" data-slot="sundry-due">
+                      {t315("dueLine", { due: row.due_amount })}
+                    </span>
+                  ) : null}
+                </TableCell>
                 <TableCell className="text-right">
                   {editing ? (
                     <div className="flex flex-col items-end gap-1.5">
@@ -803,7 +858,7 @@ export function ClaimRowsTable({
                       {changed ? (
                         <>
                           <span className="text-xs text-warning" data-slot="claim-amount-changed">
-                            {t298("bothAmounts", { approved: row.approved_amount ?? "—", checked: edit.amount || "—" })}
+                            {t298("bothAmounts", { approved: claimAmountBase(row) || "—", checked: edit.amount || "—" })}
                           </span>
                           <Input
                             className="w-56"
@@ -1513,6 +1568,7 @@ function SettlePicker({ kind, onSaved }: { kind: ReconKind; onSaved: (settlement
   const tj = useTranslations("jb278");
   const t295 = useTranslations("jb295");
   const t298 = useTranslations("jb298");
+  const t315 = useTranslations("jb315");
   const common = useTranslations("common");
   const df = useDateFormat();
   const { user } = useAuth();
@@ -1569,7 +1625,13 @@ function SettlePicker({ kind, onSaved }: { kind: ReconKind; onSaved: (settlement
         <section className="space-y-2">
           {/* 人工月结单 are settled per 所属公司 (QA295). */}
           <h3 className="text-sm font-semibold">
-            {kind === "LABOUR" ? t295("checkChooseCompany") : kind === "CLAIM" ? t298("checkChooseSub") : tj("chooseParty")}
+            {kind === "LABOUR"
+              ? t295("checkChooseCompany")
+              : kind === "CLAIM"
+                ? t298("checkChooseSub")
+                : kind === "SUNDRY"
+                  ? t315("checkChoosePayee")
+                  : tj("chooseParty")}
           </h3>
           <div className="flex flex-wrap gap-2">
             {parties.map((row) => (
@@ -1700,6 +1762,7 @@ export function ReturnCheckWindow({
   const tj = useTranslations("jb278");
   const t295 = useTranslations("jb295");
   const t298 = useTranslations("jb298");
+  const t315 = useTranslations("jb315");
   const locale = useLocale();
   const df = useDateFormat();
   const check = useQuery({ queryKey: ["return-checks", "detail", kind, id], queryFn: () => getReturnCheck(id, kind) });
@@ -1715,16 +1778,18 @@ export function ReturnCheckWindow({
           ? t295("checkWindowTitle", { number: data.check_no })
           : shown === "CLAIM"
             ? t298("checkWindowTitle", { number: data.check_no })
-            : t("windowTitle", { number: data.check_no })
+            : shown === "SUNDRY"
+              ? t315("checkWindowTitle", { number: data.check_no })
+              : t("windowTitle", { number: data.check_no })
     : t("title");
   // JB298: like the statements, a claim check has no PDF of its own here.
-  const noPdf = shown === "RENTAL" || shown === "LABOUR" || shown === "CLAIM";
+  const noPdf = shown === "RENTAL" || shown === "LABOUR" || isPackageKind(shown);
   const count = data
     ? (shown === "ISSUE"
         ? (data.issues ?? []).length
         : shown === "RENTAL" || shown === "LABOUR"
           ? (data.statements ?? []).length
-          : shown === "CLAIM"
+          : isPackageKind(shown)
             ? (data.claims ?? []).length
             : (data.returns ?? []).length) + data.hidden_count
     : 0;
@@ -1773,6 +1838,8 @@ export function ReturnCheckWindow({
                         ? t295("checkStatementsTitle", { count })
                         : shown === "CLAIM"
                           ? t298("checkClaimsTitle", { count })
+                          : shown === "SUNDRY"
+                            ? t315("checkClaimsTitle", { count })
                           : t("returnsTitle", { count })}
                 </h3>
                 <p className="text-sm text-muted-foreground">
@@ -1780,7 +1847,7 @@ export function ReturnCheckWindow({
                     ? tj("issuesHelp")
                     : shown === "RENTAL" || shown === "LABOUR"
                       ? tj("rentalStatementsHelp")
-                      : shown === "CLAIM"
+                      : isPackageKind(shown)
                         ? t298("checkClaimsHelp")
                         : t("returnsHelp")}
                 </p>
@@ -1790,7 +1857,7 @@ export function ReturnCheckWindow({
               {shown === "LABOUR" ? (
                 <LabourStatementRowsTable rows={(data.statements ?? []) as unknown as LabourStatementSummary[]} />
               ) : null}
-              {shown === "CLAIM" ? <ClaimRowsTable rows={data.claims ?? []} /> : null}
+              {isPackageKind(shown) ? <ClaimRowsTable kind={shown} rows={data.claims ?? []} /> : null}
               {shown === "RETURN" ? <SupplierReturnsTable rows={data.returns} /> : null}
               {data.hidden_count ? (
                 <p className="text-sm text-muted-foreground" data-slot="return-check-hidden">

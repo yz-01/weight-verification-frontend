@@ -1830,6 +1830,8 @@ export interface PackageClaimFieldsPayload {
   claim_work_from?: string;
   claim_work_to?: string;
   claim_ref_no?: string;
+  /** JB317: 收款对象（Payee）, beside the 分包商; empty for none. */
+  claim_payee?: string;
 }
 
 /**
@@ -1839,7 +1841,9 @@ export interface PackageClaimFieldsPayload {
  */
 export const getPackageClaimHistory = (query: {
   project: string;
-  subcontractor: string;
+  /** The 分包商 - or, JB317, the 收款对象 of a claim with none. */
+  subcontractor?: string;
+  payee?: string;
   period?: string;
   work_from?: string;
   work_to?: string;

@@ -26,9 +26,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { BadgeCheck, Check, FileText, Loader2, ReceiptText, Upload, XCircle } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
+import { ReconciliationVouchers } from "@/components/contractor-ops/reconciliation-vouchers";
 import { useAuth } from "@/components/providers/auth-provider";
 import { PhotoLink } from "@/components/shared/photo-link";
 import { ExportButton } from "@/components/shared/export-button";
@@ -58,6 +60,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useListQuery } from "@/hooks/use-list-query";
 import { useUrlSelection } from "@/hooks/use-url-selection";
 import { ApiError } from "@/interfaces/api";
+import { isLockedReconciliation } from "@/interfaces/reconciliation";
 import { sundryStatus, type SundryClaim, type SundryClaimStatus } from "@/interfaces/sundry-claim";
 import { useDateFormat } from "@/lib/dates";
 import { recordConversationKey } from "@/lib/record-chat";
@@ -296,6 +299,7 @@ export function SundryClaimsOffice() {
 export function SundryClaimDetail({ id, onClose }: { id: string; onClose: () => void }) {
   const t = useTranslations("sundryClaim");
   const t297 = useTranslations("jb297");
+  const t315 = useTranslations("jb315");
   const ops = useTranslations("contractorOps");
   const df = useDateFormat();
   const { can, user } = useAuth();
@@ -408,6 +412,25 @@ export function SundryClaimDetail({ id, onClose }: { id: string; onClose: () => 
           longitude: file.longitude,
         }))}
         panel={
+          <>
+          {/* JB315 「状态同步」: paid through a Multi Engine Sundry Claim package -
+              its 核对 / 结算, amounts and vouchers, and the package. */}
+          {claim.reconciliation ? (
+            <section className="space-y-2 rounded-lg border bg-card p-3" data-slot="sundry-claim-in-package">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                {t315("claimInPackageTitle")}
+              </h3>
+              <p className="text-xs">{t315("claimInPackage", { package: claim.reconciliation.package_no })}</p>
+              <Button asChild size="sm" variant="outline">
+                <Link href={`/evidence-packages?package=${claim.reconciliation.package_id}&project=${claim.project}`}>
+                  {t315("openPackage")}
+                </Link>
+              </Button>
+              {isLockedReconciliation(claim.reconciliation) ? null : (
+                <ReconciliationVouchers links={claim.reconciliation} stacked />
+              )}
+            </section>
+          ) : null}
           <section className="rounded-lg border bg-card p-3">
             <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("proofs.title")}</h3>
             {claim.payment_proofs.length === 0 ? (
@@ -443,6 +466,7 @@ export function SundryClaimDetail({ id, onClose }: { id: string; onClose: () => 
               </ul>
             )}
           </section>
+          </>
         }
         actions={
           <div className="space-y-2">
@@ -517,7 +541,8 @@ export function SundryClaimDetail({ id, onClose }: { id: string; onClose: () => 
                 )}
               </>
             )}
-            {claim.state === "CONFIRMED" && !claim.is_paid && can("sundry_claim.pay") && (
+            {/* JB315: checked in Multi Engine - paid there, never here as well. */}
+            {claim.state === "CONFIRMED" && !claim.is_paid && can("sundry_claim.pay") && !claim.reconciliation && (
               <>
                 {/* 【确认已付款】 waits on at least one voucher, and this is where
                     one is added - so the group wears that star. */}

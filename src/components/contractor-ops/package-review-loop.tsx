@@ -415,8 +415,11 @@ export function ReviewDialog({
   const [choices, setChoices] = useState<Record<string, Choice>>({});
   const [reasons, setReasons] = useState<Record<string, string>>({});
   const [opinion, setOpinion] = useState("");
+  // Audit B3: a Sundry Claim package is paid by its 批准金额 - it starts at
+  // 杂费合计 and is required.
+  const sundryPackage = pkg?.package_type === "SUNDRY_CLAIM";
   const [approved, setApproved] = useState(
-    pkg?.money?.claim_amount ?? pkg?.claim_amount ?? "",
+    pkg?.money?.claim_amount ?? pkg?.claim_amount ?? (sundryPackage ? (pkg?.claim?.sundry_total ?? "") : ""),
   );
   const [amountReason, setAmountReason] = useState("");
   const [signature, setSignature] = useState<File | undefined>();
@@ -576,7 +579,7 @@ export function ReviewDialog({
             </p>
             <FieldWrapper
               label={loop("money.approved")}
-              required={Boolean(claim)}
+              required={Boolean(claim) || sundryPackage}
               hint={loop("money.pinHint")}
             >
               <Input
@@ -636,7 +639,7 @@ export function ReviewDialog({
           requires={[
             [chosen.length > 0, loop("review.records")],
             [!missingReason, loop("review.returnReason")],
-            [!money || !claim || approved.trim(), loop("money.approved")],
+            [!money || (!claim && !sundryPackage) || approved.trim(), loop("money.approved")],
             [!differs || amountReason.trim(), loop("money.reason")],
             [opinion.trim(), loop("review.opinion")],
             [signature, loop("sign.label")],
