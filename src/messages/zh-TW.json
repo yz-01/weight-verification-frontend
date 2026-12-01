@@ -9894,7 +9894,10 @@
       "claim_not_settleable": "{reference} 現在不能核對：要審批完成並歸檔，有分包商或收款對象，並有批准金額。",
       "claim_check_reason_required": "{reference} 改了核對金額，請寫原因。",
       "claim_check_amount_invalid": "{reference} 的核對金額要大於 0。",
-      "claim_payee_not_fillable": "{reference} 不能在這裡填寫收款對象：只有已確認、沒有分包商、還沒有收款對象、還沒核對的 Progress Claim 才能補填。",
+      "package_claim_payee_is_subcontractor": "這是分包商 {name}，請在「分包商」選它，不要填在收款對象。",
+      "package_sundry_approved_amount_required": "請填寫本期批准金額：Sundry Claim 資料包按批准金額核對與結算，沒有批准金額就不能結算。",
+      "sundry_check_amount_over_due": "{reference} 的核對金額不能多於還要付的 RM {due}：{records} 已經在雜費報銷付款，不能再付一次。",
+      "claim_payee_not_fillable": "{reference} 不能在這裡改：只有已歸檔、還沒核對、沒有分包商或沒有批准金額的 Progress Claim 可以；有分包商的不改收款對象，已有批准金額的不改金額。",
       "sundry_not_settleable": "{reference} 現在不能核對：要審批完成並歸檔、有批准金額，而且還有沒付款的雜費報銷（已經在雜費報銷付款的不能再結算）。",
       "sundry_check_other_payee": "{reference} 是付給另一個報銷人的；一次核對只核對同一個報銷人的資料包。",
       "sundry_claim_settled_in_package": "{reference} 已經在 Multi Engine 資料包 {package_no} 核對與結算，不能在這裡再付款一次。",
@@ -25743,7 +25746,8 @@
     "openClaim": "打開雜費報銷",
     "anomaly": "異常",
     "anomalyTitle": "重複報銷，已攔截",
-    "anomalyDuplicate": "{records} 已經在 {packages} 裡。這個資料包不能再審批、歸檔、核對或結算；請把重複的那張移出（草稿或退回補充時），或撤回這個資料包。已經通知打包人、項目經理和總部。",
+    "anomalyDuplicate": "{records} 已經在 {packages} 裡。這個資料包不能再審批、歸檔、核對或結算；請把重複的那張移出（草稿或退回補充時），或撤回這個資料包。已經通知相關負責人。",
+    "anomalyArchived": "{records} 已經在 {packages} 裡。這個資料包已經歸檔，作為記錄保留，不能再改；它不會再核對或結算，這張報銷不會付兩次。",
     "payee": "報銷人：{name}",
     "claimInPackageTitle": "Multi Engine 核對與結算",
     "claimInPackage": "這張雜費報銷放在資料包 {package} 裡，已經在 Multi Engine 核對，付款在那裡記錄，這裡不能再上傳付款憑證或確認已付款。",
@@ -25757,13 +25761,18 @@
     "party": "分包商 / 收款對象",
     "notNeeded": {
       "NO_PARTY": "沒有分包商或收款對象，所以不需要結算；如果要付款，請填寫收款對象。",
-      "NO_AMOUNT": "歸檔時沒有批准金額，所以不需要結算。"
+      "NO_AMOUNT": "沒有批准金額（歸檔時沒有填），所以不需要結算；如果要付款，請填寫批准金額。"
     },
     "fill": "填寫收款對象",
     "fillTitle": "填寫收款對象 · {reference}",
-    "fillHelp": "這個 Claim 已經歸檔，沒有分包商也沒有收款對象。填寫收款對象後會進入「待核對」，資料包其他內容不會改變。需要輸入六位數簽核密碼，並留下審計記錄。",
+    "fillHelp": "這個 Claim 已經歸檔、還沒核對。收款對象可以填寫或修改；沒有批准金額的可以補填一次。資料包其他內容不會改變。需要輸入六位數簽核密碼，並留下審計記錄（改前、改後）。",
     "fillSave": "確認填寫",
-    "filled": "已填寫收款對象，{reference} 進入待核對。"
+    "filled": "已填寫收款對象，{reference} 進入待核對。",
+    "fillAmount": "填寫批准金額",
+    "correct": "修改收款對象",
+    "approvedAmount": "本期批准金額（RM）",
+    "approvedAmountHint": "歸檔時沒有填批准金額才可以在這裡補填，只能填一次。",
+    "payeeLocked": "這個 Claim 有分包商，付給分包商，收款對象不在這裡改。"
   },
   "jb309d": {
     "required": "分包商的 Claim 還要填：施工分類、實際施工日期範圍、Claim 申請期數、分包商工程款申請編號（Claim No.）和申請金額。系統用這些資料檢查有沒有重複申請。",

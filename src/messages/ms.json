@@ -9894,7 +9894,10 @@
       "claim_not_settleable": "{reference} belum boleh disemak: ia mesti diluluskan dan diarkibkan, dengan subkontraktor atau penerima bayaran dan amaun lulus.",
       "claim_check_reason_required": "Anda mengubah amaun semakan {reference}: nyatakan sebab.",
       "claim_check_amount_invalid": "Amaun semakan {reference} mesti lebih daripada 0.",
-      "claim_payee_not_fillable": "{reference} tidak boleh diisi penerima bayaran di sini: hanya Progress Claim yang disahkan, tanpa subkontraktor, belum ada penerima bayaran dan belum disemak.",
+      "package_claim_payee_is_subcontractor": "{name} ialah subkontraktor: pilihnya di bawah Subkontraktor, bukan ditaip sebagai penerima bayaran.",
+      "package_sundry_approved_amount_required": "Taip amaun lulus: pakej Sundry Claim disemak dan diselesaikan mengikutnya, dan tidak boleh diselesaikan tanpanya.",
+      "sundry_check_amount_over_due": "Amaun semakan {reference} tidak boleh lebih daripada RM {due} yang masih perlu dibayar: {records} sudah dibayar dalam Tuntutan Sundry dan tidak dibayar lagi.",
+      "claim_payee_not_fillable": "{reference} tidak boleh diubah di sini: hanya Progress Claim yang sudah diarkibkan dan belum disemak, tanpa subkontraktor atau tanpa amaun lulus - bukan penerima bayaran tuntutan subkontraktor, bukan amaun lulus yang sudah ada.",
       "sundry_not_settleable": "{reference} belum boleh disemak: ia mesti diluluskan dan diarkibkan, dengan amaun lulus dan tuntutan sundry yang belum dibayar (yang sudah dibayar dalam Tuntutan Sundry tidak diselesaikan lagi).",
       "sundry_check_other_payee": "{reference} dibayar kepada penuntut lain; satu semakan hanya untuk pakej seorang penuntut.",
       "sundry_claim_settled_in_package": "{reference} sudah disemak dan diselesaikan dalam pakej Multi Engine {package_no}; ia tidak boleh dibayar di sini juga.",
@@ -25743,7 +25746,8 @@
     "openClaim": "Buka tuntutan sundry",
     "anomaly": "Anomali",
     "anomalyTitle": "Tuntutan berganda disekat",
-    "anomalyDuplicate": "{records} sudah ada dalam {packages}. Pakej ini tidak boleh diluluskan, diarkibkan, disemak atau diselesaikan; keluarkan yang berganda (semasa draf atau dipulangkan) atau tarik balik pakej ini. Pembungkus, pengurus projek dan ibu pejabat telah dimaklumkan.",
+    "anomalyDuplicate": "{records} sudah ada dalam {packages}. Pakej ini tidak boleh diluluskan, diarkibkan, disemak atau diselesaikan; keluarkan yang berganda (semasa draf atau dipulangkan) atau tarik balik pakej ini. Pihak yang bertanggungjawab telah dimaklumkan.",
+    "anomalyArchived": "{records} sudah ada dalam {packages}. Pakej ini sudah diarkibkan dan disimpan sebagai rekod; ia tidak boleh diubah dan tidak akan disemak atau diselesaikan, jadi tuntutan tidak dibayar dua kali.",
     "payee": "Penuntut: {name}",
     "claimInPackageTitle": "Semakan dan penyelesaian Multi Engine",
     "claimInPackage": "Tuntutan sundry ini berada dalam pakej {package} dan sudah disemak dalam Multi Engine. Bayarannya direkodkan di sana, jadi tiada baucar bayaran atau pengesahan bayaran ditambah di sini.",
@@ -25757,13 +25761,18 @@
     "party": "Subkontraktor / penerima bayaran",
     "notNeeded": {
       "NO_PARTY": "Tiada subkontraktor atau penerima bayaran, jadi tidak perlu diselesaikan. Untuk membayarnya, isi penerima bayaran.",
-      "NO_AMOUNT": "Diarkibkan tanpa amaun lulus, jadi tidak perlu diselesaikan."
+      "NO_AMOUNT": "Tiada amaun lulus (tidak diisi semasa diarkibkan), jadi tidak perlu diselesaikan. Untuk membayarnya, isi amaun lulus."
     },
     "fill": "Isi penerima bayaran",
     "fillTitle": "Isi penerima bayaran · {reference}",
-    "fillHelp": "Tuntutan ini sudah diarkibkan tanpa subkontraktor dan tanpa penerima bayaran. Selepas penerima bayaran diisi, ia masuk ke Untuk disemak; kandungan lain pakej tidak berubah. PIN enam digit diminta dan perubahan direkodkan dalam log audit.",
+    "fillHelp": "Tuntutan ini sudah diarkibkan dan belum disemak. Penerima bayaran boleh diisi atau dibetulkan, dan amaun lulus yang tiada boleh diisi sekali. Kandungan lain pakej tidak berubah. PIN enam digit diminta dan perubahan direkodkan dalam log audit (sebelum dan selepas).",
     "fillSave": "Simpan penerima bayaran",
-    "filled": "Penerima bayaran diisi; {reference} kini menunggu semakan."
+    "filled": "Penerima bayaran diisi; {reference} kini menunggu semakan.",
+    "fillAmount": "Isi amaun lulus",
+    "correct": "Betulkan penerima bayaran",
+    "approvedAmount": "Amaun lulus tempoh ini (RM)",
+    "approvedAmountHint": "Hanya jika tiada diisi semasa tuntutan diarkibkan, dan sekali sahaja.",
+    "payeeLocked": "Tuntutan ini ada subkontraktor dan dibayar kepadanya; penerima bayaran tidak diubah di sini."
   },
   "jb309d": {
     "required": "Tuntutan subkontraktor juga perlu: fasa pembinaan, tarikh kerja sebenar, tempoh tuntutan, Claim No. subkontraktor dan amaun tuntutan. Sistem menggunakannya untuk mengesan tuntutan berulang.",

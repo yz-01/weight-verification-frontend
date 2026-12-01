@@ -2462,6 +2462,8 @@ export interface SundryAnomaly {
   records: string;
   /** The package(s) that keep them. */
   packages: string;
+  /** Audit B11: archived - kept as the record, nothing more to do with it. */
+  archived?: boolean;
 }
 
 /**
@@ -2495,6 +2497,11 @@ export interface ClaimSettlementInfo {
   not_needed_reason?: "NO_PARTY" | "NO_AMOUNT" | "";
   /** JB317: whether the reader may fill in its 收款对象 now (【填写收款对象】). */
   can_fill_payee?: boolean;
+  /** Audit B16: the 收款对象 as typed, beside a 分包商 too. */
+  payee?: string;
+  /** Audit B8: the window may change the 收款对象 (no 分包商) / fill the 批准金额 (none yet). */
+  payee_editable?: boolean;
+  amount_missing?: boolean;
   /** JB315: what is still to pay (待核对 / 待归档), RM. */
   due_amount?: string | null;
   /** JB315: its 杂费报销 already paid in 杂费报销 itself. */

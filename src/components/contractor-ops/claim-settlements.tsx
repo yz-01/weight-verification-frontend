@@ -177,15 +177,25 @@ export function ClaimSettleCell({
  */
 export function FillPayeeButton({ row }: { row: EvidencePackageRow }) {
   const t = useTranslations("jb317");
+  const t298 = useTranslations("jb298");
   const common = useTranslations("common");
   const queryClient = useQueryClient();
+  const info = row.claim_settlement;
+  // Audit B8: the payee is filled or corrected (none with a 分包商), and a
+  // missing 批准金额 filled once - in the one window.
+  const payeeEditable = info?.payee_editable ?? true;
+  const amountMissing = Boolean(info?.amount_missing);
+  const current = info?.payee ?? row.claim_info?.payee ?? "";
   const [open, setOpen] = useState(false);
-  const [payee, setPayee] = useState("");
+  const [payee, setPayee] = useState(current);
+  const [amount, setAmount] = useState("");
+  const label = !payeeEditable ? t("fillAmount") : current ? t("correct") : t("fill");
+  const changed = (payeeEditable && payee.trim() && payee.trim() !== current) || (amountMissing && amount.trim());
   const save = useMutation({
-    mutationFn: () => setClaimPayee(row.id, payee),
+    mutationFn: () => setClaimPayee(row.id, payeeEditable ? payee : "", amountMissing ? amount : ""),
     onSuccess: () => {
       setOpen(false);
-      setPayee("");
+      setAmount("");
       for (const key of [["evidence-packages"], ["contractor-reports"], ["site-cost-overview"]]) {
         void queryClient.invalidateQueries({ queryKey: key });
       }
@@ -195,7 +205,7 @@ export function FillPayeeButton({ row }: { row: EvidencePackageRow }) {
     <>
       <Button size="sm" variant="outline" data-slot="claim-fill-payee" onClick={() => setOpen(true)}>
         <UserPen className="size-4" />
-        {t("fill")}
+        {label}
       </Button>
       {open ? (
         <Dialog open onOpenChange={(next) => !next && setOpen(false)}>
@@ -204,20 +214,40 @@ export function FillPayeeButton({ row }: { row: EvidencePackageRow }) {
               <DialogTitle>{t("fillTitle", { reference: row.package_no ?? row.name })}</DialogTitle>
               <DialogDescription>{t("fillHelp")}</DialogDescription>
             </DialogHeader>
-            <FieldWrapper label={t("payee")} required hint={t("payeeHint")}>
-              <Input
-                value={payee}
-                maxLength={120}
-                placeholder={t("payeePlaceholder")}
-                onChange={(event) => setPayee(event.target.value)}
-              />
-            </FieldWrapper>
+            {payeeEditable ? (
+              <FieldWrapper label={t("payee")} required hint={t("payeeHint")}>
+                <Input
+                  value={payee}
+                  maxLength={120}
+                  placeholder={t("payeePlaceholder")}
+                  onChange={(event) => setPayee(event.target.value)}
+                  data-slot="claim-fill-payee-input"
+                />
+              </FieldWrapper>
+            ) : (
+              <p className="text-sm text-muted-foreground">{t("payeeLocked")}</p>
+            )}
+            {amountMissing ? (
+              <FieldWrapper label={t("approvedAmount")} hint={t("approvedAmountHint")}>
+                <Input
+                  inputMode="decimal"
+                  value={amount}
+                  className="w-48 tabular"
+                  placeholder={t298("col.approved")}
+                  onChange={(event) => setAmount(event.target.value)}
+                  data-slot="claim-fill-amount-input"
+                />
+              </FieldWrapper>
+            ) : null}
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setOpen(false)}>
                 {common("cancel")}
               </Button>
               <Button
-                requires={[[payee.trim(), t("payee")]]}
+                requires={[
+                  [!payeeEditable || payee.trim(), t("payee")],
+                  [changed, label],
+                ]}
                 disabled={save.isPending}
                 disabledReason={common("saving")}
                 onClick={() => save.mutate()}
@@ -252,7 +282,11 @@ export function useClaimWindows(kind: SettleKind = "CLAIM") {
 export function SundryAnomalyTag({ anomaly }: { anomaly: SundryAnomaly | null | undefined }) {
   const t = useTranslations("jb315");
   if (!anomaly) return null;
-  const why = t("anomalyDuplicate", { records: anomaly.records, packages: anomaly.packages });
+  // Audit B11: an archived package is kept as the record - nothing to do there.
+  const why = t(anomaly.archived ? "anomalyArchived" : "anomalyDuplicate", {
+    records: anomaly.records,
+    packages: anomaly.packages,
+  });
   return (
     <span
       className="mt-0.5 inline-flex items-center gap-1 rounded-full border border-destructive/40 bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive"
@@ -282,7 +316,12 @@ export function SundryAnomalyBanner({ anomaly }: { anomaly: SundryAnomaly | null
         <p className="font-semibold">
           {t("anomaly")} · {t("anomalyTitle")}
         </p>
-        <p>{t("anomalyDuplicate", { records: anomaly.records, packages: anomaly.packages })}</p>
+        <p>
+          {t(anomaly.archived ? "anomalyArchived" : "anomalyDuplicate", {
+            records: anomaly.records,
+            packages: anomaly.packages,
+          })}
+        </p>
       </div>
     </div>
   );
@@ -404,6 +443,12 @@ export function ClaimSettleTable({
                   {sundry
                     ? info?.payee_name || "—"
                     : row.claim_info?.subcontractor_name || row.claim_info?.payee || "—"}
+                  {/* Audit B16: a 收款对象 beside a 分包商 shows too. */}
+                  {!sundry && row.claim_info?.subcontractor_name && row.claim_info?.payee ? (
+                    <span className="block text-xs text-muted-foreground" data-slot="claim-payee-beside">
+                      {t317("payee")}：{row.claim_info.payee}
+                    </span>
+                  ) : null}
                 </TableCell>
                 {sundry ? null : (
                   <TableCell className="tabular whitespace-nowrap">

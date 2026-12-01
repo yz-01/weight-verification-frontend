@@ -95,7 +95,7 @@ describe("JB317 payee", () => {
     const noAmount = render(
       <ClaimSettleCell row={archivedNoAmount} onOpenCheck={() => undefined} onOpenSettlement={() => undefined} />,
     );
-    expect(text(noAmount)).toContain("归档时没有批准金额");
+    expect(text(noAmount)).toContain("没有批准金额（归档时没有填）");
     expect(noAmount).not.toContain("claim-fill-payee");
   });
 

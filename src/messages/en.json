@@ -9894,7 +9894,10 @@
       "claim_not_settleable": "{reference} cannot be checked yet: it must be approved and archived, with a subcontractor or payee and an approved amount.",
       "claim_check_reason_required": "You changed the checked amount of {reference}: say why.",
       "claim_check_amount_invalid": "The checked amount of {reference} must be above 0.",
-      "claim_payee_not_fillable": "{reference} cannot take a payee here: only a confirmed Progress Claim with no subcontractor, no payee yet and not checked can.",
+      "package_claim_payee_is_subcontractor": "{name} is a subcontractor: choose it under Subcontractor instead of typing it as the payee.",
+      "package_sundry_approved_amount_required": "Type the approved amount: a Sundry Claim package is checked and settled by it, and cannot be settled without one.",
+      "sundry_check_amount_over_due": "The checked amount of {reference} cannot be more than the RM {due} still to pay: {records} was already paid in Sundry Claims and is not paid again.",
+      "claim_payee_not_fillable": "{reference} cannot be changed here: only an archived Progress Claim not checked yet, with no subcontractor or no approved amount, can - never the payee of a subcontractor's claim, never an approved amount already there.",
       "sundry_not_settleable": "{reference} cannot be checked yet: it must be approved and archived, with an approved amount and a sundry claim still unpaid (one already paid in Sundry Claims is never settled again).",
       "sundry_check_other_payee": "{reference} is paid to another claimant; one check holds one claimant's packages.",
       "sundry_claim_settled_in_package": "{reference} is checked and settled in Multi Engine package {package_no}; it cannot be paid here as well.",
@@ -25743,7 +25746,8 @@
     "openClaim": "Open the sundry claim",
     "anomaly": "Anomaly",
     "anomalyTitle": "Duplicate claim blocked",
-    "anomalyDuplicate": "{records} is already in {packages}. This package cannot be approved, archived, checked or settled; take the duplicate out (while a draft or returned for more material) or withdraw this package. The packer, the project manager and head office have been told.",
+    "anomalyDuplicate": "{records} is already in {packages}. This package cannot be approved, archived, checked or settled; take the duplicate out (while a draft or returned for more material) or withdraw this package. The people responsible have been told.",
+    "anomalyArchived": "{records} is already in {packages}. This package is archived and kept as a record; it cannot be changed, and it is never checked or settled, so the claim is not paid twice.",
     "payee": "Claimant: {name}",
     "claimInPackageTitle": "Multi Engine check and settlement",
     "claimInPackage": "This sundry claim is in package {package}, already checked in Multi Engine. Its payment is recorded there, so no payment voucher or payment confirmation is added here.",
@@ -25757,13 +25761,18 @@
     "party": "Subcontractor / payee",
     "notNeeded": {
       "NO_PARTY": "No subcontractor or payee, so no settlement is needed. To pay it, fill in the payee.",
-      "NO_AMOUNT": "Archived without an approved amount, so no settlement is needed."
+      "NO_AMOUNT": "No approved amount (none was typed when it was archived), so no settlement is needed. To pay it, fill in the approved amount."
     },
     "fill": "Fill in the payee",
     "fillTitle": "Fill in the payee · {reference}",
-    "fillHelp": "This claim is archived with no subcontractor and no payee. Once the payee is filled in it moves to To check; nothing else of the package changes. Your six-digit sign-off PIN is asked and the change is kept in the audit log.",
+    "fillHelp": "This claim is archived and not checked yet. Its payee can be filled in or corrected, and a missing approved amount filled in once. Nothing else of the package changes. Your six-digit sign-off PIN is asked and the change is kept in the audit log (before and after).",
     "fillSave": "Save the payee",
-    "filled": "Payee filled in; {reference} is now waiting to be checked."
+    "filled": "Payee filled in; {reference} is now waiting to be checked.",
+    "fillAmount": "Fill in the approved amount",
+    "correct": "Correct the payee",
+    "approvedAmount": "Approved amount this period (RM)",
+    "approvedAmountHint": "Only when none was typed when the claim was archived, and only once.",
+    "payeeLocked": "This claim has a subcontractor and is paid to it; its payee is not changed here."
   },
   "jb309d": {
     "required": "A subcontractor's claim also needs: construction phase, actual work dates, claim period, the subcontractor's Claim No. and the claim amount. The system uses them to catch repeated claims.",

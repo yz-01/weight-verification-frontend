@@ -9894,7 +9894,10 @@
       "claim_not_settleable": "{reference} 现在不能核对：要审批完成并归档，有分包商或收款对象，并有批准金额。",
       "claim_check_reason_required": "{reference} 改了核对金额，请写原因。",
       "claim_check_amount_invalid": "{reference} 的核对金额要大于 0。",
-      "claim_payee_not_fillable": "{reference} 不能在这里填写收款对象：只有已确认、没有分包商、还没有收款对象、还没核对的 Progress Claim 才能补填。",
+      "package_claim_payee_is_subcontractor": "这是分包商 {name}，请在「分包商」选它，不要填在收款对象。",
+      "package_sundry_approved_amount_required": "请填写本期批准金额：Sundry Claim 资料包按批准金额核对与结算，没有批准金额就不能结算。",
+      "sundry_check_amount_over_due": "{reference} 的核对金额不能多于还要付的 RM {due}：{records} 已经在杂费报销付款，不能再付一次。",
+      "claim_payee_not_fillable": "{reference} 不能在这里改：只有已归档、还没核对、没有分包商或没有批准金额的 Progress Claim 可以；有分包商的不改收款对象，已有批准金额的不改金额。",
       "sundry_not_settleable": "{reference} 现在不能核对：要审批完成并归档、有批准金额，而且还有没付款的杂费报销（已经在杂费报销付款的不能再结算）。",
       "sundry_check_other_payee": "{reference} 是付给另一个报销人的；一次核对只核对同一个报销人的资料包。",
       "sundry_claim_settled_in_package": "{reference} 已经在 Multi Engine 资料包 {package_no} 核对与结算，不能在这里再付款一次。",
@@ -25743,7 +25746,8 @@
     "openClaim": "打开杂费报销",
     "anomaly": "异常",
     "anomalyTitle": "重复报销，已拦截",
-    "anomalyDuplicate": "{records} 已经在 {packages} 里。这个资料包不能再审批、归档、核对或结算；请把重复的那张移出（草稿或退回补充时），或撤回这个资料包。已经通知打包人、项目经理和总部。",
+    "anomalyDuplicate": "{records} 已经在 {packages} 里。这个资料包不能再审批、归档、核对或结算；请把重复的那张移出（草稿或退回补充时），或撤回这个资料包。已经通知相关负责人。",
+    "anomalyArchived": "{records} 已经在 {packages} 里。这个资料包已经归档，作为记录保留，不能再改；它不会再核对或结算，这张报销不会付两次。",
     "payee": "报销人：{name}",
     "claimInPackageTitle": "Multi Engine 核对与结算",
     "claimInPackage": "这张杂费报销放在资料包 {package} 里，已经在 Multi Engine 核对，付款在那里记录，这里不能再上传付款凭证或确认已付款。",
@@ -25757,13 +25761,18 @@
     "party": "分包商 / 收款对象",
     "notNeeded": {
       "NO_PARTY": "没有分包商或收款对象，所以不需要结算；如果要付款，请填写收款对象。",
-      "NO_AMOUNT": "归档时没有批准金额，所以不需要结算。"
+      "NO_AMOUNT": "没有批准金额（归档时没有填），所以不需要结算；如果要付款，请填写批准金额。"
     },
     "fill": "填写收款对象",
     "fillTitle": "填写收款对象 · {reference}",
-    "fillHelp": "这个 Claim 已经归档，没有分包商也没有收款对象。填写收款对象后会进入「待核对」，资料包其他内容不会改变。需要输入六位数签核密码，并留下审计记录。",
+    "fillHelp": "这个 Claim 已经归档、还没核对。收款对象可以填写或修改；没有批准金额的可以补填一次。资料包其他内容不会改变。需要输入六位数签核密码，并留下审计记录（改前、改后）。",
     "fillSave": "确认填写",
-    "filled": "已填写收款对象，{reference} 进入待核对。"
+    "filled": "已填写收款对象，{reference} 进入待核对。",
+    "fillAmount": "填写批准金额",
+    "correct": "修改收款对象",
+    "approvedAmount": "本期批准金额（RM）",
+    "approvedAmountHint": "归档时没有填批准金额才可以在这里补填，只能填一次。",
+    "payeeLocked": "这个 Claim 有分包商，付给分包商，收款对象不在这里改。"
   },
   "jb309d": {
     "required": "分包商的 Claim 还要填：施工分类、实际施工日期范围、Claim 申请期数、分包商工程款申请编号（Claim No.）和申请金额。系统用这些资料检查有没有重复申请。",

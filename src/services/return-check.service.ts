@@ -159,8 +159,13 @@ export const getPendingClaims = (supplier: string, project?: string, kind: "CLAI
  * JB317 【填写收款对象】: an archived Progress Claim with no 分包商 and no 收款对象
  * gets its 收款对象 (PIN-signed, in the audit log) and moves to 待核对.
  */
-export async function setClaimPayee(packageId: string, payee: string) {
-  const row = await api.post<ClaimCheckRow>("/api/claim-settlements/set_payee/", { package: packageId, payee: payee.trim() });
+export async function setClaimPayee(packageId: string, payee: string, approvedAmount = "") {
+  // Audit B8: a missing 批准金额 is filled in the same window (once).
+  const row = await api.post<ClaimCheckRow>("/api/claim-settlements/set_payee/", {
+    package: packageId,
+    ...(payee.trim() ? { payee: payee.trim() } : {}),
+    ...(approvedAmount.replace(/,/g, "").trim() ? { approved_amount: approvedAmount.replace(/,/g, "").trim() } : {}),
+  });
   toastSuccess("jb317.filled", { reference: row.package_no });
   return row;
 }

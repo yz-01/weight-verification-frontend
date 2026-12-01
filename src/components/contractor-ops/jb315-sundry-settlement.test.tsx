@@ -166,7 +166,7 @@ describe("JB315 Sundry Claim tabs and lists", () => {
   it("the window says it at the top, and lists what 杂费报销 already paid", () => {
     const banner = text(render(<SundryAnomalyBanner anomaly={DOUBLE.sundry_anomaly} />));
     expect(banner).toContain("重复报销，已拦截");
-    expect(banner).toContain("已经通知打包人、项目经理和总部");
+    expect(banner).toContain("已经通知相关负责人");
     expect(render(<SundryAnomalyTag anomaly={null} />)).toBe("");
     const paid = text(render(<SundryPaidBlock rows={SITE2.claim_settlement?.paid_in_sundry} projectId="p-3" />));
     expect(paid).toContain("已经在杂费报销付款");

@@ -2184,8 +2184,8 @@ function ClaimLine({ info }: { info: PackageClaimInfo | null | undefined }) {
     periodLabel(info.period),
     info.category_name,
     info.subcontractor_name,
-    // JB317: 收款对象 when there is no 分包商.
-    info.subcontractor_name ? "" : info.payee,
+    // JB317: 收款对象 - beside a 分包商 too (audit B16).
+    info.payee,
     info.phase_name,
   ].filter(Boolean);
   if (!parts.length) return null;
