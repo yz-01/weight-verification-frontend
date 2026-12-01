@@ -63,19 +63,21 @@ function history(corrections: RecordCorrectionEntry[], wasCorrected: boolean) {
 }
 
 describe("修改记录: 补填 is not gold (JB316)", () => {
-  it("图 6: 其他材料 → BRC filled in, 件 → 片 changed - no gold 已修改 on the record", () => {
+  it("图 6: 其他材料 → BRC and 件 → 片 filled in - no gold anywhere", () => {
     const html = history(
       [
         row("category", "其他材料", "BRC", true),
         row("material_name", "其他材料", "BRC", true),
-        row("unit", "件", "片", false),
+        // The unit came with 「其他材料」: filled in with the material (audit A3).
+        row("unit", "件", "片", true),
       ],
       false,
     );
     expect(html).toContain('data-correction-row="filled"');
-    expect(html).toContain('data-correction-row="corrected"');
+    // No gold anywhere: no row tagged 更正, no 已修改.
+    expect(html).not.toContain('data-correction-row="corrected"');
+    expect(html).not.toContain("text-gold-fg");
     expect(html).toContain("补填");
-    expect(html).toContain("更正");
     // The panel's own tag is the grey 补填, not the gold 已修改.
     expect(html).toContain("data-filled-tag");
     expect(html).not.toContain("data-corrected-tag");
