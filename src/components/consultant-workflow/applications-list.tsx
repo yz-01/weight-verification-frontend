@@ -114,7 +114,7 @@ export function ConsultantApplicationsList() {
   const filters = filtersFrom(searchParams);
   const kept = useKeptFilters("consultant-applications", APPLICATION_FILTER_KEYS);
   const writeParams = useWriteSearchParams();
-  const page = Math.max(1, Number(searchParams.get("page")) || 1);
+  const pageInAddress = Math.max(1, Number(searchParams.get("page")) || 1);
   const setFilter = useCallback(
     (key: ApplicationFilterKey, value: string) => writeParams({ [key]: value || undefined, page: undefined }),
     [writeParams],
@@ -125,6 +125,13 @@ export function ConsultantApplicationsList() {
       page: undefined,
     });
   const serverFilters = filterQuery(stage, filters);
+  // Audit A4: the page belongs to what was listed when it was chosen. The
+  // top search box, the project (here or the top bar), the tab, 待处理 or a
+  // filter changed since - page 1 of the new list, never page 3 of a list
+  // that has one page now (the server 404'd 「Invalid page」).
+  const scope = listScope({ project, search, stage, waitingOnly, filters: serverFilters });
+  const [pageScope, setPageScope] = useState(scope);
+  const page = pageFor(scope, pageScope, pageInAddress);
   // query-failure: only the tab's number; the tab itself says when it fails.
   const toOrganize = useQuery({
     queryKey: ["field-tasks", "to-organize", "count", project],
@@ -436,7 +443,10 @@ export function ConsultantApplicationsList() {
             <ApplicationsPager
               page={page}
               count={rows.data.count}
-              onPage={(next) => writeParams({ page: next > 1 ? String(next) : undefined })}
+              onPage={(next) => {
+                setPageScope(scope);
+                writeParams({ page: next > 1 ? String(next) : undefined });
+              }}
             />
           )}
         </div>
@@ -444,6 +454,30 @@ export function ConsultantApplicationsList() {
       {pack.overlay}
     </div>
   );
+}
+
+/** What the list shows, as one text: a page is only kept while it is the same (audit A4). */
+export function listScope(parts: {
+  project: string;
+  search: string;
+  stage: string;
+  waitingOnly: boolean;
+  filters: Record<string, string | undefined>;
+}): string {
+  return JSON.stringify([
+    parts.project,
+    parts.search.trim(),
+    parts.stage,
+    parts.waitingOnly,
+    Object.entries(parts.filters)
+      .filter(([, value]) => value)
+      .sort(([a], [b]) => a.localeCompare(b)),
+  ]);
+}
+
+/** The page to ask for: the address's page while the list is the one it was chosen on, else 1. */
+export function pageFor(scope: string, pageScope: string, pageInAddress: number): number {
+  return scope === pageScope ? pageInAddress : 1;
 }
 
 /** The list's page size: the server pages a large archive (JB311). */
