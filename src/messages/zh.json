@@ -12636,7 +12636,7 @@
     },
     "type": {
       "label": "资料包类型",
-      "help": "Progress Claim 也在这里建：选 Progress Claim 后，一定要填 Claim 类型和分类，期数可以不填；分包商的 Claim 还要填分包商、施工分类、实际施工日期范围、期数、Claim No. 和申请金额。",
+      "help": "Progress Claim 也在这里建：选 Progress Claim 后，一定要填 Claim 类型和分类，期数可以不填；分包商的 Claim 还要填分包商（或收款对象）、施工分类、实际施工日期范围、期数、Claim No. 和申请金额。没有分包商的，填了收款对象也一样要结算。",
       "all": "全部类型",
       "PROGRESS_CLAIM": "Progress Claim",
       "SUNDRY_CLAIM": "Sundry Claim（杂费报销）",
@@ -25690,8 +25690,8 @@
     "open": "打开",
     "bothAmounts": "批准 {approved} → 核对 {checked}",
     "checkTitle": "Progress Claim · 核对与结算",
-    "checkHelp": "先选分包商，再勾选这家分包商待核对的 Claim。核对金额先填好批准金额，可以改；改了要写原因。",
-    "checkChooseSub": "选择分包商",
+    "checkHelp": "先选收款方（分包商或收款对象），再勾选付给这一方的待核对 Claim。核对金额先填好批准金额，可以改；改了要写原因。",
+    "checkChooseSub": "选择收款方（分包商或收款对象）",
     "checkNoPending": "现在没有待核对的 Claim。资料包审批完成并归档后，会自动出现在这里。",
     "checkPickTitle": "{name} 待核对的 Claim",
     "checkPickHelp": "勾选要核对的 Claim，可以勾一笔或多笔。",
@@ -25717,7 +25717,8 @@
       "SETTLED": "已结算",
       "WAITING": "待归档",
       "NOT_NEEDED": "不需要结算",
-      "PAID_IN_SUNDRY": "已结算（在杂费报销付款）"
+      "PAID_IN_SUNDRY": "已结算（在杂费报销付款）",
+      "ANOMALY": "异常（不核对）"
     },
     "tab": {
       "pending": "待核对",
@@ -25782,7 +25783,8 @@
     "correct": "修改收款对象",
     "approvedAmount": "本期批准金额（RM）",
     "approvedAmountHint": "归档时没有填批准金额才可以在这里补填，只能填一次。",
-    "payeeLocked": "这个 Claim 有分包商，付给分包商，收款对象不在这里改。"
+    "payeeLocked": "这个 Claim 有分包商，付给分包商，收款对象不在这里改。",
+    "fillPayeeHint": "必填。付给谁就写谁（人或公司名称），最多 120 字；分包商请在资料包的「分包商」选，不要填在这里。"
   },
   "jb309d": {
     "required": "分包商的 Claim 还要填：施工分类、实际施工日期范围、Claim 申请期数、分包商工程款申请编号（Claim No.）和申请金额。系统用这些资料检查有没有重复申请。",
@@ -25823,8 +25825,8 @@
   },
   "jb307b": {
     "required": "Claim 类型和 Claim 分类必须填写。分包商的 Claim 还要选对应的分包商，归档后才能进入核对与结算。",
-    "subRequired": "这是分包商的 Claim，必须选择对应的分包商。不选的话，归档后会显示「不需要结算」，不能进入结算。",
-    "subOptional": "这个分类不是分包商的 Claim，可以不选分包商；不选的话，归档后显示「不需要结算」。",
+    "subRequired": "这是分包商的 Claim：请选择对应的分包商，或在下面填写收款对象。两个都没有的话，归档后会显示「不需要结算」，不能进入结算。",
+    "subOptional": "这个分类不是分包商的 Claim，可以不选分包商。要付款的话，选分包商或在下面填写收款对象；两个都没有，归档后显示「不需要结算」。",
     "completesOnProject": "总部已审核批准。「确认完毕并归档」由项目经理去按，总部这里不用按。",
     "settleNoManage": "你没有「制作及发送资料包」权限，不能做 Progress Claim 的核对与结算。",
     "settleNoAmounts": "你的「金额查看」已关闭，核对与结算都是金额，所以不能做。请找公司管理员开通。",

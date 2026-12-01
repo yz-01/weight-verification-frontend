@@ -12636,7 +12636,7 @@
     },
     "type": {
       "label": "資料包類型",
-      "help": "Progress Claim 也在這裡建：選 Progress Claim 後，一定要填 Claim 類型和分類，期數可以不填；分包商的 Claim 還要填分包商、施工分類、實際施工日期範圍、期數、Claim No. 和申請金額。",
+      "help": "Progress Claim 也在這裡建：選 Progress Claim 後，一定要填 Claim 類型和分類，期數可以不填；分包商的 Claim 還要填分包商（或收款對象）、施工分類、實際施工日期範圍、期數、Claim No. 和申請金額。沒有分包商的，填了收款對象也一樣要結算。",
       "all": "全部類型",
       "PROGRESS_CLAIM": "Progress Claim",
       "SUNDRY_CLAIM": "Sundry Claim（雜費報銷）",
@@ -25690,8 +25690,8 @@
     "open": "打開",
     "bothAmounts": "批准 {approved} → 核對 {checked}",
     "checkTitle": "Progress Claim · 核對與結算",
-    "checkHelp": "先選分包商，再勾選這家分包商待核對的 Claim。核對金額先填好批准金額，可以改；改了要寫原因。",
-    "checkChooseSub": "選擇分包商",
+    "checkHelp": "先選收款方（分包商或收款對象），再勾選付給這一方的待核對 Claim。核對金額先填好批准金額，可以改；改了要寫原因。",
+    "checkChooseSub": "選擇收款方（分包商或收款對象）",
     "checkNoPending": "現在沒有待核對的 Claim。資料包審批完成並歸檔後，會自動出現在這裡。",
     "checkPickTitle": "{name} 待核對的 Claim",
     "checkPickHelp": "勾選要核對的 Claim，可以勾一筆或多筆。",
@@ -25717,7 +25717,8 @@
       "SETTLED": "已結算",
       "WAITING": "待歸檔",
       "NOT_NEEDED": "不需要結算",
-      "PAID_IN_SUNDRY": "已結算（在雜費報銷付款）"
+      "PAID_IN_SUNDRY": "已結算（在雜費報銷付款）",
+      "ANOMALY": "異常（不核對）"
     },
     "tab": {
       "pending": "待核對",
@@ -25782,7 +25783,8 @@
     "correct": "修改收款對象",
     "approvedAmount": "本期批准金額（RM）",
     "approvedAmountHint": "歸檔時沒有填批准金額才可以在這裡補填，只能填一次。",
-    "payeeLocked": "這個 Claim 有分包商，付給分包商，收款對象不在這裡改。"
+    "payeeLocked": "這個 Claim 有分包商，付給分包商，收款對象不在這裡改。",
+    "fillPayeeHint": "必填。付給誰就寫誰（人或公司名稱），最多 120 字；分包商請在資料包的「分包商」選，不要填在這裡。"
   },
   "jb309d": {
     "required": "分包商的 Claim 還要填：施工分類、實際施工日期範圍、Claim 申請期數、分包商工程款申請編號（Claim No.）和申請金額。系統用這些資料檢查有沒有重複申請。",
@@ -25823,8 +25825,8 @@
   },
   "jb307b": {
     "required": "Claim 類型和 Claim 分類必須填寫。分包商的 Claim 還要選對應的分包商，歸檔後才能進入核對與結算。",
-    "subRequired": "這是分包商的 Claim，必須選擇對應的分包商。不選的話，歸檔後會顯示「不需要結算」，不能進入結算。",
-    "subOptional": "這個分類不是分包商的 Claim，可以不選分包商；不選的話，歸檔後顯示「不需要結算」。",
+    "subRequired": "這是分包商的 Claim：請選擇對應的分包商，或在下面填寫收款對象。兩個都沒有的話，歸檔後會顯示「不需要結算」，不能進入結算。",
+    "subOptional": "這個分類不是分包商的 Claim，可以不選分包商。要付款的話，選分包商或在下面填寫收款對象；兩個都沒有，歸檔後顯示「不需要結算」。",
     "completesOnProject": "總部已審核批准。「確認完畢並歸檔」由項目經理去按，總部這裡不用按。",
     "settleNoManage": "你沒有「製作及發送資料包」權限，不能做 Progress Claim 的核對與結算。",
     "settleNoAmounts": "你的「金額查看」已關閉，核對與結算都是金額，所以不能做。請找公司管理員開通。",

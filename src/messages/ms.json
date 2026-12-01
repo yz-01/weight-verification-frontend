@@ -12636,7 +12636,7 @@
     },
     "type": {
       "label": "Jenis pakej",
-      "help": "Progress Claim juga dibuat di sini: pilih Progress Claim, kemudian isi jenis tuntutan dan kategori (tempoh boleh dibiarkan kosong). Tuntutan subkontraktor juga perlu subkontraktor, fasa pembinaan, tarikh kerja sebenar, tempoh, Claim No. dan amaun tuntutan.",
+      "help": "Progress Claim juga dibuat di sini: apabila Progress Claim dipilih, jenis dan kategori tuntutan wajib, tempoh pilihan; tuntutan subkontraktor juga perlukan subkontraktor (atau penerima bayaran), fasa pembinaan, tarikh kerja sebenar, tempoh, Claim No. dan amaun tuntutan. Tuntutan tanpa subkontraktor tetapi ada penerima bayaran juga diselesaikan.",
       "all": "Semua jenis",
       "PROGRESS_CLAIM": "Progress Claim",
       "SUNDRY_CLAIM": "Sundry Claim",
@@ -25690,8 +25690,8 @@
     "open": "Buka",
     "bothAmounts": "Lulus {approved} → semakan {checked}",
     "checkTitle": "Progress Claim · Semak dan selesaikan",
-    "checkHelp": "Pilih subkontraktor, kemudian tandakan Claim yang menunggu semakan. Amaun semakan bermula dengan amaun lulus; boleh diubah dengan sebab.",
-    "checkChooseSub": "Pilih subkontraktor",
+    "checkHelp": "Pilih pihak yang dibayar (subkontraktor atau penerima bayaran) dahulu, kemudian tandakan tuntutannya yang menunggu semakan. Amaun semakan bermula dengan amaun lulus; boleh diubah dengan sebab.",
+    "checkChooseSub": "Pilih pihak yang dibayar (subkontraktor atau penerima bayaran)",
     "checkNoPending": "Tiada Claim untuk disemak sekarang. Pakej akan muncul di sini selepas diluluskan dan diarkibkan.",
     "checkPickTitle": "{name}: Claim untuk disemak",
     "checkPickHelp": "Tandakan Claim untuk disemak, satu atau lebih.",
@@ -25717,7 +25717,8 @@
       "SETTLED": "Telah diselesaikan",
       "WAITING": "Menunggu arkib",
       "NOT_NEEDED": "Tidak perlu diselesaikan",
-      "PAID_IN_SUNDRY": "Telah diselesaikan (dibayar dalam Tuntutan Sundry)"
+      "PAID_IN_SUNDRY": "Telah diselesaikan (dibayar dalam Tuntutan Sundry)",
+      "ANOMALY": "Anomali (tidak disemak)"
     },
     "tab": {
       "pending": "Untuk disemak",
@@ -25782,7 +25783,8 @@
     "correct": "Betulkan penerima bayaran",
     "approvedAmount": "Amaun lulus tempoh ini (RM)",
     "approvedAmountHint": "Hanya jika tiada diisi semasa tuntutan diarkibkan, dan sekali sahaja.",
-    "payeeLocked": "Tuntutan ini ada subkontraktor dan dibayar kepadanya; penerima bayaran tidak diubah di sini."
+    "payeeLocked": "Tuntutan ini ada subkontraktor dan dibayar kepadanya; penerima bayaran tidak diubah di sini.",
+    "fillPayeeHint": "Wajib. Orang atau syarikat yang dibayar, paling banyak 120 aksara; subkontraktor dipilih di bawah Subkontraktor pada pakej, bukan ditaip di sini."
   },
   "jb309d": {
     "required": "Tuntutan subkontraktor juga perlu: fasa pembinaan, tarikh kerja sebenar, tempoh tuntutan, Claim No. subkontraktor dan amaun tuntutan. Sistem menggunakannya untuk mengesan tuntutan berulang.",
@@ -25823,8 +25825,8 @@
   },
   "jb307b": {
     "required": "Jenis tuntutan dan kategori tuntutan wajib diisi. Tuntutan subkontraktor juga perlu subkontraktornya supaya boleh disemak dan diselesaikan selepas diarkibkan.",
-    "subRequired": "Ini tuntutan subkontraktor: pilih subkontraktornya. Tanpanya, selepas diarkibkan ia menunjukkan “Tidak perlu diselesaikan” dan tidak boleh diselesaikan.",
-    "subOptional": "Kategori ini bukan tuntutan subkontraktor, jadi subkontraktor boleh dibiarkan kosong; tanpanya ia menunjukkan “Tidak perlu diselesaikan” selepas diarkibkan.",
+    "subRequired": "Ini tuntutan subkontraktor: pilih subkontraktornya, atau isi penerima bayaran di bawah. Tanpa kedua-duanya, selepas diarkibkan ia menunjukkan “Tidak perlu diselesaikan” dan tidak boleh diselesaikan.",
+    "subOptional": "Kategori ini bukan tuntutan subkontraktor, jadi subkontraktor pilihan. Untuk membayarnya, pilih subkontraktor atau isi penerima bayaran di bawah; tanpa kedua-duanya, selepas diarkibkan ia menunjukkan “Tidak perlu diselesaikan”.",
     "completesOnProject": "Ibu pejabat telah meluluskannya. Pengurus projek yang menekan “Selesai dan arkibkan”; ibu pejabat tidak perlu.",
     "settleNoManage": "Anda tiada kebenaran “Sedia dan hantar pakej”, jadi tidak boleh menyemak atau menyelesaikan Progress Claim.",
     "settleNoAmounts": "“Lihat jumlah wang” anda dimatikan, dan semakan serta penyelesaian semuanya jumlah wang. Minta pentadbir syarikat menghidupkannya.",

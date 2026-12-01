@@ -2470,7 +2470,15 @@ export interface SundryAnomaly {
  * 结算状态 of a Progress Claim (JB298): 待核对 / 已核对 / 已结算 / 待归档 / 不需要结算;
  * JB315: a Sundry Claim package also 已结算（在杂费报销付款）.
  */
-export type ClaimSettleState = "PENDING" | "CHECKED" | "SETTLED" | "WAITING" | "NOT_NEEDED" | "PAID_IN_SUNDRY";
+export type ClaimSettleState =
+  | "PENDING"
+  | "CHECKED"
+  | "SETTLED"
+  | "WAITING"
+  | "NOT_NEEDED"
+  | "PAID_IN_SUNDRY"
+  /** A Sundry Claim package another package's duplicate CLM blocks (never 待核对). */
+  | "ANOMALY";
 
 /** JB315: a 杂费报销 paid in 杂费报销 itself, in its Sundry Claim package. */
 export interface SundryPaidRow {

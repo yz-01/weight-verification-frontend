@@ -36,7 +36,7 @@ const read = (file: string) => readFileSync(path.join(ROOT, file), "utf8").repla
 const text = (html: string) =>
   html.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 
-const { ClaimSettleTable, FillPayeeButton, SundryAnomalyBanner } = await import(
+const { ClaimSettleCell, ClaimSettleTable, FillPayeeButton, SundryAnomalyBanner } = await import(
   "@/components/contractor-ops/claim-settlements"
 );
 
@@ -148,5 +148,35 @@ describe("audit B, screen", () => {
       expect(api.package_claim_payee_is_subcontractor).toContain("{name}");
     }
     expect(zh.errors.api.package_claim_payee_is_subcontractor).toContain("请在「分包商」选它");
+  });
+});
+
+describe("found while writing the update document (status_DOC 「发现」)", () => {
+  it("① an anomaly package reads 异常, never 待核对", () => {
+    const row = {
+      ...OLD_CLAIM,
+      package_type: "SUNDRY_CLAIM",
+      claim_settlement: { ...OLD_CLAIM.claim_settlement, state: "ANOMALY", can_fill_payee: false },
+    } as Row;
+    const html = text(render(<ClaimSettleCell row={row} onOpenCheck={() => undefined} onOpenSettlement={() => undefined} />));
+    expect(html).toContain("异常（不核对）");
+    expect(html).not.toContain("待核对");
+  });
+
+  it("③ ⑤ ⑦ the Progress Claim words name the 收款对象 too", () => {
+    expect(zh.multiEngine.type.help).toContain("收款对象");
+    expect(zh.jb307b.subRequired).toContain("收款对象");
+    expect(zh.jb307b.subOptional).toContain("收款对象");
+    expect(zh.jb298.checkChooseSub).toBe("选择收款方（分包商或收款对象）");
+    expect(zh.jb298.checkHelp).toContain("收款方（分包商或收款对象）");
+  });
+
+  it("⑥ the 填写收款对象 window's field is required and says so", () => {
+    expect(zh.jb317.fillPayeeHint.startsWith("必填")).toBe(true);
+    expect(read("src/components/contractor-ops/claim-settlements.tsx")).toContain('required hint={t("fillPayeeHint")}');
+    for (const lang of [zh, zhTW, en, ms]) {
+      expect((lang as unknown as { jb317: { fillPayeeHint: string } }).jb317.fillPayeeHint).toBeTruthy();
+      expect((lang as unknown as { jb315: { state: { ANOMALY: string } } }).jb315.state.ANOMALY).toBeTruthy();
+    }
   });
 });
