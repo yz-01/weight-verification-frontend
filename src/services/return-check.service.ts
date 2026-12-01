@@ -136,7 +136,7 @@ export interface ClaimCheckRow {
   /** 核对金额, once checked. */
   checked_amount?: string | null;
   checked_reason?: string;
-  settle_state: "PENDING" | "CHECKED" | "SETTLED" | "WAITING" | "NOT_NEEDED" | "PAID_IN_SUNDRY" | null;
+  settle_state: "PENDING" | "CHECKED" | "SETTLED" | "WAITING" | "NOT_NEEDED" | "PAID_IN_SUNDRY" | "ANOMALY" | null;
   /** JB317: 收款对象（Payee）, when the claim has no 分包商. */
   payee?: string;
   /** JB315: a Sundry Claim package's 杂费报销 (CLM-…), 「、」-joined. */

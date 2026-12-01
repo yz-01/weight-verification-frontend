@@ -73,11 +73,13 @@ export const CLAIM_SETTLE_PERMISSION = "package.manage";
 /** The words of a kind: JB298's for Progress Claim, JB315's for Sundry Claim. */
 const WORDS: Record<SettleKind, "jb298" | "jb315"> = { CLAIM: "jb298", SUNDRY: "jb315" };
 
-const STATE_TONE: Record<ClaimSettleState, "warning" | "info" | "positive" | "neutral"> = {
+const STATE_TONE: Record<ClaimSettleState, "warning" | "info" | "positive" | "neutral" | "danger"> = {
   PENDING: "warning",
   CHECKED: "info",
   SETTLED: "positive",
   PAID_IN_SUNDRY: "positive",
+  // 「异常」: another package keeps one of its 杂费报销 - never 待核对.
+  ANOMALY: "danger",
   WAITING: "neutral",
   NOT_NEEDED: "neutral",
 };
@@ -215,7 +217,7 @@ export function FillPayeeButton({ row }: { row: EvidencePackageRow }) {
               <DialogDescription>{t("fillHelp")}</DialogDescription>
             </DialogHeader>
             {payeeEditable ? (
-              <FieldWrapper label={t("payee")} required hint={t("payeeHint")}>
+              <FieldWrapper label={t("payee")} required hint={t("fillPayeeHint")}>
                 <Input
                   value={payee}
                   maxLength={120}

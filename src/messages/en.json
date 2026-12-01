@@ -12635,7 +12635,7 @@
     },
     "type": {
       "label": "Package type",
-      "help": "Progress Claims are made here too: choose Progress Claim, then fill in the claim type and category (the period may stay empty). A subcontractor's claim also needs the subcontractor, construction phase, actual work dates, period, Claim No. and claim amount.",
+      "help": "Progress Claims are made here too: with Progress Claim chosen, the claim type and category are required, the period is optional; a subcontractor's claim also needs its subcontractor (or a payee), construction phase, actual work dates, period, Claim No. and claim amount. A claim with no subcontractor but a payee is settled too.",
       "all": "All types",
       "PROGRESS_CLAIM": "Progress Claim",
       "SUNDRY_CLAIM": "Sundry Claim",
@@ -25680,8 +25680,8 @@
     "open": "Open",
     "bothAmounts": "Approved {approved} → checked {checked}",
     "checkTitle": "Progress Claim · Check and settle",
-    "checkHelp": "Choose the subcontractor, then tick its claims waiting to be checked. The checked amount starts at the approved amount; you can change it, with a reason.",
-    "checkChooseSub": "Choose the subcontractor",
+    "checkHelp": "Choose the party paid (a subcontractor or a payee) first, then tick its claims waiting to be checked. The checked amount starts at the approved amount; you can change it, with a reason.",
+    "checkChooseSub": "Choose the party paid (subcontractor or payee)",
     "checkNoPending": "No claims to check now. A package shows here once it is approved and archived.",
     "checkPickTitle": "{name}: claims to check",
     "checkPickHelp": "Tick the claims to check, one or more.",
@@ -25707,7 +25707,8 @@
       "SETTLED": "Settled",
       "WAITING": "Waiting for archive",
       "NOT_NEEDED": "No settlement needed",
-      "PAID_IN_SUNDRY": "Settled (paid in Sundry Claims)"
+      "PAID_IN_SUNDRY": "Settled (paid in Sundry Claims)",
+      "ANOMALY": "Anomaly (not checked)"
     },
     "tab": {
       "pending": "To check",
@@ -25772,7 +25773,8 @@
     "correct": "Correct the payee",
     "approvedAmount": "Approved amount this period (RM)",
     "approvedAmountHint": "Only when none was typed when the claim was archived, and only once.",
-    "payeeLocked": "This claim has a subcontractor and is paid to it; its payee is not changed here."
+    "payeeLocked": "This claim has a subcontractor and is paid to it; its payee is not changed here.",
+    "fillPayeeHint": "Required. The person or company paid, at most 120 characters; a subcontractor is chosen under Subcontractor on the package, not typed here."
   },
   "jb309d": {
     "required": "A subcontractor's claim also needs: construction phase, actual work dates, claim period, the subcontractor's Claim No. and the claim amount. The system uses them to catch repeated claims.",
@@ -25813,8 +25815,8 @@
   },
   "jb307b": {
     "required": "Claim type and claim category are required. A subcontractor's claim also needs its subcontractor, so it can be checked and settled once archived.",
-    "subRequired": "This is a subcontractor's claim: choose its subcontractor. Without one it shows “No settlement needed” once archived and cannot be settled.",
-    "subOptional": "This category is not a subcontractor's claim, so the subcontractor may stay empty; without one it shows “No settlement needed” once archived.",
+    "subRequired": "This is a subcontractor's claim: choose its subcontractor, or fill in the payee below. Without either it shows “No settlement needed” once archived and cannot be settled.",
+    "subOptional": "This category is not a subcontractor's claim, so the subcontractor is optional. To pay it, choose a subcontractor or fill in the payee below; without either it shows “No settlement needed” once archived.",
     "completesOnProject": "Head office has approved it. The project manager presses “Complete and archive”; head office does not.",
     "settleNoManage": "You do not have “Prepare and send packages”, so you cannot check or settle Progress Claims.",
     "settleNoAmounts": "Your “See amounts” is off, and checking and settling are all amounts. Ask the company admin to turn it on.",
