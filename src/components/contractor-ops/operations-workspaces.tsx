@@ -4410,7 +4410,7 @@ export function OutgoingDialog({
           {/* JB279: 「必须能够选择并关联本项目对应的 MR／其他申请记录」 - optional
               here; the office links it before 确认归档 when the site did not. */}
           <FieldWrapper label={tLink("phoneLabel")} hint={tLink("phoneHelp")} className="sm:col-span-2">
-            <RequestLinkPicker project={project} value={linkedRequests} onChange={setLinkedRequests} />
+            <RequestLinkPicker project={project} value={linkedRequests} onChange={setLinkedRequests} kind="MATERIAL_OUTGOING" />
           </FieldWrapper>
         </div>
         <DialogFooter>

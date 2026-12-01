@@ -166,6 +166,7 @@ export function RequestLinkPicker({
   onChange,
   disabled = false,
   pinned = NO_PINNED,
+  kind = "MATERIAL_RECEIPT",
 }: {
   project: string;
   value: string[];
@@ -176,13 +177,21 @@ export function RequestLinkPicker({
    * even once their request is 已完成 (JB313), so they can still be untaken.
    */
   pinned?: LinkableRequest[];
+  /**
+   * The record the list is for: a 材料进场 is not offered a 已完成 request
+   * (JB313); a 材料退场 / 领用 is, marked 已完成 (audit A1).
+   */
+  kind?: RequestLinkRecordKind;
 }) {
   const t = useTranslations("jb279.link");
   const unitLabel = useUnitLabel();
   const [search, setSearch] = useState("");
   const options = useQuery({
-    queryKey: ["material-request-links", "options", project],
-    queryFn: () => getLinkableRequests(project),
+    queryKey:
+      kind === "MATERIAL_RECEIPT"
+        ? ["material-request-links", "options", project]
+        : ["material-request-links", "options", project, kind],
+    queryFn: () => getLinkableRequests(project, kind),
     enabled: Boolean(project),
     staleTime: 30_000,
   });
@@ -370,6 +379,7 @@ export function RecordRequestLinksPanel({ kind, recordId }: { kind: RequestLinkR
               onChange={setChosen}
               disabled={save.isPending}
               pinned={data.links}
+              kind={kind}
             />
             {error ? <p className="text-sm text-destructive">{error}</p> : null}
             <DialogFooter>

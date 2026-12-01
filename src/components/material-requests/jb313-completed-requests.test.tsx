@@ -110,6 +110,25 @@ describe("the phone's 关联申请 list (JB313)", () => {
     expect(html).toContain(zh.jb279.link.completedUntick);
   });
 
+  it("a 材料退场 / 领用 is still offered a 已完成 MR, marked so (audit A1)", () => {
+    const done = request({ id: "mr-8", request_no: "MR-PRJ-0003-008", execution_status: "COMPLETED" });
+    const html = render(
+      <RequestLinkPicker project="p-3" value={["mr-8"]} onChange={() => {}} kind="MATERIAL_OUTGOING" />,
+      (client) => client.setQueryData(["material-request-links", "options", "p-3", "MATERIAL_OUTGOING"], { results: [done] }),
+    );
+    expect(html).toContain("MR-PRJ-0003-008");
+    expect(html).toContain(zh.materialRequest.execution.COMPLETED);
+    expect(html).not.toContain('data-slot="request-link-dropped"');
+    for (const form of [
+      "src/components/contractor-ops/operations-workspaces.tsx",
+      "src/components/contractor-ops/material-issue.tsx",
+    ]) {
+      expect(source(form), form).toContain('kind="MATERIAL_OUTGOING"');
+    }
+    expect(source("src/components/field-staff/field-records-panel.tsx")).not.toContain('kind="MATERIAL_OUTGOING"');
+    expect(source("src/services/material-request-link.service.ts")).toContain("{ project, kind }");
+  });
+
   it("reads the list again when the server refused a request that became 已完成", () => {
     const client = new QueryClient();
     const spy = vi.spyOn(client, "invalidateQueries");

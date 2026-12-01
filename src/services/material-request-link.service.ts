@@ -9,9 +9,13 @@ import { api, toastSuccess } from "@/services/api-client";
 
 /** JB279: 进场 / 退场 / 领用 ↔ MR / 其他申请. Endpoints in `contractor_ops/material_request_links.py`. */
 
-/** The project's requests a record may be linked to (not returned), newest first. */
-export const getLinkableRequests = (project: string) =>
-  api.get<{ results: LinkableRequest[] }>("/api/material-request-links/get_options/", { project });
+/**
+ * The project's requests a record of `kind` may be linked to (not returned),
+ * newest first. A 材料进场 is not offered a 已完成 request (JB313); a 材料退场 /
+ * 领用 is (audit A1).
+ */
+export const getLinkableRequests = (project: string, kind: RequestLinkRecordKind = "MATERIAL_RECEIPT") =>
+  api.get<{ results: LinkableRequest[] }>("/api/material-request-links/get_options/", { project, kind });
 
 /** A record's linked requests. */
 export const getRecordRequestLinks = (kind: RequestLinkRecordKind, record: string) =>
