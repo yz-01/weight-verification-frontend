@@ -70,24 +70,76 @@ export interface SignOffAsk {
 
 type Ask = (ask: SignOffAsk) => Promise<string | null>;
 
-let asker: Ask | null = null;
-let closer: (() => void) | null = null;
-let queue: Promise<unknown> = Promise.resolve();
+/**
+ * Where the mounted dialog is kept: on `globalThis`, not in this module
+ * (JB320, 客户 11-30 事项 10). The client's 【新增用户】 got the server's bare
+ * English 「Enter your six-digit sign-off PIN.」 and no dialog - the two things
+ * the API client does only when it finds neither the dialog nor the
+ * translator. Both live in module state; a second copy of these modules (a
+ * script of another build or a chunk evaluated twice) starts with both empty
+ * while the page's own copy has them. One registry per page, whichever copy
+ * asks.
+ */
+interface Registry {
+  asker: Ask | null;
+  closer: (() => void) | null;
+  queue: Promise<unknown>;
+  /** A test's length for the wait below; `null` in a real page. */
+  wait: number | null;
+}
+
+const REGISTRY = Symbol.for("mse.signOff.registry");
+
+function registry(): Registry {
+  const holder = globalThis as unknown as Record<symbol, Registry | undefined>;
+  let found = holder[REGISTRY];
+  if (!found) {
+    found = { asker: null, closer: null, queue: Promise.resolve(), wait: null };
+    holder[REGISTRY] = found;
+  }
+  return found;
+}
 
 /** The dialog registers itself; the returned function unregisters it. */
 export function registerSignOff(ask: Ask, close: () => void): () => void {
-  asker = ask;
-  closer = close;
+  const shared = registry();
+  shared.asker = ask;
+  shared.closer = close;
   return () => {
-    if (asker === ask) {
-      asker = null;
-      closer = null;
+    if (shared.asker === ask) {
+      shared.asker = null;
+      shared.closer = null;
     }
   };
 }
 
 export function hasSignOffDialog(): boolean {
-  return asker !== null;
+  return registry().asker !== null;
+}
+
+/**
+ * Wait up to `ms` for the dialog to be mounted (JB320): a refusal that comes
+ * back while the page is still putting its root together - the first click
+ * after a refresh - waits for the dialog instead of becoming a red line.
+ * True once it is there.
+ */
+export async function waitForSignOffDialog(ms = signOffDialogWaitMs(), step = 100): Promise<boolean> {
+  for (let waited = 0; !hasSignOffDialog() && waited < ms; waited += step) {
+    await new Promise((resolve) => setTimeout(resolve, step));
+  }
+  return hasSignOffDialog();
+}
+
+/** 3 s in a browser; nothing where no page is (a test without a DOM). */
+export function signOffDialogWaitMs(): number {
+  const wait = registry().wait;
+  if (wait !== null) return wait;
+  return typeof window === "undefined" ? 0 : 3000;
+}
+
+/** A test's way to give the wait a length without a browser. */
+export function setSignOffDialogWaitForTests(ms: number | null): void {
+  registry().wait = ms;
 }
 
 /**
@@ -95,23 +147,26 @@ export function hasSignOffDialog(): boolean {
  * mounted. Two operations at once ask one after the other.
  */
 export function askSignOff(ask: SignOffAsk): Promise<string | null> {
-  const current = asker;
+  const shared = registry();
+  const current = shared.asker;
   if (!current) return Promise.resolve(null);
-  const job = queue.then(() => current(ask));
-  queue = job.catch(() => undefined);
+  const job = shared.queue.then(() => current(ask));
+  shared.queue = job.catch(() => undefined);
   return job;
 }
 
 /** The request the PIN was for has finished, either way: close the dialog. */
 export function settleSignOff(): void {
-  closer?.();
+  registry().closer?.();
 }
 
 /** A test's way back to nothing registered. */
 export function resetSignOffForTests(): void {
-  asker = null;
-  closer = null;
-  queue = Promise.resolve();
+  const shared = registry();
+  shared.asker = null;
+  shared.closer = null;
+  shared.queue = Promise.resolve();
+  shared.wait = null;
 }
 
 /**

@@ -48,6 +48,7 @@ import {
   SIGN_OFF_CANCELLED,
   askSignOff,
   hasSignOffDialog,
+  waitForSignOffDialog,
   isSignOffRefusal,
   settleSignOff,
 } from "@/lib/sign-off";
@@ -606,7 +607,14 @@ async function answerSignOff(
   values: Record<string, string | number> | undefined,
   asked: SignOffMemory,
 ): Promise<string | null | undefined> {
-  if (!isSignOffRefusal(status, code, Boolean(sentPin)) || !hasSignOffDialog()) {
+  if (!isSignOffRefusal(status, code, Boolean(sentPin))) {
+    if (sentPin) settleSignOff();
+    return undefined;
+  }
+  // JB320: the first click after a refresh can come back before the dialog
+  // is mounted; wait a moment for it rather than leave a bare red line. A
+  // screen that never has one (the phone, a test) still ends as a failure.
+  if (!hasSignOffDialog() && !(await waitForSignOffDialog())) {
     if (sentPin) settleSignOff();
     return undefined;
   }
