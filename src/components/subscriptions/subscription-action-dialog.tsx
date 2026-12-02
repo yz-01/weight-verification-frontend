@@ -18,12 +18,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { ApiError } from "@/interfaces/api";
 import type {
   CompanySubscription,
   SubscriptionPlan,
 } from "@/interfaces/subscription";
 import { localToday } from "@/lib/local-date";
 import { cycleMonths, paidTermStart } from "@/lib/plan-terms";
+import { saveRefusalLine } from "@/lib/save-refusal";
 import {
   changePlan,
   extendSubscription,
@@ -58,6 +60,7 @@ export function SubscriptionActionDialog({
 }) {
   const t = useTranslations("subscriptions");
   const common = useTranslations("common");
+  const words = useTranslations("jb319");
   const queryClient = useQueryClient();
   const availablePlans = useMemo(
     () =>
@@ -145,6 +148,18 @@ export function SubscriptionActionDialog({
     },
   });
 
+  // JB319 (客户 11-30 事项 9): why it did not go through, in the window beside
+  // its button - the server's own reason, or that the server did not finish -
+  // never only a 「出了点问题」 toast behind the window.
+  const failure = mutation.isError
+    ? saveRefusalLine(mutation.error, words("notDone"))
+    : null;
+  const fieldError = (name: string): string | undefined => {
+    const error = mutation.error;
+    return error instanceof ApiError ? error.errors[name] || undefined : undefined;
+  };
+  const noOtherPlan = mode === "plan" && availablePlans.length === 0;
+
   if (!subscription) return null;
 
   return (
@@ -177,6 +192,11 @@ export function SubscriptionActionDialog({
                   ))}
                 </select>
                 {plansFailed}
+                {noOtherPlan && (
+                  <p className="text-xs text-muted-foreground" data-no-other-plan>
+                    {words("noOtherPlan")}
+                  </p>
+                )}
               </FieldWrapper>
               {onTrial && (
                 <p className="rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
@@ -291,7 +311,7 @@ export function SubscriptionActionDialog({
             </div>
           )}
 
-          <FieldWrapper label={t("field.reason")} required>
+          <FieldWrapper label={t("field.reason")} required error={fieldError("reason")}>
             <Textarea
               value={reason}
               rows={3}
@@ -299,6 +319,12 @@ export function SubscriptionActionDialog({
             />
           </FieldWrapper>
         </div>
+
+        {failure && (
+          <p role="alert" data-subscription-action-error className="rounded-lg bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive">
+            {failure}
+          </p>
+        )}
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>

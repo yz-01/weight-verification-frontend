@@ -4101,6 +4101,9 @@
       "labour_settled": "Penyata buruh diselesaikan",
       "progress_claim_checked": "Progress Claim disemak",
       "progress_claim_settled": "Progress Claim diselesaikan",
+      "progress_claim_payee_filled": "Penerima bayaran Progress Claim diisi",
+      "sundry_claim_checked": "Sundry Claim disemak",
+      "sundry_claim_settled": "Sundry Claim diselesaikan",
       "disposal_settlement_payment_recorded": "Muat naik baucar bayaran penyelesaian pembersihan",
       "disposal_settlement_voucher_added": "Tambah baucar bayaran penyelesaian pembersihan yang tiada",
       "material_request_spec_matched": "Memilih baris MR bagi rekod bahan (semakan spesifikasi)"
@@ -7829,6 +7832,7 @@
       "claim_no": "No. tuntutan",
       "claim_kind": "Jenis tuntutan",
       "subcontractor": "Subkontraktor",
+      "claim_payee": "Penerima bayaran",
       "claim_period": "Tempoh",
       "amount": "Amaun",
       "payment_state": "Bayaran",
@@ -9223,6 +9227,7 @@
       "company_onboarding_incomplete": "Syarikat ini tidak boleh diluluskan sebelum rekod pendaftarannya lengkap.",
       "company_required": "Pilih syarikat dahulu.",
       "company_seat_limit_reached": "Syarikat ini telah menggunakan semua akaun dalam pakejnya. Tingkatkan pakej untuk menambah lagi.",
+      "subscription_seats_below_used": "Syarikat ini sudah mempunyai {used} akaun yang digunakan, jadi had tidak boleh lebih rendah daripada itu. Gantung beberapa akaun dahulu, kemudian kurangkan had.",
       "company_subscription_expired": "Perbaharui langganan kontraktor ini sebelum mengaktifkan syarikat.",
       "company_suspended": "Akaun syarikat anda tidak aktif. Hubungi sokongan MSE Trace.",
       "config_invalid_value": "Semak nilai tetapan ini dan cuba lagi.",
@@ -9800,14 +9805,14 @@
       "package_three_party_incomplete": "Ia boleh diselesaikan dan diarkibkan selepas pengurus projek, QS dan ibu pejabat semuanya menandatangani.",
       "package_claim_kind_required": "Pilih jenis tuntutan (bahan di tapak atau kemajuan).",
       "package_claim_category_required": "Pilih kategori tuntutan.",
-      "package_claim_subcontractor_required": "Ini tuntutan subkontraktor: pilih subkontraktornya. Tanpanya, selepas diarkibkan ia menunjukkan “Tidak perlu diselesaikan” dan tidak boleh diselesaikan.",
+      "package_claim_subcontractor_required": "Ini tuntutan subkontraktor: pilih subkontraktornya atau isi penerima bayaran. Tanpa kedua-duanya, selepas diarkibkan ia menunjukkan “Tidak perlu diselesaikan” dan tidak boleh diselesaikan.",
       "package_claim_phase_required": "Tuntutan subkontraktor perlu fasa pembinaannya.",
       "package_claim_work_dates_required": "Isikan tarikh kerja sebenar, dari dan hingga.",
       "package_claim_work_dates_order": "Tarikh kerja tidak boleh tamat sebelum ia bermula.",
       "package_claim_period_required": "Tuntutan subkontraktor perlu tempoh tuntutannya.",
       "package_claim_ref_no_required": "Taip nombor tuntutan subkontraktor (Claim No.).",
       "package_claim_amount_required": "Tuntutan subkontraktor perlu amaun tuntutannya.",
-      "package_claim_ref_no_taken": "Claim No. {ref_no} sudah digunakan oleh {package_no}. Claim No. tidak boleh berulang untuk projek dan subkontraktor yang sama. Buka {package_no} untuk menyemaknya.",
+      "package_claim_ref_no_taken": "Claim No. {ref_no} sudah digunakan oleh {package_no}. Claim No. tidak boleh berulang untuk projek dan subkontraktor (atau penerima bayaran) yang sama. Buka {package_no} untuk menyemaknya.",
       "company_module_invalid": "Tanda hanya modul perniagaan yang ada pada syarikat ini.",
       "company_module_switched_off": "Modul ini tidak dibuka untuk syarikat anda. Untuk menggunakannya, minta MSE membukanya.",
       "consultant_grant_changed": "Akses projek anda telah dikemas kini. Sila log masuk semula.",
@@ -9824,6 +9829,7 @@
       "invite_role_wrong_kind": "Kebenaran biasa yang dipilih bukan untuk tempat yang dipilih (ibu pejabat atau projek). Pilih semula.",
       "material_request_link_required": "Rekod ini ({reference}) belum dipautkan kepada MR / permohonan lain. Tidak boleh diarkibkan sehingga dipautkan.",
       "material_request_link_invalid": "Hanya MR / permohonan lain projek ini boleh dipautkan (bukan yang telah dipulangkan).",
+      "material_request_completed": "{reference} sudah diterima sepenuhnya (selesai) dan tidak boleh dipautkan lagi. Nyahtanda dan hantar semula.",
       "menu_names_not_enabled": "MSE belum menghidupkan nama menu untuk syarikat anda.",
       "menu_name_invalid": "Semak nama menu: 1–20 aksara setiap satu, tiada baris baharu, tiada tanda kurung sudut.",
       "exit_pass_executor_missing": "Pelaksana belum dipilih, jadi pas keluar tidak boleh ditandatangani. Tekan [Pilih pelaksana] pada pelupusan ini dahulu.",
@@ -9886,10 +9892,19 @@
       "labour_statement_no_company": "Orang ini belum diisi syarikatnya: {items}. Isikan dahulu.",
       "labour_statement_empty": "Tiada sesiapa dari syarikat ini bekerja bulan ini; tiada apa untuk diselesaikan.",
       "labour_check_other_company": "{reference} milik syarikat lain; satu semakan untuk satu syarikat sahaja.",
-      "claim_check_other_subcontractor": "{reference} milik subkontraktor lain; satu semakan untuk satu subkontraktor sahaja.",
-      "claim_not_settleable": "{reference} belum boleh disemak: ia mesti diluluskan dan diarkibkan, dengan subkontraktor dan amaun lulus.",
+      "claim_check_other_subcontractor": "{reference} milik subkontraktor atau penerima bayaran lain; satu semakan untuk satu pihak sahaja.",
+      "claim_not_settleable": "{reference} belum boleh disemak: ia mesti diluluskan dan diarkibkan, dengan subkontraktor atau penerima bayaran dan amaun lulus.",
       "claim_check_reason_required": "Anda mengubah amaun semakan {reference}: nyatakan sebab.",
       "claim_check_amount_invalid": "Amaun semakan {reference} mesti lebih daripada 0.",
+      "package_claim_payee_is_subcontractor": "{name} ialah subkontraktor: pilihnya di bawah Subkontraktor, bukan ditaip sebagai penerima bayaran.",
+      "package_sundry_approved_amount_required": "Taip amaun lulus: pakej Sundry Claim disemak dan diselesaikan mengikutnya, dan tidak boleh diselesaikan tanpanya.",
+      "sundry_check_amount_over_due": "Amaun semakan {reference} tidak boleh lebih daripada RM {due} yang masih perlu dibayar: {records} sudah dibayar dalam Tuntutan Sundry dan tidak dibayar lagi.",
+      "claim_payee_not_fillable": "{reference} tidak boleh diubah di sini: hanya Progress Claim yang sudah diarkibkan dan belum disemak, tanpa subkontraktor atau tanpa amaun lulus - bukan penerima bayaran tuntutan subkontraktor, bukan amaun lulus yang sudah ada.",
+      "sundry_not_settleable": "{reference} belum boleh disemak: ia mesti diluluskan dan diarkibkan, dengan amaun lulus dan tuntutan sundry yang belum dibayar (yang sudah dibayar dalam Tuntutan Sundry tidak diselesaikan lagi).",
+      "sundry_check_other_payee": "{reference} dibayar kepada penuntut lain; satu semakan hanya untuk pakej seorang penuntut.",
+      "sundry_claim_settled_in_package": "{reference} sudah disemak dan diselesaikan dalam pakej Multi Engine {package_no}; ia tidak boleh dibayar di sini juga.",
+      "package_sundry_duplicate": "{records} sudah ada dalam {packages}. Satu tuntutan sundry hanya dihantar, diluluskan dan diselesaikan dalam satu pakej. Keluarkan dari pakej ini dahulu; jika sudah dihantar, penyemak hanya boleh memulangkannya. Pihak yang bertanggungjawab telah dimaklumkan.",
+      "package_sundry_paid": "{records} sudah dibayar dalam Tuntutan Sundry dan tidak boleh dihantar untuk kelulusan lagi. Keluarkan dari pakej ini dahulu. Pihak yang bertanggungjawab telah dimaklumkan.",
       "labour_amounts_off": "Amaun dimatikan untuk akaun anda, jadi anda tidak boleh menetapkan kadar buruh.",
       "disposal_settlement_payment_missing": "{settlement_no} belum ada baucar bayaran dan nombor bayaran, jadi tidak boleh disahkan selesai. Muat naik baucar bayaran dan masukkan nombor bayaran dahulu.",
       "disposal_payment_no_required": "Masukkan nombor bayaran.",
@@ -10446,7 +10461,7 @@
         "unsupported": "Pelayar ini tidak menyokong lokasi GPS. Buka aplikasi tapak dalam Safari atau Chrome pada telefon yang disokong.",
         "upload": "Lokasi tidak dapat dihantar. Semak sambungan; penjejakan akan cuba lagi selagi aplikasi dibuka."
       },
-      "foregroundOnly": "Aplikasi web boleh menghantar lokasi semasa dibuka. iPhone atau Android mungkin menghentikan GPS apabila aplikasi ditutup atau diletakkan di latar belakang.",
+      "foregroundOnly": "Apabila anda kembali ke MSE Trace, lokasi dikemas kini sendiri - tidak perlu tekan apa-apa. Semasa telefon dikunci, atau anda dalam panggilan, WhatsApp atau video, versi web aplikasi telefon tidak dapat mengesan lokasi.",
       "requiredBody": "Peranti kakitangan tapak ini mesti memberi GPS semasa aplikasi digunakan.",
       "requiredTitle": "Hidupkan lokasi untuk teruskan",
       "retry": "Semak lokasi sekali lagi",
@@ -12622,7 +12637,7 @@
     },
     "type": {
       "label": "Jenis pakej",
-      "help": "Progress Claim juga dibuat di sini: pilih Progress Claim, kemudian isi jenis tuntutan dan kategori (tempoh boleh dibiarkan kosong). Tuntutan subkontraktor juga perlu subkontraktor, fasa pembinaan, tarikh kerja sebenar, tempoh, Claim No. dan amaun tuntutan.",
+      "help": "Progress Claim juga dibuat di sini: apabila Progress Claim dipilih, jenis dan kategori tuntutan wajib, tempoh pilihan; tuntutan subkontraktor juga perlukan subkontraktor (atau penerima bayaran), fasa pembinaan, tarikh kerja sebenar, tempoh, Claim No. dan amaun tuntutan. Tuntutan tanpa subkontraktor tetapi ada penerima bayaran juga diselesaikan.",
       "all": "Semua jenis",
       "PROGRESS_CLAIM": "Progress Claim",
       "SUNDRY_CLAIM": "Sundry Claim",
@@ -19851,6 +19866,9 @@
     "cancel": "Batal",
     "save": "Simpan pembetulan",
     "tag": "Diubah",
+    "filledTag": "Diisi",
+    "rowFilled": "Diisi",
+    "rowCorrected": "Dibetulkan",
     "historyTitle": "Sejarah pengubahan",
     "historyWhat": "pembetulan",
     "empty": "tidak diisi",
@@ -20595,6 +20613,10 @@
         "MI": "Bahan Masuk",
         "RN": "Pulang kepada pembekal"
       }
+    },
+    "jb316": {
+      "overBy": "(lebih {quantity} {unit})",
+      "legacy": "{quantity} {unit} daripadanya dari rekod lama (sebelum pautan wujud), dikira mengikut bahan - bukan pautan"
     },
     "jb253": {
       "explain": "Pelaksanaan permohonan bahan dibandingkan secara automatik dengan kuantiti yang ditandatangani terima dalam Bahan Masuk (projek, bahan, spesifikasi dan unit yang sama) - tiada pengesahan manual. Ia menunjukkan \"Selesai\" apabila semuanya diterima; sebelum itu peringatan dihantar setiap 24 jam.",
@@ -22456,6 +22478,9 @@
       "labour_settle": "Selesaikan penyata buruh",
       "progress_claim_check": "Semak Progress Claim",
       "progress_claim_settle": "Selesaikan Progress Claim",
+      "progress_claim_payee": "Isi penerima bayaran Progress Claim",
+      "sundry_claim_check": "Semak Sundry Claim",
+      "sundry_claim_settle": "Selesaikan Sundry Claim",
       "disposal_settlement_voucher": "Tambah baucar bayaran pada penyelesaian pembersihan yang sudah selesai"
     },
     "firstTitle": "Tetapkan PIN pengesahan buat kali pertama",
@@ -24009,7 +24034,7 @@
     "soon": "Akan datang"
   },
   "jb250": {
-    "title": "Modul perniagaan",
+    "title": "Konfigurasi modul perniagaan (hidup / mati ikut syarikat)",
     "help": "Modul yang ditanda boleh digunakan oleh syarikat ini. Buang tanda dan modul itu hilang dari pejabat dan telefon syarikat ini, dan membukanya melalui pautan atau API akan ditolak. Rekod disimpan; tanda semula untuk memulihkannya.",
     "alwaysOn": "Papan pemuka, pemberitahuan, pengguna, peranan, tetapan syarikat dan log sentiasa hidup untuk setiap syarikat dan tidak disenaraikan di sini.",
     "count": "{on} daripada {total} modul hidup",
@@ -24392,6 +24417,8 @@
       "loading": "Membaca permohonan…",
       "what": "permohonan projek ini",
       "none": "Projek ini belum ada permohonan untuk dipautkan.",
+      "completedDropped": "{count} daripada permohonan yang anda tanda sudah diterima sepenuhnya (selesai) dan tidak boleh dipautkan lagi.",
+      "completedUntick": "Nyahtanda",
       "search": "Cari nombor permohonan, bahan atau perkara",
       "chosen": "{count} dipilih",
       "missing": "Belum dipautkan kepada MR / permohonan lain. Tidak boleh diarkibkan sehingga dipautkan.",
@@ -25664,8 +25691,8 @@
     "open": "Buka",
     "bothAmounts": "Lulus {approved} → semakan {checked}",
     "checkTitle": "Progress Claim · Semak dan selesaikan",
-    "checkHelp": "Pilih subkontraktor, kemudian tandakan Claim yang menunggu semakan. Amaun semakan bermula dengan amaun lulus; boleh diubah dengan sebab.",
-    "checkChooseSub": "Pilih subkontraktor",
+    "checkHelp": "Pilih pihak yang dibayar (subkontraktor atau penerima bayaran) dahulu, kemudian tandakan tuntutannya yang menunggu semakan. Amaun semakan bermula dengan amaun lulus; boleh diubah dengan sebab.",
+    "checkChooseSub": "Pilih pihak yang dibayar (subkontraktor atau penerima bayaran)",
     "checkNoPending": "Tiada Claim untuk disemak sekarang. Pakej akan muncul di sini selepas diluluskan dan diarkibkan.",
     "checkPickTitle": "{name}: Claim untuk disemak",
     "checkPickHelp": "Tandakan Claim untuk disemak, satu atau lebih.",
@@ -25683,6 +25710,82 @@
       "notCounted": "Lagi {amount} belum diselesaikan, tidak dikira",
       "basis": "Hanya Claim yang diselesaikan, mengikut tarikh kelulusan"
     }
+  },
+  "jb315": {
+    "state": {
+      "PENDING": "Untuk disemak",
+      "CHECKED": "Telah disemak",
+      "SETTLED": "Telah diselesaikan",
+      "WAITING": "Menunggu arkib",
+      "NOT_NEEDED": "Tidak perlu diselesaikan",
+      "PAID_IN_SUNDRY": "Telah diselesaikan (dibayar dalam Tuntutan Sundry)",
+      "ANOMALY": "Anomali (tidak disemak)"
+    },
+    "tab": {
+      "pending": "Untuk disemak",
+      "checked": "Telah disemak",
+      "settled": "Telah diselesaikan",
+      "all": "Semua Sundry Claim"
+    },
+    "tabsLabel": "Tab semakan dan penyelesaian Sundry Claim",
+    "tabHelp": {
+      "pending": "Pakej yang diluluskan dan diarkibkan, dengan amaun lulus dan tuntutan sundry yang belum dibayar, menunggu di sini untuk disemak.",
+      "checked": "Pakej yang telah disemak tetapi belum diselesaikan. Tekan Semak dan selesaikan untuk menyelesaikannya.",
+      "settled": "Pakej yang telah diselesaikan, termasuk yang tuntutan sundrynya sudah dibayar dalam Tuntutan Sundry - ini tidak diselesaikan sekali lagi.",
+      "all": "Semua pakej Sundry Claim; lajur Penyelesaian menunjukkan tahapnya."
+    },
+    "empty": {
+      "pending": "Tiada pakej tuntutan sundry yang menunggu semakan. Pakej muncul di sini selepas diluluskan dan diarkibkan.",
+      "checked": "Tiada pakej tuntutan sundry yang telah disemak dan menunggu penyelesaian.",
+      "settled": "Belum ada pakej tuntutan sundry yang diselesaikan."
+    },
+    "col": {
+      "payee": "Penuntut (penerima bayaran)",
+      "claims": "Tuntutan sundry",
+      "approved": "Lulus / masih perlu dibayar (RM)"
+    },
+    "checkTitle": "Sundry Claim · Semak dan selesaikan",
+    "checkHelp": "Pilih penuntut dahulu, kemudian tandakan pakej yang menunggu untuk dibayar kepadanya. Amaun semakan bermula dengan amaun yang masih perlu dibayar (amaun lulus tolak yang sudah dibayar dalam Tuntutan Sundry); anda boleh mengubahnya dengan sebab.",
+    "checkChoosePayee": "Pilih penuntut",
+    "checkNoPending": "Tiada pakej tuntutan sundry yang menunggu semakan. Pakej muncul di sini selepas diluluskan dan diarkibkan; pakej bertanda Anomali tidak muncul.",
+    "checkPickTitle": "Pakej untuk disemak bagi {name}",
+    "checkWindowTitle": "Semakan tuntutan sundry {number}",
+    "checkClaimsTitle": "Pakej dalam semakan ini ({count})",
+    "dueLine": "Masih perlu dibayar {due}",
+    "paidInSundryTitle": "Sudah dibayar dalam Tuntutan Sundry",
+    "paidInSundryHelp": "Tuntutan sundry ini sudah dibayar dalam Tuntutan Sundry sendiri (baucar bayaran dimuat naik dan bayaran disahkan), jadi Multi Engine tidak menyelesaikannya sekali lagi.",
+    "paidInSundryRow": "{claim} · RM {amount} · {who} {when} · {count} baucar bayaran",
+    "openClaim": "Buka tuntutan sundry",
+    "anomaly": "Anomali",
+    "anomalyTitle": "Tuntutan berganda disekat",
+    "anomalyDuplicate": "{records} sudah ada dalam {packages}. Pakej ini tidak boleh diluluskan, diarkibkan, disemak atau diselesaikan; keluarkan yang berganda (semasa draf atau dipulangkan) atau tarik balik pakej ini. Pihak yang bertanggungjawab telah dimaklumkan.",
+    "anomalyArchived": "{records} sudah ada dalam {packages}. Pakej ini sudah diarkibkan dan disimpan sebagai rekod; ia tidak boleh diubah dan tidak akan disemak atau diselesaikan, jadi tuntutan tidak dibayar dua kali.",
+    "payee": "Penuntut: {name}",
+    "claimInPackageTitle": "Semakan dan penyelesaian Multi Engine",
+    "claimInPackage": "Tuntutan sundry ini berada dalam pakej {package} dan sudah disemak dalam Multi Engine. Bayarannya direkodkan di sana, jadi tiada baucar bayaran atau pengesahan bayaran ditambah di sini.",
+    "openPackage": "Buka pakej"
+  },
+  "jb317": {
+    "payee": "Penerima bayaran (Payee)",
+    "payeeHint": "Pilihan. Tanpa subkontraktor tetapi ada bayaran, taip nama orang atau syarikat yang dibayar; dengan subkontraktor boleh dibiarkan kosong. Paling banyak 120 aksara.",
+    "payeePlaceholder": "cth. Ah Ong Transport",
+    "subOrPayee": "Subkontraktor atau penerima bayaran",
+    "party": "Subkontraktor / penerima bayaran",
+    "notNeeded": {
+      "NO_PARTY": "Tiada subkontraktor atau penerima bayaran, jadi tidak perlu diselesaikan. Untuk membayarnya, isi penerima bayaran.",
+      "NO_AMOUNT": "Tiada amaun lulus (tidak diisi semasa diarkibkan), jadi tidak perlu diselesaikan. Untuk membayarnya, isi amaun lulus."
+    },
+    "fill": "Isi penerima bayaran",
+    "fillTitle": "Isi penerima bayaran · {reference}",
+    "fillHelp": "Tuntutan ini sudah diarkibkan dan belum disemak. Penerima bayaran boleh diisi atau dibetulkan, dan amaun lulus yang tiada boleh diisi sekali. Kandungan lain pakej tidak berubah. PIN enam digit diminta dan perubahan direkodkan dalam log audit (sebelum dan selepas).",
+    "fillSave": "Simpan penerima bayaran",
+    "filled": "Penerima bayaran diisi; {reference} kini menunggu semakan.",
+    "fillAmount": "Isi amaun lulus",
+    "correct": "Betulkan penerima bayaran",
+    "approvedAmount": "Amaun lulus tempoh ini (RM)",
+    "approvedAmountHint": "Hanya jika tiada diisi semasa tuntutan diarkibkan, dan sekali sahaja.",
+    "payeeLocked": "Tuntutan ini ada subkontraktor dan dibayar kepadanya; penerima bayaran tidak diubah di sini.",
+    "fillPayeeHint": "Wajib. Orang atau syarikat yang dibayar, paling banyak 120 aksara; subkontraktor dipilih di bawah Subkontraktor pada pakej, bukan ditaip di sini."
   },
   "jb309d": {
     "required": "Tuntutan subkontraktor juga perlu: fasa pembinaan, tarikh kerja sebenar, tempoh tuntutan, Claim No. subkontraktor dan amaun tuntutan. Sistem menggunakannya untuk mengesan tuntutan berulang.",
@@ -25722,9 +25825,9 @@
     }
   },
   "jb307b": {
-    "required": "Jenis tuntutan dan kategori tuntutan wajib diisi. Tuntutan subkontraktor juga perlu subkontraktornya supaya boleh disemak dan diselesaikan selepas diarkibkan.",
-    "subRequired": "Ini tuntutan subkontraktor: pilih subkontraktornya. Tanpanya, selepas diarkibkan ia menunjukkan “Tidak perlu diselesaikan” dan tidak boleh diselesaikan.",
-    "subOptional": "Kategori ini bukan tuntutan subkontraktor, jadi subkontraktor boleh dibiarkan kosong; tanpanya ia menunjukkan “Tidak perlu diselesaikan” selepas diarkibkan.",
+    "required": "Jenis tuntutan dan kategori tuntutan wajib diisi. Tuntutan yang perlu dibayar juga perlu subkontraktor atau penerima bayaran supaya boleh disemak dan diselesaikan selepas diarkibkan; tanpa kedua-duanya ia menunjukkan \"Tidak perlu diselesaikan\".",
+    "subRequired": "Ini tuntutan subkontraktor: pilih subkontraktornya, atau isi penerima bayaran di bawah. Tanpa kedua-duanya, selepas diarkibkan ia menunjukkan “Tidak perlu diselesaikan” dan tidak boleh diselesaikan.",
+    "subOptional": "Kategori ini bukan tuntutan subkontraktor, jadi subkontraktor pilihan. Untuk membayarnya, pilih subkontraktor atau isi penerima bayaran di bawah; tanpa kedua-duanya, selepas diarkibkan ia menunjukkan “Tidak perlu diselesaikan”.",
     "completesOnProject": "Ibu pejabat telah meluluskannya. Pengurus projek yang menekan “Selesai dan arkibkan”; ibu pejabat tidak perlu.",
     "settleNoManage": "Anda tiada kebenaran “Sedia dan hantar pakej”, jadi tidak boleh menyemak atau menyelesaikan Progress Claim.",
     "settleNoAmounts": "“Lihat jumlah wang” anda dimatikan, dan semakan serta penyelesaian semuanya jumlah wang. Minta pentadbir syarikat menghidupkannya.",
@@ -25919,5 +26022,27 @@
       "button": "Hantar kepada QS dan ibu pejabat"
     },
     "qsCompletesOnProject": "Pengurus projek menekan “Selesai dan arkibkan”; QS tidak perlu."
+  },
+  "jb311": {
+    "type": "Jenis permohonan",
+    "allTypes": "Semua jenis",
+    "number": "No. permohonan",
+    "numberHint": "cth. 0003",
+    "material": "Nama dan spesifikasi bahan",
+    "materialHint": "cth. BRC A7",
+    "consultant": "Perunding",
+    "consultantHint": "Perunding atau firma",
+    "fromArchived": "Dari (tarikh arkib)",
+    "fromApplied": "Dari (tarikh permohonan)",
+    "to": "Hingga",
+    "clear": "Kosongkan penapis",
+    "nothingToClear": "Belum ada penapis",
+    "byArchiveDate": "Di Arkib, tarikh ialah tarikh arkib; di tab lain, tarikh permohonan. Nama dan spesifikasi bahan hanya mencari permohonan bahan.",
+    "byApplicationDate": "Tarikh ialah tarikh permohonan; di Arkib, tarikh arkib. Nama dan spesifikasi bahan hanya mencari permohonan bahan."
+  },
+  "jb319": {
+    "modulesMenu": "Konfigurasi modul perniagaan",
+    "notDone": "Ini tidak berjaya (pelayan tidak selesai). Apa yang anda isi masih ada; cuba lagi, dan jika masih gagal, hubungi pengurus sistem.",
+    "noOtherPlan": "Tiada pakej lain untuk ditukar: Pengurusan pakej perlu ada pakej lain yang aktif untuk jenis syarikat ini dan dipaparkan dalam pilihan pakej."
   }
 }

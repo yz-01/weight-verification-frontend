@@ -18,18 +18,39 @@ import { DEFAULT_LOCALE, type Locale } from "@/i18n/config";
 type Messages = Record<string, unknown>;
 type Translate = (key: string, values?: Record<string, unknown>) => string;
 
-let translate: Translate | null = null;
-let activeLocale: Locale = DEFAULT_LOCALE;
+/**
+ * Kept on `globalThis` (JB320): a second copy of this module - a script of
+ * another build, a chunk evaluated twice - reads the translator the page
+ * published instead of none, so a refusal is never shown in the server's bare
+ * English (「Enter your six-digit sign-off PIN.」, 客户 11-30 事项 10 图 13).
+ */
+interface Runtime {
+  translate: Translate | null;
+  locale: Locale;
+}
+
+const RUNTIME = Symbol.for("mse.i18n.runtime");
+
+function runtime(): Runtime {
+  const holder = globalThis as unknown as Record<symbol, Runtime | undefined>;
+  let found = holder[RUNTIME];
+  if (!found) {
+    found = { translate: null, locale: DEFAULT_LOCALE };
+    holder[RUNTIME] = found;
+  }
+  return found;
+}
 
 export function publishTranslator(locale: Locale, messages: Messages): void {
-  activeLocale = locale;
+  const shared = runtime();
+  shared.locale = locale;
   const translator = createTranslator({ locale, messages: messages as never });
-  translate = (key, values) =>
+  shared.translate = (key, values) =>
     (translator as unknown as Translate)(key, values);
 }
 
 export function getLocale(): Locale {
-  return activeLocale;
+  return runtime().locale;
 }
 
 /**
@@ -39,6 +60,7 @@ export function getLocale(): Locale {
  * practice means never: nothing can call a service before the tree renders.
  */
 export function t(key: string, values?: Record<string, unknown>): string {
+  const translate = runtime().translate;
   if (translate === null) return key;
   try {
     return translate(key, values);

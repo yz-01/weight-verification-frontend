@@ -10,6 +10,7 @@ import { LocationDenialSteps } from "@/components/field-staff/location-denial-he
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ApiError } from "@/interfaces/api";
+import { installLocationWake } from "@/lib/location-wake";
 import { recordAutomaticFieldStaffPosition } from "@/services/field-staff-gps.service";
 import { getSiteLocationPolicy } from "@/services/site-access.service";
 
@@ -34,6 +35,11 @@ export function FieldLocationTracker() {
     ((position: GeolocationPosition, force?: boolean, heartbeat?: boolean) => void) | null
   >(null);
   const lastSentAt = useRef(0);
+  /** When the last real fix arrived - the watchdog asks again once it is older than the interval (JB321). */
+  const lastFixAt = useRef(0);
+  /** When the upload in flight started: a fetch frozen with the page must not block every later report. */
+  const uploadStartedAt = useRef(0);
+  const freshFixRef = useRef<(() => void) | null>(null);
   const eventSequence = useRef(0);
   const intervalMs = useRef(60_000);
   const mounted = useRef(true);
@@ -68,6 +74,10 @@ export function FieldLocationTracker() {
     heartbeat = false,
   ) => {
     const now = Date.now();
+    if (uploadInFlight.current && now - uploadStartedAt.current > 30_000) {
+      // The page was frozen mid-upload (screen locked): that request is gone.
+      uploadInFlight.current = false;
+    }
     if (
       uploadInFlight.current ||
       (!force && now - lastSentAt.current < intervalMs.current)
@@ -75,6 +85,7 @@ export function FieldLocationTracker() {
       return;
     }
     uploadInFlight.current = true;
+    uploadStartedAt.current = now;
     const occurredAt = heartbeat ? now : position.timestamp;
     try {
       const result = await recordAutomaticFieldStaffPosition({
@@ -107,10 +118,7 @@ export function FieldLocationTracker() {
           window.clearTimeout(heartbeatTimer.current);
         }
         heartbeatTimer.current = window.setTimeout(() => {
-          const latest = latestPosition.current;
-          if (latest && document.visibilityState === "visible") {
-            uploadRef.current?.(latest, true, true);
-          }
+          if (document.visibilityState === "visible") freshFixRef.current?.();
         }, intervalMs.current);
       }
     } catch (uploadError) {
@@ -118,10 +126,7 @@ export function FieldLocationTracker() {
       setError(uploadError instanceof ApiError ? uploadError.message : t("error.upload"));
       setState("active");
       heartbeatTimer.current = window.setTimeout(() => {
-        const latest = latestPosition.current;
-        if (latest && document.visibilityState === "visible") {
-          uploadRef.current?.(latest, true, true);
-        }
+        if (document.visibilityState === "visible") freshFixRef.current?.();
       }, Math.min(intervalMs.current, 15_000));
     } finally {
       uploadInFlight.current = false;
@@ -165,6 +170,7 @@ export function FieldLocationTracker() {
     watchId.current = navigator.geolocation.watchPosition(
       (position) => {
         latestPosition.current = position;
+        lastFixAt.current = Date.now();
         void upload(position, firstFix);
         firstFix = false;
       },
@@ -177,27 +183,71 @@ export function FieldLocationTracker() {
     );
   }, [clearWatcher, explainError, t, upload]);
 
+  /**
+   * A fresh fix now, uploaded at once (JB321). The heartbeat used to re-send
+   * the last position stamped "now", so a phone whose watch had died kept
+   * reporting where it was before the screen locked. Only when no fresh fix
+   * comes is a recent one (under five minutes) sent as the heartbeat.
+   */
+  const freshFix = useCallback(() => {
+    if (!("geolocation" in navigator)) return;
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        latestPosition.current = position;
+        lastFixAt.current = Date.now();
+        void upload(position, true);
+      },
+      () => {
+        const latest = latestPosition.current;
+        if (latest && Date.now() - latest.timestamp < 5 * 60_000) {
+          void upload(latest, true, true);
+        }
+      },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 20_000 },
+    );
+  }, [upload]);
+
+  useEffect(() => {
+    freshFixRef.current = freshFix;
+    return () => {
+      freshFixRef.current = null;
+    };
+  }, [freshFix]);
+
   useEffect(() => {
     mounted.current = true;
     const startTimer = window.setTimeout(() => start(), 0);
-    const handleVisibility = () => {
-      if (document.visibilityState === "hidden") {
-        clearWatcher();
-      } else {
-        start(true);
-      }
-    };
-    const handleOnline = () => start(true);
-    document.addEventListener("visibilitychange", handleVisibility);
-    window.addEventListener("online", handleOnline);
+    // Every way a phone says "back" - and a watchdog for when it says
+    // nothing (iOS unlocks a frozen page without any event) - restarts the
+    // watch and asks for a fresh fix, with no tap needed (JB321).
+    const remove = installLocationWake({
+      doc: document,
+      win: window,
+      onWake: (reason) => {
+        // A still phone's watch can go quiet without dying: one fresh fix.
+        // Coming back from a lock or another app: the watch is restarted too.
+        if (reason !== "stale-fix") start(true);
+        freshFix();
+      },
+      onSleep: clearWatcher,
+      lastFixAt: () => lastFixAt.current,
+      intervalMs: () => intervalMs.current,
+    });
     return () => {
       mounted.current = false;
       window.clearTimeout(startTimer);
-      document.removeEventListener("visibilitychange", handleVisibility);
-      window.removeEventListener("online", handleOnline);
+      remove();
       clearWatcher();
     };
-  }, [clearWatcher, start]);
+  }, [clearWatcher, freshFix, start]);
+
+  // A time-out or no signal is retried by itself every 30 seconds; only a
+  // refusal waits for the worker (the phone's setting has to change).
+  useEffect(() => {
+    if (state !== "unavailable") return;
+    const retry = window.setTimeout(() => start(true), 30_000);
+    return () => window.clearTimeout(retry);
+  }, [start, state]);
 
   if (state === "active") return null;
 

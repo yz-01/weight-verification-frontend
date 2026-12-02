@@ -140,7 +140,8 @@ describe("JB309-1 the application's fields", () => {
 
   it("the form stars and asks for every field, in the client's order, the amount too", () => {
     const source = read("src/components/contractor-ops/package-claim-parts.tsx");
-    expect(source).toContain('<FieldWrapper label={t("claimInfo.period")} required={needsSub}>');
+    // JB317: a claim paid to a 收款对象 (no 分包商) is an application too.
+    expect(source).toContain('<FieldWrapper label={t("claimInfo.period")} required={application}>');
     expect(source).toContain('<FieldWrapper label={words("phase")} required hint={words("phaseHint")}>');
     expect(source).toContain('<FieldWrapper label={words("workDates")} required>');
     expect(source).toContain('<FieldWrapper label={words("refNo")} required hint={words("refNoHint")}>');

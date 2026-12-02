@@ -2310,6 +2310,8 @@ export interface PackageClaimInfo {
   work_from?: string | null;
   work_to?: string | null;
   ref_no?: string;
+  /** JB317: 收款对象（Payee）; empty for none. */
+  payee?: string;
 }
 
 /**
@@ -2445,12 +2447,48 @@ export interface EvidencePackageRow {
   /** JB254: 申请金额 / 本期批准金额 (RM), on the two money types. */
   claim_amount?: string | null;
   approved_amount?: string | null;
-  /** JB298: a Progress Claim's 结算状态, 核对 / 结算 numbers and 核对金额. */
+  /** JB298: a Progress Claim's 结算状态, 核对 / 结算 numbers and 核对金额 (JB315: a Sundry Claim's too). */
   claim_settlement?: ClaimSettlementInfo | null;
+  /**
+   * JB315 (客户 11-30 事项 5 第 3 点): a Sundry Claim package holding a 杂费报销
+   * another package keeps - the list's red 「异常」 and the window's line.
+   */
+  sundry_anomaly?: SundryAnomaly | null;
 }
 
-/** 结算状态 of a Progress Claim (JB298): 待核对 / 已核对 / 已结算 / 待归档 / 不需要结算. */
-export type ClaimSettleState = "PENDING" | "CHECKED" | "SETTLED" | "WAITING" | "NOT_NEEDED";
+export interface SundryAnomaly {
+  kind: "DUPLICATE";
+  /** The 杂费报销 (CLM-…), 「、」-joined. */
+  records: string;
+  /** The package(s) that keep them. */
+  packages: string;
+  /** Audit B11: archived - kept as the record, nothing more to do with it. */
+  archived?: boolean;
+}
+
+/**
+ * 结算状态 of a Progress Claim (JB298): 待核对 / 已核对 / 已结算 / 待归档 / 不需要结算;
+ * JB315: a Sundry Claim package also 已结算（在杂费报销付款）.
+ */
+export type ClaimSettleState =
+  | "PENDING"
+  | "CHECKED"
+  | "SETTLED"
+  | "WAITING"
+  | "NOT_NEEDED"
+  | "PAID_IN_SUNDRY"
+  /** A Sundry Claim package another package's duplicate CLM blocks (never 待核对). */
+  | "ANOMALY";
+
+/** JB315: a 杂费报销 paid in 杂费报销 itself, in its Sundry Claim package. */
+export interface SundryPaidRow {
+  id: string;
+  claim_no: string;
+  amount: string | null;
+  paid_at: string | null;
+  paid_by_name: string;
+  proof_count: number;
+}
 
 export interface ClaimSettlementInfo {
   state: ClaimSettleState;
@@ -2461,6 +2499,21 @@ export interface ClaimSettlementInfo {
   /** 核对金额 (RM); null before 核对 or without 金额查看. */
   checked_amount: string | null;
   checked_reason: string;
+  /** JB315 (Sundry Claim): who is paid - the 报销人; JB317 (Progress Claim): the 分包商 or 收款对象. */
+  payee_name?: string;
+  /** JB317: why a claim is 不需要结算 - no 分包商 nor 收款对象, or no 批准金额. */
+  not_needed_reason?: "NO_PARTY" | "NO_AMOUNT" | "";
+  /** JB317: whether the reader may fill in its 收款对象 now (【填写收款对象】). */
+  can_fill_payee?: boolean;
+  /** Audit B16: the 收款对象 as typed, beside a 分包商 too. */
+  payee?: string;
+  /** Audit B8: the window may change the 收款对象 (no 分包商) / fill the 批准金额 (none yet). */
+  payee_editable?: boolean;
+  amount_missing?: boolean;
+  /** JB315: what is still to pay (待核对 / 待归档), RM. */
+  due_amount?: string | null;
+  /** JB315: its 杂费报销 already paid in 杂费报销 itself. */
+  paid_in_sundry?: SundryPaidRow[];
 }
 
 export interface EvidencePackageDetail extends EvidencePackageRow {

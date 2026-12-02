@@ -16,8 +16,9 @@ import { api, download, toastSuccess } from "@/services/api-client";
 
 export function getSubscriptionPlans(
   query?: ListQuery,
+  options?: Parameters<typeof api.list>[2],
 ): Promise<Paginated<SubscriptionPlan>> {
-  return api.list<SubscriptionPlan>("/api/subscription-plans/get_plans/", query);
+  return api.list<SubscriptionPlan>("/api/subscription-plans/get_plans/", query, options);
 }
 
 /** 11.2.2 SaaS 默认值 for a new package, and the menus a package can switch (JB213). */

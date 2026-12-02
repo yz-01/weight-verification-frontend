@@ -4101,6 +4101,9 @@
       "labour_settled": "人工结算单结算",
       "progress_claim_checked": "Progress Claim 核对",
       "progress_claim_settled": "Progress Claim 结算",
+      "progress_claim_payee_filled": "Progress Claim 补填收款对象",
+      "sundry_claim_checked": "Sundry Claim 核对",
+      "sundry_claim_settled": "Sundry Claim 结算",
       "disposal_settlement_payment_recorded": "上传清运结算付款凭证",
       "disposal_settlement_voucher_added": "补上传清运结算付款凭证",
       "material_request_spec_matched": "选择进场 / 退场 / 领用的材料归入 MR 的哪一项（规格核对）"
@@ -7829,6 +7832,7 @@
       "claim_no": "Claim 编号",
       "claim_kind": "Claim 类型",
       "subcontractor": "分包商",
+      "claim_payee": "收款对象",
       "claim_period": "期数",
       "amount": "金额",
       "payment_state": "收款",
@@ -9223,6 +9227,7 @@
       "company_onboarding_incomplete": "该公司的入驻资料未齐全，无法通过审核。",
       "company_required": "请先选择一家公司。",
       "company_seat_limit_reached": "该公司已用完套餐内的所有账号，请升级套餐后再新增。",
+      "subscription_seats_below_used": "这家公司已有 {used} 个账号在用，额度不能比这个少。请先停用一些账号，再调低额度。",
       "company_subscription_expired": "请先续订该建筑商的配套，再启用公司。",
       "company_suspended": "贵公司的账号已停用，请联系 MSE Trace 客服。",
       "config_invalid_value": "请检查该设置值后重试。",
@@ -9800,14 +9805,14 @@
       "package_three_party_incomplete": "项目经理、QS 和总部三方都签字后，才能确认完毕并归档。",
       "package_claim_kind_required": "请选择 Claim 类型（材料到场或工程进度）。",
       "package_claim_category_required": "请选择 Claim 分类。",
-      "package_claim_subcontractor_required": "这是分包商的 Claim，请选择对应的分包商。不选的话，归档后会显示「不需要结算」，不能进入结算。",
+      "package_claim_subcontractor_required": "这是分包商的 Claim，请选择对应的分包商，或填写收款对象。两个都没有的话，归档后会显示「不需要结算」，不能进入结算。",
       "package_claim_phase_required": "分包商的 Claim 请选择施工分类。",
       "package_claim_work_dates_required": "请填写实际施工日期范围（从哪天到哪天）。",
       "package_claim_work_dates_order": "实际施工日期范围的结束日期不能早于开始日期。",
       "package_claim_period_required": "分包商的 Claim 请选择 Claim 申请期数。",
       "package_claim_ref_no_required": "请填写分包商工程款申请编号（Claim No.）。",
       "package_claim_amount_required": "分包商的 Claim 请填写申请金额。",
-      "package_claim_ref_no_taken": "Claim No. {ref_no} 已经用在 {package_no}，同一个项目和分包商的 Claim No. 不能重复。请先打开 {package_no} 核对。",
+      "package_claim_ref_no_taken": "Claim No. {ref_no} 已经用在 {package_no}，同一个项目和分包商（或收款对象）的 Claim No. 不能重复。请先打开 {package_no} 核对。",
       "company_module_invalid": "请只勾选这家公司有的业务模块。",
       "company_module_switched_off": "你们公司没有开通这个模块。要用，请联系 MSE 开通。",
       "consultant_grant_changed": "你的项目权限已更新，请重新登录。",
@@ -9824,6 +9829,7 @@
       "invite_role_wrong_kind": "选的常用权限和「总部 / 项目」不一样，请重新选。",
       "material_request_link_required": "这笔记录（{reference}）还没有关联 MR／其他申请。未完成关联，不能确认归档。",
       "material_request_link_invalid": "只能关联本项目的 MR／其他申请（已退回的不能选）。",
+      "material_request_completed": "{reference} 已经收齐（已完成），不能再关联。请取消勾选后再提交。",
       "menu_names_not_enabled": "MSE 还没有为你们公司打开自定义菜单名称。",
       "menu_name_invalid": "菜单名称不对：每个名称 1–20 个字，不能换行，不能有尖括号。",
       "exit_pass_executor_missing": "还没有选择执行人，现在不能签出门条。请先在这笔清运按【选择执行人】。",
@@ -9886,10 +9892,19 @@
       "labour_statement_no_company": "这些人还没填所属公司：{items}。填好才能结算。",
       "labour_statement_empty": "这家所属公司在这个月没有工作天数，没有东西可以结算。",
       "labour_check_other_company": "{reference} 是另一家所属公司的，一次核对只能是同一家公司。",
-      "claim_check_other_subcontractor": "{reference} 是另一家分包商的，一次核对只能是同一家分包商。",
-      "claim_not_settleable": "{reference} 现在不能核对：要审批完成并归档，并有分包商和批准金额。",
+      "claim_check_other_subcontractor": "{reference} 是另一家分包商或另一个收款对象的，一次核对只能是同一个收款方。",
+      "claim_not_settleable": "{reference} 现在不能核对：要审批完成并归档，有分包商或收款对象，并有批准金额。",
       "claim_check_reason_required": "{reference} 改了核对金额，请写原因。",
       "claim_check_amount_invalid": "{reference} 的核对金额要大于 0。",
+      "package_claim_payee_is_subcontractor": "这是分包商 {name}，请在「分包商」选它，不要填在收款对象。",
+      "package_sundry_approved_amount_required": "请填写本期批准金额：Sundry Claim 资料包按批准金额核对与结算，没有批准金额就不能结算。",
+      "sundry_check_amount_over_due": "{reference} 的核对金额不能多于还要付的 RM {due}：{records} 已经在杂费报销付款，不能再付一次。",
+      "claim_payee_not_fillable": "{reference} 不能在这里改：只有已归档、还没核对、没有分包商或没有批准金额的 Progress Claim 可以；有分包商的不改收款对象，已有批准金额的不改金额。",
+      "sundry_not_settleable": "{reference} 现在不能核对：要审批完成并归档、有批准金额，而且还有没付款的杂费报销（已经在杂费报销付款的不能再结算）。",
+      "sundry_check_other_payee": "{reference} 是付给另一个报销人的；一次核对只核对同一个报销人的资料包。",
+      "sundry_claim_settled_in_package": "{reference} 已经在 Multi Engine 资料包 {package_no} 核对与结算，不能在这里再付款一次。",
+      "package_sundry_duplicate": "{records} 已经在 {packages} 里。同一张杂费报销只能在一个资料包里提交、审批和结算。请先把它移出这个资料包；已经送审的，审批人只能退回这一笔。已经通知相关负责人。",
+      "package_sundry_paid": "{records} 已经在杂费报销付款，不能再提交审批。请先把它移出这个资料包。已经通知相关负责人。",
       "labour_amounts_off": "你的账号没有开「金额查看」，不能设定人工单价。",
       "disposal_settlement_payment_missing": "{settlement_no} 还没有上传付款凭证和付款编号，不能确认结算完毕。请先上传付款凭证并填写付款编号。",
       "disposal_payment_no_required": "请填写付款编号。",
@@ -10446,7 +10461,7 @@
         "unsupported": "此浏览器不支持 GPS 定位。请在受支持手机的 Safari 或 Chrome 打开现场应用。",
         "upload": "位置暂时无法上传。请检查网络；应用保持开启时会继续重试。"
       },
-      "foregroundOnly": "网页应用只可在开启期间上报位置。iPhone 或 Android 在应用关闭或进入后台后可能暂停 GPS。",
+      "foregroundOnly": "回到 MSE Trace 时会自动重新定位，不用按任何东西。手机锁屏、或正在打电话、用 WhatsApp、看视频时，网页版手机端没办法定位。",
       "requiredBody": "这台现场设备在使用应用时必须提供 GPS。",
       "requiredTitle": "开启定位后才能继续",
       "retry": "重新检查定位",
@@ -12622,7 +12637,7 @@
     },
     "type": {
       "label": "资料包类型",
-      "help": "Progress Claim 也在这里建：选 Progress Claim 后，一定要填 Claim 类型和分类，期数可以不填；分包商的 Claim 还要填分包商、施工分类、实际施工日期范围、期数、Claim No. 和申请金额。",
+      "help": "Progress Claim 也在这里建：选 Progress Claim 后，一定要填 Claim 类型和分类，期数可以不填；分包商的 Claim 还要填分包商（或收款对象）、施工分类、实际施工日期范围、期数、Claim No. 和申请金额。没有分包商的，填了收款对象也一样要结算。",
       "all": "全部类型",
       "PROGRESS_CLAIM": "Progress Claim",
       "SUNDRY_CLAIM": "Sundry Claim（杂费报销）",
@@ -19851,6 +19866,9 @@
     "cancel": "取消",
     "save": "保存改正",
     "tag": "已修改",
+    "filledTag": "补填",
+    "rowFilled": "补填",
+    "rowCorrected": "更正",
     "historyTitle": "修改记录",
     "historyWhat": "改正记录",
     "empty": "未填",
@@ -20595,6 +20613,10 @@
         "MI": "材料进场",
         "RN": "材料退货"
       }
+    },
+    "jb316": {
+      "overBy": "（多收 {quantity} {unit}）",
+      "legacy": "其中 {quantity} {unit} 是旧记录（关联功能上线前）按材料自动归入，不是关联"
     },
     "jb253": {
       "explain": "材料申请的执行情况按「材料管理」材料进场的实际签收数量自动对比（同一项目、材料、规格、单位），不用人工确认。全部收齐后自动显示「已完成」；还没收齐之前，系统每 24 小时提醒一次。",
@@ -22456,6 +22478,9 @@
       "labour_settle": "结算人工结算单",
       "progress_claim_check": "核对 Progress Claim",
       "progress_claim_settle": "结算 Progress Claim",
+      "progress_claim_payee": "补填 Progress Claim 收款对象",
+      "sundry_claim_check": "核对 Sundry Claim",
+      "sundry_claim_settle": "结算 Sundry Claim",
       "disposal_settlement_voucher": "补上传清运结算的付款凭证"
     },
     "firstTitle": "第一次设定签核密码",
@@ -24009,7 +24034,7 @@
     "soon": "即将推出"
   },
   "jb250": {
-    "title": "业务模块",
+    "title": "业务模块配置（按公司开启 / 关闭）",
     "help": "勾选的模块这家公司可以用。取消勾选后，这家公司的后台和手机都看不到这个模块，直接打开链接或 API 也会被拒绝。资料保留，重新勾选就恢复。",
     "alwaysOn": "仪表板、通知中心、用户、角色权限、公司设置和日志每家公司都一直开着，不在这里列出。",
     "count": "已开 {on} / {total} 个模块",
@@ -24392,6 +24417,8 @@
       "loading": "正在读取申请…",
       "what": "这个项目的申请",
       "none": "这个项目还没有可以关联的申请。",
+      "completedDropped": "你勾的申请里有 {count} 张已经收齐（已完成），不能再关联。",
+      "completedUntick": "取消勾选",
       "search": "搜索申请编号、材料或事项",
       "chosen": "已选 {count} 张",
       "missing": "还没有关联 MR／其他申请。未完成关联，不能确认归档。",
@@ -25664,8 +25691,8 @@
     "open": "打开",
     "bothAmounts": "批准 {approved} → 核对 {checked}",
     "checkTitle": "Progress Claim · 核对与结算",
-    "checkHelp": "先选分包商，再勾选这家分包商待核对的 Claim。核对金额先填好批准金额，可以改；改了要写原因。",
-    "checkChooseSub": "选择分包商",
+    "checkHelp": "先选收款方（分包商或收款对象），再勾选付给这一方的待核对 Claim。核对金额先填好批准金额，可以改；改了要写原因。",
+    "checkChooseSub": "选择收款方（分包商或收款对象）",
     "checkNoPending": "现在没有待核对的 Claim。资料包审批完成并归档后，会自动出现在这里。",
     "checkPickTitle": "{name} 待核对的 Claim",
     "checkPickHelp": "勾选要核对的 Claim，可以勾一笔或多笔。",
@@ -25683,6 +25710,82 @@
       "notCounted": "还有 {amount} 未结算，不算在内",
       "basis": "只算已结算的，按审核归档日期"
     }
+  },
+  "jb315": {
+    "state": {
+      "PENDING": "待核对",
+      "CHECKED": "已核对",
+      "SETTLED": "已结算",
+      "WAITING": "待归档",
+      "NOT_NEEDED": "不需要结算",
+      "PAID_IN_SUNDRY": "已结算（在杂费报销付款）",
+      "ANOMALY": "异常（不核对）"
+    },
+    "tab": {
+      "pending": "待核对",
+      "checked": "已核对",
+      "settled": "已结算",
+      "all": "全部 Sundry Claim"
+    },
+    "tabsLabel": "Sundry Claim 的核对与结算页签",
+    "tabHelp": {
+      "pending": "审批完成并归档、有批准金额、还有杂费报销没付款的资料包，在这里等核对。",
+      "checked": "已核对、还没结算的资料包。按【核对与结算】去结算。",
+      "settled": "已结算的资料包，也包括杂费报销本身已经付款的（「已结算（在杂费报销付款）」）——这些不能再结算一次。",
+      "all": "全部 Sundry Claim 资料包，「结算状态」一栏说明到了哪一步。"
+    },
+    "empty": {
+      "pending": "现在没有待核对的杂费报销资料包。资料包审批完成并归档后，会自动出现在这里。",
+      "checked": "现在没有已核对、待结算的杂费报销资料包。",
+      "settled": "还没有已结算的杂费报销资料包。"
+    },
+    "col": {
+      "payee": "报销人（收款对象）",
+      "claims": "杂费报销",
+      "approved": "批准金额 / 还要付（RM）"
+    },
+    "checkTitle": "Sundry Claim · 核对与结算",
+    "checkHelp": "先选报销人，再勾选付给这个人的待核对资料包。核对金额先填好还要付的金额（批准金额减去已经在杂费报销付款的），可以改；改了要写原因。",
+    "checkChoosePayee": "选择报销人",
+    "checkNoPending": "现在没有待核对的杂费报销资料包。资料包审批完成并归档后，会自动出现在这里；有「异常」的资料包不会出现。",
+    "checkPickTitle": "付给 {name} 的待核对资料包",
+    "checkWindowTitle": "杂费报销核对 {number}",
+    "checkClaimsTitle": "这次核对的资料包（{count} 个）",
+    "dueLine": "还要付 {due}",
+    "paidInSundryTitle": "已经在杂费报销付款",
+    "paidInSundryHelp": "下面的杂费报销已经在杂费报销本身上传付款凭证并确认已付款，所以不会再在 Multi Engine 结算一次。",
+    "paidInSundryRow": "{claim} · RM {amount} · {who} {when} · {count} 张付款凭证",
+    "openClaim": "打开杂费报销",
+    "anomaly": "异常",
+    "anomalyTitle": "重复报销，已拦截",
+    "anomalyDuplicate": "{records} 已经在 {packages} 里。这个资料包不能再审批、归档、核对或结算；请把重复的那张移出（草稿或退回补充时），或撤回这个资料包。已经通知相关负责人。",
+    "anomalyArchived": "{records} 已经在 {packages} 里。这个资料包已经归档，作为记录保留，不能再改；它不会再核对或结算，这张报销不会付两次。",
+    "payee": "报销人：{name}",
+    "claimInPackageTitle": "Multi Engine 核对与结算",
+    "claimInPackage": "这张杂费报销放在资料包 {package} 里，已经在 Multi Engine 核对，付款在那里记录，这里不能再上传付款凭证或确认已付款。",
+    "openPackage": "打开资料包"
+  },
+  "jb317": {
+    "payee": "收款对象（Payee）",
+    "payeeHint": "选填。没有分包商、但要付款时填写收款人或公司名称；有分包商可以不填。最多 120 字。",
+    "payeePlaceholder": "例如：Ah Ong Transport",
+    "subOrPayee": "分包商或收款对象",
+    "party": "分包商 / 收款对象",
+    "notNeeded": {
+      "NO_PARTY": "没有分包商或收款对象，所以不需要结算；如果要付款，请填写收款对象。",
+      "NO_AMOUNT": "没有批准金额（归档时没有填），所以不需要结算；如果要付款，请填写批准金额。"
+    },
+    "fill": "填写收款对象",
+    "fillTitle": "填写收款对象 · {reference}",
+    "fillHelp": "这个 Claim 已经归档、还没核对。收款对象可以填写或修改；没有批准金额的可以补填一次。资料包其他内容不会改变。需要输入六位数签核密码，并留下审计记录（改前、改后）。",
+    "fillSave": "确认填写",
+    "filled": "已填写收款对象，{reference} 进入待核对。",
+    "fillAmount": "填写批准金额",
+    "correct": "修改收款对象",
+    "approvedAmount": "本期批准金额（RM）",
+    "approvedAmountHint": "归档时没有填批准金额才可以在这里补填，只能填一次。",
+    "payeeLocked": "这个 Claim 有分包商，付给分包商，收款对象不在这里改。",
+    "fillPayeeHint": "必填。付给谁就写谁（人或公司名称），最多 120 字；分包商请在资料包的「分包商」选，不要填在这里。"
   },
   "jb309d": {
     "required": "分包商的 Claim 还要填：施工分类、实际施工日期范围、Claim 申请期数、分包商工程款申请编号（Claim No.）和申请金额。系统用这些资料检查有没有重复申请。",
@@ -25722,9 +25825,9 @@
     }
   },
   "jb307b": {
-    "required": "Claim 类型和 Claim 分类必须填写。分包商的 Claim 还要选对应的分包商，归档后才能进入核对与结算。",
-    "subRequired": "这是分包商的 Claim，必须选择对应的分包商。不选的话，归档后会显示「不需要结算」，不能进入结算。",
-    "subOptional": "这个分类不是分包商的 Claim，可以不选分包商；不选的话，归档后显示「不需要结算」。",
+    "required": "Claim 类型和 Claim 分类必须填写。要付款的 Claim 还要选分包商或填写收款对象，归档后才能进入核对与结算；两个都没有的显示「不需要结算」。",
+    "subRequired": "这是分包商的 Claim：请选择对应的分包商，或在下面填写收款对象。两个都没有的话，归档后会显示「不需要结算」，不能进入结算。",
+    "subOptional": "这个分类不是分包商的 Claim，可以不选分包商。要付款的话，选分包商或在下面填写收款对象；两个都没有，归档后显示「不需要结算」。",
     "completesOnProject": "总部已审核批准。「确认完毕并归档」由项目经理去按，总部这里不用按。",
     "settleNoManage": "你没有「制作及发送资料包」权限，不能做 Progress Claim 的核对与结算。",
     "settleNoAmounts": "你的「金额查看」已关闭，核对与结算都是金额，所以不能做。请找公司管理员开通。",
@@ -25919,5 +26022,27 @@
       "button": "发给 QS 和总部"
     },
     "qsCompletesOnProject": "「确认完毕并归档」由项目经理去按，QS 这里不用按。"
+  },
+  "jb311": {
+    "type": "申请类型",
+    "allTypes": "全部类型",
+    "number": "申请编号",
+    "numberHint": "例如 0003",
+    "material": "材料名称及规格",
+    "materialHint": "例如 BRC A7",
+    "consultant": "顾问名称",
+    "consultantHint": "顾问或顾问公司",
+    "fromArchived": "开始（按归档日期）",
+    "fromApplied": "开始（按申请日期）",
+    "to": "结束",
+    "clear": "清除筛选",
+    "nothingToClear": "还没有设筛选",
+    "byArchiveDate": "「归档」页的日期按归档日期筛选；其他页按申请日期。材料名称及规格只查材料申请一类的申请。",
+    "byApplicationDate": "日期按申请日期筛选；「归档」页按归档日期。材料名称及规格只查材料申请一类的申请。"
+  },
+  "jb319": {
+    "modulesMenu": "业务模块配置",
+    "notDone": "这次没有完成（服务器没有完成）。你填的内容都还在，请再试一次；还是不行请联系负责系统的人。",
+    "noOtherPlan": "没有别的套餐可以换：「套餐管理」里要有同一类公司、「启用」并「在套餐选择中显示」的其他套餐。"
   }
 }

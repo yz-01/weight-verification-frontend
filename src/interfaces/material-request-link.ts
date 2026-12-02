@@ -24,8 +24,21 @@ export interface LinkableRequest {
   lines: { material_name: string; specification: string; quantity: string | null; unit: string }[];
   status: MaterialRequestStatus;
   execution_status: MaterialRequestExecutionStatus | "";
+  /**
+   * JB313 (客户 11-30 事项 3): an approved material request's 「已收 x / 批准 y」
+   * per line, so the site sees how much is still to come; null otherwise.
+   */
+  execution_lines?: LinkableExecutionLine[] | null;
   created_at: string | null;
   project: string;
+}
+
+export interface LinkableExecutionLine {
+  material_name: string;
+  specification: string;
+  unit: string;
+  approved_quantity: string;
+  received_quantity: string;
 }
 
 export interface RecordRequestLink extends LinkableRequest {
@@ -131,6 +144,8 @@ export interface LinkedRecordTotal {
   issued_quantity: string | null;
   outstanding_quantity: string | null;
   over_quantity: string | null;
+  /** JB316: of 进场, deliveries from before linking existed, counted by material. */
+  legacy_quantity?: string | null;
 }
 
 export interface RequestLinkedRecords {
