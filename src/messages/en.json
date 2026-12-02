@@ -25814,7 +25814,7 @@
     }
   },
   "jb307b": {
-    "required": "Claim type and claim category are required. A subcontractor's claim also needs its subcontractor, so it can be checked and settled once archived.",
+    "required": "Claim type and claim category are required. A claim to be paid also needs a subcontractor or a payee, so it can be checked and settled once archived; with neither it shows \"No settlement needed\".",
     "subRequired": "This is a subcontractor's claim: choose its subcontractor, or fill in the payee below. Without either it shows “No settlement needed” once archived and cannot be settled.",
     "subOptional": "This category is not a subcontractor's claim, so the subcontractor is optional. To pay it, choose a subcontractor or fill in the payee below; without either it shows “No settlement needed” once archived.",
     "completesOnProject": "Head office has approved it. The project manager presses “Complete and archive”; head office does not.",
