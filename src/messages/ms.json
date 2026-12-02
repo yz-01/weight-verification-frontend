@@ -25825,7 +25825,7 @@
     }
   },
   "jb307b": {
-    "required": "Jenis tuntutan dan kategori tuntutan wajib diisi. Tuntutan subkontraktor juga perlu subkontraktornya supaya boleh disemak dan diselesaikan selepas diarkibkan.",
+    "required": "Jenis tuntutan dan kategori tuntutan wajib diisi. Tuntutan yang perlu dibayar juga perlu subkontraktor atau penerima bayaran supaya boleh disemak dan diselesaikan selepas diarkibkan; tanpa kedua-duanya ia menunjukkan \"Tidak perlu diselesaikan\".",
     "subRequired": "Ini tuntutan subkontraktor: pilih subkontraktornya, atau isi penerima bayaran di bawah. Tanpa kedua-duanya, selepas diarkibkan ia menunjukkan “Tidak perlu diselesaikan” dan tidak boleh diselesaikan.",
     "subOptional": "Kategori ini bukan tuntutan subkontraktor, jadi subkontraktor pilihan. Untuk membayarnya, pilih subkontraktor atau isi penerima bayaran di bawah; tanpa kedua-duanya, selepas diarkibkan ia menunjukkan “Tidak perlu diselesaikan”.",
     "completesOnProject": "Ibu pejabat telah meluluskannya. Pengurus projek yang menekan “Selesai dan arkibkan”; ibu pejabat tidak perlu.",
