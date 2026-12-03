@@ -137,3 +137,31 @@ describe("JB329b: 报表中心 › 施工准证 has a permit's own columns", () 
     expect(set).toContain('"permit_approved_at"');
   });
 });
+
+describe("JB331: a package takes each record's own complete PDF", () => {
+  const source = read("src/components/contractor-ops/multi-engine.tsx");
+
+  it("no longer offers per-part ticks for a packed record or when adding records", () => {
+    // The package row's 「选择」 (the tick dialog's door) is gone.
+    expect(source).not.toMatch(/onClick=\{\(\) => setTicking\(item\)\}/);
+    // The add dialog's 照片 / DO / 文件 boxes are gone.
+    expect(source).not.toMatch(/label=\{t\("include\.title"\)\}/);
+    expect(source).not.toMatch(/setInclude\(/);
+  });
+
+  it("says in one line that each record goes in as its own complete PDF", () => {
+    expect(zh.jb331.wholePdf).toBe("每笔记录会放进它原有的完整 PDF");
+    for (const [locale, catalogue] of Object.entries(CATALOGUES)) {
+      expect(typeof words(catalogue, "jb331.wholePdf"), locale).toBe("string");
+    }
+    // In the package's 内容 (a draft) and in the add dialog.
+    expect(source.match(/data-whole-pdf-note/g)?.length).toBe(2);
+    expect(source).toMatch(/\{isDraft && \(\s*<p[^>]*data-whole-pdf-note>\s*\{jb331\("wholePdf"\)\}/);
+  });
+
+  it("keeps add / remove / reorder of whole records", () => {
+    expect(source).toContain("{moveButtons(index)}");
+    expect(source).toContain("remove.mutate(item.id)");
+    expect(source).toContain("addPackageItems(packageId, kind, picked, include)");
+  });
+});

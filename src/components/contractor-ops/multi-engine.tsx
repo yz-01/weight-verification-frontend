@@ -887,6 +887,7 @@ function PackageWindowContent({
 }) {
   const t = useTranslations("multiEngine");
   const loop = useTranslations("jb252");
+  const jb331 = useTranslations("jb331");
   const common = useTranslations("common");
   const queryClient = useQueryClient();
   const formatter = useDateFormat();
@@ -1193,6 +1194,12 @@ function PackageWindowContent({
               required={isDraft}
               hint={isDraft && can("package.manage") ? t("orderHint") : undefined}
             >
+              {/* JB331 (客户 12-03 事项 9-11): 「直接调用各业务模块原有的完整 PDF 进行合并」. */}
+              {isDraft && (
+                <p className="mb-2 text-xs text-muted-foreground" data-whole-pdf-note>
+                  {jb331("wholePdf")}
+                </p>
+              )}
               {layout.length === 0 ? (
                 <p className="rounded-lg border border-dashed bg-muted/20 p-4 text-sm text-muted-foreground">
                   {t("noItems")}
@@ -1298,13 +1305,9 @@ function PackageWindowContent({
                         {isDraft && can("package.manage") && (
                           <div className="flex flex-wrap items-center gap-2">
                             {moveButtons(index)}
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => setTicking(item)}
-                            >
-                              {t("choose")}
-                            </Button>
+                            {/* JB331 (客户 12-03 事项 9-11): each record goes in as its own
+                                complete PDF, so there are no parts to tick any more -
+                                no 「选择」 here (the line above the list says so). */}
                             {/* One record on its own (T-348). 客户举例「DO 可以
                                 直接 export」 - the whole bundle download below is
                                 untouched; this is for the case where sending
@@ -1686,6 +1689,7 @@ function AddRecordsDialog({
   onAdded: () => void;
 }) {
   const t = useTranslations("multiEngine");
+  const jb331 = useTranslations("jb331");
   const common = useTranslations("common");
   const formatter = useDateFormat();
   const [kind, setKind] = useState<ArchiveRecordKind>(
@@ -1699,10 +1703,10 @@ function AddRecordsDialog({
   // JB49 第 3 点: each record opens in full before it is ticked.
   const opener = usePackageRecordOpener();
   const [picked, setPicked] = useState<string[]>([]);
-  // D12: 「打包人自行勾选照片、DO、文件、沟通…不默认把所有非照片全加」 - the
-  // packer says what the records carry; photographs start ticked, the rest
-  // do not. Each record can still be opened and re-ticked afterwards.
-  const [include, setInclude] = useState<PackagePart[]>(["photos"]);
+  // JB331 (客户 12-03 事项 9-11): a record goes into the PDF as its own complete
+  // PDF, so the parts are no longer ticked here (D12's boxes are gone). The
+  // record's photographs still show on the package's screens.
+  const include: PackagePart[] = ["photos"];
 
   // Page by page, so an older record is one 【Load more】 away rather than
   // cut off at the newest fifty.
@@ -1852,26 +1856,11 @@ function AddRecordsDialog({
           )}
         </FieldWrapper>
 
-        <FieldWrapper label={t("include.title")} hint={t("include.hint")}>
-          <div className="flex flex-wrap gap-x-4 gap-y-2 rounded-lg border bg-muted/30 p-3">
-            {/* No chat box (E7, Q25): 「全部的 PDF…都不需要聊天记录」. The chat
-                stays on the record in the system; no package prints it. */}
-            {(["photos", "documents", "files"] as const).map((part) => (
-              <label key={part} className="flex items-center gap-2 text-sm">
-                <Checkbox
-                  checked={include.includes(part)}
-                  aria-label={t(`group.${part}`)}
-                  onCheckedChange={(next) =>
-                    setInclude((current) =>
-                      next ? [...current, part] : current.filter((value) => value !== part),
-                    )
-                  }
-                />
-                {t(`group.${part}`)}
-              </label>
-            ))}
-          </div>
-        </FieldWrapper>
+        {/* JB331 (客户 12-03 事项 9-11): no part boxes - 「每笔记录会放进它原有的完整 PDF」.
+            No chat either (E7, Q25): it stays on the record in the system. */}
+        <p className="rounded-lg border bg-muted/30 p-3 text-sm text-muted-foreground" data-whole-pdf-note>
+          {jb331("wholePdf")}
+        </p>
       </div>
       <footer className="flex flex-col-reverse gap-2 border-t border-panel-border bg-muted p-4 sm:flex-row sm:items-center sm:justify-end">
         <Button variant="outline" onClick={onClose}>
