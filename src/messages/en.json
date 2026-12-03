@@ -26075,5 +26075,22 @@
     "fillSave": "Confirm",
     "filled": "Payee of {reference} saved.",
     "tabHelpPending": "Packages approved and archived, with a sundry claim still unpaid, wait here to be checked. One approved without an approved amount is checked by its sundry claims' amounts."
+  },
+  "jb326": {
+    "tabPending": "Waiting",
+    "tabHistory": "History",
+    "tabsLabel": "Notification centre: waiting or history",
+    "historyHelp": "Every notification of yours is kept here: waiting, confirmed done, closed, and the ones you removed. Find them by date, category and keyword (title, message or record number).",
+    "dateFrom": "From",
+    "dateTo": "To",
+    "group": "Category",
+    "allGroups": "All categories",
+    "removed": "Removed",
+    "phonePending": "Waiting",
+    "phoneHistory": "History",
+    "phoneSearch": "Search title, message or number",
+    "more": "Show more",
+    "empty": "No notifications found.",
+    "historyTitle": "Notification history"
   }
 }

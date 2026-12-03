@@ -26075,5 +26075,22 @@
     "fillSave": "Sahkan",
     "filled": "Penerima bayaran {reference} disimpan.",
     "tabHelpPending": "Pakej yang diluluskan dan diarkib, dengan tuntutan pelbagai belum dibayar, menunggu di sini untuk disemak. Pakej yang diluluskan tanpa jumlah diluluskan disemak mengikut jumlah tuntutan pelbagai."
+  },
+  "jb326": {
+    "tabPending": "Menunggu",
+    "tabHistory": "Sejarah",
+    "tabsLabel": "Pusat pemberitahuan: menunggu atau sejarah",
+    "historyHelp": "Semua pemberitahuan anda disimpan di sini: menunggu, disahkan selesai, ditutup dan yang anda buang. Cari mengikut tarikh, kategori dan kata kunci (tajuk, mesej atau nombor rekod).",
+    "dateFrom": "Dari",
+    "dateTo": "Hingga",
+    "group": "Kategori",
+    "allGroups": "Semua kategori",
+    "removed": "Dibuang",
+    "phonePending": "Menunggu",
+    "phoneHistory": "Sejarah",
+    "phoneSearch": "Cari tajuk, mesej atau nombor",
+    "more": "Tunjuk lagi",
+    "empty": "Tiada pemberitahuan dijumpai.",
+    "historyTitle": "Sejarah pemberitahuan"
   }
 }

@@ -26075,5 +26075,22 @@
     "fillSave": "确认填写",
     "filled": "已保存 {reference} 的付款对象。",
     "tabHelpPending": "审批完成并归档、还有杂费报销没付款的资料包，在这里等核对。审批时没有填批准金额的，按杂费报销的金额核对。"
+  },
+  "jb326": {
+    "tabPending": "待处理",
+    "tabHistory": "历史记录",
+    "tabsLabel": "通知中心：待处理或历史记录",
+    "historyHelp": "这里保留你所有的通知：待处理、确认完成、已闭环，以及你移除的。可以按日期、类别和关键词（标题、内容或单号）查找。",
+    "dateFrom": "开始日期",
+    "dateTo": "结束日期",
+    "group": "类别",
+    "allGroups": "全部类别",
+    "removed": "已移除",
+    "phonePending": "待处理",
+    "phoneHistory": "历史",
+    "phoneSearch": "搜索标题、内容或单号",
+    "more": "显示更多",
+    "empty": "没有找到通知。",
+    "historyTitle": "通知历史记录"
   }
 }

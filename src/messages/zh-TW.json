@@ -26075,5 +26075,22 @@
     "fillSave": "確認填寫",
     "filled": "已儲存 {reference} 的付款對象。",
     "tabHelpPending": "審批完成並歸檔、還有雜費報銷沒付款的資料包，在這裡等核對。審批時沒有填批准金額的，按雜費報銷的金額核對。"
+  },
+  "jb326": {
+    "tabPending": "待處理",
+    "tabHistory": "歷史記錄",
+    "tabsLabel": "通知中心：待處理或歷史記錄",
+    "historyHelp": "這裡保留你所有的通知：待處理、確認完成、已閉環，以及你移除的。可以按日期、類別和關鍵詞（標題、內容或單號）查找。",
+    "dateFrom": "開始日期",
+    "dateTo": "結束日期",
+    "group": "類別",
+    "allGroups": "全部類別",
+    "removed": "已移除",
+    "phonePending": "待處理",
+    "phoneHistory": "歷史",
+    "phoneSearch": "搜尋標題、內容或單號",
+    "more": "顯示更多",
+    "empty": "沒有找到通知。",
+    "historyTitle": "通知歷史記錄"
   }
 }

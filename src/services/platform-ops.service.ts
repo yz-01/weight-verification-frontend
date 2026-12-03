@@ -9,6 +9,7 @@ import type {
   AdminDashboardData,
   JobRun,
   MonitoringOverview,
+  NotificationHistoryGroup,
   NotificationRow,
   NotificationSummary,
   SystemEvent,
@@ -34,6 +35,16 @@ export function getNotifications(
     query,
     options,
   );
+}
+
+/** JB326 (客户 12-03 事项 4): the categories of this reader's notification history. */
+export async function getNotificationHistoryGroups(): Promise<NotificationHistoryGroup[]> {
+  const data = await api.get<{ results: NotificationHistoryGroup[] }>(
+    "/api/notifications/get_history_groups/",
+    undefined,
+    { silent: true },
+  );
+  return data.results;
 }
 
 /**
