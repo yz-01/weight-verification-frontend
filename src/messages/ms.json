@@ -12511,7 +12511,8 @@
       "DAILY_REPORT": "Laporan harian",
       "DOCUMENT": "Arkib dokumen",
       "ATTENDANCE_DAY": "Kemasukan tapak, mengikut hari",
-      "MATERIAL_ISSUE": "Pengeluaran bahan"
+      "MATERIAL_ISSUE": "Pengeluaran bahan",
+      "PERMIT": "Permit kerja"
     },
     "lastPage": "Ini halaman terakhir.",
     "loading": "Memuatkan…",
@@ -12643,7 +12644,7 @@
       "SUNDRY_CLAIM": "Sundry Claim",
       "APPROVAL": "Kelulusan perunding / pemilik",
       "SUPPLIER": "Surat-menyurat pembekal",
-      "SAFETY_INCIDENT": "Bukti insiden keselamatan",
+      "SAFETY_INCIDENT": "Rekod pengurusan keselamatan",
       "OTHER": "Lain-lain"
     },
     "recipientCount": "{count} penerima",
@@ -26044,5 +26045,9 @@
     "modulesMenu": "Konfigurasi modul perniagaan",
     "notDone": "Ini tidak berjaya (pelayan tidak selesai). Apa yang anda isi masih ada; cuba lagi, dan jika masih gagal, hubungi pengurus sistem.",
     "noOtherPlan": "Tiada pakej lain untuk ditukar: Pengurusan pakej perlu ada pakej lain yang aktif untuk jenis syarikat ini dan dipaparkan dalam pilihan pakej."
+  },
+  "jb331": {
+    "safetyTypeHint": "Permit kerja, rekod pembetulan dan bukti insiden keselamatan",
+    "wholePdf": "Setiap rekod dimasukkan sebagai PDF lengkapnya sendiri."
   }
 }

@@ -822,23 +822,32 @@ function TypePicker({
   onChange: (next: PackageType) => void;
 }) {
   const t = useTranslations("multiEngine");
+  const words = useTranslations("jb331");
   return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-      {PACKAGE_TYPES.map((option) => (
-        <button
-          key={option}
-          type="button"
-          aria-pressed={value === option}
-          onClick={() => onChange(option)}
-          className={`min-h-10 rounded-lg border px-3 py-1.5 text-left text-sm font-medium transition-colors ${
-            value === option
-              ? "border-primary/40 bg-primary/12 text-primary"
-              : "border-border bg-card text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          {t(`type.${option}`)}
-        </button>
-      ))}
+    <div className="space-y-1.5">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {PACKAGE_TYPES.map((option) => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={value === option}
+            onClick={() => onChange(option)}
+            className={`min-h-10 rounded-lg border px-3 py-1.5 text-left text-sm font-medium transition-colors ${
+              value === option
+                ? "border-primary/40 bg-primary/12 text-primary"
+                : "border-border bg-card text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {t(`type.${option}`)}
+          </button>
+        ))}
+      </div>
+      {/* JB327 (客户 12-03 事项 5): 「安全管理资料」 covers these three. */}
+      {value === "SAFETY_INCIDENT" && (
+        <p className="text-xs text-muted-foreground" data-safety-type-hint>
+          {words("safetyTypeHint")}
+        </p>
+      )}
     </div>
   );
 }

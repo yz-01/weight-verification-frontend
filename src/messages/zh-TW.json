@@ -12511,7 +12511,8 @@
       "DAILY_REPORT": "日報告",
       "DOCUMENT": "文件檔案",
       "ATTENDANCE_DAY": "出入場（按日）",
-      "MATERIAL_ISSUE": "材料領用"
+      "MATERIAL_ISSUE": "材料領用",
+      "PERMIT": "施工准證"
     },
     "lastPage": "已經是最後一頁了。",
     "loading": "載入中…",
@@ -12643,7 +12644,7 @@
       "SUNDRY_CLAIM": "Sundry Claim（雜費報銷）",
       "APPROVAL": "顧問／業主申請與審批",
       "SUPPLIER": "供應商資料往來",
-      "SAFETY_INCIDENT": "安全事故證據",
+      "SAFETY_INCIDENT": "安全管理資料",
       "OTHER": "其他"
     },
     "recipientCount": "{count} 個收件方",
@@ -26044,5 +26045,9 @@
     "modulesMenu": "業務模組配置",
     "notDone": "這次沒有完成（伺服器沒有完成）。你填的內容都還在，請再試一次；還是不行請聯絡負責系統的人。",
     "noOtherPlan": "沒有別的套餐可以換：「套餐管理」裡要有同一類公司、「啟用」並「在套餐選擇中顯示」的其他套餐。"
+  },
+  "jb331": {
+    "safetyTypeHint": "施工准證、整改記錄及安全事故證據",
+    "wholePdf": "每筆記錄會放進它原有的完整 PDF"
   }
 }

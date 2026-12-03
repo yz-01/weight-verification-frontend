@@ -2246,6 +2246,8 @@ export interface PackageRecordParts {
   files?: Array<{ id: string; name: string; uploaded_by_name: string; uploaded_at: string; fixed?: boolean }>;
   /** A material outgoing's own kind (JB193): `ISSUE` is named 「材料领用」. */
   outgoing_kind?: ArchiveOutgoingKind | null;
+  /** A 整改 / EHS record's own type (JB327): `PERMIT` is named 「施工准证」. */
+  hazard_kind?: "HAZARD" | "PERMIT" | null;
 }
 
 /**
@@ -2608,7 +2610,14 @@ export interface PackageThreadRow {
   /** JB191: the messages sent to this reader they have not read yet (the red number). */
   unread?: number;
   /** The package's records, on the one row asked for by `recipient` only (「关于哪一笔记录」). */
-  items?: { id: string; record_kind: ArchiveRecordKind; reference: string; outgoing_kind?: ArchiveOutgoingKind | null }[];
+  items?: {
+    id: string;
+    record_kind: ArchiveRecordKind;
+    reference: string;
+    outgoing_kind?: ArchiveOutgoingKind | null;
+    /** JB327: `PERMIT` is named 「施工准证」. */
+    hazard_kind?: "HAZARD" | "PERMIT" | null;
+  }[];
 }
 
 /** What the package link's page shows (H17 八 3): no money, one thread. */
@@ -2649,6 +2658,8 @@ export interface PackageLinkItem {
   record_kind: ArchiveRecordKind;
   /** A material outgoing's own kind (JB193): `ISSUE` is named 「材料领用」. */
   outgoing_kind?: ArchiveOutgoingKind | null;
+  /** A 整改 / EHS record's own type (JB327): `PERMIT` is named 「施工准证」. */
+  hazard_kind?: "HAZARD" | "PERMIT" | null;
   reference: string;
   fields: import("@/interfaces/contractor").MySubmissionField[];
   photo_count: number;

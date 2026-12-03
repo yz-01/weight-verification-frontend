@@ -12511,7 +12511,8 @@
       "DAILY_REPORT": "Daily report",
       "DOCUMENT": "Document archive",
       "ATTENDANCE_DAY": "Site entry, by day",
-      "MATERIAL_ISSUE": "Material issue"
+      "MATERIAL_ISSUE": "Material issue",
+      "PERMIT": "Permit to work"
     },
     "lastPage": "This is the last page.",
     "loading": "Loading…",
@@ -12643,7 +12644,7 @@
       "SUNDRY_CLAIM": "Sundry Claim",
       "APPROVAL": "Consultant / owner approval",
       "SUPPLIER": "Supplier correspondence",
-      "SAFETY_INCIDENT": "Safety incident evidence",
+      "SAFETY_INCIDENT": "Safety management records",
       "OTHER": "Other"
     },
     "recipientCount": "{count} recipient(s)",
@@ -26044,5 +26045,9 @@
     "modulesMenu": "Business modules",
     "notDone": "This did not go through (the server did not finish). What you filled in is still here; try again, and if it keeps failing, contact whoever runs the system.",
     "noOtherPlan": "There is no other package to change to: Package management needs another active package for this kind of company that is shown in package selection."
+  },
+  "jb331": {
+    "safetyTypeHint": "Permits to work, rectification records and safety incident evidence",
+    "wholePdf": "Each record goes in as its own complete PDF."
   }
 }
