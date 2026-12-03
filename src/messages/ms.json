@@ -26106,5 +26106,10 @@
   "jb331": {
     "safetyTypeHint": "Permit kerja, rekod pembetulan dan bukti insiden keselamatan",
     "wholePdf": "Setiap rekod dimasukkan sebagai PDF lengkapnya sendiri."
+  },
+  "jb323": {
+    "namesHint": "Isi sekurang-kurangnya satu. Skrin bahasa Cina menunjukkan nama Cina; skrin bahasa Inggeris dan Melayu menunjukkan nama Inggeris. Jika hanya satu diisi, yang itu ditunjukkan di mana-mana. Kedua-dua nama menemui kategori ini dalam carian; kod dan rekod yang sudah difailkan tidak berubah.",
+    "nameZhPlaceholder": "cth. 顾问要求整改",
+    "nameEnPlaceholder": "cth. Consultant-Requested Rectification"
   }
 }

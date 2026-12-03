@@ -26106,5 +26106,10 @@
   "jb331": {
     "safetyTypeHint": "施工准证、整改记录及安全事故证据",
     "wholePdf": "每笔记录会放进它原有的完整 PDF"
+  },
+  "jb323": {
+    "namesHint": "至少填一个。中文界面显示中文名称，英文和马来文界面显示英文名称；只填了一个的，都显示那一个。两个名称都能搜索到这个分类，编号和已经归档的记录都不会变。",
+    "nameZhPlaceholder": "例如：顾问要求整改",
+    "nameEnPlaceholder": "例如：Consultant-Requested Rectification"
   }
 }

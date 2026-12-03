@@ -32,8 +32,11 @@ export type WasteOutgoingStatus =
 export interface WasteCategory {
   id: string;
   code: string;
-  /** What is stored, and what the editor edits. */
+  /** What is stored. */
   name: string;
+  /** 中文名称 / 英文名称 (JB323): what the editor edits; blank on a row with its one name. */
+  name_zh?: string;
+  name_en?: string;
   /**
    * What every screen shows (2026-10-09): a system preset in the reader's
    * language - 「Scrap Metal」 reads 废金属（旧） to a Chinese reader - and a

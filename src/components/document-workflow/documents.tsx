@@ -29,6 +29,7 @@ import { RecordExportButton } from "@/components/shared/record-export-button";
 import { AttachmentPicker } from "@/components/shared/attachment-picker";
 import { FileThumbs } from "@/components/shared/file-thumbs";
 import { usePackCollect } from "@/components/contractor-ops/pack-collect";
+import { CategoryNameFields, hasAName, namesOf, namesPayload } from "@/components/contractor-ops/category-name-fields";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useCurrentProject } from "@/components/providers/current-project-provider";
 import {
@@ -2959,7 +2960,8 @@ export function CategoryForm({
 }) {
   const t = useTranslations();
   const [code, setCode] = useState(category?.code ?? "");
-  const [name, setName] = useState(category?.name ?? "");
+  const [nameZh, setNameZh] = useState(namesOf(category).zh);
+  const [nameEn, setNameEn] = useState(namesOf(category).en);
   const [description, setDescription] = useState(category?.description ?? "");
   const [active, setActive] = useState(category?.is_active ?? true);
   const [where, setWhere] = useState(() => initialTaxonomyScope(category, scope));
@@ -2981,7 +2983,7 @@ export function CategoryForm({
     mutationFn: () => {
       const payload: DocumentCategoryPayload = {
         code: code.trim(),
-        name: name.trim(),
+        ...namesPayload(nameZh, nameEn),
         description: description.trim(),
         is_active: active,
         ...taxonomyScopePayload(category, scope, where),
@@ -3001,7 +3003,7 @@ export function CategoryForm({
       requires={[
         // 编号 is the system's on a new one: DOC-0001 on (JB100).
         ...(category ? [[code, t("documents.field.code")] as const] : []),
-        [name, t("documents.field.name")],
+        [hasAName(nameZh, nameEn), t("jb293.anyName")],
         [!asksProject || where.project, t("documents.taxonomy.scope.projectLabel")],
         [where.choice !== "CHOSEN" || where.chosen.length > 0, t("documents.taxonomy.scope.chosenLabel")],
       ]}
@@ -3013,9 +3015,11 @@ export function CategoryForm({
           <Input value={code} disabled onChange={(event) => setCode(event.target.value)} />
         </FieldWrapper>
       )}
-      <FieldWrapper label={t("documents.field.name")} required error={errors.name}>
-        <Input value={name} onChange={(event) => setName(event.target.value)} />
-      </FieldWrapper>
+      {/* 中文名称 / 英文名称 (JB323, 客户 12-03 事项 1). */}
+      <CategoryNameFields zh={nameZh} en={nameEn} onZhChange={setNameZh} onEnChange={setNameEn} />
+      {(errors.name || errors.name_zh) && (
+        <p className="text-xs font-medium text-destructive">{errors.name || errors.name_zh}</p>
+      )}
       {choices.length > 0 && (
         <FieldWrapper
           label={t("documents.taxonomy.scope.label")}
@@ -3163,7 +3167,8 @@ export function SubcategoryForm({
     ? chosenCategory
     : (subcategory?.category ?? categoryOptions[0]?.id ?? "");
   const [code, setCode] = useState(subcategory?.code ?? "");
-  const [name, setName] = useState(subcategory?.name ?? "");
+  const [nameZh, setNameZh] = useState(namesOf(subcategory).zh);
+  const [nameEn, setNameEn] = useState(namesOf(subcategory).en);
   const [description, setDescription] = useState(subcategory?.description ?? "");
   const [active, setActive] = useState(subcategory?.is_active ?? true);
   // 「需要检验栏位」 (J12-6, Q12-4).
@@ -3174,7 +3179,7 @@ export function SubcategoryForm({
       const payload: DocumentSubcategoryPayload = {
         category,
         code: code.trim(),
-        name: name.trim(),
+        ...namesPayload(nameZh, nameEn),
         description: description.trim(),
         is_active: active,
         needs_inspection: needsInspection,
@@ -3202,7 +3207,7 @@ export function SubcategoryForm({
         [category, t("documents.field.category")],
         // 编号 is the system's on a new one: SUB-0001 on in its category (JB100).
         ...(subcategory ? [[code, t("documents.field.code")] as const] : []),
-        [name, t("documents.field.name")],
+        [hasAName(nameZh, nameEn), t("jb293.anyName")],
       ]}
       onCancel={onCancel}
       onSubmit={() => mutation.mutate()}
@@ -3289,9 +3294,11 @@ export function SubcategoryForm({
           <Input value={code} disabled onChange={(event) => setCode(event.target.value)} />
         </FieldWrapper>
       )}
-      <FieldWrapper label={t("documents.field.name")} required error={errors.name}>
-        <Input value={name} onChange={(event) => setName(event.target.value)} />
-      </FieldWrapper>
+      {/* 中文名称 / 英文名称 (JB323, 客户 12-03 事项 1). */}
+      <CategoryNameFields zh={nameZh} en={nameEn} onZhChange={setNameZh} onEnChange={setNameEn} />
+      {(errors.name || errors.name_zh) && (
+        <p className="text-xs font-medium text-destructive">{errors.name || errors.name_zh}</p>
+      )}
       <FieldWrapper
         label={t("documents.field.description")}
         optional={t("common.optional")}
