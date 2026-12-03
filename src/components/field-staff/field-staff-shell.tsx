@@ -71,13 +71,17 @@ export function FieldStaffShell({ children }: { children: React.ReactNode }) {
 
   if (sessionUnreachable) return <SessionUnreachable />;
 
+  // JB342 B2 (walk 12-03): on no project there is nothing to locate - the
+  // location gate's sheet covered the waiting screen. Only that screen shows.
+  const waiting = fieldWaitsForProject(user);
+
   if (isLoading || user === null || !allowed) {
     return <div className="flex min-h-dvh items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>;
   }
 
   return (
     <div className="min-h-dvh min-w-0 overflow-x-clip bg-background">
-      <FieldLocationTracker />
+      {!waiting && <FieldLocationTracker />}
       <FieldManifestToken />
       <FieldWorkspaceAddress />
       <header className="sticky top-0 z-40 border-b border-sidebar-border bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur">
@@ -133,7 +137,7 @@ export function FieldStaffShell({ children }: { children: React.ReactNode }) {
         <MaintenanceBanner className="mb-4 rounded-lg" />
         {/* JB342 B2: on no project the phone stays signed in and waits; the
             next /me that names a project shows the pages again by itself. */}
-        {fieldWaitsForProject(user) ? <FieldNoProject /> : children}
+        {waiting ? <FieldNoProject /> : children}
       </main>
     </div>
   );

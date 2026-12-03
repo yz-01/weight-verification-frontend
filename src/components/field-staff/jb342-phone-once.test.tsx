@@ -360,9 +360,14 @@ describe("B2: no project - the phone waits, signed in", () => {
     const { FieldNoProject } = await import("@/components/field-staff/field-no-project");
     const html = render(<FieldNoProject />);
     expect(text(html)).toContain("你现在没有被安排到任何项目。办公室把你加到新项目后，这里会自动继续，不用重新登录。");
-    expect(src("components/field-staff/field-staff-shell.tsx")).toContain(
-      "{fieldWaitsForProject(user) ? <FieldNoProject /> : children}",
-    );
+    const shell = src("components/field-staff/field-staff-shell.tsx");
+    expect(shell).toContain("const waiting = fieldWaitsForProject(user);");
+    expect(shell).toContain("{waiting ? <FieldNoProject /> : children}");
+    // Nothing to locate on no project: the location gate's sheet must not
+    // cover the waiting screen (walk 12-03). The project-bound prompts (rain,
+    // records, clock-in) live in the pages, which the waiting screen replaces.
+    expect(shell).toContain("{!waiting && <FieldLocationTracker />}");
+    expect(shell.match(/<FieldLocationTracker \/>/g)).toHaveLength(1);
     for (const messages of Object.values(CATALOGUES)) {
       expect(messages.jb342.waiting.body).toBeTruthy();
     }
