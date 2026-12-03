@@ -125,6 +125,8 @@ export const REPORT_DATE_TIME_COLUMNS: ReadonlySet<string> = new Set([
   "created_at",
   // 进度 Claim 报表's 创建时间 (JB258).
   "package_created_at",
+  // 报表中心 › 施工准证's 批准时间 (JB329b).
+  "permit_approved_at",
 ]);
 
 const REPORT_DATE_ONLY_COLUMNS = new Set([

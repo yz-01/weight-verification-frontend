@@ -8,14 +8,20 @@
  * The `multiEngine.kind.*` key of one package record (JB193 五 2: 「资料包里每一
  * 笔写它是哪一种（「日报告」「文件档案」「出入场（按日）」「材料领用」）」): its kind's,
  * except a material outgoing that is a MIN (`outgoing_kind` `ISSUE`), which is
- * 「材料领用」 - on the server both are `MATERIAL_OUTGOING` (JB193 一 4).
+ * 「材料领用」 - on the server both are `MATERIAL_OUTGOING` (JB193 一 4) - and a
+ * 整改 / EHS record that is a permit (`hazard_kind` `PERMIT`), which is
+ * 「施工准证」 (JB327, 客户 12-03 事项 5: 「目前施工准证打包后显示为「整改」」).
  */
 export function packageKindKey(item: {
   record_kind: string;
   outgoing_kind?: string | null;
+  hazard_kind?: string | null;
 }): string {
   if (item.record_kind === "MATERIAL_OUTGOING" && item.outgoing_kind === "ISSUE") {
     return "MATERIAL_ISSUE";
+  }
+  if (item.record_kind === "HAZARD" && item.hazard_kind === "PERMIT") {
+    return "PERMIT";
   }
   return item.record_kind;
 }
@@ -33,7 +39,7 @@ export interface KindTranslator {
  */
 export function packageKindName(
   t: KindTranslator,
-  item: { record_kind: string; outgoing_kind?: string | null },
+  item: { record_kind: string; outgoing_kind?: string | null; hazard_kind?: string | null },
 ): string {
   const key = `kind.${packageKindKey(item)}`;
   if (t.has(key)) return t(key);

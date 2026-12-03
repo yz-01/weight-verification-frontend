@@ -7855,7 +7855,13 @@
       "settlement_status": "Status penyelesaian",
       "checked_amount": "Amaun semakan (RM)",
       "claim_settle_state": "Status penyelesaian",
-      "check_no": "No. semakan"
+      "check_no": "No. semakan",
+      "permit_no": "No. permit",
+      "permit_work_name": "Nama kerja",
+      "permit_status": "Status",
+      "permit_valid_period": "Tempoh sah",
+      "permit_approved_by": "Diluluskan oleh",
+      "permit_approved_at": "Diluluskan pada"
     },
     "description": {
       "attendance": "Semak bukti kemasukan tapak, ketepatan GPS dan geofence.",
@@ -12517,7 +12523,8 @@
       "DAILY_REPORT": "Laporan harian",
       "DOCUMENT": "Arkib dokumen",
       "ATTENDANCE_DAY": "Kemasukan tapak, mengikut hari",
-      "MATERIAL_ISSUE": "Pengeluaran bahan"
+      "MATERIAL_ISSUE": "Pengeluaran bahan",
+      "PERMIT": "Permit kerja"
     },
     "lastPage": "Ini halaman terakhir.",
     "loading": "Memuatkan…",
@@ -12649,7 +12656,7 @@
       "SUNDRY_CLAIM": "Sundry Claim",
       "APPROVAL": "Kelulusan perunding / pemilik",
       "SUPPLIER": "Surat-menyurat pembekal",
-      "SAFETY_INCIDENT": "Bukti insiden keselamatan",
+      "SAFETY_INCIDENT": "Rekod pengurusan keselamatan",
       "OTHER": "Lain-lain"
     },
     "recipientCount": "{count} penerima",
@@ -26095,5 +26102,9 @@
       "pendingHint": "Penghantaran yang belum diterima tidak dikira sebagai diterima dan tidak mengurangkan kuantiti belum diterima.",
       "notCounted": "Menunggu penerimaan, tidak dikira"
     }
+  },
+  "jb331": {
+    "safetyTypeHint": "Permit kerja, rekod pembetulan dan bukti insiden keselamatan",
+    "wholePdf": "Setiap rekod dimasukkan sebagai PDF lengkapnya sendiri."
   }
 }

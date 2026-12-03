@@ -7855,7 +7855,13 @@
       "settlement_status": "结算状态",
       "checked_amount": "核对金额 (RM)",
       "claim_settle_state": "结算状态",
-      "check_no": "核对编号"
+      "check_no": "核对编号",
+      "permit_no": "准证编号",
+      "permit_work_name": "施工事项名称",
+      "permit_status": "状态",
+      "permit_valid_period": "有效期限",
+      "permit_approved_by": "批准人",
+      "permit_approved_at": "批准时间"
     },
     "description": {
       "attendance": "查看人员进场证据、GPS 精度与围栏结果。",
@@ -12517,7 +12523,8 @@
       "DAILY_REPORT": "日报告",
       "DOCUMENT": "文件档案",
       "ATTENDANCE_DAY": "出入场（按日）",
-      "MATERIAL_ISSUE": "材料领用"
+      "MATERIAL_ISSUE": "材料领用",
+      "PERMIT": "施工准证"
     },
     "lastPage": "已经是最后一页了。",
     "loading": "加载中…",
@@ -12649,7 +12656,7 @@
       "SUNDRY_CLAIM": "Sundry Claim（杂费报销）",
       "APPROVAL": "顾问／业主申请与审批",
       "SUPPLIER": "供应商资料往来",
-      "SAFETY_INCIDENT": "安全事故证据",
+      "SAFETY_INCIDENT": "安全管理资料",
       "OTHER": "其他"
     },
     "recipientCount": "{count} 个收件方",
@@ -26095,5 +26102,9 @@
       "pendingHint": "还没验收的进场不算实际签收，也不扣尚未收货。",
       "notCounted": "待验收，不计入"
     }
+  },
+  "jb331": {
+    "safetyTypeHint": "施工准证、整改记录及安全事故证据",
+    "wholePdf": "每笔记录会放进它原有的完整 PDF"
   }
 }
