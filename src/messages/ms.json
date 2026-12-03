@@ -7853,7 +7853,13 @@
       "settlement_status": "Status penyelesaian",
       "checked_amount": "Amaun semakan (RM)",
       "claim_settle_state": "Status penyelesaian",
-      "check_no": "No. semakan"
+      "check_no": "No. semakan",
+      "permit_no": "No. permit",
+      "permit_work_name": "Nama kerja",
+      "permit_status": "Status",
+      "permit_valid_period": "Tempoh sah",
+      "permit_approved_by": "Diluluskan oleh",
+      "permit_approved_at": "Diluluskan pada"
     },
     "description": {
       "attendance": "Semak bukti kemasukan tapak, ketepatan GPS dan geofence.",

@@ -161,6 +161,9 @@ const COLUMN_NAMESPACE: Record<string, string> = {
   claim_kind: "claims.kind",
   payment_state: "claims.payment",
   submit_to: "sundryClaim.submitTo",
+  // 报表中心 › 施工准证 (JB329b, 客户 12-03 事项 7): 待审批 / 已批准 / 已退回, as the
+  // 施工准证 screens say them - never 整改's 已验收.
+  permit_status: "permits.status",
 };
 
 /** 记录类型 of the recycling report: the two tabs of 清运与回收. */

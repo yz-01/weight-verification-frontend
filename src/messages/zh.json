@@ -7853,7 +7853,13 @@
       "settlement_status": "结算状态",
       "checked_amount": "核对金额 (RM)",
       "claim_settle_state": "结算状态",
-      "check_no": "核对编号"
+      "check_no": "核对编号",
+      "permit_no": "准证编号",
+      "permit_work_name": "施工事项名称",
+      "permit_status": "状态",
+      "permit_valid_period": "有效期限",
+      "permit_approved_by": "批准人",
+      "permit_approved_at": "批准时间"
     },
     "description": {
       "attendance": "查看人员进场证据、GPS 精度与围栏结果。",

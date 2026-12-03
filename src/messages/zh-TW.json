@@ -7853,7 +7853,13 @@
       "settlement_status": "結算狀態",
       "checked_amount": "核對金額 (RM)",
       "claim_settle_state": "結算狀態",
-      "check_no": "核對編號"
+      "check_no": "核對編號",
+      "permit_no": "准證編號",
+      "permit_work_name": "施工事項名稱",
+      "permit_status": "狀態",
+      "permit_valid_period": "有效期限",
+      "permit_approved_by": "批准人",
+      "permit_approved_at": "批准時間"
     },
     "description": {
       "attendance": "查看人員進場證據、GPS 精度與圍欄結果。",

@@ -84,3 +84,56 @@ describe("JB327: 「安全事故证据」 is now 「安全管理资料」", () =
     expect(source).toMatch(/value === "SAFETY_INCIDENT" && \(\s*<p[^>]*data-safety-type-hint/);
   });
 });
+
+describe("JB329b: 报表中心 › 施工准证 has a permit's own columns", () => {
+  const PERMIT_COLUMNS = [
+    "permit_no",
+    "application_no",
+    "permit_work_name",
+    "permit_status",
+    "permit_valid_period",
+    "permit_approved_by",
+    "permit_approved_at",
+    "applicant",
+    "project",
+  ];
+  const lookup = (catalogue: unknown, key: string): string | null => {
+    const value = words(catalogue, key);
+    return typeof value === "string" ? value : null;
+  };
+  const codesOf = (catalogue: unknown) => (namespace: string) => {
+    const node = words(catalogue, namespace);
+    return node && typeof node === "object" ? Object.keys(node) : [];
+  };
+
+  it("labels every permit column in four languages", () => {
+    for (const [locale, catalogue] of Object.entries(CATALOGUES)) {
+      for (const key of PERMIT_COLUMNS) {
+        expect(typeof words(catalogue, `contractorReports.column.${key}`), `${locale} ${key}`).toBe("string");
+      }
+    }
+    expect(zh.contractorReports.column.permit_no).toBe("准证编号");
+    expect(zh.contractorReports.column.application_no).toBe("申请编号");
+    expect(zh.contractorReports.column.permit_work_name).toBe("施工事项名称");
+    expect(zh.contractorReports.column.permit_valid_period).toBe("有效期限");
+    expect(zh.contractorReports.column.permit_approved_by).toBe("批准人");
+    expect(zh.contractorReports.column.permit_approved_at).toBe("批准时间");
+  });
+
+  it("words the status in permit words, in the preview and in the file", async () => {
+    const { reportColumnValues, reportValueKey } = await import("@/lib/report-preview");
+    expect(reportValueKey("safety", "permit_status", "VERIFIED", {})).toBe("permits.status.VERIFIED");
+    const values = reportColumnValues("safety", PERMIT_COLUMNS, (key) => lookup(zh, key), codesOf(zh));
+    expect(values.permit_status.VERIFIED).toBe("已批准");
+    expect(values.permit_status.RECTIFICATION_SUBMITTED).toBe("待审批");
+    expect(values.permit_status.RETURNED).toBe("已退回");
+    // Not a rectification's 已验收.
+    expect(Object.values(values.permit_status)).not.toContain(zh.safetyRectification.status.VERIFIED);
+  });
+
+  it("shows 批准时间 as a date and time", () => {
+    const source = read("src/components/contractor-ops/contractor-report-workspace.tsx");
+    const set = source.slice(source.indexOf("REPORT_DATE_TIME_COLUMNS"), source.indexOf("]);", source.indexOf("REPORT_DATE_TIME_COLUMNS")));
+    expect(set).toContain('"permit_approved_at"');
+  });
+});

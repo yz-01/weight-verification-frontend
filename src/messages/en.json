@@ -7853,7 +7853,13 @@
       "settlement_status": "Settlement status",
       "checked_amount": "Checked amount (RM)",
       "claim_settle_state": "Settlement status",
-      "check_no": "Check no."
+      "check_no": "Check no.",
+      "permit_no": "Permit no.",
+      "permit_work_name": "Work name",
+      "permit_status": "Status",
+      "permit_valid_period": "Valid period",
+      "permit_approved_by": "Approved by",
+      "permit_approved_at": "Approved at"
     },
     "description": {
       "attendance": "Review site entry evidence, GPS accuracy and geofence result.",
