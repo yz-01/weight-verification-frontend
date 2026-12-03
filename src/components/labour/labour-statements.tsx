@@ -562,11 +562,18 @@ function PeopleNote({
 export function LabourStatementLines({
   lines,
   totals,
+  attendanceOf,
 }: {
   lines: readonly LabourStatementLine[];
   totals: LabourStatementTotals;
+  /**
+   * JB346 (客户 12-03 事项 24 「双向追溯」): the statement's project and month -
+   * each line then opens the person's 出勤 of that month (人工费用 › 按日).
+   */
+  attendanceOf?: { project: string; month: string };
 }) {
   const t = useTranslations("jb295");
+  const tRoot = useTranslations();
   const df = useDateFormat();
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set());
   const toggle = (key: string) =>
@@ -597,7 +604,18 @@ export function LabourStatementLines({
           {lines.map((line) => (
             <Fragment key={line.person_key}>
               <TableRow data-slot="labour-statement-line">
-                <TableCell className="font-medium">{line.person_name}</TableCell>
+                <TableCell className="font-medium">
+                  {line.person_name}
+                  {attendanceOf ? (
+                    <Link
+                      href={`/labour-costs?project=${attendanceOf.project}&month=${attendanceOf.month.slice(0, 7)}&view=day&person=${encodeURIComponent(line.person_key)}`}
+                      className="block text-xs font-normal text-primary underline-offset-2 hover:underline"
+                      data-slot="labour-line-attendance"
+                    >
+                      {tRoot("jb346.openAttendance")}
+                    </Link>
+                  ) : null}
+                </TableCell>
                 <TableCell>{tradeText(t, line.trade_name)}</TableCell>
                 <TableCell className="tabular text-right">{line.days_worked}</TableCell>
                 <TableCell className="tabular text-right">{hoursText(line.normal_hours)}</TableCell>
@@ -807,7 +825,11 @@ export function LabourStatementWindow({ id, onClose }: { id: string; onClose: ()
                 <h3 className="text-lg font-semibold">{t("statement.linesTitle")}</h3>
                 <p className="text-sm text-muted-foreground">{t("statement.linesHelp")}</p>
               </div>
-              <LabourStatementLines lines={data.lines ?? []} totals={summaryTotals(data)} />
+              <LabourStatementLines
+                lines={data.lines ?? []}
+                totals={summaryTotals(data)}
+                attendanceOf={{ project: data.project, month: data.month }}
+              />
             </section>
             <p className="text-sm text-muted-foreground">{t("statement.resultOnly")}</p>
             {data.state === "PENDING" && officeMay(user, can, LABOUR_MANAGE) ? (

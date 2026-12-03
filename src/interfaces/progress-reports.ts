@@ -31,6 +31,8 @@ export interface ProgressPhoto {
  */
 export interface DailyReportEntry {
   id: string;
+  /** JB346: the record's own number - the entry opens it. */
+  record_no?: string;
   captured_at: string | null;
   phase: string | null;
   phase_name: string | null;

@@ -42,6 +42,8 @@ import { FilterSelect, ProjectListFilter } from "@/components/shared/module-reco
 import { NewPhaseDialog } from "@/components/progress/new-phase-dialog";
 import { FilterBar, ListHeader, QueryFailedNote } from "@/components/shared/page-primitives";
 import { SchedulePlanningWorkspace } from "@/components/schedule-planning/schedule-planning-workspace";
+import { InPlaceRecord } from "@/components/shared/in-place-record";
+import { useUrlSelection } from "@/hooks/use-url-selection";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -137,6 +139,21 @@ export function ProgressTabStrip() {
 }
 
 export function ProgressPage() {
+  // JB346 (客户 12-03 事项 24 「双向追溯」): `?record=<id>` - a notice about one
+  // 进度记录 or 雨天记录 opens that record over the page, as other modules do.
+  const [recordId, setRecordId] = useUrlSelection("record");
+  const opened = recordId ? (
+    <InPlaceRecord kind="PROGRESS" id={recordId} onClose={() => setRecordId(null)} />
+  ) : null;
+  return (
+    <>
+      <ProgressPageBody />
+      {opened}
+    </>
+  );
+}
+
+function ProgressPageBody() {
   const tNav = useTranslations("nav.submodule");
   const t = useTranslations("progressPage");
   const tRoot = useTranslations();

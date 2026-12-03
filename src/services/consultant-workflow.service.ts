@@ -31,6 +31,7 @@ import type {
   WorkflowReviewerKind,
   WorkflowReviewerChoices,
 } from "@/interfaces/consultant-workflow";
+import type { ReceiptConsultantApproval } from "@/interfaces/contractor";
 import type { DocumentSystemFileInfo } from "@/interfaces/document-workflow";
 
 /** One 文件管理 file a consultant application may take (J22). */
@@ -1030,4 +1031,16 @@ export function exportConsultantApplications(request: ExportRequest): Promise<vo
     body: exportBody(request),
     fallbackFilename: `consultant-applications.${request.format}`,
   });
+}
+
+/** JB346: the 「顾问审批记录」 of one site record (``kind`` as the archive queue names it). */
+export async function getRecordConsultantApprovals(
+  kind: string,
+  record: string,
+): Promise<ReceiptConsultantApproval[]> {
+  const data = await api.get<{ results: ReceiptConsultantApproval[] }>(
+    "/api/consultant-applications/record_approvals/",
+    { kind, record },
+  );
+  return data.results;
 }

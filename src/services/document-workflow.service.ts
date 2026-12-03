@@ -496,3 +496,17 @@ export function getEquipmentInspections(equipment: string): Promise<InspectionWi
 export function getExpiringInspections(project?: string): Promise<InspectionInfo[]> {
   return api.get<InspectionInfo[]>("/api/documents/expiring_inspections/", project ? { project } : undefined);
 }
+
+/** JB346: the 文件档案 documents one record (archive-queue ``kind``) was filed in. */
+export interface FiledInDocument {
+  id: string;
+  document_no: string;
+  title: string;
+  status: string;
+  category_name: string;
+}
+
+export async function getFiledIn(kind: string, record: string): Promise<FiledInDocument[]> {
+  const data = await api.get<{ results: FiledInDocument[] }>("/api/documents/filed_in/", { kind, record });
+  return data.results;
+}

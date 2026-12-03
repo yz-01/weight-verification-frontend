@@ -4110,7 +4110,9 @@
       "material_request_spec_matched": "Chose which MR line a material record counts under (spec check)",
       "receipt_archived_without_request": "Delivery archived with no MR",
       "receipt_archived_corrected": "Archived delivery corrected (authorised)",
-      "material_sample_taken": "Material sample taken"
+      "material_sample_taken": "Material sample taken",
+      "permit_withdrawn": "Permit application withdrawn",
+      "equipment_rental_terms_ended_on_exit": "Rental terms ended at the confirmed exit"
     },
     "objectType": {
       "SignOffAssistant": "Assistant PIN",
@@ -9961,7 +9963,10 @@
       "material_request_no_match": "{reference} holds none of this delivery's materials, so it cannot be linked. Choose an MR with the same material, or link none.",
       "receipt_standalone_reason_required": "Write why there is no MR, then confirm.",
       "receipt_standalone_linked": "This delivery is linked to an MR. Archive it the normal way.",
-      "receipt_not_archived": "This delivery is not archived yet. Change it with “Correct” or “Add material”."
+      "receipt_not_archived": "This delivery is not archived yet. Change it with “Correct” or “Add material”.",
+      "permit_withdraw_not_allowed": "Only the applicant or a permit approver can withdraw {incident_no}.",
+      "permit_withdraw_reason_required": "Say why the application is withdrawn.",
+      "equipment_hours_month_confirmed": "The rental amounts of {month} are confirmed, so its hours cannot change. Cancel the month's confirmation in Equipment rental first, then change the hours."
     },
     "backToDashboard": "Back to dashboard",
     "field": {
@@ -16525,9 +16530,10 @@
       "INVESTIGATING": "Investigating",
       "OPEN": "Open",
       "RECTIFICATION_SUBMITTED": "Awaiting verification",
-      "RESOLVED": "Resolved",
+      "RESOLVED": "Completed",
       "RETURNED": "Returned for correction",
-      "VERIFIED": "Verified"
+      "VERIFIED": "Completed",
+      "WITHDRAWN": "Withdrawn"
     },
     "submit": {
       "description": "Photograph the completed work, capture its GPS location and describe what was done.",
@@ -21638,7 +21644,9 @@
       "RECTIFICATION_SUBMITTED": "Waiting for approval",
       "RETURNED": "Returned",
       "VERIFIED": "Approved",
-      "RESOLVED": "Approved"
+      "RESOLVED": "Approved",
+      "WITHDRAWN": "Withdrawn",
+      "EXPIRED": "Expired"
     },
     "filter": {
       "allStatuses": "All statuses",
@@ -26435,6 +26443,21 @@
   },
   "jb346": {
     "scheduleTasks": "Schedule activities",
-    "openMachine": "Open the machine record"
+    "openMachine": "Open the machine record",
+    "withdraw": "Withdraw application",
+    "withdrawHelp": "If this permit will not be sent again, write why and withdraw it. The application then ends; its record is kept.",
+    "withdrawReason": "Reason for withdrawing",
+    "withdrawnNotice": "This application was withdrawn: {reason}",
+    "withdrawnToast": "{reference} withdrawn",
+    "openHours": "See this machine's hours",
+    "openAttendance": "See this month's attendance",
+    "openRecord": "Open record",
+    "dailyReports": "Daily reports",
+    "filedIn": "Document archive",
+    "countedExplain": "These are the days the site cost overview's labour cost counts: {from} to {to}, the working days of checked or settled labour statements - {count} days, total RM {total}.",
+    "countedShowAll": "Show all labour statements",
+    "countedWhat": "Labour cost details",
+    "countedStatement": "Labour statement",
+    "countedNone": "No checked or settled labour cost in these dates."
   }
 }

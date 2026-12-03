@@ -1718,6 +1718,16 @@ export function MachineRecordDialog({
                   {t("equipment.movementsLink")}
                 </Link>
               )}
+              {/* JB346 (客户 12-03 事项 24 「双向追溯」): its 设备工时, the page
+                  opened on this machine. */}
+              <Link
+                href={`/equipment-operator-hours?project=${machine.project}&equipment=${machine.id}`}
+                onClick={onClose}
+                className="self-stretch text-center text-sm text-primary underline-offset-2 hover:underline"
+                data-slot="machine-hours-link"
+              >
+                {tRoot("jb346.openHours")}
+              </Link>
             </div>
           ) : null
         }
@@ -2692,6 +2702,28 @@ export function ProgressRecordDialog({
                 {
                   label: t("progress.confirmedBy"),
                   value: `${shown.confirmed_by_name}${shown.confirmed_at ? ` · ${df.dateTime(shown.confirmed_at)}` : ""}`,
+                },
+              ]
+            : []),
+          // JB346: the 日报告 that hold this record, each opening its book.
+          ...(shown.daily_reports?.length
+            ? [
+                {
+                  label: tRoot("jb346.dailyReports"),
+                  value: (
+                    <span className="flex flex-col gap-1">
+                      {shown.daily_reports.map((report) => (
+                        <Link
+                          key={report.id}
+                          href={`/progress?tab=reports&project=${shown.project}&report=${report.id}`}
+                          className="font-medium text-primary hover:underline"
+                        >
+                          {[report.record_no, report.name].filter(Boolean).join(" · ")}
+                        </Link>
+                      ))}
+                    </span>
+                  ),
+                  wide: true,
                 },
               ]
             : []),

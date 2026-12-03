@@ -752,9 +752,9 @@ describe("「经核对确认的人工费用自动关联至项目总花费，避�
     expect(out).toContain("RM 2,850.00");
     expect(out).toContain("还有 RM 1,234.00 未核对，不算在内");
     expect(out).toContain(zh.jb295.cost.report);
-    // 查看明细: the 已核对 statements - what the amount counts.
+    // 查看明细 (JB346): the days the amount counts, in the same dates, above the statements.
     expect(siteCostReportHref("labour", { project: "p1", date_from: "2026-10-01", date_to: "2026-10-31" })).toBe(
-      "/site-workers?tab=statements&state=checked",
+      "/site-workers?project=p1&date_from=2026-10-01&date_to=2026-10-31&tab=statements&counted=1",
     );
   });
 });

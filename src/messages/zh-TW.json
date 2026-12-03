@@ -4110,7 +4110,9 @@
       "material_request_spec_matched": "選擇進場 / 退場 / 領用的材料歸入 MR 的哪一項（規格核對）",
       "receipt_archived_without_request": "無 MR 獨立歸檔（材料進場）",
       "receipt_archived_corrected": "授權更正已歸檔的材料進場",
-      "material_sample_taken": "材料取樣"
+      "material_sample_taken": "材料取樣",
+      "permit_withdrawn": "撤回準證申請",
+      "equipment_rental_terms_ended_on_exit": "設備退場確認，租賃條件結束"
     },
     "objectType": {
       "SignOffAssistant": "助理副密碼",
@@ -9961,7 +9963,10 @@
       "material_request_no_match": "{reference} 裡沒有這筆進場的任何材料，不能關聯。請選材料相符的 MR，或不關聯。",
       "receipt_standalone_reason_required": "請寫明沒有 MR 的原因，再確認歸檔。",
       "receipt_standalone_linked": "這筆進場已經關聯 MR，請按一般方式確認歸檔。",
-      "receipt_not_archived": "這筆進場還沒有歸檔，請用「更正」或「增加材料」修改。"
+      "receipt_not_archived": "這筆進場還沒有歸檔，請用「更正」或「增加材料」修改。",
+      "permit_withdraw_not_allowed": "只有申請人或批准準證的人可以撤回 {incident_no}。",
+      "permit_withdraw_reason_required": "請寫撤回的原因。",
+      "equipment_hours_month_confirmed": "{month} 的租賃金額已經確認，這個月的工時不能再改。請先在設備租賃費用按【取消確認】，再改工時。"
     },
     "backToDashboard": "返回儀表板",
     "field": {
@@ -16525,9 +16530,10 @@
       "INVESTIGATING": "調查中",
       "OPEN": "待處理",
       "RECTIFICATION_SUBMITTED": "待驗收",
-      "RESOLVED": "已解決",
+      "RESOLVED": "已完成",
       "RETURNED": "已退回整改",
-      "VERIFIED": "已驗收"
+      "VERIFIED": "已完成",
+      "WITHDRAWN": "已撤回"
     },
     "submit": {
       "description": "拍攝完成後的現場照片、獲取 GPS，並說明已完成的工作。",
@@ -21638,7 +21644,9 @@
       "RECTIFICATION_SUBMITTED": "待審批",
       "RETURNED": "已退回",
       "VERIFIED": "已批准",
-      "RESOLVED": "已批准"
+      "RESOLVED": "已批准",
+      "WITHDRAWN": "已撤回",
+      "EXPIRED": "已過期"
     },
     "filter": {
       "allStatuses": "全部狀態",
@@ -26435,6 +26443,21 @@
   },
   "jb346": {
     "scheduleTasks": "施工計劃活動",
-    "openMachine": "打開設備檔案"
+    "openMachine": "打開設備檔案",
+    "withdraw": "撤回申請",
+    "withdrawHelp": "不再重新提交這張準證的話，寫上原因後撤回。撤回後這張申請就結束了，記錄會保留。",
+    "withdrawReason": "撤回原因",
+    "withdrawnNotice": "這張申請已撤回：{reason}",
+    "withdrawnToast": "{reference} 已撤回",
+    "openHours": "查看這台設備的工時",
+    "openAttendance": "查看這個月的出勤",
+    "openRecord": "打開記錄",
+    "dailyReports": "日報告",
+    "filedIn": "文件檔案",
+    "countedExplain": "這裡列出「項目現場費用總覽」人工費用算進去的每一天：{from} 至 {to}，已核對或已結算的人工結算單裡的工作日，共 {count} 天，合計 RM {total}。",
+    "countedShowAll": "顯示全部人工月結單",
+    "countedWhat": "人工費用明細",
+    "countedStatement": "人工結算單",
+    "countedNone": "這些日期裡沒有已核對或已結算的人工費用。"
   }
 }

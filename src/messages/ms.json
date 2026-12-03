@@ -4110,7 +4110,9 @@
       "material_request_spec_matched": "Memilih baris MR bagi rekod bahan (semakan spesifikasi)",
       "receipt_archived_without_request": "Penghantaran diarkibkan tanpa MR",
       "receipt_archived_corrected": "Penghantaran yang diarkibkan dibetulkan (dibenarkan)",
-      "material_sample_taken": "Sampel bahan diambil"
+      "material_sample_taken": "Sampel bahan diambil",
+      "permit_withdrawn": "Permohonan permit ditarik balik",
+      "equipment_rental_terms_ended_on_exit": "Syarat sewaan tamat semasa keluar disahkan"
     },
     "objectType": {
       "SignOffAssistant": "PIN pembantu",
@@ -9961,7 +9963,10 @@
       "material_request_no_match": "{reference} tidak mengandungi sebarang bahan penghantaran ini, jadi tidak boleh dipautkan. Pilih MR dengan bahan yang sama, atau jangan pautkan.",
       "receipt_standalone_reason_required": "Tulis sebab tiada MR, kemudian sahkan.",
       "receipt_standalone_linked": "Penghantaran ini dipautkan kepada MR. Arkibkan dengan cara biasa.",
-      "receipt_not_archived": "Penghantaran ini belum diarkibkan. Ubah dengan “Betulkan” atau “Tambah bahan”."
+      "receipt_not_archived": "Penghantaran ini belum diarkibkan. Ubah dengan “Betulkan” atau “Tambah bahan”.",
+      "permit_withdraw_not_allowed": "Hanya pemohon atau pelulus permit boleh menarik balik {incident_no}.",
+      "permit_withdraw_reason_required": "Nyatakan sebab permohonan ditarik balik.",
+      "equipment_hours_month_confirmed": "Jumlah sewaan {month} telah disahkan, jadi jam bulan itu tidak boleh diubah. Batalkan pengesahan bulan itu di Sewaan peralatan dahulu, kemudian ubah jam."
     },
     "backToDashboard": "Kembali ke papan pemuka",
     "field": {
@@ -16525,9 +16530,10 @@
       "INVESTIGATING": "Dalam siasatan",
       "OPEN": "Terbuka",
       "RECTIFICATION_SUBMITTED": "Menunggu pengesahan",
-      "RESOLVED": "Diselesaikan",
+      "RESOLVED": "Selesai",
       "RETURNED": "Dikembalikan untuk pembetulan",
-      "VERIFIED": "Disahkan"
+      "VERIFIED": "Selesai",
+      "WITHDRAWN": "Ditarik balik"
     },
     "submit": {
       "description": "Ambil foto kerja siap, rakam lokasi GPS dan terangkan kerja yang dilakukan.",
@@ -21638,7 +21644,9 @@
       "RECTIFICATION_SUBMITTED": "Menunggu kelulusan",
       "RETURNED": "Dipulangkan",
       "VERIFIED": "Diluluskan",
-      "RESOLVED": "Diluluskan"
+      "RESOLVED": "Diluluskan",
+      "WITHDRAWN": "Ditarik balik",
+      "EXPIRED": "Tamat tempoh"
     },
     "filter": {
       "allStatuses": "Semua status",
@@ -26435,6 +26443,21 @@
   },
   "jb346": {
     "scheduleTasks": "Aktiviti jadual",
-    "openMachine": "Buka rekod jentera"
+    "openMachine": "Buka rekod jentera",
+    "withdraw": "Tarik balik permohonan",
+    "withdrawHelp": "Jika permit ini tidak akan dihantar semula, tulis sebabnya dan tarik balik. Permohonan tamat; rekodnya disimpan.",
+    "withdrawReason": "Sebab tarik balik",
+    "withdrawnNotice": "Permohonan ini telah ditarik balik: {reason}",
+    "withdrawnToast": "{reference} ditarik balik",
+    "openHours": "Lihat jam jentera ini",
+    "openAttendance": "Lihat kehadiran bulan ini",
+    "openRecord": "Buka rekod",
+    "dailyReports": "Laporan harian",
+    "filedIn": "Arkib dokumen",
+    "countedExplain": "Ini hari-hari yang dikira dalam kos buruh gambaran kos tapak: {from} hingga {to}, hari bekerja penyata buruh yang disemak atau diselesaikan - {count} hari, jumlah RM {total}.",
+    "countedShowAll": "Tunjuk semua penyata buruh bulanan",
+    "countedWhat": "Butiran kos buruh",
+    "countedStatement": "Penyata buruh",
+    "countedNone": "Tiada kos buruh yang disemak atau diselesaikan dalam tarikh ini."
   }
 }

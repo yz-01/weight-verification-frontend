@@ -57,6 +57,13 @@ export async function resubmitPermit(id: string, files: File[], note: string): P
   return permit;
 }
 
+/** 【撤回申请】 (JB346): a returned permit ends here, with its reason. */
+export async function withdrawPermit(id: string, reason: string): Promise<Permit> {
+  const permit = await api.post<Permit>(`${BASE}/${id}/withdraw_permit/`, { reason });
+  toastSuccess("jb346.withdrawnToast", { reference: permit.incident_no });
+  return permit;
+}
+
 /**
  * 签名批准. ``seenFormAt``: the save time of the e-permit the signer's window
  * shows (``null``: none) - one changed since is refused, not signed (JB216
