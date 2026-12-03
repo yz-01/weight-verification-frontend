@@ -9222,6 +9222,7 @@
       "remedial_review_not_yours": "只有提出这条整改的顾问可以复核它。",
       "remedial_state_changed": "这条整改的状态已经变了（可能已经提交或已经复核）。请重新打开这份申请再看。",
       "remedial_loop_closed": "这份申请的整改已经验收通过并归档，不能再开整改。有新问题请另外建立记录。",
+      "remedial_not_open": "这份申请现在不能开整改。只有审核中或「批准并要求整改」的申请可以开整改。",
       "application_not_finished": "这份申请还没有完成（顾问还没确认全部整改合格），不能确认归档。",
       "approval_action_not_found": "找不到这条审批操作记录。",
       "approval_actor_forbidden": "你无权执行此审批操作。",
@@ -26431,5 +26432,9 @@
     "namesHint": "至少填一个。中文界面显示中文名称，英文和马来文界面显示英文名称；只填了一个的，都显示那一个。两个名称都能搜索到这个分类，编号和已经归档的记录都不会变。",
     "nameZhPlaceholder": "例如：顾问要求整改",
     "nameEnPlaceholder": "例如：Consultant-Requested Rectification"
+  },
+  "jb346": {
+    "scheduleTasks": "施工计划活动",
+    "openMachine": "打开设备档案"
   }
 }

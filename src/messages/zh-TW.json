@@ -9222,6 +9222,7 @@
       "remedial_review_not_yours": "只有提出這條整改的顧問可以複核它。",
       "remedial_state_changed": "這條整改的狀態已經變了（可能已經提交或已經複核）。請重新打開這份申請再看。",
       "remedial_loop_closed": "這份申請的整改已經驗收通過並歸檔，不能再開整改。有新問題請另外建立記錄。",
+      "remedial_not_open": "這份申請現在不能開整改。只有審核中或「批准並要求整改」的申請可以開整改。",
       "application_not_finished": "這份申請還沒有完成（顧問還沒確認全部整改合格），不能確認歸檔。",
       "approval_action_not_found": "找不到這條審批操作記錄。",
       "approval_actor_forbidden": "你無權執行此審批操作。",
@@ -26431,5 +26432,9 @@
     "namesHint": "至少填一個。中文介面顯示中文名稱，英文和馬來文介面顯示英文名稱；只填了一個的，都顯示那一個。兩個名稱都能搜尋到這個分類，編號和已經歸檔的記錄都不會變。",
     "nameZhPlaceholder": "例如：顧問要求整改",
     "nameEnPlaceholder": "例如：Consultant-Requested Rectification"
+  },
+  "jb346": {
+    "scheduleTasks": "施工計劃活動",
+    "openMachine": "打開設備檔案"
   }
 }

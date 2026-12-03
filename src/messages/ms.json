@@ -9222,6 +9222,7 @@
       "remedial_review_not_yours": "Hanya perunding yang membuka perkara pembaikan ini boleh menyemaknya.",
       "remedial_state_changed": "Perkara pembaikan ini telah berubah (mungkin sudah dihantar atau disemak). Buka semula permohonan untuk melihatnya.",
       "remedial_loop_closed": "Kerja pembaikan permohonan ini telah diterima dan diarkibkan; tiada perkara baharu boleh dibuka. Buat rekod baharu untuk masalah baharu.",
+      "remedial_not_open": "Tiada perkara pembaikan boleh dibuka pada permohonan ini sekarang. Hanya permohonan dalam semakan atau diluluskan dengan kerja pembaikan boleh.",
       "application_not_finished": "Permohonan ini belum selesai (perunding belum menerima semua kerja pembaikan), jadi ia tidak boleh diarkibkan.",
       "approval_action_not_found": "Tindakan kelulusan itu tidak dijumpai.",
       "approval_actor_forbidden": "Anda tidak dibenarkan melakukan tindakan kelulusan ini.",
@@ -26431,5 +26432,9 @@
     "namesHint": "Isi sekurang-kurangnya satu. Skrin bahasa Cina menunjukkan nama Cina; skrin bahasa Inggeris dan Melayu menunjukkan nama Inggeris. Jika hanya satu diisi, yang itu ditunjukkan di mana-mana. Kedua-dua nama menemui kategori ini dalam carian; kod dan rekod yang sudah difailkan tidak berubah.",
     "nameZhPlaceholder": "cth. 顾问要求整改",
     "nameEnPlaceholder": "cth. Consultant-Requested Rectification"
+  },
+  "jb346": {
+    "scheduleTasks": "Aktiviti jadual",
+    "openMachine": "Buka rekod jentera"
   }
 }

@@ -1482,6 +1482,11 @@ export function SiteEquipmentOffice() {
             setMoving({ machine, movement });
           }}
           onCompleteProfile={(machineId) => void completeProfile(machineId)}
+          onOpenMachine={async (machineId) => {
+            const machine = await getSiteEquipmentItem(machineId);
+            closeMovement();
+            setViewingMachine(machine);
+          }}
         />
       )}
 
@@ -1755,6 +1760,7 @@ function MovementRecordDialog({
   onShow,
   onHandover,
   onCompleteProfile,
+  onOpenMachine,
 }: {
   movement: EquipmentMovement;
   onClose: () => void;
@@ -1764,6 +1770,11 @@ function MovementRecordDialog({
   onHandover: (movement: EquipmentMovement) => void | Promise<void>;
   /** 「补齐档案」: the machine's profile, from an entry waiting for acceptance. */
   onCompleteProfile: (machineId: string) => void;
+  /**
+   * JB346 (客户 12-03 事项 24 「双向追溯」): back to the machine's own record
+   * (设备档案), which lists this movement - offered on 设备进退场's own list.
+   */
+  onOpenMachine?: (machineId: string) => void;
 }) {
   const t = useTranslations("contractorOps");
   const tRoot = useTranslations();
@@ -1869,7 +1880,16 @@ function MovementRecordDialog({
           },
           {
             label: t("field.name"),
-            value: `${shownMovement.equipment_name} · ${shownMovement.equipment_registration_no || shownMovement.equipment_code}`,
+            value: onOpenMachine ? (
+              <span className="flex flex-wrap items-center gap-2">
+                <span>{`${shownMovement.equipment_name} · ${shownMovement.equipment_registration_no || shownMovement.equipment_code}`}</span>
+                <Button size="sm" variant="outline" onClick={() => onOpenMachine(shownMovement.equipment)}>
+                  {tRoot("jb346.openMachine")}
+                </Button>
+              </span>
+            ) : (
+              `${shownMovement.equipment_name} · ${shownMovement.equipment_registration_no || shownMovement.equipment_code}`
+            ),
           },
           // One movement is one machine (F3, Q27); a record from before
           // that in another quantity still says how many.
@@ -2672,6 +2692,29 @@ export function ProgressRecordDialog({
                 {
                   label: t("progress.confirmedBy"),
                   value: `${shown.confirmed_by_name}${shown.confirmed_at ? ` · ${df.dateTime(shown.confirmed_at)}` : ""}`,
+                },
+              ]
+            : []),
+          // JB346 (客户 11-26 「施工计划…双向关联」): the plan activities that
+          // used this record, each opening its own 关联记录 on 施工计划.
+          ...(shown.schedule_tasks?.length
+            ? [
+                {
+                  label: tRoot("jb346.scheduleTasks"),
+                  value: (
+                    <span className="flex flex-col gap-1">
+                      {shown.schedule_tasks.map((task) => (
+                        <Link
+                          key={task.id}
+                          href={`/schedule?project=${shown.project}&plan=${task.plan_id}&revision=${task.revision_id}&task=${task.id}`}
+                          className="font-medium text-primary hover:underline"
+                        >
+                          {`${task.wbs_code} ${task.name} · ${task.plan_name}`}
+                        </Link>
+                      ))}
+                    </span>
+                  ),
+                  wide: true,
                 },
               ]
             : []),

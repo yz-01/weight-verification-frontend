@@ -27,9 +27,23 @@ import { recordTarget } from "@/lib/record-routes";
  * which is every card on screen today. `null` means no destination.
  */
 /** A record's own office page, when it has one. */
+/**
+ * JB346 (客户 12-03 事项 24 「双向追溯」): kinds with no page of their own in
+ * `recordTarget` (they open the read-only sheet) whose module still opens the
+ * one record from a link - a message about a machine's movement opened
+ * nothing, and fell to the notice's own window.
+ */
+const NOTICE_PAGES: Record<string, (id: string) => string> = {
+  EQUIPMENT_MOVEMENT: (id) => `/site-equipment?movement=${id}`,
+  EQUIPMENT: (id) => `/site-equipment?view=register&machine=${id}`,
+  SITE_EQUIPMENT: (id) => `/site-equipment?view=register&machine=${id}`,
+};
+
 function recordPage(kind: string, id: string): string | null {
   const target = recordTarget(kind, id);
-  return target && "href" in target ? target.href : null;
+  if (target && "href" in target) return target.href;
+  const page = NOTICE_PAGES[kind];
+  return page ? page(encodeURIComponent(id)) : null;
 }
 
 export function officeNotificationHref(

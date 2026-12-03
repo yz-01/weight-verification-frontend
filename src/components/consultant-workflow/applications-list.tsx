@@ -62,7 +62,9 @@ import { exportFieldTasks, getFieldTasks } from "@/services/contractor-ops.servi
 const STAGES = ["inbox", "all", "draft", "approval", "final", "archive", "remedial_review"] as const;
 type ApplicationStage = (typeof STAGES)[number];
 
-const tones: Record<
+/** One status colour everywhere an application is listed (JB346: the
+ * dashboard used to paint 「批准并要求整改」 green while the list said amber). */
+export const tones: Record<
   ConsultantApplicationStatus,
   "neutral" | "positive" | "warning" | "danger" | "info"
 > = {
