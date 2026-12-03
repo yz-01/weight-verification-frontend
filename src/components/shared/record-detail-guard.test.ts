@@ -55,6 +55,8 @@ const BUSINESS_DETAILS: Array<[string, string, boolean]> = [
   ["src/components/incident-reporting/incident-thread-detail.tsx", "IncidentThreadDetail", true],
   ["src/components/equipment-hours/equipment-operator-hours.tsx", "DayDialog", true],
   ["src/components/contractor-ops/archive-queue.tsx", "RecordSheet", true],
+  // JB334: a material sample, taken on the phone (取样人 is its recorder).
+  ["src/components/receipts/material-samples.tsx", "SampleDetailDialog", true],
   // The worker's own record on the phone: they are its recorder.
   ["src/components/field-staff/my-submissions.tsx", "StoredDetailSheet", false],
   // Made in the office, not on a phone: the popup, no 记录人.

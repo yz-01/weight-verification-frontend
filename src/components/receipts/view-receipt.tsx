@@ -600,6 +600,8 @@ export function ViewReceipt({
               canEdit={can("receipt.update") && !data.superseded_by && !archived}
               onEdit={setEditingLines}
             />
+            {/* JB334 (客户 12-03 事项 12): this delivery's own samples and their test reports. */}
+            <ReceiptSamples receiptId={data.id} />
             {/* JB279 (客户 11-26 事项 20): the MR / 其他申请 it belongs to -
                 linked before 确认归档. */}
             {!data.superseded_by && <RecordRequestLinksPanel kind="MATERIAL_RECEIPT" recordId={data.id} />}
@@ -607,13 +609,7 @@ export function ViewReceipt({
         }
         // JB270 (客户 11-26 事项 11): 「顾问审批记录」 between 验收 and 签名 -
         // the shell's `aside` place.
-        // JB334 (客户 12-03 事项 12): this delivery's own samples and their reports.
-        aside={
-          <>
-            <ConsultantApprovalsPanel receiptId={data.id} />
-            <ReceiptSamples receiptId={data.id} />
-          </>
-        }
+        aside={<ConsultantApprovalsPanel receiptId={data.id} />}
         signatures={(
           [
             ["receiver", data.signature],

@@ -7888,7 +7888,9 @@
       "material_outgoing": "Material leaving site and returns (RN).",
       "field_tasks": "Site tasks assigned and completed, with their photos.",
       "daily_report": "Daily reports by date: each report's full text, the records it holds and their photos. In the PDF each report starts on a new page, its photos watermarked.",
-      "progress_summary": "Progress summaries updated in this period. In the PDF each summary starts on a new page."
+      "progress_summary": "Progress summaries updated in this period. In the PDF each summary starts on a new page.",
+      "equipment_inspections": "Every equipment inspection: result, valid-until date and validity, who confirmed it and when; with counts of passed, failed, expiring within 30 days and expired.",
+      "material_samples": "Every material sample: the delivery it came from, who took it and when, its test result and reports; sample quantities are not counted in deliveries or cost."
     },
     "empty": "No records match this project and date range.",
     "filter": {
@@ -7916,7 +7918,9 @@
         "material_returns": "Search RN, delivery, material, spec, supplier, reason",
         "material_rejections": "Search delivery number, material, spec, supplier, reason, DO, plate",
         "claims": "Search package no., name, claim no., remarks, category, subcontractor",
-        "sundry_claims": "Search number, description, applicant"
+        "sundry_claims": "Search number, description, applicant",
+        "equipment_inspections": "Search inspection no., equipment no., name, inspector",
+        "material_samples": "Search sample no., delivery no., material, supplier"
       },
       "noMatch": "Nothing matches",
       "submittedBy": "Submitted by",
@@ -26247,6 +26251,7 @@
       "pass": "Passed",
       "fail": "Failed",
       "partial": "Partly passed"
-    }
+    },
+    "photoLabel": "Sample photo {number}"
   }
 }

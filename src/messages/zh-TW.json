@@ -7888,7 +7888,9 @@
       "material_outgoing": "材料出場和退貨（RN）記錄。",
       "field_tasks": "現場任務的派發、完成和照片。",
       "daily_report": "按日期看日報告：每篇的全文、收進的記錄和照片。匯出 PDF 時每篇從新的一頁開始，照片帶浮水印。",
-      "progress_summary": "這段期間更新過的項目進度摘要。匯出 PDF 時每份從新的一頁開始。"
+      "progress_summary": "這段期間更新過的項目進度摘要。匯出 PDF 時每份從新的一頁開始。",
+      "equipment_inspections": "每一次設備檢驗：檢驗結果、有效期限和有效狀態，確認人和時間；上面有合格、不合格、30 天內到期、已過期的筆數。",
+      "material_samples": "每一筆材料取樣：來自哪張進場單、取樣人和時間、檢測結果和檢測報告；取樣數量不算進進場數量和成本。"
     },
     "empty": "此項目和日期範圍沒有符合的記錄。",
     "filter": {
@@ -7916,7 +7918,9 @@
         "material_returns": "搜尋 RN 編號、進場單、材料、規格、供應商、原因",
         "material_rejections": "搜尋進場單編號、材料、規格、供應商、原因、DO、車牌",
         "claims": "搜尋資料包編號、名稱、Claim 編號、備註、分類、分包商",
-        "sundry_claims": "搜尋編號、說明、申請人"
+        "sundry_claims": "搜尋編號、說明、申請人",
+        "equipment_inspections": "搜尋檢驗編號、設備編號、設備名稱、檢驗人員",
+        "material_samples": "搜尋取樣編號、進場編號、材料、供應商"
       },
       "noMatch": "沒有符合的選項",
       "submittedBy": "提交人",
@@ -26247,6 +26251,7 @@
       "pass": "合格",
       "fail": "不合格",
       "partial": "部分"
-    }
+    },
+    "photoLabel": "取樣照片 {number}"
   }
 }

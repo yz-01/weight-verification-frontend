@@ -23,16 +23,15 @@ import { MaterialTabs } from "@/components/receipts/material-tabs";
 import { InPlaceRecord } from "@/components/shared/in-place-record";
 import { LoadMoreRow } from "@/components/shared/load-more-row";
 import { ProjectListFilter } from "@/components/shared/module-records-table";
+import {
+  RecordDetailDialog,
+  RecordDetailShell,
+  RecordRecorder,
+  ShellPanel,
+} from "@/components/shared/record-detail-shell";
 import { EmptyState, LoadFailed, StatusBadge } from "@/components/shared/page-primitives";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -217,9 +216,11 @@ export function MaterialSamples() {
                     if (event.key === "Enter") list.setFilters({ sample: row.id });
                   }}
                 >
-                  <TableCell onClick={(event) => event.stopPropagation()}>
+                  <TableCell>
                     <Checkbox
                       aria-label={t("tick", { number: row.sample_no })}
+                      // The tick box keeps its own press; the rest of the row opens the sample.
+                      onClick={(event) => event.stopPropagation()}
                       checked={Boolean(ticked[row.id])}
                       onCheckedChange={(value) =>
                         setTicked((current) => {
@@ -327,6 +328,11 @@ export function SampleReports({
   );
 }
 
+/**
+ * One sample, in the record popup every business record uses (E8): its
+ * photographs (watermarked), facts, 取样人, and its reports in date order;
+ * its delivery opens in place.
+ */
 function SampleDetailDialog({
   id,
   onClose,
@@ -345,82 +351,71 @@ function SampleDetailDialog({
   const sample = useQuery({ queryKey: ["material-samples", "one", id], queryFn: () => getMaterialSample(id) });
   const row = sample.data;
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[94dvh] overflow-y-auto sm:max-w-3xl" data-testid="sample-detail">
-        <DialogHeader>
-          <DialogTitle>{row ? row.sample_no : t("title")}</DialogTitle>
-          <DialogDescription>{row ? t(`source.${row.source}`) : ""}</DialogDescription>
-        </DialogHeader>
-        {sample.isError ? (
-          <LoadFailed what={t("title")} onRetry={() => sample.refetch()} />
-        ) : !row ? (
-          <p className="text-sm text-muted-foreground">{t("loading")}</p>
-        ) : (
-          <div className="space-y-4">
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-3">
-              {(
-                [
-                  [t("column.material"), row.material_name],
-                  [t("column.spec"), row.material_specification || "—"],
-                  [t("column.supplier"), row.supplier_name || "—"],
-                  [t("column.quantity"), row.quantity ? `${row.quantity} ${row.unit}` : "—"],
-                  [t("column.takenBy"), row.taken_by_name],
-                  [t("column.takenAt"), df.dateTime(row.taken_at)],
-                  [
-                    t("column.gps"),
-                    row.latitude && row.longitude ? `${row.latitude}, ${row.longitude}` : t("noGps"),
-                  ],
-                  [t("column.note"), row.note || "—"],
-                ] as [string, string][]
-              ).map(([name, value]) => (
-                <div key={name} className="min-w-0">
-                  <dt className="text-xs text-muted-foreground">{name}</dt>
-                  <dd className="break-words">{value}</dd>
-                </div>
-              ))}
-              <div className="min-w-0">
-                <dt className="text-xs text-muted-foreground">{t("column.receiptNo")}</dt>
-                <dd>
-                  <button
-                    type="button"
-                    className="font-medium text-primary underline-offset-2 hover:underline"
-                    onClick={() => onOpenReceipt(row.receipt)}
-                  >
-                    {row.receipt_no}
-                  </button>
-                </dd>
-              </div>
-            </dl>
-            {(row.photos ?? []).length > 0 && (
-              <div className="grid grid-cols-3 gap-2 sm:grid-cols-5" data-testid="sample-photos">
-                {(row.photos ?? []).map((photo) =>
-                  photo.url ? (
-                    <a key={photo.id} href={photo.url} target="_blank" rel="noreferrer">
-                      {/* A stamped evidence picture, not an optimisable asset. */}
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={photo.url} alt={row.sample_no} className="aspect-square w-full rounded-md object-cover" />
-                    </a>
-                  ) : null,
-                )}
-              </div>
-            )}
-            <section className="space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="flex items-center gap-2 text-sm font-semibold">
-                  {t("reports")} <SampleStateBadge state={row.test_state} />
-                </h3>
-                {onTest && (
+    <RecordDetailDialog
+      title={row ? row.sample_no : t("title")}
+      description={row ? t(`source.${row.source}`) : undefined}
+      status={row ? <SampleStateBadge state={row.test_state} /> : undefined}
+      onClose={onClose}
+    >
+      {sample.isError ? (
+        <LoadFailed what={t("title")} onRetry={() => sample.refetch()} />
+      ) : !row ? (
+        <p className="text-sm text-muted-foreground">{t("loading")}</p>
+      ) : (
+        <RecordDetailShell
+          reference={row.sample_no}
+          photos={(row.photos ?? [])
+            .filter((photo) => photo.url)
+            .map((photo, index) => ({
+              id: photo.id,
+              url: photo.url ?? "",
+              label: t("photoLabel", { number: index + 1 }),
+              takenAt: photo.taken_at,
+              latitude: row.latitude,
+              longitude: row.longitude,
+            }))}
+          recorder={<RecordRecorder record={{ created_by_name: row.taken_by_name }} />}
+          facts={[
+            { label: t("column.material"), value: row.material_name },
+            { label: t("column.spec"), value: row.material_specification || "—" },
+            { label: t("column.supplier"), value: row.supplier_name || "—" },
+            {
+              label: t("column.receiptNo"),
+              value: (
+                <button
+                  type="button"
+                  className="font-medium text-primary underline-offset-2 hover:underline"
+                  onClick={() => onOpenReceipt(row.receipt)}
+                >
+                  {row.receipt_no}
+                </button>
+              ),
+            },
+            { label: t("column.quantity"), value: row.quantity ? `${row.quantity} ${row.unit}` : "—" },
+            { label: t("column.takenAt"), value: df.dateTime(row.taken_at) },
+            {
+              label: t("column.gps"),
+              value: row.latitude && row.longitude ? `${row.latitude}, ${row.longitude}` : t("noGps"),
+            },
+            ...(row.note ? [{ label: t("column.note"), value: row.note, wide: true }] : []),
+          ]}
+          panel={
+            <ShellPanel
+              title={t("reports")}
+              aside={
+                onTest ? (
                   <Button size="sm" variant="outline" onClick={() => onTest(row)}>
                     <FlaskConical />
                     {t("addReport")}
                   </Button>
-                )}
-              </div>
+                ) : null
+              }
+            >
               <SampleReports sample={row} onOpenDocument={onOpenDocument} />
-            </section>
-          </div>
-        )}
-      </DialogContent>
-    </Dialog>
+            </ShellPanel>
+          }
+        />
+      )}
+    </RecordDetailDialog>
   );
 }

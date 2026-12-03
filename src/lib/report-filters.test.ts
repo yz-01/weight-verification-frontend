@@ -39,6 +39,8 @@ describe("report centre filter bar (2026-10-10, 图11)", () => {
         "field_tasks", "material_outgoing", "claims", "sundry_claims",
         // 材料退货记录（RN）and 材料不合格记录 (J29).
         "material_returns", "material_rejections",
+        // 设备检验 (JB330) and 材料取样 (JB334), 客户 12-03 事项 8 / 12.
+        "equipment_inspections", "material_samples",
       ].sort(),
     );
     for (const report of REPORTS) {

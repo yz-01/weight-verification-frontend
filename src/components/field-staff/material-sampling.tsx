@@ -29,6 +29,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useDebounce } from "@/hooks/use-debounce";
+import { useUnitName } from "@/hooks/use-material-units";
 import { ApiError } from "@/interfaces/api";
 import type { DeliverySampleDraft, SampleReceiptOption } from "@/interfaces/material-sample";
 import { useDateFormat } from "@/lib/dates";
@@ -128,6 +129,8 @@ export function DeliverySampling({
   unit?: string;
 }) {
   const t = useTranslations("jb334.phone");
+  // The delivery's unit, in words (「吨」, not 「TONNE」), as the sample's first guess.
+  const unitName = useUnitName();
   const samples = value ?? [];
   const update = (index: number, sample: DeliverySampleDraft) =>
     onChange(samples.map((current, at) => (at === index ? sample : current)));
@@ -164,7 +167,7 @@ export function DeliverySampling({
         <Button
           variant="outline"
           className="h-12 w-full"
-          onClick={() => onChange([...samples, emptySample(unit)])}
+          onClick={() => onChange([...samples, emptySample(unit ? unitName(unit) : "")])}
         >
           <Plus />
           {t(samples.length ? "addAnother" : "addSample")}
@@ -195,6 +198,7 @@ export function LaterSamplePanel({
 }) {
   const t = useTranslations("jb334.phone");
   const df = useDateFormat();
+  const unitName = useUnitName();
   const [project, setProject] = useState(initialProject);
   const [searchText, setSearchText] = useState("");
   const search = useDebounce(searchText, 300);
@@ -274,7 +278,8 @@ export function LaterSamplePanel({
                     onClick={() => {
                       setReceipt(row);
                       setLine(row.lines.length > 1 ? "" : (row.lines[0]?.id ?? ""));
-                      setSample((current) => ({ ...current, unit: current.unit || row.lines[0]?.unit || "" }));
+                      const first = row.lines[0]?.unit;
+                      setSample((current) => ({ ...current, unit: current.unit || (first ? unitName(first) : "") }));
                     }}
                   >
                     {receiptLabel(row, df.date)}

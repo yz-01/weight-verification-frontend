@@ -7888,7 +7888,9 @@
       "material_outgoing": "Bahan keluar tapak dan pemulangan (RN).",
       "field_tasks": "Tugasan tapak yang diberi dan disiapkan, dengan fotonya.",
       "daily_report": "Laporan harian mengikut tarikh: teks penuh setiap laporan, rekod dan fotonya. Dalam PDF setiap laporan bermula di halaman baharu, fotonya bertera air.",
-      "progress_summary": "Ringkasan kemajuan yang dikemas kini dalam tempoh ini. Dalam PDF setiap ringkasan bermula di halaman baharu."
+      "progress_summary": "Ringkasan kemajuan yang dikemas kini dalam tempoh ini. Dalam PDF setiap ringkasan bermula di halaman baharu.",
+      "equipment_inspections": "Setiap pemeriksaan peralatan: keputusan, tarikh sah dan status sah, siapa mengesahkan dan bila; dengan kiraan lulus, gagal, tamat dalam 30 hari dan sudah tamat.",
+      "material_samples": "Setiap sampel bahan: penghantaran asalnya, siapa mengambil dan bila, keputusan dan laporan ujiannya; kuantiti sampel tidak dikira dalam penghantaran atau kos."
     },
     "empty": "Tiada rekod sepadan dengan projek dan tarikh ini.",
     "filter": {
@@ -7916,7 +7918,9 @@
         "material_returns": "Cari RN, penerimaan, bahan, spesifikasi, pembekal, sebab",
         "material_rejections": "Cari no. penerimaan, bahan, spesifikasi, pembekal, sebab, DO, plat",
         "claims": "Cari no. pakej, nama, no. tuntutan, catatan, kategori, subkontraktor",
-        "sundry_claims": "Cari nombor, keterangan, pemohon"
+        "sundry_claims": "Cari nombor, keterangan, pemohon",
+        "equipment_inspections": "Cari no. pemeriksaan, no. peralatan, nama, pemeriksa",
+        "material_samples": "Cari no. sampel, no. penghantaran, bahan, pembekal"
       },
       "noMatch": "Tiada pilihan yang sepadan",
       "submittedBy": "Dihantar oleh",
@@ -26247,6 +26251,7 @@
       "pass": "Lulus",
       "fail": "Gagal",
       "partial": "Sebahagian"
-    }
+    },
+    "photoLabel": "Foto sampel {number}"
   }
 }

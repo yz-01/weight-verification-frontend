@@ -76,6 +76,9 @@ describe("the report menu's levels (D6 table)", () => {
       // J29: filtered by supplier, material and specification, no levels.
       "/reports/contractor/material_returns": "none",
       "/reports/contractor/material_rejections": "none",
+      // JB330 / JB334: filtered by their own bars, no levels.
+      "/reports/contractor/equipment_inspections": "none",
+      "/reports/contractor/material_samples": "none",
       "/reports/contractor/documents": [
         "reportSelector.level.documents",
         "reportSelector.level.documentSubcategory",
