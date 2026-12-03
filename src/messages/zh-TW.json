@@ -12985,6 +12985,10 @@
       "CLOSED": "已完成"
     },
     "field": {
+      "material_requests": "關聯申請",
+      "material_samples": "材料取樣",
+      "linked_records": "已關聯的進場、退場和領用",
+      "reconciliation_no": "核對編號 · 結算編號",
       "application_no": "申請編號",
       "archived_at": "歸檔時間",
       "category": "分類",

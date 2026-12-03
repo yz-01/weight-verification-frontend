@@ -12985,6 +12985,10 @@
       "CLOSED": "Selesai"
     },
     "field": {
+      "material_requests": "Permohonan dipautkan",
+      "material_samples": "Persampelan bahan",
+      "linked_records": "Rekod bahan dipautkan",
+      "reconciliation_no": "No. semakan · No. penyelesaian",
       "application_no": "No. permohonan",
       "archived_at": "Diarkibkan pada",
       "category": "Kategori",

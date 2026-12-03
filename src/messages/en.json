@@ -12985,6 +12985,10 @@
       "CLOSED": "Completed"
     },
     "field": {
+      "material_requests": "Linked request",
+      "material_samples": "Material sampling",
+      "linked_records": "Linked material records",
+      "reconciliation_no": "Check no. · Settlement no.",
       "application_no": "Application no.",
       "archived_at": "Archived at",
       "category": "Category",
