@@ -12,6 +12,7 @@ import {
   Share,
   Smartphone,
 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
@@ -29,9 +30,11 @@ import {
   fieldAppStartPath,
   fieldJoinWithPinPath,
   installGuideVariant,
+  readyPageView,
   showIosInstallGuide,
   type InstallEnvironment,
 } from "@/lib/field-install";
+import { getMe } from "@/services/auth.service";
 import { replacePage } from "@/lib/portal";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -54,11 +57,35 @@ export function FieldInstallReady({
 }) {
   const t = useTranslations("fieldAccess");
   const words = useTranslations("jb342.ready");
-  const { user, isLoading } = useAuth();
+  const { user } = useAuth();
   // JB342 E2 (客户 12-03 事项 20: 「避免重复安装」): this person's phone already
   // has the home-screen app (the server saw it sign in there). The page says
   // to open that icon instead; the steps wait behind 「这是另一部手机？」.
-  const hasHomeScreenApp = user?.has_home_screen_app === true;
+  //
+  // Asked here, not taken from the session provider: this page is one of
+  // the sign-in exchange screens, where the provider does not ask the server
+  // who is signed in (walk 12-03: the page showed the install steps to an
+  // account whose app was already on the phone). Whether this tab holds a
+  // field session is known only after hydration (`null` until then).
+  const [sessionHere, setSessionHere] = useState<boolean | null>(null);
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setSessionHere(hasFieldSession()));
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+  // query-failure: without an answer the page shows the install steps, as before JB342.
+  const me = useQuery({
+    queryKey: ["field-ready", "me"],
+    queryFn: getMe,
+    enabled: sessionHere === true,
+    retry: 1,
+    staleTime: 0,
+  });
+  const view = readyPageView({
+    sessionHere,
+    meLoading: me.isPending && sessionHere === true,
+    hasHomeScreenApp:
+      me.data?.has_home_screen_app === true || user?.has_home_screen_app === true,
+  });
   const [anotherPhone, setAnotherPhone] = useState(false);
   // Keep the server and first client render identical. Browser capability and
   // a deferred install event are only known after hydration.
@@ -201,7 +228,7 @@ export function FieldInstallReady({
 
   // Who is signed in is read first, so the steps do not flash before the
   // 「已经装好」 page.
-  if (isLoading) {
+  if (view === "loading") {
     return (
       <main className="flex min-h-dvh items-center justify-center">
         <Loader2 className="size-8 animate-spin text-primary" />
@@ -209,7 +236,7 @@ export function FieldInstallReady({
     );
   }
 
-  if (hasHomeScreenApp && !anotherPhone) {
+  if (view === "installed" && !anotherPhone) {
     return (
       <main
         className="flex min-h-dvh flex-col items-center justify-center gap-5 px-4 py-10"

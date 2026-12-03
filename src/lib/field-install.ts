@@ -341,6 +341,21 @@ export function iphonePageBanner(input: {
 }
 
 /**
+ * Which ready page shows (JB342 E2), in this order: wait until the browser
+ * says whether this tab holds a field session (`null`) and, when it does,
+ * until the server has said who is signed in; then 「已经装好」 for an account
+ * whose phone has the home-screen app, else the install steps.
+ */
+export function readyPageView(input: {
+  sessionHere: boolean | null;
+  meLoading: boolean;
+  hasHomeScreenApp: boolean;
+}): "loading" | "installed" | "steps" {
+  if (input.sessionHere === null || input.meLoading) return "loading";
+  return input.hasHomeScreenApp ? "installed" : "steps";
+}
+
+/**
  * Which install help the ready page shows below its buttons.
  *
  * - `ios-steps`: iPhone Safari. iOS has no install prompt, so the numbered

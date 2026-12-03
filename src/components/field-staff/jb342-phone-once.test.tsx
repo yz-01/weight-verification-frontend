@@ -33,6 +33,7 @@ import {
   fieldSignInPath,
   iphonePageBanner,
   mobileSubscriberDigits,
+  readyPageView,
   showInstallBanner,
   signInReasonCode,
   signInWaitsForOffice,
@@ -451,23 +452,36 @@ describe("E / I.3: no install prompt inside the app; a Safari page says it canno
     expect(iphonePageBanner({ environment: "android", standalone: false, hasHomeScreenApp: false })).toBeNull();
   });
 
-  it("the ready page of an account with an app leads with 「已经装好」, the steps behind 「另一部手机」", { timeout: SLOW }, async () => {
-    auth.value = {
-      ...auth.value,
-      user: { has_home_screen_app: true },
-      isLoading: false,
-    };
+  it("the ready page waits for who is signed in, then leads with 「已经装好」 or the steps (walk 12-03)", () => {
+    // The order: the tab's session is known only after hydration, then the
+    // server's answer; only then is a version chosen - never the steps first.
+    expect(readyPageView({ sessionHere: null, meLoading: false, hasHomeScreenApp: false })).toBe("loading");
+    expect(readyPageView({ sessionHere: true, meLoading: true, hasHomeScreenApp: false })).toBe("loading");
+    expect(readyPageView({ sessionHere: true, meLoading: false, hasHomeScreenApp: true })).toBe("installed");
+    expect(readyPageView({ sessionHere: true, meLoading: false, hasHomeScreenApp: false })).toBe("steps");
+    // No field session in this tab: nothing to ask (the page sends it on).
+    expect(readyPageView({ sessionHere: false, meLoading: false, hasHomeScreenApp: false })).toBe("steps");
+  });
+
+  it("the ready page asks the server itself - the session provider does not on sign-in screens", { timeout: SLOW }, async () => {
+    // The provider skips /me on the exchange screens, /trace/field-ready among them.
+    expect(src("components/providers/auth-provider.tsx")).toMatch(/"\/trace\/field-ready",\s*"\/field-pwa-bootstrap",\s*\]\.includes\(pathname\)/);
+    const ready = src("components/field-staff/field-install-ready.tsx");
+    expect(ready).toContain("queryFn: getMe,");
+    expect(ready).toContain("enabled: sessionHere === true,");
+    expect(ready).toContain("me.data?.has_home_screen_app === true");
+    expect(ready).toContain('if (view === "loading") {');
+    expect(ready).toContain('if (view === "installed" && !anotherPhone) {');
+    expect(ready).toContain('{words("installed")}');
+    expect(ready).toContain('{words("anotherPhone")}');
+    // First paint (server and hydration) is the wait, not the install steps,
+    // even with an account the provider says has the app.
+    auth.value = { ...auth.value, user: { has_home_screen_app: true } };
     const { FieldInstallReady } = await import("@/components/field-staff/field-install-ready");
     const html = render(<FieldInstallReady token={TOKEN} />);
-    expect(html).toContain('data-testid="field-ready-installed"');
-    expect(text(html)).toContain("你的手机已经装好 MSE Trace。请关掉这个网页，从主屏幕的 MSE Trace 图标打开。");
-    expect(text(html)).toContain("这是另一部手机？加到主屏幕");
     expect(html).not.toContain("ios-install-steps");
-
-    auth.value = { ...auth.value, user: { has_home_screen_app: false } };
-    const plain = render(<FieldInstallReady token={TOKEN} />);
-    expect(plain).not.toContain('data-testid="field-ready-installed"');
-    expect(text(plain)).toContain("手机已准备好");
+    expect(text(html)).not.toContain("手机已准备好");
+    expect(html).toContain("animate-spin");
   });
 
   it("I.4: the 通知 panel says how this page was opened", async () => {
