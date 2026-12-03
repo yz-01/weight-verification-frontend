@@ -193,7 +193,12 @@ export const FIELD_OFFICE_SIGN_OUTS = [
  * and this browser having been signed out because the person signed in
  * elsewhere (Lucas 2026-10-23) - which the PIN alone puts right.
  */
-export const FIELD_EXPLAINED_SIGN_OUTS = [...FIELD_OFFICE_SIGN_OUTS, "field_place_signed_out"];
+export const FIELD_EXPLAINED_SIGN_OUTS = [
+  ...FIELD_OFFICE_SIGN_OUTS,
+  "field_place_signed_out",
+  // JB339: the company's free trial ended - 「试用已结束，MSE 会联系你」.
+  "trial_ended",
+];
 
 const FIELD_SIGN_OUT_REASON_KEY = "mse_field_sign_out_reason";
 const FIELD_SIGN_OUT_CODE_KEY = "mse_field_sign_out_code";
@@ -245,8 +250,19 @@ export const SESSION_REPLACED = "session_replaced";
  */
 export const CONSULTANT_GRANT_CHANGED = "consultant_grant_changed";
 
+/**
+ * JB339 (Lucas 12-04 「自动停用，然后由我们联系客户收费」): the company's free
+ * trial is over. Said on the sign-in page and on the phone in those words,
+ * not as a plain 「登录已过期」.
+ */
+export const TRIAL_ENDED = "trial_ended";
+
 /** Sign-outs the desktop sign-in page explains in the server's own words. */
-export const DESKTOP_EXPLAINED_SIGN_OUTS: readonly string[] = [SESSION_REPLACED, CONSULTANT_GRANT_CHANGED];
+export const DESKTOP_EXPLAINED_SIGN_OUTS: readonly string[] = [
+  SESSION_REPLACED,
+  CONSULTANT_GRANT_CHANGED,
+  TRIAL_ENDED,
+];
 
 /**
  * JB78 (客户 10-29 晚 事项 6): the person pressed 退出登录 themselves. Kept as

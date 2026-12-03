@@ -22,6 +22,7 @@ import {
 import { useAuth } from "@/components/providers/auth-provider";
 import { CurrentProjectProvider } from "@/components/providers/current-project-provider";
 import { MaintenanceBanner } from "@/components/platform-status/maintenance-banner";
+import { TrialBanner } from "@/components/layout/trial-banner";
 import { SessionUnreachable } from "@/components/shared/session-unreachable";
 import {
   SidebarInset,
@@ -166,6 +167,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               staff={user.is_platform_staff}
               className="shrink-0 border-x-0 px-4 lg:px-6"
             />
+            {/* JB339: 「试用还有 N 天」 for the company's admins, last 7 days. */}
+            <TrialBanner user={user} className="shrink-0 px-4 lg:px-6" />
             <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 lg:px-6 lg:py-5">
               {children}
             </div>

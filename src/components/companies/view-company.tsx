@@ -14,6 +14,7 @@ import { PlatformReasonLine } from "@/components/platform-access/closed";
 import { CompanyAccessPanel } from "@/components/platform-access/company-access-panel";
 import { ExternalAccessManagement } from "@/components/external-access/external-access-management";
 import { ServerOriginals } from "@/components/technical/technical-management";
+import { TrialStateBadge } from "@/components/subscriptions/trial-state-badge";
 import { FormSection, FormSkeleton, LoadErrorCard } from "@/components/shared/form-shell";
 import {
   DetailHeader,
@@ -131,6 +132,8 @@ export function ViewCompany({ id }: { id: string }) {
             label={t(`companies.reviewStatus.${data.review_status}`)}
             tone={data.review_status === "APPROVED" ? "positive" : data.review_status === "REJECTED" ? "danger" : "warning"}
           />
+          {/* JB339: 试用中 (剩 N 天) / 试用已结束 / 正式 / 已停用. */}
+          <TrialStateBadge state={data.trial_state} daysLeft={data.trial_days_left} />
           <span className="tabular ml-auto text-sm text-muted-foreground">
             {data.code}
           </span>
@@ -215,6 +218,21 @@ export function ViewCompany({ id }: { id: string }) {
                 <ReadField
                   label={t("companies.field.trialEndsOn")}
                   value={`${df.date(data.trial_ends_on)} · ${t("companies.trialNote")}`}
+                />
+              )}
+              {/* JB339: opened from a self sign-up - what the applicant said. */}
+              {data.signup_application && (
+                <ReadField
+                  label={t("jb339.company.signup")}
+                  value={
+                    <Link className="text-primary hover:underline" href={`/companies/signups?status=APPROVED&open=${data.signup_application.id}`}>
+                      {t("jb339.company.signupLine", {
+                        date: data.signup_application.submitted_at ? df.date(data.signup_application.submitted_at) : "",
+                        projects: data.signup_application.project_count ?? "—",
+                        staff: data.signup_application.staff_count ?? "—",
+                      })}
+                    </Link>
+                  }
                 />
               )}
               <ReadField

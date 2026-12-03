@@ -218,6 +218,16 @@ export interface CompanyDetail {
   used_scales: number | null;
   /** Last free day of a trial that has not been renewed yet (JB213, Q5). */
   trial_ends_on: string | null;
+  /** JB339: 「试用中 / 试用已结束 / 正式 / 已停用」 and the days left. Absent before JB339. */
+  trial_state?: "TRIAL" | "TRIAL_ENDED" | "PAID" | "STOPPED";
+  trial_days_left?: number | null;
+  /** JB339: the self sign-up this company was opened from; `null` for every other. */
+  signup_application?: {
+    id: string;
+    submitted_at: string | null;
+    project_count: number | null;
+    staff_count: number | null;
+  } | null;
   user_limit: number | null;
   user_limit_override: number | null;
   used_user_seats: number;

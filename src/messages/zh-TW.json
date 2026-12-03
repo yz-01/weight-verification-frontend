@@ -2468,7 +2468,8 @@
       "saas_default_plan_code": "新建築商的預設配套",
       "saas_default_trial_days": "默認試用天數",
       "saas_default_user_limit": "默認賬號上限",
-      "saas_plans_enabled": "啟用配套"
+      "saas_plans_enabled": "啟用配套",
+      "signup_trial_days": "自助註冊試用天數"
     },
     "guide": {
       "advancedDescription": "只有接入工程師需要調整的 JSON、識別參數、超時、重試和頻率設置。一般使用者可以保持默認值。",
@@ -4110,7 +4111,13 @@
       "material_request_spec_matched": "選擇進場 / 退場 / 領用的材料歸入 MR 的哪一項（規格核對）",
       "receipt_archived_without_request": "無 MR 獨立歸檔（材料進場）",
       "receipt_archived_corrected": "授權更正已歸檔的材料進場",
-      "material_sample_taken": "材料取樣"
+      "material_sample_taken": "材料取樣",
+      "signup_submitted": "提交註冊申請",
+      "signup_approved": "通過註冊申請，開通試用",
+      "signup_rejected": "拒絕註冊申請",
+      "trial_ended": "試用結束，自動停用",
+      "trial_extended": "延長試用",
+      "trial_converted": "試用轉正式"
     },
     "objectType": {
       "SignOffAssistant": "助理副密碼",
@@ -9960,7 +9967,19 @@
       "material_request_no_match": "{reference} 裡沒有這筆進場的任何材料，不能關聯。請選材料相符的 MR，或不關聯。",
       "receipt_standalone_reason_required": "請寫明沒有 MR 的原因，再確認歸檔。",
       "receipt_standalone_linked": "這筆進場已經關聯 MR，請按一般方式確認歸檔。",
-      "receipt_not_archived": "這筆進場還沒有歸檔，請用「更正」或「增加材料」修改。"
+      "receipt_not_archived": "這筆進場還沒有歸檔，請用「更正」或「增加材料」修改。",
+      "signup_not_found": "找不到這個註冊，請從頭再填一次。",
+      "signup_code_incorrect": "驗證碼不對。還可以試 {attempts_left} 次。",
+      "signup_code_expired": "驗證碼已過期或試錯太多次，請按「重新發送」。",
+      "signup_code_wait": "剛發過驗證碼，請 {seconds} 秒後再按。",
+      "signup_code_not_sent": "郵件發不出去，請稍後再試，或聯絡 MSE。",
+      "signup_email_not_verified": "請先輸入郵箱收到的驗證碼。",
+      "signup_email_taken": "這個郵箱已經有帳號或正在審核的申請。請直接登入，或用「忘記密碼」。",
+      "signup_already_submitted": "這個申請已經提交了，MSE 會在 1 個工作日內審核。",
+      "signup_already_decided": "這個申請已經審核過了。",
+      "signup_no_plan": "還沒有可以用的建築商套餐。請先到「套餐管理」開一個。",
+      "trial_ended": "試用已結束，MSE 會聯絡你。如有問題請聯絡 MSE。",
+      "trial_not_on_trial": "這家公司不是試用中。"
     },
     "backToDashboard": "返回儀表板",
     "field": {
@@ -13544,7 +13563,8 @@
       "materialIssue": "材料領用（MIN）",
       "equipmentRentalReport": "設備租賃費用報表",
       "siteCostOverview": "項目現場費用總覽",
-      "equipmentRentalStatements": "設備租賃月結單"
+      "equipmentRentalStatements": "設備租賃月結單",
+      "companySignups": "註冊申請"
     },
     "subscription_management": "訂閱管理",
     "suppliers": "供應商",
@@ -22510,7 +22530,13 @@
       "progress_claim_payee": "補填 Progress Claim 收款對象",
       "sundry_claim_check": "核對 Sundry Claim",
       "sundry_claim_settle": "結算 Sundry Claim",
-      "disposal_settlement_voucher": "補上傳清運結算的付款憑證"
+      "disposal_settlement_voucher": "補上傳清運結算的付款憑證",
+      "signup_approve": "通過註冊申請並開通試用",
+      "trial_extend": "延長試用",
+      "trial_convert": "試用轉正式",
+      "trial_change_plan": "更換試用公司的套餐",
+      "trial_modules": "更改試用公司的業務模組",
+      "trial_pause": "停用或恢復試用公司"
     },
     "firstTitle": "第一次設定簽核密碼",
     "firstBanner": "這是你第一次使用簽核密碼",
@@ -26431,5 +26457,182 @@
     "namesHint": "至少填一個。中文介面顯示中文名稱，英文和馬來文介面顯示英文名稱；只填了一個的，都顯示那一個。兩個名稱都能搜尋到這個分類，編號和已經歸檔的記錄都不會變。",
     "nameZhPlaceholder": "例如：顧問要求整改",
     "nameEnPlaceholder": "例如：Consultant-Requested Rectification"
+  },
+  "jb339": {
+    "signup": {
+      "noAccount": "還沒有帳號？",
+      "register": "註冊",
+      "title": "註冊 MSE Trace",
+      "subtitle": "填寫公司資料，MSE 審核後開通免費試用",
+      "step": "第 {n} 步，共 3 步",
+      "steps": {
+        "form": "公司資料",
+        "code": "郵箱驗證碼",
+        "password": "設定密碼"
+      },
+      "field": {
+        "companyName": "公司名稱",
+        "registrationNo": "公司註冊號（SSM）",
+        "contactName": "聯絡人姓名",
+        "designation": "職位",
+        "phone": "聯絡電話",
+        "phoneHint": "MSE 會打這個電話聯絡你（不會發簡訊）",
+        "email": "郵箱",
+        "emailHint": "以後用這個郵箱登入，驗證碼也會發到這裡",
+        "address": "公司地址",
+        "state": "州屬",
+        "statePlaceholder": "例如：Selangor",
+        "projectCount": "大概項目數量",
+        "staffCount": "現場人數",
+        "agreeLabel": "同意使用條款",
+        "agree": "我同意",
+        "terms": "使用條款及隱私說明",
+        "code": "6 位數驗證碼",
+        "password": "密碼",
+        "passwordHint": "至少 {min} 個字元，不要用太簡單的密碼",
+        "confirmPassword": "再輸入一次密碼"
+      },
+      "sendCode": "下一步：發送驗證碼",
+      "codeSent": "驗證碼已發到 {email}，{minutes} 分鐘內有效。",
+      "codeNote": "沒收到？請看看垃圾郵件。如果這個郵箱已經有帳號，郵件會告訴你怎樣登入。",
+      "next": "下一步",
+      "resend": "重新發送",
+      "resendIn": "{seconds} 秒後可以重新發送",
+      "changeEmail": "郵箱填錯了？返回修改",
+      "submit": "提交申請",
+      "done": {
+        "title": "已提交",
+        "body": "已提交，MSE 會在 1 個工作日內審核，審核結果會發到你的郵箱",
+        "back": "返回登入"
+      },
+      "haveAccount": "已經有帳號？",
+      "signIn": "登入",
+      "forgot": "忘記密碼"
+    },
+    "terms": {
+      "title": "使用條款及隱私說明",
+      "subtitle": "MSE Trace 試用帳號",
+      "back": "返回註冊",
+      "points": {
+        "use": "MSE Trace 用來記錄和管理你公司工地的資料（材料、設備、人員、文件等）。請只填寫真實的資料。",
+        "account": "每個人用自己的郵箱和密碼登入，不要把密碼給別人。你公司的管理員負責邀請和管理公司裡的帳號。",
+        "data": "你公司的資料屬於你公司。別的公司看不到。MSE 只有在你公司同意（「允許 MSE 查看」）後才能看。",
+        "privacy": "註冊時填的聯絡人、電話和郵箱，MSE 只用來審核申請、開通帳號和聯絡你，不會給其他人。",
+        "trial": "MSE 審核通過後開通免費試用。試用結束後帳號會自動停用，資料會保留；MSE 會聯絡你商量收費，付款後馬上可以繼續使用。",
+        "contact": "有任何問題，請聯絡 MSE（電話和郵箱在登入頁下面）。"
+      }
+    },
+    "login": {
+      "trialEnded": "試用已結束，MSE 會聯絡你。如有問題請聯絡 MSE："
+    },
+    "banner": {
+      "daysLeft": "試用還有 {days} 天（試用到 {date}）。MSE 會聯絡你。",
+      "lastDay": "試用還有 1 天（今天 {date} 是最後一天）。MSE 會聯絡你。"
+    },
+    "switch": {
+      "menu": "切換帳號",
+      "title": "切換帳號",
+      "description": "這台電腦登入過的帳號（最多 5 個）。點一個就切換。",
+      "current": "正在用",
+      "oneTap": "點一下就切換",
+      "needsPassword": "要輸入這個帳號的密碼",
+      "remove": "從這台電腦移除",
+      "add": "添加帳號",
+      "sharedPcNote": "公用電腦用完後，請按垃圾桶把你的帳號從這台電腦移除。密碼不會存在電腦裡。",
+      "addNote": "登入另一個帳號。原來的帳號還在「切換帳號」裡，可以隨時切換回去。",
+      "passwordNote": "請輸入這個帳號的密碼，登入後就切換到這個帳號。"
+    },
+    "admin": {
+      "title": "註冊申請",
+      "subtitle": "客戶自己在網頁註冊的申請。審核通過後開通公司和試用。",
+      "searchPlaceholder": "搜尋公司 / 郵箱 / 電話",
+      "tab": {
+        "PENDING": "待審核",
+        "APPROVED": "已通過",
+        "REJECTED": "已拒絕"
+      },
+      "tabCount": "{tab}（{count}）",
+      "duplicate": "可能重複",
+      "duplicateNote": "可能重複：已經有名字一樣的公司或申請 —— {names}。請先確認是不是同一家公司。",
+      "dialogDescription": "申請人填的全部資料",
+      "field": {
+        "submittedAt": "提交時間",
+        "companyName": "公司名稱",
+        "registrationNo": "公司註冊號（SSM）",
+        "contactName": "聯絡人",
+        "designation": "職位",
+        "phone": "聯絡電話",
+        "email": "郵箱",
+        "address": "公司地址",
+        "state": "州屬",
+        "projectCount": "大概項目數量",
+        "staffCount": "現場人數",
+        "agreedAt": "同意使用條款的時間",
+        "decision": "審核結果",
+        "company": "開通的公司",
+        "plan": "套餐",
+        "trialEndsOn": "試用最後一天",
+        "note": "備註",
+        "rejectReason": "拒絕原因"
+      },
+      "trialUntil": "試用到 {date}",
+      "trialDays": "新申請默認試用 {days} 天",
+      "trialDaysLabel": "試用天數",
+      "trialDaysRange": "試用天數要在 1 到 365 之間",
+      "dateRange": "請選今天或以後的日期",
+      "trialDaysSaved": "已保存：新申請默認試用 {days} 天",
+      "notDone": "這次沒有完成（伺服器沒有完成）。你填的內容都還在，請再試一次。",
+      "approve": "通過",
+      "reject": "拒絕",
+      "approveTitle": "通過並開通試用",
+      "approveHelp": "會建立這家公司和它的管理員帳號（用申請人自己的郵箱和密碼），開通試用，並發郵件通知申請人。需要輸入你的六位數簽核密碼。",
+      "byDays": "按天數",
+      "byDate": "指定最後一天",
+      "modulesTitle": "業務模組（默認全部開啟）",
+      "modulesHelp": "取消勾選的模組，這家公司就看不到。以後可以在公司頁的「業務模組配置」再改。",
+      "approveConfirm": "確認通過（試用到 {date}）",
+      "rejectTitle": "拒絕這個申請",
+      "rejectHelp": "原因會用郵件發給申請人。申請人以後可以用同一個郵箱再申請。",
+      "rejectConfirm": "確認拒絕"
+    },
+    "trial": {
+      "column": "試用 / 正式",
+      "state": {
+        "TRIAL": "試用中（剩 {days} 天）",
+        "TRIAL_ENDED": "試用已結束",
+        "PAID": "正式",
+        "STOPPED": "已停用"
+      },
+      "action": {
+        "extendTrial": {
+          "menu": "延長試用",
+          "title": "延長試用",
+          "description": "{company} 的試用延長，試用已結束停用的會馬上恢復。",
+          "confirm": "延長試用",
+          "now": "現在試用到 {date}",
+          "by": {
+            "months": "加天數",
+            "date": "指定最後一天"
+          },
+          "days": "加幾天",
+          "endsOn": "試用最後一天",
+          "restores": "需要輸入你的六位數簽核密碼。MSE 手動停用的公司不會自動恢復，請用「恢復訂閱」。"
+        },
+        "convert": {
+          "menu": "轉正式",
+          "title": "轉正式",
+          "description": "{company} 結束試用，開始收費的正式訂閱。需要輸入你的六位數簽核密碼。",
+          "confirm": "確認轉正式"
+        }
+      },
+      "toast": {
+        "extended": "試用已延長",
+        "converted": "已轉正式"
+      }
+    },
+    "company": {
+      "signup": "自助註冊",
+      "signupLine": "{date} 在網頁註冊 · 大概 {projects} 個項目 · 現場 {staff} 人"
+    }
   }
 }

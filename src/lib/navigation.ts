@@ -359,6 +359,13 @@ export const PORTAL_NAVIGATION = {
           "nav.submodule.companyReview",
           "/companies/admin/review",
         ),
+        // JB339 (客户 12-03 事项 17; Lucas 12-04 「做B」): the self sign-ups
+        // MSE approves before the account works.
+        child(
+          "2.2.8",
+          "nav.submodule.companySignups",
+          "/companies/signups",
+        ),
         child(
           "2.2.6",
           "nav.submodule.companyProjects",

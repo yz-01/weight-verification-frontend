@@ -134,6 +134,13 @@ export interface CurrentUser {
    * office and consultant accounts; absent from a server before JB342.
    */
   field_projects?: { id: string; code: string; name: string }[] | null;
+  /**
+   * JB339 (客户 12-03 事项 17): the company's free trial while it runs - its
+   * last day, the days left (today counted) and whether this person is one of
+   * its admins (公司管理员), who see 「试用还有 N 天」 in the last 7 days.
+   * `null` off a trial, for MSE and for consultants; absent before JB339.
+   */
+  company_trial?: { ends_on: string; days_left: number; is_admin: boolean } | null;
   is_platform_staff: boolean;
   is_superuser: boolean;
   role: string | null;
