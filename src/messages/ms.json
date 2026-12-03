@@ -4110,7 +4110,8 @@
       "material_request_spec_matched": "Memilih baris MR bagi rekod bahan (semakan spesifikasi)",
       "receipt_archived_without_request": "Penghantaran diarkibkan tanpa MR",
       "receipt_archived_corrected": "Penghantaran yang diarkibkan dibetulkan (dibenarkan)",
-      "material_sample_taken": "Sampel bahan diambil"
+      "material_sample_taken": "Sampel bahan diambil",
+      "package_pdf_rebuilt": "PDF pakej dijana semula"
     },
     "objectType": {
       "SignOffAssistant": "PIN pembantu",
@@ -9960,7 +9961,10 @@
       "material_request_no_match": "{reference} tidak mengandungi sebarang bahan penghantaran ini, jadi tidak boleh dipautkan. Pilih MR dengan bahan yang sama, atau jangan pautkan.",
       "receipt_standalone_reason_required": "Tulis sebab tiada MR, kemudian sahkan.",
       "receipt_standalone_linked": "Penghantaran ini dipautkan kepada MR. Arkibkan dengan cara biasa.",
-      "receipt_not_archived": "Penghantaran ini belum diarkibkan. Ubah dengan “Betulkan” atau “Tambah bahan”."
+      "receipt_not_archived": "Penghantaran ini belum diarkibkan. Ubah dengan “Betulkan” atau “Tambah bahan”.",
+      "package_pdf_building": "PDF sedang dibuat… anda akan dimaklumkan apabila siap.",
+      "package_pdf_copy_building": "PDF sedang dibuat. Sila buka semula sebentar lagi.",
+      "package_pdf_failed": "PDF tidak berjaya dibuat."
     },
     "backToDashboard": "Kembali ke papan pemuka",
     "field": {
@@ -26119,7 +26123,14 @@
   },
   "jb331": {
     "safetyTypeHint": "Permit kerja, rekod pembetulan dan bukti insiden keselamatan",
-    "wholePdf": "Setiap rekod dimasukkan sebagai PDF lengkapnya sendiri."
+    "wholePdf": "Setiap rekod dimasukkan sebagai PDF lengkapnya sendiri.",
+    "pdfBuilding": "PDF sedang dibuat… anda akan dimaklumkan apabila siap",
+    "pdfFailed": "PDF tidak berjaya dibuat",
+    "pdfBuildingReader": "PDF sedang dibuat… sila tunggu, halaman ini dikemas kini apabila siap",
+    "pdfFailedReader": "PDF tidak berjaya dibuat. Sila hubungi orang yang menghantarnya kepada anda",
+    "rebuild": "Jana semula",
+    "rebuilding": "PDF sedang dijana semula. Anda akan dimaklumkan apabila siap",
+    "buildFailed": "PDF tidak berjaya dibuat"
   },
   "jb340": {
     "payee": "Penerima bayaran (Payee)",

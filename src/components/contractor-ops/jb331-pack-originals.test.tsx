@@ -165,3 +165,58 @@ describe("JB331: a package takes each record's own complete PDF", () => {
     expect(source).toContain("addPackageItems(packageId, kind, picked, include)");
   });
 });
+
+describe("JB331-7: the package's PDF is made in the background (Lucas 12-04)", () => {
+  const panel = read("src/components/contractor-ops/multi-engine.tsx");
+  const review = read("src/components/contractor-ops/package-review.tsx");
+
+  it("says 「PDF 生成中…好了会通知你」 and 「PDF 没有生成成功」 in four languages", () => {
+    expect(zh.jb331.pdfBuilding).toBe("PDF 生成中…好了会通知你");
+    expect(zh.jb331.pdfFailed).toBe("PDF 没有生成成功");
+    expect(zh.jb331.rebuild).toBe("重新生成");
+    for (const [locale, catalogue] of Object.entries(CATALOGUES)) {
+      for (const key of [
+        "jb331.pdfBuilding",
+        "jb331.pdfFailed",
+        "jb331.pdfBuildingReader",
+        "jb331.pdfFailedReader",
+        "jb331.rebuild",
+        "jb331.rebuilding",
+        "jb331.buildFailed",
+        "errors.api.package_pdf_building",
+        "errors.api.package_pdf_copy_building",
+        "errors.api.package_pdf_failed",
+        "audit.operation.package_pdf_rebuilt",
+      ]) {
+        expect(typeof words(catalogue, key), `${locale} ${key}`).toBe("string");
+      }
+    }
+  });
+
+  it("holds back 预览 / 导出 / 打印 / 发送 with the reason while it is made or failed", async () => {
+    const { packagePdfPending } = await import("@/interfaces/contractor-ops");
+    expect(packagePdfPending({ pdf_state: "BUILDING" })).toBe(true);
+    expect(packagePdfPending({ pdf_state: "FAILED" })).toBe(true);
+    expect(packagePdfPending({ pdf_state: "READY" })).toBe(false);
+    expect(packagePdfPending({ pdf_state: "" })).toBe(false);
+    expect(packagePdfPending({})).toBe(false);
+    // The office's file buttons and its 发送, and the consultant's.
+    expect(panel).toMatch(/omit=\{\["share"\]\}\s*disabled=\{pdfWaiting\}\s*disabledReason=\{pdfWaiting \? pdfReason : undefined\}/);
+    expect(panel).toMatch(/disabled=\{Boolean\(packageSend\.busy\) \|\| pdfWaiting\}/);
+    expect(review).toMatch(/disabled=\{pdfWaiting\}\s*disabledReason=\{pdfWaiting \? pdfReason : undefined\}/);
+  });
+
+  it("updates by itself while it is made, and offers 【重新生成】 to whoever may confirm", () => {
+    for (const source of [panel, review]) {
+      expect(source).toContain('refetchInterval: (query) => (query.state.data?.pdf_state === "BUILDING" ? 4000 : false)');
+    }
+    expect(panel).toMatch(/data-package-pdf-state="BUILDING"[\s\S]*jb331\("pdfBuilding"\)/);
+    expect(panel).toMatch(/data-package-pdf-state="FAILED"[\s\S]*can\("package\.manage"\)[\s\S]*rebuild\.mutate\(\)/);
+    expect(read("src/services/contractor-ops.service.ts")).toContain("/api/evidence-packages/${id}/rebuild_pdf/");
+  });
+
+  it("words the owner link's 「PDF 正在生成」 instead of 「找不到」", () => {
+    const service = read("src/services/package-link.service.ts");
+    expect(service).toMatch(/body\.code\.startsWith\("package_pdf_"\)/);
+  });
+});

@@ -113,6 +113,7 @@ import { packageKindName, withFixedFiles } from "@/lib/package-items";
 import {
   PACKAGE_PROGRESS,
   PACKAGE_TYPES,
+  packagePdfPending,
   type ArchiveRecordKind,
   type EvidencePackageDetail,
   type EvidencePackageRow,
@@ -132,6 +133,7 @@ import {
   exportEvidencePackages,
   previewDraftPackage,
   previewEvidencePackage,
+  rebuildPackagePdf,
   downloadPackageItem,
   getEvidencePackage,
   getEvidencePackages,
@@ -929,12 +931,23 @@ function PackageWindowContent({
   const detail = useQuery({
     queryKey: ["evidence-packages", "detail", id],
     queryFn: () => getEvidencePackage(id),
+    // JB331-7: while its PDF is made in the background the page asks again,
+    // so it updates by itself when the PDF is ready (the bell says so too).
+    refetchInterval: (query) => (query.state.data?.pdf_state === "BUILDING" ? 4000 : false),
   });
   const data = detail.data;
 
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: ["evidence-packages"] });
   };
+  // 【重新生成】 (JB331-7): the PDF that failed, made again.
+  const rebuild = useMutation({
+    mutationFn: () => rebuildPackagePdf(id),
+    onSuccess: refresh,
+  });
+  // 「PDF 生成中…好了会通知你」 / 「PDF 没有生成成功」: 预览 / 导出 / 发送 / 打印 wait.
+  const pdfWaiting = data ? packagePdfPending(data) : false;
+  const pdfReason = data?.pdf_state === "FAILED" ? jb331("pdfFailed") : jb331("pdfBuilding");
   // 「对外分享」 (JB51), the system's one 发送 since JB64: 「发给谁？」, the
   // PIN, the share window, 「发出去了吗？」.
   const packageSend = usePackageSend(data, refresh);
@@ -1192,6 +1205,30 @@ function PackageWindowContent({
               <SundryPaidBlock rows={data.claim_settlement?.paid_in_sundry} projectId={data.project} />
             ) : null}
 
+            {data.pdf_state === "BUILDING" && (
+              <p
+                className="flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm"
+                data-package-pdf-state="BUILDING"
+              >
+                <Loader2 className="size-4 animate-spin" />
+                {jb331("pdfBuilding")}
+              </p>
+            )}
+            {data.pdf_state === "FAILED" && (
+              <div
+                role="alert"
+                className="flex flex-wrap items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
+                data-package-pdf-state="FAILED"
+              >
+                <span className="flex-1">{jb331("pdfFailed")}</span>
+                {can("package.manage") && (
+                  <Button size="sm" variant="outline" disabled={rebuild.isPending} onClick={() => rebuild.mutate()}>
+                    {rebuild.isPending ? <Loader2 className="animate-spin" /> : null}
+                    {jb331("rebuild")}
+                  </Button>
+                )}
+              </div>
+            )}
             {data.merge_report.length > 0 && (
               /* Named, not counted. A package that quietly lost two pages is
                  handed on as complete (D-141). */
@@ -1203,7 +1240,8 @@ function PackageWindowContent({
                 <ul className="list-inside list-disc text-xs">
                   {data.merge_report.map((note) => (
                     <li key={`${note.item_id}:${note.reason}`}>
-                      {note.reference} — {t(`mergeReason.${note.reason}`)}
+                      {note.reference} —{" "}
+                      {note.reason === "build_failed" ? jb331("buildFailed") : t(`mergeReason.${note.reason}`)}
                     </li>
                   ))}
                 </ul>
@@ -1587,6 +1625,8 @@ function PackageWindowContent({
                 发送 do, as the download always has (D-148). */}
             <FileActionButtons
               omit={["share"]}
+              disabled={pdfWaiting}
+              disabledReason={pdfWaiting ? pdfReason : undefined}
               source={{
                 load: () => previewEvidencePackage(data.id, data.name),
                 loadToSend: () => evidencePackageFile(data.id, data.name),
@@ -1598,7 +1638,8 @@ function PackageWindowContent({
                 system and is written down in 发送记录. */}
             <Button
               size="sm"
-              disabled={Boolean(packageSend.busy)}
+              disabled={Boolean(packageSend.busy) || pdfWaiting}
+              disabledReason={pdfWaiting ? pdfReason : undefined}
               onClick={() => packageSend.send()}
               data-package-share-button
             >

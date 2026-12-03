@@ -2424,6 +2424,14 @@ export interface EvidencePackageRow {
   pdf_sha256: string;
   pdf_bytes: number;
   merge_report: PackageMergeNote[];
+  /**
+   * JB331-7 (Lucas 12-04): the PDF is made in the background after 确认 /
+   * 重新签名提交 / 重新发送 - `BUILDING` (「PDF 生成中…好了会通知你」),
+   * `READY`, or `FAILED` (【重新生成】). Empty for a package made before.
+   */
+  pdf_state?: PackagePdfState;
+  /** The round being made (or that failed). */
+  pdf_round?: number;
   review_state: PackageReviewState;
   sent_at: string | null;
   sent_to: string | null;
@@ -2759,6 +2767,14 @@ export interface RecordPackageRow {
 }
 
 /** One line of "what did not make it into the PDF, and why" (D-141). */
+/** JB331-7: where the package's PDF is (`""` for a package made before). */
+export type PackagePdfState = "" | "BUILDING" | "READY" | "FAILED";
+
+/** The PDF cannot be opened yet: 「PDF 生成中…」 or 「PDF 没有生成成功」. */
+export function packagePdfPending(pkg: { pdf_state?: PackagePdfState }): boolean {
+  return pkg.pdf_state === "BUILDING" || pkg.pdf_state === "FAILED";
+}
+
 export interface PackageMergeNote {
   item_id: string;
   reference: string;
