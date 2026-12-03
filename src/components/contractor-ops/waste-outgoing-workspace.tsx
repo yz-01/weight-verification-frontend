@@ -45,6 +45,7 @@ import {
 import { photoColumn, rowPhotos } from "@/components/shared/photo-thumb";
 import { RecordNo } from "@/components/shared/record-no";
 import { useListQuery } from "@/hooks/use-list-query";
+import { useUnitExportValues } from "@/hooks/use-material-units";
 import { useUrlSelection } from "@/hooks/use-url-selection";
 import { PrintTicketButton } from "@/components/weighing/print-ticket-button";
 import { CategoryNameFields, hasAName, namesPayload } from "@/components/contractor-ops/category-name-fields";
@@ -147,6 +148,8 @@ const STATUS_TONE: Record<
 
 export function WasteOutgoingWorkspace() {
   const t = useTranslations("wasteOutgoing");
+  // JB324: the PDF prints the unit's name, never its code.
+  const unitValues = useUnitExportValues();
   // The cumulative-totals labels are shared across every module that has a
   // quantity, so they live at the root rather than in one module's namespace.
   const tRoot = useTranslations();
@@ -214,7 +217,7 @@ export function WasteOutgoingWorkspace() {
         { key: "project_name", label: t("field.project") },
         { key: "category_name", label: t("field.category") },
         { key: "quantity", label: t("field.quantity") },
-        { key: "unit", label: t("field.unit") },
+        { key: "unit", label: t("field.unit"), values: unitValues },
         {
           key: "status",
           label: t("export.status"),

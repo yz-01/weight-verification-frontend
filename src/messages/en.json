@@ -13190,7 +13190,8 @@
       "permit_contact_phone": "Contact number",
       "permit_work_name": "Work name",
       "lorry_sheet": "Lorry plate and signatures",
-      "lorry_released": "Lorry released at the gate"
+      "lorry_released": "Lorry released at the gate",
+      "expected_delivery_at": "Expected delivery"
     },
     "detailTitle": "What I sent",
     "photos": "Photographs",

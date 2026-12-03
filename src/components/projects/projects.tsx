@@ -250,7 +250,17 @@ export function Projects() {
       columns: [
         { key: "code", label: t("projects.field.code") },
         { key: "name", label: t("projects.field.name") },
-        { key: "status", label: t("projects.field.status") },
+        {
+          key: "status",
+          label: t("projects.field.status"),
+          // JB324: the screen's words, never the code.
+          values: Object.fromEntries(
+            (["PLANNING", "ACTIVE", "SUSPENDED", "COMPLETED", "ARCHIVED"] as const).map((state) => [
+              state,
+              t(`projects.status.${state}`),
+            ]),
+          ),
+        },
         { key: "client_name", label: t("projects.field.clientName") },
         { key: "main_contractor", label: t("projects.field.mainContractor") },
         { key: "consultant", label: t("projects.field.consultant") },
