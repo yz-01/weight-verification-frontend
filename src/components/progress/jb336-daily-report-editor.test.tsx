@@ -69,7 +69,7 @@ describe("JB336 daily report editor and signature", () => {
 
   it("only the whitelist is ever drawn", () => {
     const html = render(
-      <ReportHtml html={'<p onclick="x()">a</p><script>alert(1)</script><img src=x onerror=alert(1)><a href="javascript:x">b</a>'} />,
+      <ReportHtml html={'<p onclick="x()">a</p><script>steal(1)</script><img src=x onerror=steal(1)><a href="javascript:x">b</a>'} />,
     );
     expect(html).not.toContain("onclick");
     expect(html).not.toContain("<script");

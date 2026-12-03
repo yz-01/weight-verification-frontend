@@ -61,7 +61,7 @@ export function ReportEditor({
     written.current = element.innerHTML;
     onChange(element.innerHTML, element.innerText);
   };
-  const act = (command: string, argument?: string) => () => {
+  const act = (command: string, argument?: string) => {
     box.current?.focus();
     run(command, argument);
     changed();
@@ -77,24 +77,24 @@ export function ReportEditor({
         className="flex flex-wrap items-center gap-1 rounded-t-lg border border-b-0 bg-muted/40 p-1.5"
       >
         <span className="px-1 text-xs text-muted-foreground">{t("heading")}</span>
-        <Button type="button" variant="ghost" className={tool} onMouseDown={keep} onClick={act("formatBlock", "<h2>")}>
+        <Button type="button" variant="ghost" className={tool} onMouseDown={keep} onClick={() => act("formatBlock", "<h2>")}>
           {t("heading1")}
         </Button>
-        <Button type="button" variant="ghost" className={tool} onMouseDown={keep} onClick={act("formatBlock", "<h3>")}>
+        <Button type="button" variant="ghost" className={tool} onMouseDown={keep} onClick={() => act("formatBlock", "<h3>")}>
           {t("heading2")}
         </Button>
-        <Button type="button" variant="ghost" className={tool} onMouseDown={keep} onClick={act("formatBlock", "<p>")}>
+        <Button type="button" variant="ghost" className={tool} onMouseDown={keep} onClick={() => act("formatBlock", "<p>")}>
           {t("headingNormal")}
         </Button>
         <span className="mx-1 h-6 w-px bg-border" aria-hidden />
         <span className="px-1 text-xs text-muted-foreground">{t("size")}</span>
-        <Button type="button" variant="ghost" className={tool} onMouseDown={keep} onClick={act("fontSize", "2")}>
+        <Button type="button" variant="ghost" className={tool} onMouseDown={keep} onClick={() => act("fontSize", "2")}>
           {t("sizeSmall")}
         </Button>
-        <Button type="button" variant="ghost" className={tool} onMouseDown={keep} onClick={act("fontSize", "3")}>
+        <Button type="button" variant="ghost" className={tool} onMouseDown={keep} onClick={() => act("fontSize", "3")}>
           {t("sizeMedium")}
         </Button>
-        <Button type="button" variant="ghost" className={tool} onMouseDown={keep} onClick={act("fontSize", "5")}>
+        <Button type="button" variant="ghost" className={tool} onMouseDown={keep} onClick={() => act("fontSize", "5")}>
           {t("sizeLarge")}
         </Button>
         <span className="mx-1 h-6 w-px bg-border" aria-hidden />
@@ -105,7 +105,7 @@ export function ReportEditor({
           title={t("bold")}
           aria-label={t("bold")}
           onMouseDown={keep}
-          onClick={act("bold")}
+          onClick={() => act("bold")}
         >
           <Bold />
         </Button>
@@ -118,7 +118,7 @@ export function ReportEditor({
           title={t("bullet")}
           aria-label={t("bullet")}
           onMouseDown={keep}
-          onClick={act("insertUnorderedList")}
+          onClick={() => act("insertUnorderedList")}
         >
           <List />
         </Button>
@@ -129,7 +129,7 @@ export function ReportEditor({
           title={t("numbered")}
           aria-label={t("numbered")}
           onMouseDown={keep}
-          onClick={act("insertOrderedList")}
+          onClick={() => act("insertOrderedList")}
         >
           <ListOrdered />
         </Button>
@@ -142,7 +142,7 @@ export function ReportEditor({
           title={t("alignLeft")}
           aria-label={t("alignLeft")}
           onMouseDown={keep}
-          onClick={act("justifyLeft")}
+          onClick={() => act("justifyLeft")}
         >
           <AlignLeft />
         </Button>
@@ -153,7 +153,7 @@ export function ReportEditor({
           title={t("alignCenter")}
           aria-label={t("alignCenter")}
           onMouseDown={keep}
-          onClick={act("justifyCenter")}
+          onClick={() => act("justifyCenter")}
         >
           <AlignCenter />
         </Button>
@@ -164,7 +164,7 @@ export function ReportEditor({
           title={t("alignRight")}
           aria-label={t("alignRight")}
           onMouseDown={keep}
-          onClick={act("justifyRight")}
+          onClick={() => act("justifyRight")}
         >
           <AlignRight />
         </Button>

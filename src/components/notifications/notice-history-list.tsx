@@ -30,6 +30,7 @@ export function NoticeHistoryList({ onOpen }: { onOpen: (notification: Notificat
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [shown, setShown] = useState(STEP);
+  // query-failure: without its categories the filter offers 「全部类别」 only; the list itself says when it fails
   const groups = useQuery({
     queryKey: ["notifications", "history-groups"],
     queryFn: getNotificationHistoryGroups,

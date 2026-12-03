@@ -119,6 +119,7 @@ export function Notifications({
     return history ? { ...rest, history: "1", group, date_from, date_to } : rest;
   }, [history, list.query]);
   const t326 = useTranslations("jb326");
+  // query-failure: without its categories the 类别 filter offers 「全部类别」 only; the table says when the list fails
   const historyGroups = useQuery({
     queryKey: ["notifications", "history-groups"],
     queryFn: getNotificationHistoryGroups,
