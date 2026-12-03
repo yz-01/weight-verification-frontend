@@ -437,6 +437,21 @@ export async function respondToDeduction(
   return deduction;
 }
 
+/** JB346c 「修改扣杂」 after the producer asked for a 复检. */
+export function reviseDeduction(id: string, weight_kg: string, reason: string): Promise<Deduction> {
+  return api.post<Deduction>(`/api/deductions/${id}/revise_deduction/`, { weight_kg, reason });
+}
+
+/** JB346c 「撤回扣杂」, with the reason. */
+export function withdrawDeduction(id: string, reason: string): Promise<Deduction> {
+  return api.post<Deduction>(`/api/deductions/${id}/withdraw_deduction/`, { reason });
+}
+
+/** JB346c 「无须结算，结束订单」, with the reason. */
+export function closeWithoutSettlement(dispatch: string, reason: string): Promise<unknown> {
+  return api.post<unknown>("/api/settlements/close_without_settlement/", { dispatch, reason });
+}
+
 export function getSettlements(
   query: ListQuery,
 ): Promise<Paginated<Settlement>> {

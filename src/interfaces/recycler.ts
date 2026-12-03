@@ -561,7 +561,9 @@ export type DeductionState =
   | "PENDING"
   | "ACCEPTED"
   | "REJECTED"
-  | "RECHECK";
+  | "RECHECK"
+  /** JB346c: the recycler took the claim back. */
+  | "WITHDRAWN";
 
 export const DEDUCTION_STATES: DeductionState[] = [
   "PENDING",
@@ -569,6 +571,7 @@ export const DEDUCTION_STATES: DeductionState[] = [
   "ACCEPTED",
   "REJECTED",
   "RECHECK",
+  "WITHDRAWN",
 ];
 
 export interface DeductionPhoto {
@@ -604,6 +607,10 @@ export interface Deduction {
   responded_at: string | null;
   responded_by: string | null;
   response_note: string;
+  /** JB346c: times the recycler changed it after a 复检; 撤回 time and reason. */
+  revision?: number;
+  withdrawn_at?: string | null;
+  withdrawn_reason?: string;
   photos: DeductionPhoto[];
   created_at: string;
 }

@@ -48,6 +48,7 @@ import {
   recordPayment,
 } from "@/services/recycler.service";
 import { localToday } from "@/lib/local-date";
+import { TraceLink } from "@/components/shared/trace-link";
 
 /**
  * One load's money, from both ends.
@@ -135,13 +136,18 @@ export function ViewSettlement({ id }: { id: string }) {
 
         <div className="divide-y border-t">
           <FormSection title={t("settlements.section.load")}>
+            {/* JB346c: the load and its weighing open from here. */}
             <ReadField
               label={t("settlements.field.dispatchNo")}
-              value={data.dispatch_no}
+              value={<TraceLink href={`/dispatches/${data.dispatch}`}>{data.dispatch_no}</TraceLink>}
             />
             <ReadField
               label={t("settlements.field.sessionNo")}
-              value={data.session_no}
+              value={
+                data.session ? (
+                  <TraceLink href={`/weighing/${data.session}`}>{data.session_no}</TraceLink>
+                ) : null
+              }
             />
             <ReadField
               label={t("settlements.field.contractor")}

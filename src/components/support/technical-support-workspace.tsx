@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { useAuth } from "@/components/providers/auth-provider";
@@ -617,9 +618,11 @@ function TicketPanel({ createAllowed }: { createAllowed: boolean }) {
   const { can } = useAuth();
   const manage = can("support.manage");
   // JB209-14 (X-2): a hundred at a time with 「加载更多」 instead of a silent 100.
+  // JB346c: a company's page opens its own tickets (`?company=`).
+  const company = useSearchParams().get("company") ?? undefined;
   const rows = usePagedList({
-    queryKey: ["support-tickets", createAllowed],
-    queryFn: (paging) => getTickets({ ...paging }),
+    queryKey: ["support-tickets", createAllowed, company],
+    queryFn: (paging) => getTickets({ ...paging, company }),
   });
   const [creating, setCreating] = useState(false);
   const [processing, setProcessing] = useState<SupportTicket | null>(null);

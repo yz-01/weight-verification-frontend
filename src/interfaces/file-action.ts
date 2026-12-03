@@ -70,6 +70,10 @@ export interface FileShare {
   /** JB178: 「分享链接已生成」 - when the link was made; null without a link. */
   link_created_at?: string | null;
   link_expires_at?: string | null;
+  /** JB346c 「停用链接」: when the sender / head office stopped the link. */
+  link_stopped_at?: string | null;
+  /** JB346c: this reader may stop the link (the sender or head office, link still open). */
+  may_stop_link?: boolean;
   /**
    * JB178: the button pressed in MSE Trace, at `created_at` - 「已打开 WhatsApp」,
    * 「已打开电邮」, 「已打开分享窗口」, 「已复制链接」 or 「已下载文件」.

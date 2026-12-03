@@ -81,7 +81,31 @@ export function ViewCompany({ id }: { id: string }) {
             : t("nav.submodule.companyRecyclerData")
         }
         action={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {/* JB346c (客户 12-03 事项 24 「双向追溯」): the company's
+                subscription and its bills open from here, already filtered
+                to this company; each of those rows opens back here. */}
+            {can("subscription.view") ? (
+              <Button asChild variant="outline" size="sm">
+                <Link href={`/subscriptions/companies?search=${encodeURIComponent(data.code)}`}>
+                  {t("nav.submodule.companySubscriptions")}
+                </Link>
+              </Button>
+            ) : null}
+            {can("billing.view") ? (
+              <Button asChild variant="outline" size="sm">
+                <Link href={`/billing/search?company=${data.id}`}>
+                  {t("nav.submodule.invoiceSearch")}
+                </Link>
+              </Button>
+            ) : null}
+            {can("support.view") ? (
+              <Button asChild variant="outline" size="sm">
+                <Link href={`/support-tickets/tickets?company=${data.id}`}>
+                  {t("nav.submodule.supportTickets")}
+                </Link>
+              </Button>
+            ) : null}
             {can("user.create") ? (
               accountsClosed ? (
                 <Button

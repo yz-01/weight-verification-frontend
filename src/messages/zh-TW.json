@@ -4118,7 +4118,14 @@
       "signup_rejected": "拒絕註冊申請",
       "trial_ended": "試用結束，自動停用",
       "trial_extended": "延長試用",
-      "trial_converted": "試用轉正式"
+      "trial_converted": "試用轉正式",
+      "trip_closed_after_weighing": "結束已過磅的司機任務",
+      "order_closed_without_settlement": "無須結算，結束訂單",
+      "deduction_revised": "修改扣雜",
+      "deduction_withdrawn": "撤回扣雜",
+      "share_link_stopped": "停用分享連結",
+      "consultant_reassigned": "改派顧問",
+      "application_withdrawn": "撤回顧問申請"
     },
     "objectType": {
       "SignOffAssistant": "助理副密碼",
@@ -6255,7 +6262,8 @@
       "REJECTED": "已拒絕",
       "REMEDIAL_ACCEPTED": "整改驗收通過",
       "REVISE_RESUBMIT": "修改後重提",
-      "SUBMITTED": "待審批"
+      "SUBMITTED": "待審批",
+      "WITHDRAWN": "已撤回"
     },
     "stepStatus": {
       "APPROVED": "已批准",
@@ -8426,7 +8434,8 @@
       "AUTO_ACCEPTED": "自動通過",
       "PENDING": "等產廢方回應",
       "RECHECK": "要求複檢",
-      "REJECTED": "已拒絕"
+      "REJECTED": "已拒絕",
+      "WITHDRAWN": "已撤回"
     },
     "thresholdNote": "超過 {threshold} 公斤要交給產廢方確認，以下自動通過——二十噸貨裡一百公斤水分不值得開會，硬要開會的結果是所有人學會不看就點同意。",
     "title": "扣雜",
@@ -9983,7 +9992,12 @@
       "signup_already_decided": "這個申請已經審核過了。",
       "signup_no_plan": "還沒有可以用的建築商套餐。請先到「套餐管理」開一個。",
       "trial_ended": "試用已結束，MSE 會聯絡你。如有問題請聯絡 MSE。",
-      "trial_not_on_trial": "這家公司不是試用中。"
+      "trial_not_on_trial": "這家公司不是試用中。",
+      "task_close_needs_official_ticket": "這車貨還沒有確認的地磅單，還不能結束這趟任務。",
+      "settlement_waive_not_allowed": "只有已收運或已過磅、還沒有結算單的訂單，才能無須結算結束。",
+      "deduction_not_in_recheck": "只有產廢方要求複檢的扣雜才能修改。",
+      "file_share_link_not_stoppable": "只有發送的人或總部可以停用還有效的連結。",
+      "consultant_application_not_stranded": "只有在等一位已經沒有項目權限的顧問時，才能改派或撤回申請。"
     },
     "backToDashboard": "返回儀表板",
     "field": {
@@ -10030,6 +10044,7 @@
       "field_one_project": "手機賬號同一時間只能在一個項目，請只選一個項目。",
       "phone_role_office_account": "手機賬號要在「現場人員管理」裡開，這裡不能把後台賬號設為手機角色（工地人員、設備操作人員、門崗保安）。請選別的角色。",
       "assignee_not_on_project": "這個人已經不在這個項目，不能派任務給他。請重新選擇。",
+      "assignee_phone_has_no_tasks": "這個人的手機沒有「任務」頁面（設備操作人員、門崗保安），收不到任務。請重新選擇。",
       "link_expiry_past": "這個時間已經過了，請選現在以後的時間。",
       "supplier_inactive": "這家供應商已停用，請選別的供應商。",
       "trip_number_recorded": "已經有數字，要改請按「更正」",
@@ -26664,5 +26679,52 @@
     "materialPendingCount": "還有 {count} 筆待驗收，不算在內",
     "sundrySettledOnly": "這裡只列出已收款（已結算）的雜費報銷，按付款日期統計，和「項目現場費用總覽」的金額一樣。",
     "sundryShowAll": "顯示全部雜費報銷"
+  },
+  "jb346c": {
+    "needsDriver": "待派車",
+    "tripClose": {
+      "action": "已過磅，結束這趟任務",
+      "title": "結束這趟已過磅的任務",
+      "description": "司機中途沒有再按下一步，但這車貨已經有確認的地磅單。結束後這趟任務記成「已完成」，司機的連結也會關閉。請寫明原因。",
+      "confirm": "結束任務",
+      "needsTicket": "這車貨還沒有確認的地磅單，還不能結束這趟任務。"
+    },
+    "noSettlement": {
+      "action": "無須結算，結束訂單",
+      "title": "無須結算，結束這張訂單",
+      "description": "這車貨不會再結算（例如扣雜已經扣完全部重量，或者不會定價）。結束後訂單記成「無須結算」，結算金額為 0，不收平台佣金，建築商的出場記錄也會完成。請寫明原因。",
+      "state": "無須結算",
+      "closedNote": "無須結算，已結束：{when}。原因：{reason}"
+    },
+    "stopLink": {
+      "action": "停用連結",
+      "title": "停用這條連結",
+      "description": "停用後，對方再打開這條連結會顯示「已過期」，不能再下載檔案。這個操作會記錄在操作記錄裡。",
+      "done": "連結已停用",
+      "stopped": "連結已停用"
+    },
+    "consultant": {
+      "noAccess": "顧問 {name} 已經沒有這個項目的權限，這份申請在等他審批。你可以改派給這個項目的其他顧問，或者撤回申請。",
+      "choose": "選擇顧問",
+      "noneToChoose": "這個項目還沒有其他獲授權的顧問",
+      "reassign": "改派顧問",
+      "withdraw": "撤回申請",
+      "withdrawTitle": "撤回這份申請",
+      "withdrawDescription": "撤回後申請記成「已撤回」，相關的通知會關閉，記錄全部保留。請寫明原因。",
+      "reassigned": "已改派顧問",
+      "withdrawn": "申請已撤回"
+    },
+    "deduction": {
+      "revise": "修改扣雜",
+      "withdraw": "撤回扣雜",
+      "reviseTitle": "修改這筆扣雜",
+      "reviseDescription": "產廢方要求複檢。修改重量和原因後，會再請產廢方確認。",
+      "weight": "扣雜重量（公斤）",
+      "reason": "原因",
+      "withdrawTitle": "撤回這筆扣雜",
+      "withdrawDescription": "撤回後這筆扣雜不再計算，也不會擋住結算。請寫明原因。",
+      "revised": "已修改，等產廢方確認",
+      "withdrawn": "扣雜已撤回"
+    }
   }
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Ban, Camera, Clock3, Info, MapPin, Truck } from "lucide-react";
+import { Ban, Camera, CircleSlash, Clock3, Info, MapPin, Truck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
@@ -43,7 +43,9 @@ import { useDateFormat } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { photoMeta } from "@/lib/photo-meta";
 import { getWasteTracking } from "@/services/waste-outgoing.service";
+import { closeWithoutSettlement } from "@/services/recycler.service";
 import { PrintTicketButton } from "@/components/weighing/print-ticket-button";
+import { TraceLink } from "@/components/shared/trace-link";
 import {
   addDispatchPhoto,
   cancelDispatch,
@@ -183,6 +185,7 @@ export function ViewDispatch({
   const [releasing, setReleasing] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [reason, setReason] = useState("");
+  const [closingUnsettled, setClosingUnsettled] = useState(false);
   const { data, isLoading, isLoadingError } = useQuery({
     queryKey: dispatchDetailKey(id),
     queryFn: () => getDispatch(id),
@@ -203,6 +206,16 @@ export function ViewDispatch({
     ? t("nav.waste_orders")
     : t("dispatches.title");
 
+  const closeUnsettled = useMutation({
+    mutationFn: () => closeWithoutSettlement(id, reason.trim()),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["dispatches"] });
+      void queryClient.invalidateQueries({ queryKey: ["incoming"] });
+      void queryClient.invalidateQueries({ queryKey: dispatchDetailKey(id) });
+      setClosingUnsettled(false);
+      setReason("");
+    },
+  });
   const cancellation = useMutation({
     mutationFn: () => cancelDispatch(id, reason),
     onSuccess: () => {
@@ -255,6 +268,13 @@ export function ViewDispatch({
     isRecycler &&
     can("task.assign") &&
     (data.state === "ACCEPTED" || data.state === "PENDING_ACCEPTANCE");
+  // JB346c 「无须结算，结束订单」: a collected / weighed load with no
+  // settlement that never will be settled (the server checks the rest).
+  const canCloseUnsettled =
+    isRecycler &&
+    can("settlement.create") &&
+    (data.state === "COLLECTED" || data.state === "WEIGHED") &&
+    !execution.settlement?.id;
 
   return (
     <RecordDetailFrame
@@ -265,7 +285,11 @@ export function ViewDispatch({
       status={
         <>
           <StatusBadge
-            label={t(`dispatches.state.${data.state}`)}
+            label={
+              data.settlement_waived_at
+                ? t("jb346c.noSettlement.state")
+                : t(`dispatches.state.${data.state}`)
+            }
             tone={DISPATCH_STATE_TONE[data.state]}
           />
           <TypeBadge label={t(`dispatches.wasteType.${data.waste_type}`)} />
@@ -356,8 +380,14 @@ export function ViewDispatch({
           ) : null
         }
         actions={
-          canRelease || canCancel || canArrange ? (
+          canRelease || canCancel || canArrange || canCloseUnsettled ? (
             <div className="flex flex-wrap items-center gap-2">
+              {canCloseUnsettled && (
+                <Button size="sm" variant="outline" onClick={() => setClosingUnsettled(true)}>
+                  <CircleSlash />
+                  {t("jb346c.noSettlement.action")}
+                </Button>
+              )}
               {/* The record panel's buttons, not pills (JB166, Lucas 11-11:
                   「这些按钮不consistent」). */}
               {canArrange && (
@@ -496,7 +526,8 @@ export function ViewDispatch({
               <ShellPanel title={t("dispatches.section.weighing")}>
                 <PanelFacts
                   facts={[
-                    { label: t("dispatches.field.weighingNo"), value: execution.weighing.session_no },
+                    // JB346c: the load's weighing opens from here, and back (weighing → 出场单).
+                    { label: t("dispatches.field.weighingNo"), value: <TraceLink href={`/weighing/${execution.weighing.session_id}`}>{execution.weighing.session_no}</TraceLink> },
                     { label: t("dispatches.field.firstWeight"), value: execution.weighing.first_weight_kg ? `${execution.weighing.first_weight_kg} kg` : null },
                     { label: t("dispatches.field.secondWeight"), value: execution.weighing.second_weight_kg ? `${execution.weighing.second_weight_kg} kg` : null },
                     { label: t("dispatches.field.netWeight"), value: execution.weighing.net_weight_kg ? `${execution.weighing.net_weight_kg} kg` : null },
@@ -509,7 +540,7 @@ export function ViewDispatch({
               <ShellPanel title={t("dispatches.section.settlement")}>
                 <PanelFacts
                   facts={[
-                    { label: t("dispatches.field.settlementNo"), value: execution.settlement.settlement_no ?? null },
+                    { label: t("dispatches.field.settlementNo"), value: execution.settlement.id ? <TraceLink href={`/settlements/${execution.settlement.id}`}>{execution.settlement.settlement_no}</TraceLink> : null },
                     { label: t("dispatches.field.settlementState"), value: codeWords(t, "settlements.state", execution.settlement.state) },
                     { label: t("settlements.field.deductionWeight"), value: execution.settlement.deduction_weight_kg ? `${execution.settlement.deduction_weight_kg} kg` : "0 kg" },
                     { label: t("dispatches.field.settledWeight"), value: execution.settlement.settled_weight_kg ? `${execution.settlement.settled_weight_kg} kg` : null },
@@ -577,6 +608,32 @@ export function ViewDispatch({
         }
       />
 
+      {closingUnsettled && (
+        <ConfirmDialog
+          open
+          onOpenChange={() => {
+            setClosingUnsettled(false);
+            setReason("");
+          }}
+          title={t("jb346c.noSettlement.title")}
+          description={t("jb346c.noSettlement.description")}
+          confirmLabel={t("jb346c.noSettlement.action")}
+          confirmIcon={CircleSlash}
+          isPending={closeUnsettled.isPending}
+          reason={reason}
+          onReasonChange={setReason}
+          reasonRequired
+          onConfirm={() => closeUnsettled.mutate()}
+        />
+      )}
+      {data.settlement_waived_at ? (
+        <p className="text-sm text-muted-foreground" data-settlement-waived>
+          {t("jb346c.noSettlement.closedNote", {
+            when: df.dateTime(data.settlement_waived_at),
+            reason: data.settlement_waived_reason ?? "",
+          })}
+        </p>
+      ) : null}
       {!isRecycler && releasing && (
         <ReleaseDialog id={id} onClose={() => setReleasing(false)} />
       )}

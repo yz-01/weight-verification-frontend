@@ -8,6 +8,7 @@ import { useMemo, useState } from "react";
 
 import { AuditEntryDialog } from "@/components/audit/audit-entry-dialog";
 import { PlatformReasonLine } from "@/components/platform-access/closed";
+import { TraceLink } from "@/components/shared/trace-link";
 import { useAuth } from "@/components/providers/auth-provider";
 import { DataTable, SortableHeader } from "@/components/shared/data-table";
 import { ExportButton } from "@/components/shared/export-button";
@@ -18,7 +19,7 @@ import { useListQuery } from "@/hooks/use-list-query";
 import type { AuditAction, AuditLogEntry } from "@/interfaces/audit";
 import { exportAuditLogs, getAuditLogs } from "@/services/audit.service";
 import { getCompanies } from "@/services/companies.service";
-import { auditObjectTypeLabel, auditOperationLabel } from "@/lib/audit-labels";
+import { auditRecordHref, auditObjectTypeLabel, auditOperationLabel } from "@/lib/audit-labels";
 import { useDateFormat } from "@/lib/dates";
 import { clippedText } from "@/lib/table-fit";
 
@@ -278,7 +279,15 @@ export function AuditLogs({
               className="max-w-60 break-words"
               title={row.original.object_repr}
             >
-              {row.original.object_repr || t("common.emptyValue")}
+              {/* JB346c: the record the row names opens from here. */}
+              {auditRecordHref(row.original.object_type, row.original.object_id, user?.portal) &&
+              row.original.object_repr ? (
+                <TraceLink href={auditRecordHref(row.original.object_type, row.original.object_id, user?.portal)!}>
+                  {row.original.object_repr}
+                </TraceLink>
+              ) : (
+                row.original.object_repr || t("common.emptyValue")
+              )}
             </p>
             {auditObjectTypeLabel(row.original.object_type, t, locale) && (
               <p className="text-xs text-muted-foreground">
@@ -338,7 +347,7 @@ export function AuditLogs({
         ),
       },
     ],
-    [t, df, locale],
+    [t, df, locale, user?.portal],
   );
 
   const filterPills = fixedAction ? undefined : [

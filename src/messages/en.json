@@ -4118,7 +4118,14 @@
       "signup_rejected": "Sign-up rejected",
       "trial_ended": "Trial ended, stopped automatically",
       "trial_extended": "Trial extended",
-      "trial_converted": "Trial converted to paid"
+      "trial_converted": "Trial converted to paid",
+      "trip_closed_after_weighing": "Weighed trip ended by the office",
+      "order_closed_without_settlement": "Order closed without settlement",
+      "deduction_revised": "Deduction changed",
+      "deduction_withdrawn": "Deduction withdrawn",
+      "share_link_stopped": "Share link stopped",
+      "consultant_reassigned": "Consultant changed",
+      "application_withdrawn": "Consultant application withdrawn"
     },
     "objectType": {
       "SignOffAssistant": "Assistant PIN",
@@ -6255,7 +6262,8 @@
       "REJECTED": "Rejected",
       "REMEDIAL_ACCEPTED": "Remedial works accepted",
       "REVISE_RESUBMIT": "Revise and resubmit",
-      "SUBMITTED": "Pending approval"
+      "SUBMITTED": "Pending approval",
+      "WITHDRAWN": "Withdrawn"
     },
     "stepStatus": {
       "APPROVED": "Approved",
@@ -8426,7 +8434,8 @@
       "AUTO_ACCEPTED": "Accepted automatically",
       "PENDING": "Waiting for the producer",
       "RECHECK": "Recheck requested",
-      "REJECTED": "Rejected"
+      "REJECTED": "Rejected",
+      "WITHDRAWN": "Withdrawn"
     },
     "thresholdNote": "Anything over {threshold} kg goes to the producer to accept. Below that it is accepted automatically — a hundred kilos of damp on a twenty-tonne load is not worth a conversation, and making it one teaches everybody to click accept without reading.",
     "title": "Deductions",
@@ -9983,7 +9992,12 @@
       "signup_already_decided": "This application has already been decided.",
       "signup_no_plan": "There is no contractor package to use. Open one in Package management first.",
       "trial_ended": "Your free trial has ended. MSE will contact you. If you have a question, contact MSE.",
-      "trial_not_on_trial": "This company is not on a trial."
+      "trial_not_on_trial": "This company is not on a trial.",
+      "task_close_needs_official_ticket": "This load has no confirmed weigh ticket yet, so the trip cannot be ended.",
+      "settlement_waive_not_allowed": "Only a collected or weighed order with no settlement can be closed without one.",
+      "deduction_not_in_recheck": "Only a deduction the producer sent back for a recheck can be changed.",
+      "file_share_link_not_stoppable": "Only the sender or head office can stop a link that still works.",
+      "consultant_application_not_stranded": "An application can be given to another consultant or withdrawn only while it waits on a consultant who no longer has access to the project."
     },
     "backToDashboard": "Back to dashboard",
     "field": {
@@ -10030,6 +10044,7 @@
       "field_one_project": "A phone account can be on one project at a time. Choose one project.",
       "phone_role_office_account": "Phone accounts are made in Field staff. An office account cannot be given a phone role (site staff, equipment operator, gate guard) here. Please choose another role.",
       "assignee_not_on_project": "This person is no longer on this project and cannot be given its task. Please choose someone else.",
+      "assignee_phone_has_no_tasks": "This person's phone has no task page (equipment operator or gate guard), so they cannot receive the task. Please choose someone else.",
       "link_expiry_past": "This time has already passed. Choose a time later than now.",
       "supplier_inactive": "This supplier is switched off. Choose another supplier.",
       "trip_number_recorded": "Already recorded - use Correct to change it",
@@ -26664,5 +26679,52 @@
     "materialPendingCount": "Another {count} deliveries waiting for acceptance, not counted",
     "sundrySettledOnly": "Only the paid (settled) sundry claims are listed here, by the day they were paid - the same amount as the site cost overview.",
     "sundryShowAll": "Show every sundry claim"
+  },
+  "jb346c": {
+    "needsDriver": "Needs a driver",
+    "tripClose": {
+      "action": "Weighed - end this trip",
+      "title": "End this weighed trip",
+      "description": "The driver stopped updating the trip, but this load already has a confirmed weigh ticket. The trip will be recorded as completed and the driver's link will close. Please give the reason.",
+      "confirm": "End trip",
+      "needsTicket": "This load has no confirmed weigh ticket yet, so the trip cannot be ended."
+    },
+    "noSettlement": {
+      "action": "Close without settlement",
+      "title": "Close this order without a settlement",
+      "description": "This load will never be settled (for example the deductions took the whole weight, or it will not be priced). The order is closed as 'no settlement', with 0 settled and no platform commission, and the builder's record is completed. Please give the reason.",
+      "state": "No settlement",
+      "closedNote": "Closed without settlement: {when}. Reason: {reason}"
+    },
+    "stopLink": {
+      "action": "Stop link",
+      "title": "Stop this link",
+      "description": "Once stopped, the link shows 'expired' and the file can no longer be downloaded. This is kept in the operation log.",
+      "done": "Link stopped",
+      "stopped": "Link stopped"
+    },
+    "consultant": {
+      "noAccess": "Consultant {name} no longer has access to this project, and this application is waiting on them. You can give it to another consultant on the project, or withdraw it.",
+      "choose": "Choose a consultant",
+      "noneToChoose": "No other consultant has access to this project yet",
+      "reassign": "Give to another consultant",
+      "withdraw": "Withdraw application",
+      "withdrawTitle": "Withdraw this application",
+      "withdrawDescription": "The application is recorded as withdrawn, its notices close, and every record is kept. Please give the reason.",
+      "reassigned": "Given to another consultant",
+      "withdrawn": "Application withdrawn"
+    },
+    "deduction": {
+      "revise": "Change claim",
+      "withdraw": "Withdraw claim",
+      "reviseTitle": "Change this deduction",
+      "reviseDescription": "The producer asked for a recheck. After you change the weight and reason, the producer is asked again.",
+      "weight": "Deduction weight (kg)",
+      "reason": "Reason",
+      "withdrawTitle": "Withdraw this deduction",
+      "withdrawDescription": "Once withdrawn, this deduction no longer counts and no longer holds up the settlement. Please give the reason.",
+      "revised": "Changed - waiting for the producer",
+      "withdrawn": "Deduction withdrawn"
+    }
   }
 }

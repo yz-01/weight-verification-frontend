@@ -73,6 +73,10 @@ export function Incoming() {
     "state",
     "collection_date_from",
     "collection_date_to",
+    // JB346c: 待派车 from the dashboard - the same rule as its count.
+    "needs_driver",
+    "date_from",
+    "date_to",
   ]);
   const ownerId = user?.id ?? "";
 
@@ -167,7 +171,7 @@ export function Incoming() {
         ),
         cell: ({ row }) => (
           <StatusBadge
-            label={t(`dispatches.state.${row.original.state}`)}
+            label={row.original.settlement_waived_at ? t("jb346c.noSettlement.state") : t(`dispatches.state.${row.original.state}`)}
             tone={DISPATCH_STATE_TONE[row.original.state]}
           />
         ),
@@ -408,9 +412,16 @@ export function Incoming() {
             label: t("common.all"),
             active:
               (list.filters.state ?? "") === "" &&
+              !list.filters.needs_driver &&
               !list.filters.collection_date_from &&
               !list.filters.collection_date_to,
-            onSelect: () => list.setFilter("state", undefined),
+            onSelect: () => list.setFilters({ needs_driver: undefined, state: undefined }),
+          },
+          {
+            key: "needs_driver",
+            label: t("jb346c.needsDriver"),
+            active: list.filters.needs_driver === "true",
+            onSelect: () => list.setFilters({ state: undefined, needs_driver: "true" }),
           },
           ...([
             "PENDING_ACCEPTANCE",
@@ -423,8 +434,8 @@ export function Incoming() {
           ] as const).map((state) => ({
             key: state,
             label: t(`dispatches.state.${state}`),
-            active: list.filters.state === state,
-            onSelect: () => list.setFilter("state", state),
+            active: list.filters.state === state && !list.filters.needs_driver,
+            onSelect: () => list.setFilters({ needs_driver: undefined, state }),
           })),
         ]}
         onSearchChange={list.setSearch}

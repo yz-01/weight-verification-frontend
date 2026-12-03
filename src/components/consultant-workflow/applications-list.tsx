@@ -71,6 +71,7 @@ const tones: Record<
   APPROVED: "positive",
   APPROVED_WITH_REMEDIAL: "warning",
   REMEDIAL_ACCEPTED: "positive",
+  WITHDRAWN: "neutral",
   REJECTED: "danger",
   REVISE_RESUBMIT: "warning",
   ARCHIVED: "info",

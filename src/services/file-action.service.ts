@@ -141,6 +141,11 @@ export function confirmFileShare(share: string): Promise<FileShare> {
   return api.post<FileShare>("/api/file-actions/confirm_share/", { share });
 }
 
+/** 「停用链接」 (JB346c): the link then answers as an expired one. */
+export function stopShareLink(share: string): Promise<FileShare> {
+  return api.post<FileShare>("/api/file-actions/stop_link/", { share });
+}
+
 /** The people this company sent to lately (JB64), newest first. */
 export function getRecentRecipients(method?: SendMethod): Promise<SendRecipient[]> {
   return api.get<SendRecipient[]>("/api/file-actions/get_recent_recipients/", method ? { method } : {});

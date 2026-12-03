@@ -4118,7 +4118,14 @@
       "signup_rejected": "拒绝注册申请",
       "trial_ended": "试用结束，自动停用",
       "trial_extended": "延长试用",
-      "trial_converted": "试用转正式"
+      "trial_converted": "试用转正式",
+      "trip_closed_after_weighing": "结束已过磅的司机任务",
+      "order_closed_without_settlement": "无须结算，结束订单",
+      "deduction_revised": "修改扣杂",
+      "deduction_withdrawn": "撤回扣杂",
+      "share_link_stopped": "停用分享链接",
+      "consultant_reassigned": "改派顾问",
+      "application_withdrawn": "撤回顾问申请"
     },
     "objectType": {
       "SignOffAssistant": "助理副密码",
@@ -6255,7 +6262,8 @@
       "REJECTED": "已拒绝",
       "REMEDIAL_ACCEPTED": "整改验收通过",
       "REVISE_RESUBMIT": "修改后重提",
-      "SUBMITTED": "待审批"
+      "SUBMITTED": "待审批",
+      "WITHDRAWN": "已撤回"
     },
     "stepStatus": {
       "APPROVED": "已批准",
@@ -8426,7 +8434,8 @@
       "AUTO_ACCEPTED": "自动通过",
       "PENDING": "等产废方回应",
       "RECHECK": "要求复检",
-      "REJECTED": "已拒绝"
+      "REJECTED": "已拒绝",
+      "WITHDRAWN": "已撤回"
     },
     "thresholdNote": "超过 {threshold} 公斤要交给产废方确认，以下自动通过——二十吨货里一百公斤水分不值得开会，硬要开会的结果是所有人学会不看就点同意。",
     "title": "扣杂",
@@ -9983,7 +9992,12 @@
       "signup_already_decided": "这个申请已经审核过了。",
       "signup_no_plan": "还没有可以用的建筑商套餐。请先到「套餐管理」开一个。",
       "trial_ended": "试用已结束，MSE 会联系你。如有问题请联系 MSE。",
-      "trial_not_on_trial": "这家公司不是试用中。"
+      "trial_not_on_trial": "这家公司不是试用中。",
+      "task_close_needs_official_ticket": "这车货还没有确认的地磅单，还不能结束这趟任务。",
+      "settlement_waive_not_allowed": "只有已收运或已过磅、还没有结算单的订单，才能无须结算结束。",
+      "deduction_not_in_recheck": "只有产废方要求复检的扣杂才能修改。",
+      "file_share_link_not_stoppable": "只有发送的人或总部可以停用还有效的链接。",
+      "consultant_application_not_stranded": "只有在等一位已经没有项目权限的顾问时，才能改派或撤回申请。"
     },
     "backToDashboard": "返回仪表板",
     "field": {
@@ -10030,6 +10044,7 @@
       "field_one_project": "手机账号同一时间只能在一个项目，请只选一个项目。",
       "phone_role_office_account": "手机账号要在「现场人员管理」里开，这里不能把后台账号设为手机角色（工地人员、设备操作人员、门岗保安）。请选别的角色。",
       "assignee_not_on_project": "这个人已经不在这个项目，不能派任务给他。请重新选择。",
+      "assignee_phone_has_no_tasks": "这个人的手机没有「任务」页面（设备操作人员、门岗保安），收不到任务。请重新选择。",
       "link_expiry_past": "这个时间已经过了，请选现在以后的时间。",
       "supplier_inactive": "这家供应商已停用，请选别的供应商。",
       "trip_number_recorded": "已经有数字，要改请按「更正」",
@@ -26664,5 +26679,52 @@
     "materialPendingCount": "还有 {count} 笔待验收，不算在内",
     "sundrySettledOnly": "这里只列出已收款（已结算）的杂费报销，按付款日期统计，和「项目现场费用总览」的金额一样。",
     "sundryShowAll": "显示全部杂费报销"
+  },
+  "jb346c": {
+    "needsDriver": "待派车",
+    "tripClose": {
+      "action": "已过磅，结束这趟任务",
+      "title": "结束这趟已过磅的任务",
+      "description": "司机中途没有再按下一步，但这车货已经有确认的地磅单。结束后这趟任务记成「已完成」，司机的链接也会关闭。请写明原因。",
+      "confirm": "结束任务",
+      "needsTicket": "这车货还没有确认的地磅单，还不能结束这趟任务。"
+    },
+    "noSettlement": {
+      "action": "无须结算，结束订单",
+      "title": "无须结算，结束这张订单",
+      "description": "这车货不会再结算（例如扣杂已经扣完全部重量，或者不会定价）。结束后订单记成「无须结算」，结算金额为 0，不收平台佣金，建筑商的出场记录也会完成。请写明原因。",
+      "state": "无须结算",
+      "closedNote": "无须结算，已结束：{when}。原因：{reason}"
+    },
+    "stopLink": {
+      "action": "停用链接",
+      "title": "停用这条链接",
+      "description": "停用后，对方再打开这条链接会显示「已过期」，不能再下载文件。这个操作会记录在操作记录里。",
+      "done": "链接已停用",
+      "stopped": "链接已停用"
+    },
+    "consultant": {
+      "noAccess": "顾问 {name} 已经没有这个项目的权限，这份申请在等他审批。你可以改派给这个项目的其他顾问，或者撤回申请。",
+      "choose": "选择顾问",
+      "noneToChoose": "这个项目还没有其他获授权的顾问",
+      "reassign": "改派顾问",
+      "withdraw": "撤回申请",
+      "withdrawTitle": "撤回这份申请",
+      "withdrawDescription": "撤回后申请记成「已撤回」，相关的通知会关闭，记录全部保留。请写明原因。",
+      "reassigned": "已改派顾问",
+      "withdrawn": "申请已撤回"
+    },
+    "deduction": {
+      "revise": "修改扣杂",
+      "withdraw": "撤回扣杂",
+      "reviseTitle": "修改这笔扣杂",
+      "reviseDescription": "产废方要求复检。修改重量和原因后，会再请产废方确认。",
+      "weight": "扣杂重量（公斤）",
+      "reason": "原因",
+      "withdrawTitle": "撤回这笔扣杂",
+      "withdrawDescription": "撤回后这笔扣杂不再计算，也不会挡住结算。请写明原因。",
+      "revised": "已修改，等产废方确认",
+      "withdrawn": "扣杂已撤回"
+    }
   }
 }
