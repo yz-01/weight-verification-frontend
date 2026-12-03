@@ -154,10 +154,11 @@ export function getFieldBootstrapToken(): string | null {
 }
 
 /**
- * The phone holds an account the office deleted (删除) - an icon added before
- * the number moved to a new account on another project (JB154, 客户 11-10
- * 「一开机就显示这个账号已被停用。但是我查了在项目没有停用这个账号」). No PIN
- * brings it back: the office's new link and a new icon do, as the message says.
+ * The phone holds an account the office deleted (删除) and nothing took the
+ * phone over (JB154). Since JB342 (客户 12-03 事项 20 / 22) the icon is never
+ * deleted for it: a new account on the same number in the same company takes
+ * this phone over by itself, and otherwise the same icon signs in with the
+ * phone number and the new account's PIN.
  */
 export const FIELD_ACCOUNT_REMOVED = "field_account_removed";
 
@@ -169,24 +170,6 @@ export const FIELD_ACCOUNT_STOPPED = "field_account_stopped";
  * the account is fine: 「登录」 and the PIN once put it right (JB159).
  */
 export const FIELD_LINK_SPENT = "field_pwa_bootstrap_invalid";
-
-/**
- * Whether the home-screen icon's start screen refused for a reason that
- * leaves the icon itself fine (JB159), so the 「这个主屏幕图标还没绑定」 box
- * with its "delete the icon" steps would be wrong advice:
- * - 停用: the message says the office stopped it; after 恢复 the same icon
- *   works again (backend test_suspend_reenable_home_screen).
- * - its link was spent (opened while 停用): 「登录」 and the PIN once put it
- *   right, as the message says. If the PIN cannot, the PIN screen shows the
- *   box itself.
- * `failure` is the start screen's "refused:<code>" / "no-token".
- */
-export function bootstrapRefusalKeepsIcon(failure: string | null): boolean {
-  return (
-    failure === `refused:${FIELD_ACCOUNT_STOPPED}` ||
-    failure === `refused:${FIELD_LINK_SPENT}`
-  );
-}
 
 /**
  * What signs a field phone out on the office's word: a new link, 停用, 删除,

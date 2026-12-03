@@ -48,7 +48,6 @@ export function BrandingSync() {
     BUILTIN_BRANDING;
   const company = branding.company_id;
   const name = branding.name;
-  const revision = branding.revision;
   const icon = versionedBrandIconUrl(branding);
 
   useEffect(() => {
@@ -66,19 +65,24 @@ export function BrandingSync() {
     // the unauthenticated platform fallback during hydration.
     if (fieldBrandingFromLink && !user?.branding) return;
 
-    const brandRevision = `${name}:${revision ?? icon}`;
-    const links = {
-      icon,
-      apple: icon,
-      manifest: driverBranding
-        ? `/driver-manifest.webmanifest${company ? `?company=${encodeURIComponent(company)}` : ""}`
-        : `/manifest.webmanifest${company ? `?company=${encodeURIComponent(company)}&brand=${encodeURIComponent(brandRevision)}` : ""}`,
-    };
+    // JB343 (客户 12-03 事项 21): 「所有建筑商统一使用 MSE Trace 正式图标，建筑公司
+    // 的 Logo 只在系统内部显示」. The favicon, the apple-touch-icon and the
+    // manifest link stay MSE Trace's as the page was rendered; only the tab's
+    // title follows the company. The recycler's driver pages keep their own
+    // company manifest and icon, as before (that side is unchanged).
+    const driverLinks = driverBranding
+      ? {
+          icon,
+          manifest: `/driver-manifest.webmanifest${company ? `?company=${encodeURIComponent(company)}` : ""}`,
+        }
+      : null;
 
     const applyBranding = () => {
-      replaceLink("icon", links.icon, "any");
-      replaceLink("apple-touch-icon", links.apple, "180x180");
-      if (!fieldSession) replaceLink("manifest", links.manifest);
+      if (driverLinks) {
+        replaceLink("icon", driverLinks.icon, "any");
+        replaceLink("apple-touch-icon", driverLinks.icon, "180x180");
+        replaceLink("manifest", driverLinks.manifest);
+      }
       if (document.title !== name) document.title = name;
     };
 
@@ -104,10 +108,8 @@ export function BrandingSync() {
     company,
     driverBranding,
     fieldBrandingFromLink,
-    fieldSession,
     icon,
     name,
-    revision,
     user?.branding,
   ]);
 

@@ -31,12 +31,19 @@ describe("field alerts advice (JB36)", () => {
     expect(fieldAlertsAdvice({ ...ready, permission: "denied", subscribed: false })).toEqual(["denied"]);
   });
 
-  it("an Android browser tab or a Samsung Internet shortcut is told to install from Chrome", () => {
+  it("an Android browser tab is told to install from Chrome", () => {
     expect(fieldAlertsAdvice({ ...ready, standalone: false })).toEqual(["android-install"]);
+    expect(
+      fieldAlertsAdvice({ ...ready, standalone: false, samsungBrowser: true, permission: "default", subscribed: false }),
+    ).toEqual(["android-install", "turn-on"]);
+  });
+
+  it("never an install step inside the installed app, nor in a tab of an account that has the app (JB342 E)", () => {
+    // 客户 12-03 事项 20: 「从主屏幕进入系统，必须自动隐藏「加到主屏幕」的提示，避免重复安装」.
     expect(fieldAlertsAdvice({ ...ready, samsungBrowser: true, permission: "default", subscribed: false })).toEqual([
-      "android-install",
       "turn-on",
     ]);
+    expect(fieldAlertsAdvice({ ...ready, standalone: false, hasHomeScreenApp: true })).toEqual([]);
   });
 
   it("an iPhone in a Safari tab is left to the install banner; an old iOS app is told to update", () => {

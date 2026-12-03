@@ -37,6 +37,12 @@ export interface FieldInvitationResult extends FieldInvitationInfo {
   token: string;
   pin: string;
   activation_url: string;
+  /**
+   * JB342 B5: this person already has a phone or browser signed in, which
+   * carries on by itself - the new link is only for a new phone. Absent
+   * from a server before JB342.
+   */
+  phone_signed_in?: boolean;
 }
 
 export interface FieldInvitationPayload {
@@ -57,6 +63,8 @@ export interface FieldLoginResponse {
     token: string;
     expires_at: string;
   };
+  /** The same hand-off token, at the top level (JB342 field_login). */
+  pwa_bootstrap_token?: string;
 }
 
 export function createFieldInvitation(
@@ -124,9 +132,11 @@ export async function activateFieldDevice(payload: {
 }
 
 export async function fieldLogin(payload: {
+  /** With the phone number the PIN signs in any storage, the icon too (JB342 D4). */
   phone?: string;
   pin: string;
   device_id: string;
+  device_name?: string;
   /** The app sign-in link this page holds: with the PIN it signs this page in too. */
   bootstrap?: string;
   context?: FieldContext;
@@ -276,6 +286,13 @@ export interface FieldStaffRow extends UserRow {
   open_project_count?: number;
   /** Other active identities on this number - a driver's link (JB247). */
   other_identities?: { kind: string; name: string }[];
+  /**
+   * 手机通知 (JB342 G): whether this person's phone will ring - "on" (a live
+   * registration that worked or was not tried yet), "off" (none) or
+   * "failing" (the last push to every registration failed). Absent from a
+   * server before JB342.
+   */
+  push?: { state: "on" | "off" | "failing"; last_success_at: string | null };
 }
 
 export interface FieldRoleOption {

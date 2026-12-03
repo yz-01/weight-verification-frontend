@@ -9274,15 +9274,15 @@
       "export_unavailable": "Eksport PDF tidak tersedia buat masa ini. Cuba format hamparan.",
       "feedback_not_found": "Maklum balas pelanggan itu tidak dijumpai.",
       "field_device_already_bound": "Akaun kakitangan tapak ini sudah mempunyai satu peranti terikat. Minta pentadbir menetapkan semula peranti sebelum menukarnya.",
-      "field_device_invalid": "Telefon ini belum dipautkan kepada akaun anda dalam pelayar ini. Jika anda telah menambah aplikasi ke Skrin Utama, bukanya dari ikon Skrin Utama. Jika tidak, buka pautan terbaru yang dihantar oleh pejabat.",
+      "field_device_invalid": "Akaun anda belum log masuk di sini. Masukkan nombor telefon dan PIN anda untuk log masuk.",
       "field_invitation_invalid": "Pautan kakitangan tapak ini tidak sah atau telah tamat.",
-      "field_pin_expired": "Akaun tapak ini melebihi tempoh tidak aktif yang ditetapkan. Minta pentadbir projek menjana pautan log masuk baharu.",
+      "field_pin_expired": "PIN ini tidak boleh digunakan lagi. Minta PIN baharu daripada pejabat, kemudian masukkan nombor telefon dan PIN anda.",
       "field_pin_invalid": "PIN salah.",
-      "field_pwa_bootstrap_invalid": "Pautan log masuk ini tidak lagi berfungsi. Tekan \"Log masuk\" dan masukkan PIN anda. Jika PIN tidak diterima, minta pautan baharu daripada pejabat.",
-      "field_link_replaced": "Pejabat telah menghantar pautan baharu untuk akaun anda. Buka pautan baharu untuk memautkan telefon ini semula.",
-      "field_office_signed_out": "Pejabat telah melog keluar telefon ini. Masukkan PIN anda untuk teruskan. Jika PIN tidak diterima, minta pautan baharu daripada pejabat.",
+      "field_pwa_bootstrap_invalid": "Log masuk automatik ikon ini telah tamat. Masukkan nombor telefon dan PIN anda untuk log masuk. Jika PIN tidak diterima, minta PIN baharu daripada pejabat.",
+      "field_link_replaced": "Pejabat telah menghantar butiran log masuk baharu. Masukkan nombor telefon dan PIN anda untuk log masuk.",
+      "field_office_signed_out": "Pejabat telah melog keluar telefon ini. Masukkan nombor telefon dan PIN anda untuk teruskan. Jika PIN tidak diterima, minta PIN baharu daripada pejabat.",
       "field_account_stopped": "Akaun ini telah dihentikan oleh pejabat. Sila hubungi pejabat.",
-      "field_account_removed": "Ikon telefon ini milik akaun lama yang telah dipadam. Padam ikon ini, log masuk semula dengan pautan baharu yang dihantar oleh pejabat, kemudian tambahkannya ke Skrin Utama sekali lagi.",
+      "field_account_removed": "Akaun lama ini telah dipadam. Masukkan nombor telefon anda dan PIN baharu daripada pejabat untuk log masuk.",
       "field_bootstrap_app_only": "Gunakan pautan pengaktifan daripada pejabat untuk memautkan telefon ini, atau buka aplikasi dari ikon Skrin Utama.",
       "field_companion_pin_required": "Masukkan PIN untuk melengkapkan pemautan aplikasi ini.",
       "flag_not_found": "Bendera ciri itu tidak dijumpai.",
@@ -9586,7 +9586,7 @@
       "permission_switches_self_lockout": "Anda tidak boleh mematikan pengurusan pengguna anda sendiri.",
       "permission_switches_last_user_manager": "Seseorang dalam syarikat mesti mengekalkan pengurusan pengguna.",
       "receipt_line_returned": "Ada pemulangan untuk bahan ini, jadi ia tidak boleh dibuang.",
-      "field_place_signed_out": "Pelayar ini telah dilog keluar kerana anda log masuk di telefon atau pelayar lain. Masukkan PIN untuk teruskan di sini.",
+      "field_place_signed_out": "Anda log masuk di telefon atau pelayar lain, jadi yang ini dilog keluar. Masukkan nombor telefon dan PIN anda untuk teruskan di sini.",
       "record_not_archived": "Sahkan dan arkibkan dahulu untuk mengeksport, mencetak atau menghantarnya. Ia boleh dipratonton sekarang.",
       "schedule_progress_archive_draft": "Versi jadual ini masih draf. Sahkan dan kunci dahulu sebelum mengarkibkan laporan kemajuannya.",
       "record_archived_locked": "Ini telah disahkan dan diarkibkan. Ia dikunci dan tidak boleh diubah atau dipadam lagi.",
@@ -9769,7 +9769,7 @@
       "exit_pass_start_not_allowed": "Anda tidak boleh memulakan pas keluar ini: ia ditekan di pejabat oleh orang yang meluluskan bahan keluar bagi projek ini. Hubungi pengurus projek atau ibu pejabat.",
       "exit_pass_already_started": "Pas keluar ini sudah dimulakan - tidak perlu tekan lagi. Halaman telah dimuat semula.",
       "project_left": "Anda telah dikeluarkan daripada projek {project}, jadi anda tidak lagi boleh melihat atau mengendalikan rekodnya. Sila hubungi pengurus projek jika perlu.",
-      "phone_identity_in_use": "Nombor telefon ini sudah menjadi identiti aktif \"{name}\" ({kind, select, driver {pautan pemandu} site_staff {kakitangan tapak} equipment_operator {operator peralatan} gate_guard {pengawal pintu} other {kakitangan tapak}}). Satu nombor hanya boleh ada satu identiti aktif: hentikan yang lama dahulu, kemudian buat yang baharu.",
+      "phone_identity_in_use": "{kind, select, field {Nombor ini kini akaun kakitangan tapak \"{name}\"{project_given, select, yes { (projek {project})} other {}}. Satu nombor hanya boleh digunakan di satu tempat pada satu masa: keluarkan dia daripada projek atau padamnya dahulu, kemudian tambah.} other {Nombor ini kini digunakan pada pautan daftar masuk pemandu \"{name}\"{project_given, select, yes { ({project})} other {}}. Satu nombor hanya boleh digunakan di satu tempat pada satu masa: hentikan pautan itu dahulu, kemudian tambah.}}",
       "phone_device_in_use": "Telefon ini sudah diikat pada identiti orang lain ({name}). Satu telefon hanya boleh ada satu identiti aktif: minta pejabat menghentikan identiti lama dahulu, kemudian gunakan pautan baharu.",
       "field_presence_not_granted": "Peranan anda tidak termasuk “Daftar masuk dan keluar di tapak” dan “Kongsi lokasi sendiri dari telefon”, jadi telefon tidak dapat merekod kedatangan atau kepulangan anda. Minta pejabat menandakan kedua-duanya untuk peranan anda dalam Peranan dan kebenaran.",
       "equipment_hours_driver_busy": "Mesin anda {equipment} belum ditamatkan (mula {since}). Seorang pemandu hanya boleh menjalankan satu mesin pada satu masa: ambil foto tamat mesin itu dahulu, kemudian mulakan mesin ini.",
@@ -9869,7 +9869,7 @@
       "return_gate_not_released": "Pintu belum mengambil gambar dan melepaskannya (kenderaan, plat dan barang), jadi keluar rasmi belum boleh disahkan.",
       "exit_release_shots_missing": "Pemulangan bahan dilepaskan dengan gambar kenderaan, nombor plat dan barang keluar - sekurang-kurangnya satu setiap satu. Ambil yang belum, kemudian tekan Sahkan lepas.",
       "invite_needs_user_update": "Menjemput juga menetapkan kebenaran orang itu, jadi anda perlu 'Sunting pengguna' untuk menjemput. Minta pentadbir syarikat anda menghidupkannya.",
-      "field_removed_from_project": "Anda telah dikeluarkan daripada projek, jadi telefon ini dilog keluar. Hubungi pengurus projek anda jika masih memerlukannya.",
+      "field_removed_from_project": "Anda telah dikeluarkan daripada projek. Masukkan nombor telefon dan PIN anda untuk log masuk, dan tunggu pejabat menambah anda ke projek baharu.",
       "disposal_in_settlement": "Pembersihan ini sudah disemak dan dalam penyelesaian {settlement_no}; lori dan jumlahnya tidak boleh diubah lagi",
       "disposal_fee_duplicate_date": "Pembekal ini sudah ada yuran pada {date}. Pilih tarikh berkuat kuasa lain untuk mengubahnya.",
       "disposal_settlement_mixed": "Hanya rekod pembersihan satu projek dan satu pembekal boleh disemak bersama",
@@ -10174,8 +10174,6 @@
     "browserBody": "Buka menu pelayar dan pilih Pasang aplikasi atau Tambah ke Skrin Utama. Kemudian buka ikon baharu tanpa perlu log masuk semula.",
     "browserTitle": "Tambah aplikasi ini pada peranti",
     "desktopBody": "Tekan Pasang di atas. Anda juga boleh menggunakan ikon pemasangan pada bar alamat atau memilih Pasang aplikasi daripada menu pelayar.",
-    "desktopExpired": "Pemasangan ini tidak dapat memulihkan sesi. Jika pentadbir menjana semula akses, buka pautan terkini, masukkan PIN dan tambah semula ke Skrin Utama.",
-    "desktopExpiredTitle": "Log masuk automatik aplikasi tidak tersedia",
     "desktopSigningIn": "Memulihkan log masuk staf tapak...",
     "desktopTitle": "Pasang melalui Chrome atau Edge",
     "driverInstallBody": "Tambah ruang kerja pemandu ini ke skrin utama untuk akses lebih cepat.",
@@ -10199,7 +10197,7 @@
     "iosSafariBody": "Tekan Kongsi, pilih Tambah ke Skrin Utama, kekalkan Buka sebagai Aplikasi Web, kemudian tekan Tambah. Buka ikon baharu dari Skrin Utama.",
     "iosSafariTitle": "Pasang melalui Safari pada iPhone",
     "iosTitle": "Tambah pada iPhone",
-    "loginBody": "Masukkan PIN 6 digit anda. Jika ini telefon atau pelayar baharu, ketik pautan daripada pejabat.",
+    "loginBody": "Masukkan nombor telefon dan PIN 6 digit anda untuk log masuk.",
     "loginTitle": "Log masuk kakitangan tapak",
     "openWorkspace": "Buka ruang kerja kamera",
     "phone": "Nombor telefon",
@@ -10221,18 +10219,8 @@
     "iosStepsNote": "Tambah dari halaman ini. Kemudian tutup Safari dan sentiasa buka ikon baharu di Skrin Utama - tiada PIN diperlukan.",
     "iosInAppTitle": "Buka halaman ini dalam Safari",
     "iosInAppBody": "Aplikasi sembang tidak boleh menambah ke Skrin Utama. Salin pautan halaman ini, buka dalam Safari, kemudian ikut langkah-langkahnya.",
-    "unboundAppTitle": "Ikon Skrin Utama ini belum dipautkan",
-    "unboundAppBody": "Di iPhone, apl Skrin Utama berasingan daripada Safari. Belum ada log masuk di sini, jadi PIN tidak boleh digunakan. Buat sekali sahaja:",
-    "unboundRemovedTitle": "Ikon ini milik akaun yang telah dipadam",
-    "unboundRemovedBody": "Pejabat telah memadam akaun lama ini, jadi ikon ini tidak lagi berfungsi. Lakukan sekali untuk menggantikannya dengan ikon akaun baharu:",
-    "unboundAppStep1": "Tekan lama ikon ini dan padamkannya",
-    "unboundAppStep2": "Buka pautan pengaktifan daripada pentadbir (atau imbas kod QR) dalam Safari dan masukkan PIN. Jika pautan telah tamat tempoh, minta pautan baharu",
-    "unboundAppStep3": "Dalam Safari (halaman \"Telefon sedia\" atau mana-mana halaman ruang kerja), tekan <more></more> → Kongsi → Tambah ke Skrin Utama",
-    "unboundAppStep4": "Selepas itu, buka ikon baharu sahaja",
     "unboundInAppTitle": "Buka dalam Safari",
     "unboundInAppBody": "Halaman ini dibuka dalam aplikasi sembang, yang tidak boleh dipautkan. Tekan <more></more> di kanan atas dan pilih Buka dalam Safari, atau salin pautan ke Safari.",
-    "unboundBrowserTitle": "Telefon ini belum dipautkan",
-    "unboundBrowserBody": "Buka semula pautan pengaktifan daripada pentadbir (atau imbas kod QR) dan masukkan PIN di sana. Jika pautan telah tamat tempoh, minta pautan baharu.",
     "installBannerBody": "Di iPhone, pemberitahuan dan bunyi hanya diterima dalam aplikasi yang dibuka dari ikon Skrin Utama - dan tidak perlu PIN.",
     "installBannerAction": "Tambah ke Skrin Utama",
     "iconShare": "Kongsi",
@@ -10246,7 +10234,6 @@
     "androidStep3": "Tekan Pasang, kemudian sentiasa buka ikon baharu",
     "reuseLinkTip": "Simpan pautan ini. Lain kali ketik sahaja sekali lagi - anda terus masuk. Ia juga berfungsi dalam pelayar lain di telefon ini dengan PIN yang sama.",
     "useInBrowser": "Guna dalam pelayar dahulu",
-    "joinBody": "Kali pertama dalam pelayar ini: masukkan PIN 6 digit yang sama untuk teruskan.",
     "privateBrowsing": "Anda sedang melayari secara peribadi (inkognito). Dalam mod ini telefon melupakan log masuk apabila Safari atau Chrome ditutup, dan meminta PIN sekali lagi. Buka pautan dalam tab biasa, atau tambah ruang kerja ke Skrin Utama."
   },
   "fieldAccessAdmin": {
@@ -10269,9 +10256,9 @@
     "description": "Cipta akaun mudah alih staf tapak dan pilih projek yang boleh diakses.",
     "email": "E-mel",
     "emailHint": "Pilihan. Jika kosong, sistem akan menjana e-mel log masuk dalaman secara automatik.",
-    "existingHelp": "Nombor telefon kekal dikunci. Menjana semula pautan akan segera memutuskan peranti semasa dan menamatkan semua sesi lama. Peranti pertama yang membuka pautan baharu dan memasukkan PIN yang betul menjadi satu-satunya peranti terikat. Anda juga boleh memindahkannya ke projek lain.",
+    "existingHelp": "Nombor telefon tidak boleh diubah. Selepas tukar projek atau pautan baharu, MSE Trace yang sudah ada di telefonnya terus berfungsi - tidak perlu pasang semula atau log masuk semula. Pautan dan PIN baharu hanya untuk telefon baharu. Anda juga boleh memindahkannya ke projek lain.",
     "existingStaff": "Pilih staf tapak",
-    "expiryHelp": "Pautan pengaktifan hanya untuk memautkan telefon kali pertama. Selepas itu aplikasi log masuk sendiri, tanpa PIN setiap kali. Telefon perlu dipautkan semula hanya selepas lama tidak digunakan (ditetapkan dalam tetapan syarikat), atau apabila pejabat menjana pautan baharu atau menghentikan akaun.",
+    "expiryHelp": "Pautan pengaktifan hanya untuk memautkan telefon kali pertama. Selepas itu aplikasi log masuk sendiri, tanpa PIN setiap kali; tukar projek atau pautan baharu tidak perlu dipautkan semula. Hanya selepas lama tidak digunakan (ditetapkan dalam tetapan syarikat), atau selepas pejabat menggunakan \"Log keluar di semua tempat\", telefon meminta nombor telefon dan PIN.",
     "fullName": "Nama penuh",
     "linkExpiresAt": "Pautan pengaktifan sah sehingga",
     "linkNote": "Hanya untuk pautan pertama; jika tamat tempoh, jana yang baharu",
@@ -10304,7 +10291,7 @@
       "title": "Sedang log masuk: {count} daripada {limit}",
       "none": "Belum log masuk di mana-mana.",
       "lastSeen": "terakhir digunakan {time}",
-      "help": "Setiap pelayar atau apl Skrin Utama dikira satu, sehingga {limit}. Selepas itu, pelayar yang paling lama tidak digunakan dilog keluar; pelayar tidak akan melog keluar apl Skrin Utama yang terakhir digunakan.",
+      "help": "Setiap pelayar atau apl Skrin Utama dikira satu, sehingga {limit}. Selepas itu, pelayar yang paling lama tidak digunakan dilog keluar; pelayar tidak akan melog keluar apl Skrin Utama.",
       "app": "Apl Skrin Utama",
       "inApp": "Pelayar apl sembang",
       "computer": "Pelayar komputer",
@@ -15136,7 +15123,7 @@
       "person": "Orang yang hendak ditambah",
       "whatMembers": "Senarai ahli projek",
       "onOtherProject": "Kini di projek lain: keluarkan di sana dahulu (\"Keluarkan dari projek\" atau \"Padam\")",
-      "removePhoneDescription": "Telefon {name} berhenti serta-merta: semua telefon dan pelayar dilog keluar. Akaun, nombor telefon dan semua rekod kekal; pautan dengan nombor yang sama di projek lain akan mengikat telefon yang sama semula.",
+      "removePhoneDescription": "Telefon {name} serta-merta tidak lagi melihat atau menerima apa-apa daripada projek ini, tetapi tidak dilog keluar. Akaun, nombor telefon dan semua rekod disimpan; apabila dia ditambah ke projek lain, telefon yang sama terus berfungsi sendiri, tanpa pasang semula.",
       "closed": "Projek ini digantung, siap atau diarkibkan, jadi orangnya tidak boleh ditambah atau dibuang lagi."
     },
     "title": "Projek",
@@ -22754,8 +22741,8 @@
     "sent": "Dihantar. Dalam beberapa saat telefon ini sepatutnya berbunyi dan menunjukkan pemberitahuan.",
     "notSent": "Tidak dihantar: {reason}",
     "advice": {
-      "ios": "Tekan \"{button}\" dan cuba lagi. Jika masih tidak berfungsi, padam ikon MSE Trace dari telefon dan tambah semula ke Skrin Utama dari Safari.",
-      "android": "Tekan \"{button}\" dan cuba lagi. Jika masih tidak berfungsi, padam ikon MSE Trace dari telefon, buka laman di Chrome dan tekan ⋮ → \"Pasang aplikasi\" sekali lagi.",
+      "ios": "Tekan \"{button}\" dan cuba lagi. Jika masih tidak berfungsi, pergi ke Tetapan › Pemberitahuan › MSE Trace pada telefon, pastikan pemberitahuan dibenarkan, kemudian cuba lagi.",
+      "android": "Tekan \"{button}\" dan cuba lagi. Jika masih tidak berfungsi, tekan lama ikon MSE Trace › Maklumat apl › Pemberitahuan, pastikan ia dihidupkan, kemudian cuba lagi.",
       "other": "Tekan \"{button}\" dan cuba lagi. Jika masih tidak berfungsi, benarkan pemberitahuan untuk laman ini dalam tetapan pelayar."
     }
   },
@@ -22986,7 +22973,6 @@
     "deliveryOrder": "Delivery Order"
   },
   "fieldManifest": {
-    "name": "{company} Kakitangan Tapak",
     "description": "Ruang kerja kakitangan tapak MSE Trace"
   },
   "materialPrices": {
@@ -26044,5 +26030,55 @@
     "modulesMenu": "Konfigurasi modul perniagaan",
     "notDone": "Ini tidak berjaya (pelayan tidak selesai). Apa yang anda isi masih ada; cuba lagi, dan jika masih gagal, hubungi pengurus sistem.",
     "noOtherPlan": "Tiada pakej lain untuk ditukar: Pengurusan pakej perlu ada pakej lain yang aktif untuk jenis syarikat ini dan dipaparkan dalam pilihan pakej."
+  },
+  "jb342": {
+    "signIn": {
+      "tryAgain": "Cuba lagi",
+      "stoppedHelp": "Selepas pejabat memulihkan akaun anda, tekan \"Cuba lagi\" untuk teruskan - tidak perlu pasang semula.",
+      "offline": "Tiada rangkaian. Semak sambungan, kemudian tekan \"Cuba lagi\"."
+    },
+    "waiting": {
+      "title": "Menunggu projek",
+      "body": "Anda tidak berada dalam mana-mana projek sekarang. Apabila pejabat menambah anda ke projek baharu, ini akan diteruskan sendiri - tidak perlu log masuk semula.",
+      "check": "Semak sekarang",
+      "checking": "Sedang menyemak…"
+    },
+    "alerts": {
+      "deniedTitle": "Pemberitahuan dimatikan",
+      "deniedBody": "Telefon tidak akan berbunyi untuk mesej baharu. Hidupkannya begini:",
+      "deniedIphone": "iPhone: Tetapan › Pemberitahuan › MSE Trace › Benarkan Pemberitahuan",
+      "deniedAndroid": "Android: tekan lama ikon MSE Trace › Maklumat apl › Pemberitahuan › Hidupkan",
+      "foldToday": "Sembunyi untuk hari ini",
+      "deniedHow": "Cara menghidupkan"
+    },
+    "banner": {
+      "openIcon": "Anda berada di halaman web Safari. Halaman web (termasuk mod peribadi) tidak menerima pemberitahuan atau bunyi. Tutup halaman ini dan buka MSE Trace dari ikon Skrin Utama."
+    },
+    "ready": {
+      "installed": "MSE Trace sudah ada di telefon anda. Tutup halaman web ini dan bukanya dari ikon MSE Trace di Skrin Utama.",
+      "anotherPhone": "Telefon lain? Tambah ke Skrin Utama"
+    },
+    "openedFrom": {
+      "icon": "Dibuka dari: ikon Skrin Utama ✓",
+      "iphone-page": "Dibuka dari: halaman web (tiada pemberitahuan)",
+      "page": "Dibuka dari: halaman web"
+    },
+    "office": {
+      "autoMoves": "MSE Trace di telefonnya bertukar ke projek baharu sendiri - tiada pautan baharu untuk dihantar, tiada pasang semula. Pautan baharu hanya perlu untuk telefon baharu.",
+      "keepsWorking": "MSE Trace di telefonnya terus berfungsi - tiada pautan baharu untuk dihantar, tiada pasang semula. Pautan baharu hanya perlu untuk telefon baharu.",
+      "forNewPhone": "Pautan dan PIN di bawah hanya perlu untuk telefon baharu."
+    },
+    "push": {
+      "label": "Pemberitahuan telefon:",
+      "on": "Hidup",
+      "off": "Mati",
+      "failing": "Tidak sampai",
+      "lastSuccess": "terakhir sampai {time}"
+    }
+  },
+  "jb344": {
+    "stopLink": "Hentikan pautan daftar masuk pemandu ini",
+    "stopConfirm": "Selepas dihentikan, \"{name}\" tidak boleh lagi daftar masuk dengan pautan ini. Kemudian ia disimpan semula sendiri.",
+    "stopFailed": "Pautan tidak dihentikan. Sila cuba lagi."
   }
 }

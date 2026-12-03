@@ -35,9 +35,15 @@ export function fieldManifestLocale({
   return "en";
 }
 
-/** The install name and description, in `locale`: 「{公司} 现场」, 「{company} Field Staff」. */
-export async function fieldManifestWords(company: string, locale: Locale): Promise<{ name: string; description: string }> {
+/**
+ * The manifest's description, in `locale`: 「MSE Trace 现场工作台」.
+ *
+ * The install NAME is no longer worded here: since JB343 (客户 12-03 事项 21,
+ * 「所有建筑商统一使用 MSE Trace 正式图标」) it is 「MSE Trace」 for every company
+ * and language (`lib/app-identity`), not 「{公司} 现场」 (JB164).
+ */
+export async function fieldManifestDescription(locale: Locale): Promise<string> {
   const translator = createTranslator({ locale, messages: (await loadMessages(locale)) as never });
   const t = translator as unknown as (key: string, values?: Record<string, string>) => string;
-  return { name: t("fieldManifest.name", { company }), description: t("fieldManifest.description") };
+  return t("fieldManifest.description");
 }

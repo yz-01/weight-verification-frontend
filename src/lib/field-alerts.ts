@@ -36,6 +36,11 @@ export type FieldAlertsInput = {
   standalone: boolean;
   /** Samsung Internet: its home-screen icons are its own shortcuts. */
   samsungBrowser: boolean;
+  /**
+   * This person's phone already has the home-screen app (`has_home_screen_app`):
+   * a browser tab then never invites another install (JB342 E2).
+   */
+  hasHomeScreenApp?: boolean;
   /** Service worker, PushManager and Notification all present. */
   pushSupported: boolean;
   /** The server has its push keys; without them there is nothing to turn on. */
@@ -52,7 +57,10 @@ export function fieldAlertsAdvice(input: FieldAlertsInput): FieldAlertsAdvice[] 
     if (!input.standalone) return advice;
     if (!input.pushSupported) return ["ios-update"];
   } else if (input.environment === "android") {
-    if (!input.standalone || input.samsungBrowser) advice.push("android-install");
+    // JB342 E (客户 12-03 事项 20: 「从主屏幕进入系统，必须自动隐藏「加到主屏幕」
+    // 的提示，避免重复安装」): never inside the installed app - a Samsung one
+    // included - and never in a tab of an account whose phone has the app.
+    if (!input.standalone && !input.hasHomeScreenApp) advice.push("android-install");
   }
   if (!input.pushSupported || !input.pushConfigured) return advice;
   if (input.permission === "denied") advice.push("denied");
@@ -67,4 +75,30 @@ export function isSamsungBrowser(userAgent: string): boolean {
 /** Where 「知道了」 on one piece of advice is remembered, on this phone. */
 export function fieldAlertsDismissKey(advice: FieldAlertsAdvice): string {
   return `mse.field-alerts.dismissed:${advice}`;
+}
+
+/**
+ * Whether one piece of advice is put away on this phone now.
+ *
+ * JB342 D6 (客户 12-03 事项 20: 「我们不可能要求每一位工作人员每天主动打开系统检查
+ * 消息」): 「打开通知」 can never be put away, and 「通知被关掉了」 only for the rest
+ * of the day (`stored` is that day, `YYYY-MM-DD`). An older 「知道了」 on it
+ * (stored as "1") no longer hides it. The install / iOS-update advice keeps
+ * its 「知道了」 for good, as before.
+ */
+export function fieldAlertsPutAway(
+  advice: FieldAlertsAdvice,
+  stored: string | null,
+  today: string,
+): boolean {
+  if (advice === "turn-on") return false;
+  if (advice === "denied") return stored === today;
+  return stored === "1";
+}
+
+/** Today on this phone, as `fieldAlertsPutAway` compares it. */
+export function localDay(now: Date = new Date()): string {
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
 }

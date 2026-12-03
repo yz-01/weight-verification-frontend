@@ -31,6 +31,7 @@ import { ProjectDockets } from "@/components/projects/project-dockets";
 import { ProjectSuppliersPanel } from "@/components/projects/project-suppliers";
 import { ProjectQrPanel } from "@/components/projects/project-qr-panel";
 import { useAuth } from "@/components/providers/auth-provider";
+import { numberHolder, StopDriverLinkButton } from "@/components/field-staff/number-held-note";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { RecordSendLog } from "@/components/shared/record-send-log";
 import {
@@ -896,6 +897,10 @@ function AssignUserDialog({
       onClose();
     },
   });
+  // JB344 (客户 12-03 事项 22): this person's number is held by another live
+  // identity - who and where, in the reader's language (the toast says it
+  // too), and 「停用这个司机打卡链接」 when the reader may stop it.
+  const holder = numberHolder(assignment.error);
 
   const options = (data?.results ?? []).filter(
     (user) => !assignedIds.includes(user.id),
@@ -943,6 +948,13 @@ function AssignUserDialog({
             </SelectContent>
           </Select>
         </FieldWrapper>
+
+        {holder && assignment.error instanceof Error && (
+          <div className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive" role="alert">
+            <p>{assignment.error.message}</p>
+            <StopDriverLinkButton holder={holder} onStopped={() => assignment.mutate(selected)} />
+          </div>
+        )}
 
         <DialogFooter className="gap-2 sm:gap-2">
           <Button

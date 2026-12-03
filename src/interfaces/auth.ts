@@ -127,6 +127,13 @@ export interface CurrentUser {
    * Absent from a server before JB151.
    */
   has_home_screen_app?: boolean;
+  /**
+   * JB342 B2 (客户 12-03 事项 20): the open projects this phone account is on
+   * now. `[]` = none - the phone stays signed in and shows the waiting
+   * screen until the office puts the person on a project again. `null` for
+   * office and consultant accounts; absent from a server before JB342.
+   */
+  field_projects?: { id: string; code: string; name: string }[] | null;
   is_platform_staff: boolean;
   is_superuser: boolean;
   role: string | null;

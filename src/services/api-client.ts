@@ -510,9 +510,11 @@ export async function request<T>(
 
     if (!response.ok || !envelope.success) {
       const code = envelope.success ? "" : (envelope.code ?? "");
-      const errors = envelope.success ? {} : translateFieldErrors(envelope.errors);
       const values = envelope.success ? undefined : envelope.values;
       const message = resolveMessage(code, envelope.success ? "" : envelope.message, values);
+      const errors = envelope.success
+        ? {}
+        : refusalUnderFields(code, message, translateFieldErrors(envelope.errors));
 
       // JB211: 系统维护 (503) or an outdated build (426). Not a sign-out - the
       // tokens stay - and not a toast: one full-screen notice says it.
@@ -918,7 +920,7 @@ function resolveMessage(
   if (code) {
     const key = `errors.api.${code}`;
     try {
-      const translated = t(key, values);
+      const translated = t(key, withPresence(values));
       if (translated !== key) return translated;
     } catch {
       // A catalogue entry that expects a value it was not given. Falling
@@ -934,6 +936,34 @@ function resolveMessage(
   }
   return serverMessage || t("errors.generic");
 }
+
+/**
+ * The values, plus `<name>_given: "yes" | "no"` for each, so a catalogue
+ * sentence can leave out a part the server sent empty - 「（PRJ-0003 ·
+ * PUTRA_MAS）」 only when there is a project to name (JB344):
+ * `{project_given, select, yes {（{project}）} other {}}`.
+ */
+function withPresence(
+  values?: Record<string, unknown>,
+): Record<string, string | number> | undefined {
+  if (!values) return undefined;
+  const result: Record<string, string | number> = {};
+  for (const [name, value] of Object.entries(values)) {
+    if (typeof value === "string" || typeof value === "number") result[name] = value;
+    result[`${name}_given`] =
+      value === null || value === undefined || value === "" || value === false ? "no" : "yes";
+  }
+  return result;
+}
+
+/**
+ * Refusals whose field errors take the translated refusal itself (JB344,
+ * 客户 12-03 事项 22, 图 28): the server's field entry is its English
+ * sentence - 「This mobile number already belongs to an active identity: asa…」
+ * printed under the phone box - while the top-level code, with its values,
+ * says who holds the number and where in the reader's language.
+ */
+const FIELD_TAKES_REFUSAL = new Set(["phone_identity_in_use"]);
 
 /**
  * DRF codes whose catalogue wording replaces the server's sentence.
@@ -1026,6 +1056,20 @@ function translateFieldErrors(errors: unknown): Record<string, string> {
     result[field] = wordFieldError(value) || catalogueWording("invalid") || t("errors.generic");
   }
   return result;
+}
+
+/**
+ * Every field error of a `FIELD_TAKES_REFUSAL` refusal reads as the
+ * translated refusal, whatever shape the server sent the field entry in (a
+ * plain string from an older server, or `{code, message}`).
+ */
+function refusalUnderFields(
+  code: string,
+  message: string,
+  errors: Record<string, string>,
+): Record<string, string> {
+  if (!FIELD_TAKES_REFUSAL.has(code) || !message) return errors;
+  return Object.fromEntries(Object.keys(errors).map((field) => [field, message]));
 }
 
 /** The catalogue's wording for a DRF code, or "" when it has none. */

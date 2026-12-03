@@ -1,8 +1,22 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef } from "react";
 
+import { isFieldSessionPath, isStandaloneApp } from "@/lib/auth-token";
 import { isPageLeaving } from "@/lib/portal";
+
+/**
+ * Whether a new release waits for the worker's next page change instead of
+ * reloading the screen he is looking at (JB342 J4, 客户 12-03 事项 20: 「切换到
+ * 后台再回来，页面就重新加载」). Coming back to the app fires `focus`, and the
+ * release check then reloaded the page under him - on a day of releases,
+ * every time. In the home-screen app and on the phone's pages the new
+ * release is picked up on the next tap that changes the page instead.
+ */
+export function deferReleaseReload(input: { standalone: boolean; fieldPage: boolean }): boolean {
+  return input.standalone || input.fieldPage;
+}
 
 const RECOVERY_COOLDOWN_MS = 30_000;
 /**
@@ -21,6 +35,16 @@ const RECOVERY_KEY = "mse-navigation-recovery-at";
  */
 export function NavigationRecovery({ deploymentId }: { deploymentId: string }) {
   const checkingVersion = useRef(false);
+  const pathname = usePathname();
+  // A new release found while the phone app was in use (`deferReleaseReload`).
+  const releaseWaiting = useRef(false);
+  const shownPath = useRef(pathname);
+  useEffect(() => {
+    if (shownPath.current === pathname) return;
+    shownPath.current = pathname;
+    // The worker has just tapped to another page: load it on the new release.
+    if (releaseWaiting.current && !isPageLeaving()) window.location.reload();
+  }, [pathname]);
   const checkDeployment = useCallback(async () => {
     if (checkingVersion.current || deploymentId === "development") return;
     checkingVersion.current = true;
@@ -29,6 +53,15 @@ export function NavigationRecovery({ deploymentId }: { deploymentId: string }) {
       if (!response.ok) return;
       const current = (await response.json()) as { deploymentId?: string };
       if (current.deploymentId && current.deploymentId !== deploymentId) {
+        if (
+          deferReleaseReload({
+            standalone: isStandaloneApp(),
+            fieldPage: isFieldSessionPath(window.location.pathname),
+          })
+        ) {
+          releaseWaiting.current = true;
+          return;
+        }
         window.location.reload();
       }
     } catch {

@@ -55,7 +55,7 @@ describe("manifest links", () => {
     // The workspace and the PIN screen render it from the hand-off cookie
     // (Lucas 2026-10-23); `fieldManifestHref` is the field manifest.
     expect(readFileSync(file, "utf8")).toMatch(
-      /manifest: "\/field-manifest\.webmanifest"|manifest: await fieldManifestFromCookie\(\)/,
+      /manifest: "\/field-manifest\.webmanifest"|manifest: await fieldManifestFromCookie\(.*\)/,
     );
   });
 
@@ -97,12 +97,13 @@ describe("manifest links", () => {
       "src/components/field-staff/field-manifest-token.tsx",
       "utf8",
     );
-    expect(patcher).toContain("fieldManifestHref(held)");
-    // The href of the link that is already there, not a second link: a
-    // browser installs the first rel="manifest" it finds and ignores the
-    // rest, which is the trap F-172 was.
-    expect(patcher).toContain('link[rel="manifest"]');
-    expect(patcher).toContain("link.href =");
+    // JB342 J2: the link is right in the server's HTML (from the address or
+    // the cookie); the shell only keeps the cookie, never swaps the href.
+    expect(patcher).toContain("syncFieldBootstrapCookie()");
+    expect(patcher).not.toContain("link.href =");
+    expect(readFileSync("src/lib/field-manifest-server.ts", "utf8")).toContain(
+      "fieldManifestHref(fromAddress)",
+    );
   });
 
   it("lets the install page carry the handoff token into start_url", () => {

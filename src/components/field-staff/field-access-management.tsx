@@ -53,6 +53,7 @@ import {
   type FieldPlace,
 } from "@/services/field-access.service";
 import { FieldDraft, useClearDraft, useDraftState } from "@/components/field-staff/field-draft";
+import { numberHolder, StopDriverLinkButton } from "@/components/field-staff/number-held-note";
 
 // 设备操作人员 since JB104 (客户 11-05 事项 9: 「设备操作人员属于独立角色」).
 type FieldRoleCode = "site_staff" | "gate_guard" | "equipment_operator";
@@ -86,6 +87,7 @@ function FieldAccessManagementContent({
   initialUser?: Pick<UserRow, "id" | "full_name" | "phone"> & { company?: string | null };
 }) {
   const t = useTranslations("fieldAccessAdmin");
+  const follows = useTranslations("jb342.office");
   const access = useTranslations("mseAccess");
   const { user: me } = useAuth();
   // JB220 (D5): MSE picks among that customer's projects from the project
@@ -169,9 +171,15 @@ function FieldAccessManagementContent({
   const selectedProjectIds =
     chosen ?? (mode === "existing" && current.length === 1 ? current : []);
 
+  // Whether this save puts the person on another project (said in the
+  // result, JB342 B5) - known only before the answer resets the form.
+  const [moved, setMoved] = useState(false);
   const create = useMutation({
-    mutationFn: () =>
-      mode === "existing"
+    mutationFn: () => {
+      setMoved(
+        mode === "new" || !selectedProjectIds.every((id) => currentProjectIds.includes(id)),
+      );
+      return mode === "existing"
         ? reissueFieldInvitation(existingUserId, selectedProjectIds)
         : createFieldInvitation({
               full_name: fullName.trim(),
@@ -183,7 +191,8 @@ function FieldAccessManagementContent({
                   ? { role: operatorRole.id }
                   : {}),
               project_ids: selectedProjectIds,
-            }),
+            });
+    },
     onSuccess: (invitation) => {
       setResult(invitation);
       clearDraft();
@@ -196,6 +205,17 @@ function FieldAccessManagementContent({
   const firstFieldError = fieldErrors
     ? Object.values(fieldErrors.errors)[0]
     : undefined;
+  // JB344 (客户 12-03 事项 22, 图 28): the number belongs to someone else - who
+  // and where, in the reader's language, under the phone box in BOTH modes,
+  // with 「停用这个司机打卡链接」 when it is a driver link the reader may stop.
+  const holder = numberHolder(create.error);
+  const phoneError = fieldErrors?.fieldError("phone") ?? (holder ? fieldErrors?.message : undefined);
+
+  // JB342 B5 (客户 12-03 事项 20): the phone already signed in carries on by
+  // itself after 换项目 / 重新生成登录链接 - the link is only for a new phone.
+  // The server says so on the answer; before it, the places listed here.
+  const phoneSignedIn =
+    result?.phone_signed_in ?? (mode === "existing" && (accessInfo.data?.places?.length ?? 0) > 0);
 
   // Unbinding is the other half of "this person changed phones". It revokes
   // the binding, expires the PIN and kills the sessions, so the only way back
@@ -250,9 +270,19 @@ function FieldAccessManagementContent({
         <DialogHeader>
           <DialogTitle>{result ? t("resultTitle") : t("title")}</DialogTitle>
           <DialogDescription>
-            {result ? t("resultDescription") : t("description")}
+            {result ? (phoneSignedIn ? follows("forNewPhone") : t("resultDescription")) : t("description")}
           </DialogDescription>
         </DialogHeader>
+
+        {result && phoneSignedIn && (
+          <p
+            className="flex items-start gap-2 rounded-lg border border-success/40 bg-success/10 px-3 py-3 text-base font-medium leading-7"
+            data-testid="field-access-phone-follows"
+          >
+            <CheckCircle2 className="mt-1 size-5 shrink-0 text-success" />
+            {moved ? follows("autoMoves") : follows("keepsWorking")}
+          </p>
+        )}
 
         {result ? (
           <div className="grid gap-4 sm:grid-cols-[12.5rem_minmax(0,1fr)]">
@@ -408,13 +438,13 @@ function FieldAccessManagementContent({
               <FieldWrapper
                 label={t("phone")}
                 required
-                error={fieldErrors?.fieldError("phone")}
+                error={phoneError}
                 hint={t("phoneHint")}
               >
                 <div
                   className={cn(
                     "flex h-10 overflow-hidden rounded-lg border border-input bg-field pointer-coarse:h-11 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50",
-                    fieldErrors?.fieldError("phone") &&
+                    phoneError &&
                       "border-destructive ring-3 ring-destructive/20",
                   )}
                 >
@@ -435,17 +465,22 @@ function FieldAccessManagementContent({
                     autoComplete="tel-national"
                     placeholder="123456789"
                     className="h-full rounded-none border-0 bg-transparent focus-visible:ring-0"
-                    aria-invalid={Boolean(fieldErrors?.fieldError("phone"))}
+                    aria-invalid={Boolean(phoneError)}
                   />
                 </div>
+                {holder && <StopDriverLinkButton holder={holder} onStopped={() => create.mutate()} />}
               </FieldWrapper>
             ) : (
-              <FieldWrapper label={t("phone")} className="sm:col-span-2">
+              // 现有现场人员: the same refusal under the (fixed) number - it
+              // showed nothing at all before (客户 12-03 事项 22).
+              <FieldWrapper label={t("phone")} error={phoneError} className="sm:col-span-2">
                 <Input
                   type="tel"
                   value={accessInfo.data?.phone ?? canonicalPhone}
                   disabled
+                  aria-invalid={Boolean(phoneError)}
                 />
+                {holder && <StopDriverLinkButton holder={holder} onStopped={() => create.mutate()} />}
               </FieldWrapper>
             )}
             {mode === "new" && (gateGuardRole || operatorRole) && (
@@ -556,7 +591,7 @@ function FieldAccessManagementContent({
                 <QueryFailedNote className="mt-2" query={accessInfo} what={t("what.accessInfo")} />
               </FieldWrapper>
             )}
-            {create.isError && !firstFieldError && (
+            {create.isError && !firstFieldError && !holder && (
               <p className="text-sm font-medium text-destructive sm:col-span-2">
                 {fieldErrors?.message ?? t("createError")}
               </p>
