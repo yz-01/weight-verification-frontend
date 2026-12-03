@@ -142,6 +142,32 @@ export async function terminateSubscription(
   return subscription;
 }
 
+/** JB339 延长试用: days added, or the trial's new last day. Signed with the PIN. */
+export async function extendTrial(
+  id: string,
+  payload: { days?: number; ends_on?: string; reason?: string },
+): Promise<CompanySubscription> {
+  const subscription = await api.post<CompanySubscription>(
+    `/api/subscriptions/${id}/extend_trial/`,
+    payload,
+  );
+  toastSuccess("jb339.trial.toast.extended");
+  return subscription;
+}
+
+/** JB339 转正式: the package and the first paid term, one step. Signed with the PIN. */
+export async function convertTrial(
+  id: string,
+  payload: { plan?: string; months?: number; expires_on?: string; reason: string },
+): Promise<CompanySubscription> {
+  const subscription = await api.post<CompanySubscription>(
+    `/api/subscriptions/${id}/convert_trial/`,
+    payload,
+  );
+  toastSuccess("jb339.trial.toast.converted");
+  return subscription;
+}
+
 export function exportSubscriptions(request: ExportRequest): Promise<void> {
   const { page, page_size, ...query } = request.query;
   void page;

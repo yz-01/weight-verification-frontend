@@ -3,6 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import {
+  BadgeCheck,
+  CalendarClock,
   CalendarPlus,
   CirclePause,
   CirclePlay,
@@ -44,6 +46,7 @@ import type {
   CompanySubscription,
   SubscriptionState,
 } from "@/interfaces/subscription";
+import { TrialStateBadge } from "@/components/subscriptions/trial-state-badge";
 import { useDateFormat } from "@/lib/dates";
 import {
   exportSubscriptions,
@@ -82,6 +85,7 @@ export function CompanySubscriptions({
   const t = useTranslations("subscriptions");
   const common = useTranslations("common");
   const words = useTranslations("jb319");
+  const trialWords = useTranslations("jb339.trial");
   const df = useDateFormat();
   const { can } = useAuth();
   const list = useListQuery(FILTER_KEYS);
@@ -147,6 +151,13 @@ export function CompanySubscriptions({
         ),
       },
       {
+        // JB339: 「试用中 (剩 N 天) / 试用已结束 / 正式 / 已停用」.
+        accessorKey: "trial_state",
+        meta: { label: trialWords("column") },
+        header: () => trialWords("column"),
+        cell: ({ row }) => <TrialStateBadge state={row.original.trial_state} daysLeft={row.original.trial_days_left} />,
+      },
+      {
         accessorKey: "subscription_started_on",
         meta: { label: t("field.startsOn") },
         header: ({ column }) => <SortableHeader label={t("field.startsOn")} isSorted={column.getIsSorted()} onToggle={() => column.toggleSorting(column.getIsSorted() === "asc")} />,
@@ -191,7 +202,10 @@ export function CompanySubscriptions({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-52">
               {rowCanPlan && <DropdownMenuItem onSelect={() => openAction(row.original, "plan")}><SquarePen className="h-4 w-4" />{t("action.plan.menu")}</DropdownMenuItem>}
-              {rowCanPlan && row.original.plan && <DropdownMenuItem onSelect={() => openAction(row.original, "extend")}><CalendarPlus className="h-4 w-4" />{t("action.extend.menu")}</DropdownMenuItem>}
+              {/* JB339: a trial is extended as a trial, or 转正式; 延长或续费 is the paid term's. */}
+              {rowCanPlan && row.original.plan && !row.original.trial_ends_on && <DropdownMenuItem onSelect={() => openAction(row.original, "extend")}><CalendarPlus className="h-4 w-4" />{t("action.extend.menu")}</DropdownMenuItem>}
+              {rowCanPlan && row.original.trial_ends_on && <DropdownMenuItem data-trial-extend onSelect={() => openAction(row.original, "extendTrial")}><CalendarClock className="h-4 w-4" />{trialWords("action.extendTrial.menu")}</DropdownMenuItem>}
+              {rowCanPlan && row.original.trial_ends_on && row.original.plan && <DropdownMenuItem data-trial-convert onSelect={() => openAction(row.original, "convert")}><BadgeCheck className="h-4 w-4" />{trialWords("action.convert.menu")}</DropdownMenuItem>}
               {rowCanSeats && <DropdownMenuItem onSelect={() => openAction(row.original, "seats")}><UserRoundCog className="h-4 w-4" />{t("action.seats.menu")}</DropdownMenuItem>}
               {rowCanStatus && (rowCanPlan || rowCanSeats) && <DropdownMenuSeparator />}
               {rowCanStatus && row.original.subscription_state === "PAUSED" ? (
@@ -214,11 +228,11 @@ export function CompanySubscriptions({
       });
     }
     const columnsByMode: Record<CompanySubscriptionsMode, string[]> = {
-      companies: ["company_code", "company_name", "company_type", "plan_name", "subscription_state", "subscription_started_on", "subscription_expires_on", "seats", "actions"],
-      status: ["company_code", "company_name", "subscription_state", "subscription_started_on", "subscription_expires_on", "actions"],
+      companies: ["company_code", "company_name", "company_type", "plan_name", "subscription_state", "trial_state", "subscription_started_on", "subscription_expires_on", "seats", "actions"],
+      status: ["company_code", "company_name", "subscription_state", "trial_state", "subscription_started_on", "subscription_expires_on", "actions"],
       "package-changes": ["company_code", "company_name", "plan_name", "subscription_started_on", "subscription_expires_on", "actions"],
       "account-limits": ["company_code", "company_name", "company_type", "seats", "actions"],
-      search: ["company_code", "company_name", "company_type", "plan_name", "subscription_state", "subscription_started_on", "subscription_expires_on", "seats", "actions"],
+      search: ["company_code", "company_name", "company_type", "plan_name", "subscription_state", "trial_state", "subscription_started_on", "subscription_expires_on", "seats", "actions"],
     };
     const visible = new Set(columnsByMode[mode]);
     return result.filter((column) => {
@@ -227,7 +241,7 @@ export function CompanySubscriptions({
         : String(column.id ?? "");
       return visible.has(key);
     });
-  }, [can, common, df, mode, t, words]);
+  }, [can, common, df, mode, t, trialWords, words]);
 
   const rows = subscriptions.data?.results ?? [];
   const totalCount = subscriptions.data?.count ?? 0;

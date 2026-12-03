@@ -2468,7 +2468,8 @@
       "saas_default_plan_code": "Default plan for new builders",
       "saas_default_trial_days": "Default trial days",
       "saas_default_user_limit": "Default account limit",
-      "saas_plans_enabled": "Plans enabled"
+      "saas_plans_enabled": "Plans enabled",
+      "signup_trial_days": "Trial days for self sign-ups"
     },
     "guide": {
       "advancedDescription": "JSON, recognition, timeout, retry and rate-limit fields are for integration engineers. Most users should keep the default values.",
@@ -4111,7 +4112,13 @@
       "receipt_archived_without_request": "Delivery archived with no MR",
       "receipt_archived_corrected": "Archived delivery corrected (authorised)",
       "material_sample_taken": "Material sample taken",
-      "package_pdf_rebuilt": "Package PDF made again"
+      "package_pdf_rebuilt": "Package PDF made again",
+      "signup_submitted": "Sign-up sent",
+      "signup_approved": "Sign-up approved, trial opened",
+      "signup_rejected": "Sign-up rejected",
+      "trial_ended": "Trial ended, stopped automatically",
+      "trial_extended": "Trial extended",
+      "trial_converted": "Trial converted to paid"
     },
     "objectType": {
       "SignOffAssistant": "Assistant PIN",
@@ -9964,7 +9971,19 @@
       "receipt_not_archived": "This delivery is not archived yet. Change it with “Correct” or “Add material”.",
       "package_pdf_building": "The PDF is being made… you will be notified when it is ready.",
       "package_pdf_copy_building": "The PDF is being made. Please open it again in a minute.",
-      "package_pdf_failed": "The PDF was not made."
+      "package_pdf_failed": "The PDF was not made.",
+      "signup_not_found": "This sign-up was not found. Please start again.",
+      "signup_code_incorrect": "The code is not right. {attempts_left} tries left.",
+      "signup_code_expired": "The code has expired or was tried too many times. Press 「Send again」.",
+      "signup_code_wait": "A code was just sent. Try again in {seconds} seconds.",
+      "signup_code_not_sent": "The e-mail could not be sent. Try again later, or contact MSE.",
+      "signup_email_not_verified": "Enter the code from your e-mail first.",
+      "signup_email_taken": "This e-mail already has an account or an application being reviewed. Sign in, or use 「Forgot password」.",
+      "signup_already_submitted": "This application was already sent. MSE will review it within 1 working day.",
+      "signup_already_decided": "This application has already been decided.",
+      "signup_no_plan": "There is no contractor package to use. Open one in Package management first.",
+      "trial_ended": "Your free trial has ended. MSE will contact you. If you have a question, contact MSE.",
+      "trial_not_on_trial": "This company is not on a trial."
     },
     "backToDashboard": "Back to dashboard",
     "field": {
@@ -13548,7 +13567,8 @@
       "materialIssue": "Material issue (MIN)",
       "equipmentRentalReport": "Equipment rental fee report",
       "siteCostOverview": "Site cost overview",
-      "equipmentRentalStatements": "Equipment rental statements"
+      "equipmentRentalStatements": "Equipment rental statements",
+      "companySignups": "Sign-ups"
     },
     "subscription_management": "Subscriptions",
     "suppliers": "Suppliers",
@@ -22514,7 +22534,13 @@
       "progress_claim_payee": "Fill in a Progress Claim's payee",
       "sundry_claim_check": "Check Sundry Claims",
       "sundry_claim_settle": "Settle Sundry Claims",
-      "disposal_settlement_voucher": "Add the payment voucher to a settled clearance settlement"
+      "disposal_settlement_voucher": "Add the payment voucher to a settled clearance settlement",
+      "signup_approve": "Approve a sign-up and open its trial",
+      "trial_extend": "Extend a company's trial",
+      "trial_convert": "Convert a trial company to paid",
+      "trial_change_plan": "Change a trial company's package",
+      "trial_modules": "Change a trial company's modules",
+      "trial_pause": "Stop or restore a trial company"
     },
     "firstTitle": "Set your sign-off PIN for the first time",
     "firstBanner": "This is your first time using a sign-off PIN",
@@ -26442,5 +26468,186 @@
     "namesHint": "Fill in at least one. Chinese screens show the Chinese name; English and Malay screens show the English name. With only one filled in, that one is shown everywhere. Either name finds this category in a search; the code and the records already filed do not change.",
     "nameZhPlaceholder": "e.g. 顾问要求整改",
     "nameEnPlaceholder": "e.g. Consultant-Requested Rectification"
+  },
+  "jb339": {
+    "signup": {
+      "noAccount": "No account yet?",
+      "register": "Sign up",
+      "title": "Sign up for MSE Trace",
+      "subtitle": "Fill in your company's details. MSE reviews them and opens a free trial.",
+      "step": "Step {n} of 3",
+      "steps": {
+        "form": "Company details",
+        "code": "E-mail code",
+        "password": "Set a password"
+      },
+      "field": {
+        "companyName": "Company name",
+        "registrationNo": "Company registration no. (SSM)",
+        "contactName": "Contact person",
+        "designation": "Position",
+        "phone": "Phone number",
+        "phoneHint": "MSE will call you on this number (no SMS is sent).",
+        "email": "E-mail",
+        "emailHint": "You will sign in with this e-mail; the code is sent here too.",
+        "address": "Company address",
+        "state": "State",
+        "statePlaceholder": "e.g. Selangor",
+        "projectCount": "About how many projects",
+        "staffCount": "People on site",
+        "agreeLabel": "Agree to the terms",
+        "agree": "I agree to the",
+        "terms": "terms of use and privacy notice",
+        "code": "6-digit code",
+        "password": "Password",
+        "passwordHint": "At least {min} characters; not too simple.",
+        "confirmPassword": "Type the password again"
+      },
+      "sendCode": "Next: send the code",
+      "codeSent": "A code was sent to {email}. It works for {minutes} minutes.",
+      "codeNote": "Nothing yet? Check your spam folder. If this e-mail already has an account, the e-mail tells you how to sign in.",
+      "next": "Next",
+      "resend": "Send again",
+      "resendIn": "Send again in {seconds} s",
+      "changeEmail": "Wrong e-mail? Go back",
+      "submit": "Send the application",
+      "done": {
+        "title": "Sent",
+        "body": "Sent. MSE will review it within 1 working day and e-mail you the result.",
+        "back": "Back to sign in"
+      },
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in",
+      "forgot": "Forgot password"
+    },
+    "terms": {
+      "title": "Terms of use and privacy notice",
+      "subtitle": "MSE Trace trial account",
+      "back": "Back to sign-up",
+      "points": {
+        "use": "MSE Trace records and manages your company's site records (materials, equipment, people, documents). Please enter true information only.",
+        "account": "Each person signs in with their own e-mail and password; do not share passwords. Your company's administrator invites and manages its accounts.",
+        "data": "Your company's records belong to your company. Other companies cannot see them. MSE sees them only after your company allows it (「允许 MSE 查看」).",
+        "privacy": "The contact name, phone and e-mail you give are used by MSE only to review the application, open the account and contact you. They are not given to anybody else.",
+        "trial": "After MSE approves, a free trial opens. When the trial ends the account stops by itself and your records are kept; MSE will contact you about payment, and you can carry on as soon as it is paid.",
+        "contact": "For any question, contact MSE (the phone and e-mail are at the bottom of the sign-in page)."
+      }
+    },
+    "login": {
+      "trialEnded": "Your free trial has ended. MSE will contact you. If you have a question, contact MSE:"
+    },
+    "banner": {
+      "daysLeft": "Your trial ends in {days} days (until {date}). MSE will contact you.",
+      "lastDay": "Your trial ends in 1 day (today, {date}, is the last day). MSE will contact you."
+    },
+    "switch": {
+      "menu": "Switch account",
+      "title": "Switch account",
+      "description": "Accounts that signed in on this computer (up to 5). Tap one to switch.",
+      "current": "In use",
+      "oneTap": "Switches at once",
+      "needsPassword": "Needs this account's password",
+      "remove": "Remove from this computer",
+      "add": "Add an account",
+      "sharedPcNote": "On a shared computer, press the bin to remove your account when you finish. Passwords are never kept on the computer.",
+      "addNote": "Sign in to another account. The one you were using stays in 「Switch account」 to switch back any time.",
+      "passwordNote": "Enter this account's password. Once signed in, you are switched to it."
+    },
+    "admin": {
+      "title": "Sign-ups",
+      "subtitle": "Companies that signed up on the website. Approving opens the company and its trial.",
+      "searchPlaceholder": "Search company / e-mail / phone",
+      "tab": {
+        "PENDING": "Waiting",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected"
+      },
+      "tabCount": "{tab} ({count})",
+      "duplicate": "Possible duplicate",
+      "duplicateNote": "Possible duplicate: a company or application with the same name exists - {names}. Check whether it is the same company first.",
+      "dialogDescription": "Everything the applicant filled in",
+      "field": {
+        "submittedAt": "Sent on",
+        "companyName": "Company name",
+        "registrationNo": "Company registration no. (SSM)",
+        "contactName": "Contact person",
+        "designation": "Position",
+        "phone": "Phone number",
+        "email": "E-mail",
+        "address": "Company address",
+        "state": "State",
+        "projectCount": "About how many projects",
+        "staffCount": "People on site",
+        "agreedAt": "Agreed to the terms on",
+        "decision": "Decision",
+        "company": "Company opened",
+        "plan": "Package",
+        "trialEndsOn": "Last day of the trial",
+        "note": "Note",
+        "rejectReason": "Reason"
+      },
+      "trialUntil": "Trial until {date}",
+      "trialDays": "New sign-ups get a {days}-day trial",
+      "trialDaysLabel": "Trial days",
+      "trialDaysRange": "Trial days must be 1 to 365",
+      "dateRange": "Choose today or a later date",
+      "trialDaysSaved": "Saved: new sign-ups get {days} days",
+      "notDone": "This did not go through (the server did not finish). What you filled in is still here; please try again.",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approveTitle": "Approve and open the trial",
+      "approveHelp": "This opens the company and its administrator account (with the applicant's own e-mail and password), starts the trial and e-mails the applicant. Your six-digit sign-off PIN is needed.",
+      "byDays": "By days",
+      "byDate": "Last day",
+      "modulesTitle": "Modules (all on by default)",
+      "modulesHelp": "An unticked module is hidden from this company. It can be changed later in the company's module settings.",
+      "approveConfirm": "Approve (trial until {date})",
+      "rejectTitle": "Reject this application",
+      "rejectHelp": "The reason is e-mailed to the applicant, who may apply again later with the same e-mail.",
+      "rejectConfirm": "Reject",
+      "approved": "Approved. The applicant has been e-mailed.",
+      "approvedNoEmail": "Approved and opened, but the e-mail did not go out. Please phone the applicant on {phone}.",
+      "rejected": "Rejected. The reason has been e-mailed to the applicant.",
+      "rejectedNoEmail": "Rejected, but the e-mail did not go out. Please phone the applicant on {phone}."
+    },
+    "trial": {
+      "column": "Trial / paid",
+      "state": {
+        "TRIAL": "On trial ({days} days left)",
+        "TRIAL_ENDED": "Trial ended",
+        "PAID": "Paid",
+        "STOPPED": "Stopped"
+      },
+      "action": {
+        "extendTrial": {
+          "menu": "Extend trial",
+          "title": "Extend trial",
+          "description": "Extend the trial of {company}. A trial that ended and stopped works again at once.",
+          "confirm": "Extend trial",
+          "now": "The trial now runs until {date}",
+          "by": {
+            "months": "Add days",
+            "date": "Last day"
+          },
+          "days": "Days to add",
+          "endsOn": "Last day of the trial",
+          "restores": "Your six-digit sign-off PIN is needed. A company MSE stopped by hand is not restored by this; use Resume."
+        },
+        "convert": {
+          "menu": "Convert to paid",
+          "title": "Convert to paid",
+          "description": "End the trial of {company} and start its paid subscription. Your six-digit sign-off PIN is needed.",
+          "confirm": "Convert to paid"
+        }
+      },
+      "toast": {
+        "extended": "Trial extended",
+        "converted": "Converted to paid"
+      }
+    },
+    "company": {
+      "signup": "Self sign-up",
+      "signupLine": "Signed up on {date} · about {projects} projects · {staff} people on site"
+    }
   }
 }

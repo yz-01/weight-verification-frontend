@@ -24,7 +24,8 @@ import {
   portalPaths,
   redirectWithFallback,
 } from "@/lib/portal";
-import { SIGNED_OUT, takeSignOutReason } from "@/lib/auth-token";
+import { SIGNED_OUT, TRIAL_ENDED, takeSignOutReason } from "@/lib/auth-token";
+import { canRemember, dropSession, rememberAccount } from "@/lib/known-accounts";
 import { APP_VERSION } from "@/lib/app-version";
 import { cn } from "@/lib/utils";
 import { usePlatformStatus } from "@/hooks/use-platform-status";
@@ -36,7 +37,19 @@ import {
 } from "@/lib/navigation";
 import * as authService from "@/services/auth.service";
 
-export function Login({ portal, nextPath }: { portal: Portal; nextPath?: string }) {
+export function Login({
+  portal,
+  nextPath,
+  initialEmail = "",
+  addingAccount = false,
+}: {
+  portal: Portal;
+  nextPath?: string;
+  /** JB339 切换账号: the account chosen, its e-mail filled in (MSE Trace). */
+  initialEmail?: string;
+  /** JB339 「添加账号」: the account in use stays in 切换账号. */
+  addingAccount?: boolean;
+}) {
   const t = useTranslations();
   const router = useRouter();
   const { setUser } = useAuth();
@@ -62,13 +75,19 @@ export function Login({ portal, nextPath }: { portal: Portal; nextPath?: string 
   }, []);
 
   const form = useForm({
-    defaultValues: { email: "", password: "" },
+    defaultValues: { email: initialEmail, password: "" },
     onSubmit: async ({ value }) => {
       setFormError(null);
       setAskMse(false);
       try {
         const result = await authService.login(value.email, value.password, portal);
         setUser(result.user);
+        // JB339 切换账号: an office account that signed in here is listed in
+        // the user menu's 「切换账号」; its own session is the one in use now.
+        if (canRemember(result.user)) {
+          rememberAccount(result.user);
+          dropSession(result.user.id);
+        }
 
         // Drivers land on the driver page, not the console. Decided from the
         // permissions the sign-in already returned rather than from a role
@@ -233,6 +252,15 @@ export function Login({ portal, nextPath }: { portal: Portal; nextPath?: string 
                 )}
               </form.Field>
 
+              {(addingAccount || initialEmail) && portal === "MSE_TRACE" && !formError && (
+                <p
+                  data-testid="login-switch-note"
+                  className="rounded-lg border border-panel-border bg-muted/30 px-3 py-2.5 text-sm text-foreground"
+                >
+                  {t(initialEmail ? "jb339.switch.passwordNote" : "jb339.switch.addNote")}
+                </p>
+              )}
+
               {signedOutReason && !formError && (
                 <div
                   role="status"
@@ -274,6 +302,20 @@ export function Login({ portal, nextPath }: { portal: Portal; nextPath?: string 
             </form>
           </div>
 
+          {/* JB339 (客户 12-03 事项 17): a contractor signs up on its own.
+              MSE Trace only - not MSE Admin, MSE Scrap or the phones. */}
+          {portal === "MSE_TRACE" ? (
+            <p className="mt-6 text-center text-sm text-muted-foreground" data-testid="login-signup-link">
+              {t("jb339.signup.noAccount")}{" "}
+              <Link
+                href="/trace/signup"
+                className="inline-flex min-h-10 items-center font-medium text-primary hover:underline"
+              >
+                {t("jb339.signup.register")}
+              </Link>
+            </p>
+          ) : null}
+
           {/* JB211 (11.2.1 联络资料): 联系 MSE, from what MSE filled in. */}
           {!askMse ? (
             <ContactMse
@@ -305,6 +347,9 @@ function messageFor(error: unknown, t: Translate): string {
   if (error.code === "portal_mismatch") return error.message;
   if (error.status === 429) return t("auth.login.throttled");
   if (error.status === 401) return t("auth.login.invalid");
+  // JB339 (Lucas 12-04 「自动停用，然后由我们联系客户收费」): the free trial is
+  // over - said as such, MSE's phone and e-mail right under it.
+  if (error.code === TRIAL_ENDED) return t("jb339.login.trialEnded");
   if (error.status === 403) {
     // The code first: the message is already in the reader's language, so
     // 「company」 was only ever found in English (JB211).
@@ -324,7 +369,11 @@ function messageFor(error: unknown, t: Translate): string {
  */
 export function refusalForMse(error: unknown): boolean {
   if (!(error instanceof ApiError)) return false;
-  return error.code === "company_suspended" || error.code === "platform_maintenance";
+  return (
+    error.code === "company_suspended" ||
+    error.code === "platform_maintenance" ||
+    error.code === TRIAL_ENDED
+  );
 }
 
 function emailValidator(t: Translate) {

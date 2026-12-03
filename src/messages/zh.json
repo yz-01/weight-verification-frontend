@@ -2468,7 +2468,8 @@
       "saas_default_plan_code": "新建筑商的默认配套",
       "saas_default_trial_days": "默认试用天数",
       "saas_default_user_limit": "默认账号上限",
-      "saas_plans_enabled": "启用配套"
+      "saas_plans_enabled": "启用配套",
+      "signup_trial_days": "自助注册试用天数"
     },
     "guide": {
       "advancedDescription": "只有接入工程师需要调整的 JSON、识别参数、超时、重试和频率设置。一般使用者可以保持默认值。",
@@ -4111,7 +4112,13 @@
       "receipt_archived_without_request": "无 MR 独立归档（材料进场）",
       "receipt_archived_corrected": "授权更正已归档的材料进场",
       "material_sample_taken": "材料取样",
-      "package_pdf_rebuilt": "重新生成资料包 PDF"
+      "package_pdf_rebuilt": "重新生成资料包 PDF",
+      "signup_submitted": "提交注册申请",
+      "signup_approved": "通过注册申请，开通试用",
+      "signup_rejected": "拒绝注册申请",
+      "trial_ended": "试用结束，自动停用",
+      "trial_extended": "延长试用",
+      "trial_converted": "试用转正式"
     },
     "objectType": {
       "SignOffAssistant": "助理副密码",
@@ -9964,7 +9971,19 @@
       "receipt_not_archived": "这笔进场还没有归档，请用「更正」或「增加材料」修改。",
       "package_pdf_building": "PDF 生成中…好了会通知你",
       "package_pdf_copy_building": "PDF 正在生成，请过一会儿再打开。",
-      "package_pdf_failed": "PDF 没有生成成功。"
+      "package_pdf_failed": "PDF 没有生成成功。",
+      "signup_not_found": "找不到这个注册，请从头再填一次。",
+      "signup_code_incorrect": "验证码不对。还可以试 {attempts_left} 次。",
+      "signup_code_expired": "验证码已过期或试错太多次，请按「重新发送」。",
+      "signup_code_wait": "刚发过验证码，请 {seconds} 秒后再按。",
+      "signup_code_not_sent": "邮件发不出去，请稍后再试，或联系 MSE。",
+      "signup_email_not_verified": "请先输入邮箱收到的验证码。",
+      "signup_email_taken": "这个邮箱已经有账号或正在审核的申请。请直接登录，或用「忘记密码」。",
+      "signup_already_submitted": "这个申请已经提交了，MSE 会在 1 个工作日内审核。",
+      "signup_already_decided": "这个申请已经审核过了。",
+      "signup_no_plan": "还没有可以用的建筑商套餐。请先到「套餐管理」开一个。",
+      "trial_ended": "试用已结束，MSE 会联系你。如有问题请联系 MSE。",
+      "trial_not_on_trial": "这家公司不是试用中。"
     },
     "backToDashboard": "返回仪表板",
     "field": {
@@ -13548,7 +13567,8 @@
       "materialIssue": "材料领用（MIN）",
       "equipmentRentalReport": "设备租赁费用报表",
       "siteCostOverview": "项目现场费用总览",
-      "equipmentRentalStatements": "设备租赁月结单"
+      "equipmentRentalStatements": "设备租赁月结单",
+      "companySignups": "注册申请"
     },
     "subscription_management": "订阅管理",
     "suppliers": "供应商",
@@ -22514,7 +22534,13 @@
       "progress_claim_payee": "补填 Progress Claim 收款对象",
       "sundry_claim_check": "核对 Sundry Claim",
       "sundry_claim_settle": "结算 Sundry Claim",
-      "disposal_settlement_voucher": "补上传清运结算的付款凭证"
+      "disposal_settlement_voucher": "补上传清运结算的付款凭证",
+      "signup_approve": "通过注册申请并开通试用",
+      "trial_extend": "延长试用",
+      "trial_convert": "试用转正式",
+      "trial_change_plan": "更换试用公司的套餐",
+      "trial_modules": "更改试用公司的业务模块",
+      "trial_pause": "停用或恢复试用公司"
     },
     "firstTitle": "第一次设定签核密码",
     "firstBanner": "这是你第一次使用签核密码",
@@ -26442,5 +26468,186 @@
     "namesHint": "至少填一个。中文界面显示中文名称，英文和马来文界面显示英文名称；只填了一个的，都显示那一个。两个名称都能搜索到这个分类，编号和已经归档的记录都不会变。",
     "nameZhPlaceholder": "例如：顾问要求整改",
     "nameEnPlaceholder": "例如：Consultant-Requested Rectification"
+  },
+  "jb339": {
+    "signup": {
+      "noAccount": "还没有账号？",
+      "register": "注册",
+      "title": "注册 MSE Trace",
+      "subtitle": "填写公司资料，MSE 审核后开通免费试用",
+      "step": "第 {n} 步，共 3 步",
+      "steps": {
+        "form": "公司资料",
+        "code": "邮箱验证码",
+        "password": "设置密码"
+      },
+      "field": {
+        "companyName": "公司名称",
+        "registrationNo": "公司注册号（SSM）",
+        "contactName": "联系人姓名",
+        "designation": "职位",
+        "phone": "联系电话",
+        "phoneHint": "MSE 会打这个电话联系你（不会发短信）",
+        "email": "邮箱",
+        "emailHint": "以后用这个邮箱登录，验证码也会发到这里",
+        "address": "公司地址",
+        "state": "州属",
+        "statePlaceholder": "例如：Selangor",
+        "projectCount": "大概项目数量",
+        "staffCount": "现场人数",
+        "agreeLabel": "同意使用条款",
+        "agree": "我同意",
+        "terms": "使用条款及隐私说明",
+        "code": "6 位数验证码",
+        "password": "密码",
+        "passwordHint": "至少 {min} 个字符，不要用太简单的密码",
+        "confirmPassword": "再输入一次密码"
+      },
+      "sendCode": "下一步：发送验证码",
+      "codeSent": "验证码已发到 {email}，{minutes} 分钟内有效。",
+      "codeNote": "没收到？请看看垃圾邮件。如果这个邮箱已经有账号，邮件会告诉你怎样登录。",
+      "next": "下一步",
+      "resend": "重新发送",
+      "resendIn": "{seconds} 秒后可以重新发送",
+      "changeEmail": "邮箱填错了？返回修改",
+      "submit": "提交申请",
+      "done": {
+        "title": "已提交",
+        "body": "已提交，MSE 会在 1 个工作日内审核，审核结果会发到你的邮箱",
+        "back": "返回登录"
+      },
+      "haveAccount": "已经有账号？",
+      "signIn": "登录",
+      "forgot": "忘记密码"
+    },
+    "terms": {
+      "title": "使用条款及隐私说明",
+      "subtitle": "MSE Trace 试用账号",
+      "back": "返回注册",
+      "points": {
+        "use": "MSE Trace 用来记录和管理你公司工地的资料（材料、设备、人员、文件等）。请只填写真实的资料。",
+        "account": "每个人用自己的邮箱和密码登录，不要把密码给别人。你公司的管理员负责邀请和管理公司里的账号。",
+        "data": "你公司的资料属于你公司。别的公司看不到。MSE 只有在你公司同意（「允许 MSE 查看」）后才能看。",
+        "privacy": "注册时填的联系人、电话和邮箱，MSE 只用来审核申请、开通账号和联系你，不会给其他人。",
+        "trial": "MSE 审核通过后开通免费试用。试用结束后账号会自动停用，资料会保留；MSE 会联系你商量收费，付款后马上可以继续使用。",
+        "contact": "有任何问题，请联系 MSE（电话和邮箱在登录页下面）。"
+      }
+    },
+    "login": {
+      "trialEnded": "试用已结束，MSE 会联系你。如有问题请联系 MSE："
+    },
+    "banner": {
+      "daysLeft": "试用还有 {days} 天（试用到 {date}）。MSE 会联系你。",
+      "lastDay": "试用还有 1 天（今天 {date} 是最后一天）。MSE 会联系你。"
+    },
+    "switch": {
+      "menu": "切换账号",
+      "title": "切换账号",
+      "description": "这台电脑登录过的账号（最多 5 个）。点一个就切换。",
+      "current": "正在用",
+      "oneTap": "点一下就切换",
+      "needsPassword": "要输入这个账号的密码",
+      "remove": "从这台电脑移除",
+      "add": "添加账号",
+      "sharedPcNote": "公用电脑用完后，请按垃圾桶把你的账号从这台电脑移除。密码不会存在电脑里。",
+      "addNote": "登录另一个账号。原来的账号还在「切换账号」里，可以随时切换回去。",
+      "passwordNote": "请输入这个账号的密码，登录后就切换到这个账号。"
+    },
+    "admin": {
+      "title": "注册申请",
+      "subtitle": "客户自己在网页注册的申请。审核通过后开通公司和试用。",
+      "searchPlaceholder": "搜索公司 / 邮箱 / 电话",
+      "tab": {
+        "PENDING": "待审核",
+        "APPROVED": "已通过",
+        "REJECTED": "已拒绝"
+      },
+      "tabCount": "{tab}（{count}）",
+      "duplicate": "可能重复",
+      "duplicateNote": "可能重复：已经有名字一样的公司或申请 —— {names}。请先确认是不是同一家公司。",
+      "dialogDescription": "申请人填的全部资料",
+      "field": {
+        "submittedAt": "提交时间",
+        "companyName": "公司名称",
+        "registrationNo": "公司注册号（SSM）",
+        "contactName": "联系人",
+        "designation": "职位",
+        "phone": "联系电话",
+        "email": "邮箱",
+        "address": "公司地址",
+        "state": "州属",
+        "projectCount": "大概项目数量",
+        "staffCount": "现场人数",
+        "agreedAt": "同意使用条款的时间",
+        "decision": "审核结果",
+        "company": "开通的公司",
+        "plan": "套餐",
+        "trialEndsOn": "试用最后一天",
+        "note": "备注",
+        "rejectReason": "拒绝原因"
+      },
+      "trialUntil": "试用到 {date}",
+      "trialDays": "新申请默认试用 {days} 天",
+      "trialDaysLabel": "试用天数",
+      "trialDaysRange": "试用天数要在 1 到 365 之间",
+      "dateRange": "请选今天或以后的日期",
+      "trialDaysSaved": "已保存：新申请默认试用 {days} 天",
+      "notDone": "这次没有完成（服务器没有完成）。你填的内容都还在，请再试一次。",
+      "approve": "通过",
+      "reject": "拒绝",
+      "approveTitle": "通过并开通试用",
+      "approveHelp": "会建立这家公司和它的管理员账号（用申请人自己的邮箱和密码），开通试用，并发邮件通知申请人。需要输入你的六位数签核密码。",
+      "byDays": "按天数",
+      "byDate": "指定最后一天",
+      "modulesTitle": "业务模块（默认全部开启）",
+      "modulesHelp": "取消勾选的模块，这家公司就看不到。以后可以在公司页的「业务模块配置」再改。",
+      "approveConfirm": "确认通过（试用到 {date}）",
+      "rejectTitle": "拒绝这个申请",
+      "rejectHelp": "原因会用邮件发给申请人。申请人以后可以用同一个邮箱再申请。",
+      "rejectConfirm": "确认拒绝",
+      "approved": "已通过，已发邮件通知申请人。",
+      "approvedNoEmail": "已通过，公司已开通，但通知邮件没有发出去。请打电话 {phone} 告诉申请人。",
+      "rejected": "已拒绝，原因已发邮件给申请人。",
+      "rejectedNoEmail": "已拒绝，但邮件没有发出去。请打电话 {phone} 告诉申请人。"
+    },
+    "trial": {
+      "column": "试用 / 正式",
+      "state": {
+        "TRIAL": "试用中（剩 {days} 天）",
+        "TRIAL_ENDED": "试用已结束",
+        "PAID": "正式",
+        "STOPPED": "已停用"
+      },
+      "action": {
+        "extendTrial": {
+          "menu": "延长试用",
+          "title": "延长试用",
+          "description": "{company} 的试用延长，试用已结束停用的会马上恢复。",
+          "confirm": "延长试用",
+          "now": "现在试用到 {date}",
+          "by": {
+            "months": "加天数",
+            "date": "指定最后一天"
+          },
+          "days": "加几天",
+          "endsOn": "试用最后一天",
+          "restores": "需要输入你的六位数签核密码。MSE 手动停用的公司不会自动恢复，请用「恢复订阅」。"
+        },
+        "convert": {
+          "menu": "转正式",
+          "title": "转正式",
+          "description": "{company} 结束试用，开始收费的正式订阅。需要输入你的六位数签核密码。",
+          "confirm": "确认转正式"
+        }
+      },
+      "toast": {
+        "extended": "试用已延长",
+        "converted": "已转正式"
+      }
+    },
+    "company": {
+      "signup": "自助注册",
+      "signupLine": "{date} 在网页注册 · 大概 {projects} 个项目 · 现场 {staff} 人"
+    }
   }
 }

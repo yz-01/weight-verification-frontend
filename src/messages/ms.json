@@ -2468,7 +2468,8 @@
       "saas_default_plan_code": "Pelan lalai untuk kontraktor baharu",
       "saas_default_trial_days": "Hari percubaan lalai",
       "saas_default_user_limit": "Had akaun lalai",
-      "saas_plans_enabled": "Pelan diaktifkan"
+      "saas_plans_enabled": "Pelan diaktifkan",
+      "signup_trial_days": "Hari percubaan untuk pendaftaran sendiri"
     },
     "guide": {
       "advancedDescription": "Medan JSON, pengecaman, masa tamat, percubaan semula dan had kadar adalah untuk jurutera integrasi. Kebanyakan pengguna patut mengekalkan nilai lalai.",
@@ -4111,7 +4112,13 @@
       "receipt_archived_without_request": "Penghantaran diarkibkan tanpa MR",
       "receipt_archived_corrected": "Penghantaran yang diarkibkan dibetulkan (dibenarkan)",
       "material_sample_taken": "Sampel bahan diambil",
-      "package_pdf_rebuilt": "PDF pakej dijana semula"
+      "package_pdf_rebuilt": "PDF pakej dijana semula",
+      "signup_submitted": "Pendaftaran dihantar",
+      "signup_approved": "Pendaftaran diluluskan, percubaan dibuka",
+      "signup_rejected": "Pendaftaran ditolak",
+      "trial_ended": "Percubaan tamat, dihentikan secara automatik",
+      "trial_extended": "Percubaan dilanjutkan",
+      "trial_converted": "Percubaan ditukar kepada berbayar"
     },
     "objectType": {
       "SignOffAssistant": "PIN pembantu",
@@ -9964,7 +9971,19 @@
       "receipt_not_archived": "Penghantaran ini belum diarkibkan. Ubah dengan “Betulkan” atau “Tambah bahan”.",
       "package_pdf_building": "PDF sedang dibuat… anda akan dimaklumkan apabila siap.",
       "package_pdf_copy_building": "PDF sedang dibuat. Sila buka semula sebentar lagi.",
-      "package_pdf_failed": "PDF tidak berjaya dibuat."
+      "package_pdf_failed": "PDF tidak berjaya dibuat.",
+      "signup_not_found": "Pendaftaran ini tidak dijumpai. Sila mula semula.",
+      "signup_code_incorrect": "Kod tidak betul. {attempts_left} cubaan lagi.",
+      "signup_code_expired": "Kod telah tamat atau dicuba terlalu banyak kali. Tekan 「Hantar semula」.",
+      "signup_code_wait": "Kod baru dihantar. Cuba lagi dalam {seconds} saat.",
+      "signup_code_not_sent": "E-mel tidak dapat dihantar. Cuba lagi nanti, atau hubungi MSE.",
+      "signup_email_not_verified": "Masukkan kod dari e-mel anda dahulu.",
+      "signup_email_taken": "E-mel ini sudah ada akaun atau permohonan yang sedang disemak. Log masuk, atau guna 「Lupa kata laluan」.",
+      "signup_already_submitted": "Permohonan ini sudah dihantar. MSE akan menyemak dalam 1 hari bekerja.",
+      "signup_already_decided": "Permohonan ini sudah diputuskan.",
+      "signup_no_plan": "Tiada pakej kontraktor untuk digunakan. Buka satu dalam Pengurusan pakej dahulu.",
+      "trial_ended": "Percubaan percuma anda telah tamat. MSE akan menghubungi anda. Jika ada pertanyaan, hubungi MSE.",
+      "trial_not_on_trial": "Syarikat ini bukan dalam percubaan."
     },
     "backToDashboard": "Kembali ke papan pemuka",
     "field": {
@@ -13548,7 +13567,8 @@
       "materialIssue": "Pengeluaran bahan (MIN)",
       "equipmentRentalReport": "Laporan caj sewa peralatan",
       "siteCostOverview": "Ringkasan kos tapak",
-      "equipmentRentalStatements": "Penyata sewaan peralatan"
+      "equipmentRentalStatements": "Penyata sewaan peralatan",
+      "companySignups": "Pendaftaran"
     },
     "subscription_management": "Pengurusan Langganan",
     "suppliers": "Pembekal",
@@ -22514,7 +22534,13 @@
       "progress_claim_payee": "Isi penerima bayaran Progress Claim",
       "sundry_claim_check": "Semak Sundry Claim",
       "sundry_claim_settle": "Selesaikan Sundry Claim",
-      "disposal_settlement_voucher": "Tambah baucar bayaran pada penyelesaian pembersihan yang sudah selesai"
+      "disposal_settlement_voucher": "Tambah baucar bayaran pada penyelesaian pembersihan yang sudah selesai",
+      "signup_approve": "Luluskan pendaftaran dan buka percubaan",
+      "trial_extend": "Lanjutkan percubaan syarikat",
+      "trial_convert": "Tukar syarikat percubaan kepada berbayar",
+      "trial_change_plan": "Tukar pakej syarikat percubaan",
+      "trial_modules": "Tukar modul syarikat percubaan",
+      "trial_pause": "Hentikan atau pulihkan syarikat percubaan"
     },
     "firstTitle": "Tetapkan PIN pengesahan buat kali pertama",
     "firstBanner": "Ini kali pertama anda menggunakan PIN pengesahan",
@@ -26442,5 +26468,186 @@
     "namesHint": "Isi sekurang-kurangnya satu. Skrin bahasa Cina menunjukkan nama Cina; skrin bahasa Inggeris dan Melayu menunjukkan nama Inggeris. Jika hanya satu diisi, yang itu ditunjukkan di mana-mana. Kedua-dua nama menemui kategori ini dalam carian; kod dan rekod yang sudah difailkan tidak berubah.",
     "nameZhPlaceholder": "cth. 顾问要求整改",
     "nameEnPlaceholder": "cth. Consultant-Requested Rectification"
+  },
+  "jb339": {
+    "signup": {
+      "noAccount": "Belum ada akaun?",
+      "register": "Daftar",
+      "title": "Daftar MSE Trace",
+      "subtitle": "Isi butiran syarikat anda. MSE akan menyemak dan membuka percubaan percuma.",
+      "step": "Langkah {n} daripada 3",
+      "steps": {
+        "form": "Butiran syarikat",
+        "code": "Kod e-mel",
+        "password": "Tetapkan kata laluan"
+      },
+      "field": {
+        "companyName": "Nama syarikat",
+        "registrationNo": "No. pendaftaran syarikat (SSM)",
+        "contactName": "Nama orang dihubungi",
+        "designation": "Jawatan",
+        "phone": "Nombor telefon",
+        "phoneHint": "MSE akan menghubungi anda di nombor ini (tiada SMS dihantar).",
+        "email": "E-mel",
+        "emailHint": "Anda akan log masuk dengan e-mel ini; kod juga dihantar ke sini.",
+        "address": "Alamat syarikat",
+        "state": "Negeri",
+        "statePlaceholder": "cth. Selangor",
+        "projectCount": "Anggaran bilangan projek",
+        "staffCount": "Bilangan pekerja di tapak",
+        "agreeLabel": "Setuju dengan terma",
+        "agree": "Saya bersetuju dengan",
+        "terms": "terma penggunaan dan notis privasi",
+        "code": "Kod 6 digit",
+        "password": "Kata laluan",
+        "passwordHint": "Sekurang-kurangnya {min} aksara; jangan terlalu mudah.",
+        "confirmPassword": "Taip kata laluan sekali lagi"
+      },
+      "sendCode": "Seterusnya: hantar kod",
+      "codeSent": "Kod telah dihantar ke {email}. Sah selama {minutes} minit.",
+      "codeNote": "Belum terima? Semak folder spam. Jika e-mel ini sudah ada akaun, e-mel itu akan memberitahu cara log masuk.",
+      "next": "Seterusnya",
+      "resend": "Hantar semula",
+      "resendIn": "Hantar semula dalam {seconds} saat",
+      "changeEmail": "E-mel salah? Kembali",
+      "submit": "Hantar permohonan",
+      "done": {
+        "title": "Dihantar",
+        "body": "Dihantar. MSE akan menyemak dalam 1 hari bekerja dan menghantar keputusan ke e-mel anda.",
+        "back": "Kembali ke log masuk"
+      },
+      "haveAccount": "Sudah ada akaun?",
+      "signIn": "Log masuk",
+      "forgot": "Lupa kata laluan"
+    },
+    "terms": {
+      "title": "Terma penggunaan dan notis privasi",
+      "subtitle": "Akaun percubaan MSE Trace",
+      "back": "Kembali ke pendaftaran",
+      "points": {
+        "use": "MSE Trace merekod dan mengurus rekod tapak syarikat anda (bahan, peralatan, pekerja, dokumen). Sila masukkan maklumat yang benar sahaja.",
+        "account": "Setiap orang log masuk dengan e-mel dan kata laluan sendiri; jangan kongsi kata laluan. Pentadbir syarikat anda menjemput dan mengurus akaun.",
+        "data": "Rekod syarikat anda milik syarikat anda. Syarikat lain tidak dapat melihatnya. MSE hanya boleh melihat selepas syarikat anda membenarkan (「允许 MSE 查看」).",
+        "privacy": "Nama, telefon dan e-mel yang anda berikan hanya digunakan oleh MSE untuk menyemak permohonan, membuka akaun dan menghubungi anda. Ia tidak diberikan kepada orang lain.",
+        "trial": "Selepas MSE meluluskan, percubaan percuma dibuka. Apabila percubaan tamat akaun dihentikan secara automatik dan rekod disimpan; MSE akan menghubungi anda tentang bayaran, dan anda boleh teruskan sebaik sahaja dibayar.",
+        "contact": "Untuk sebarang pertanyaan, hubungi MSE (telefon dan e-mel di bahagian bawah halaman log masuk)."
+      }
+    },
+    "login": {
+      "trialEnded": "Percubaan percuma anda telah tamat. MSE akan menghubungi anda. Jika ada pertanyaan, hubungi MSE:"
+    },
+    "banner": {
+      "daysLeft": "Percubaan anda tamat dalam {days} hari (sehingga {date}). MSE akan menghubungi anda.",
+      "lastDay": "Percubaan anda tamat dalam 1 hari (hari ini, {date}, hari terakhir). MSE akan menghubungi anda."
+    },
+    "switch": {
+      "menu": "Tukar akaun",
+      "title": "Tukar akaun",
+      "description": "Akaun yang pernah log masuk di komputer ini (sehingga 5). Tekan satu untuk tukar.",
+      "current": "Sedang digunakan",
+      "oneTap": "Tukar serta-merta",
+      "needsPassword": "Perlu kata laluan akaun ini",
+      "remove": "Buang dari komputer ini",
+      "add": "Tambah akaun",
+      "sharedPcNote": "Di komputer kongsi, tekan tong sampah untuk membuang akaun anda selepas selesai. Kata laluan tidak disimpan di komputer.",
+      "addNote": "Log masuk ke akaun lain. Akaun asal kekal dalam 「Tukar akaun」 untuk ditukar semula bila-bila masa.",
+      "passwordNote": "Masukkan kata laluan akaun ini. Selepas log masuk, anda ditukar ke akaun ini."
+    },
+    "admin": {
+      "title": "Pendaftaran",
+      "subtitle": "Syarikat yang mendaftar di laman web. Kelulusan membuka syarikat dan percubaannya.",
+      "searchPlaceholder": "Cari syarikat / e-mel / telefon",
+      "tab": {
+        "PENDING": "Menunggu",
+        "APPROVED": "Diluluskan",
+        "REJECTED": "Ditolak"
+      },
+      "tabCount": "{tab} ({count})",
+      "duplicate": "Mungkin pendua",
+      "duplicateNote": "Mungkin pendua: syarikat atau permohonan dengan nama yang sama wujud - {names}. Semak dahulu sama ada ia syarikat yang sama.",
+      "dialogDescription": "Semua butiran yang diisi pemohon",
+      "field": {
+        "submittedAt": "Dihantar pada",
+        "companyName": "Nama syarikat",
+        "registrationNo": "No. pendaftaran syarikat (SSM)",
+        "contactName": "Orang dihubungi",
+        "designation": "Jawatan",
+        "phone": "Nombor telefon",
+        "email": "E-mel",
+        "address": "Alamat syarikat",
+        "state": "Negeri",
+        "projectCount": "Anggaran bilangan projek",
+        "staffCount": "Bilangan pekerja di tapak",
+        "agreedAt": "Bersetuju dengan terma pada",
+        "decision": "Keputusan",
+        "company": "Syarikat dibuka",
+        "plan": "Pakej",
+        "trialEndsOn": "Hari terakhir percubaan",
+        "note": "Catatan",
+        "rejectReason": "Sebab"
+      },
+      "trialUntil": "Percubaan sehingga {date}",
+      "trialDays": "Pendaftaran baharu mendapat percubaan {days} hari",
+      "trialDaysLabel": "Hari percubaan",
+      "trialDaysRange": "Hari percubaan mesti antara 1 hingga 365",
+      "dateRange": "Pilih hari ini atau tarikh kemudian",
+      "trialDaysSaved": "Disimpan: pendaftaran baharu mendapat {days} hari",
+      "notDone": "Ini tidak berjaya (pelayan tidak selesai). Apa yang anda isi masih ada; sila cuba lagi.",
+      "approve": "Luluskan",
+      "reject": "Tolak",
+      "approveTitle": "Luluskan dan buka percubaan",
+      "approveHelp": "Ini membuka syarikat dan akaun pentadbirnya (dengan e-mel dan kata laluan pemohon sendiri), memulakan percubaan dan menghantar e-mel kepada pemohon. PIN pengesahan enam digit anda diperlukan.",
+      "byDays": "Ikut hari",
+      "byDate": "Hari terakhir",
+      "modulesTitle": "Modul (semua aktif secara lalai)",
+      "modulesHelp": "Modul yang tidak ditanda disembunyikan daripada syarikat ini. Boleh diubah kemudian dalam tetapan modul syarikat.",
+      "approveConfirm": "Luluskan (percubaan sehingga {date})",
+      "rejectTitle": "Tolak permohonan ini",
+      "rejectHelp": "Sebab akan dihantar melalui e-mel kepada pemohon, yang boleh memohon semula kemudian dengan e-mel yang sama.",
+      "rejectConfirm": "Tolak",
+      "approved": "Diluluskan. Pemohon telah dihantar e-mel.",
+      "approvedNoEmail": "Diluluskan dan dibuka, tetapi e-mel tidak dihantar. Sila telefon pemohon di {phone}.",
+      "rejected": "Ditolak. Sebab telah dihantar melalui e-mel kepada pemohon.",
+      "rejectedNoEmail": "Ditolak, tetapi e-mel tidak dihantar. Sila telefon pemohon di {phone}."
+    },
+    "trial": {
+      "column": "Percubaan / berbayar",
+      "state": {
+        "TRIAL": "Percubaan ({days} hari lagi)",
+        "TRIAL_ENDED": "Percubaan tamat",
+        "PAID": "Berbayar",
+        "STOPPED": "Dihentikan"
+      },
+      "action": {
+        "extendTrial": {
+          "menu": "Lanjutkan percubaan",
+          "title": "Lanjutkan percubaan",
+          "description": "Lanjutkan percubaan {company}. Percubaan yang tamat dan dihentikan berfungsi semula serta-merta.",
+          "confirm": "Lanjutkan percubaan",
+          "now": "Percubaan kini sehingga {date}",
+          "by": {
+            "months": "Tambah hari",
+            "date": "Hari terakhir"
+          },
+          "days": "Hari ditambah",
+          "endsOn": "Hari terakhir percubaan",
+          "restores": "PIN pengesahan enam digit anda diperlukan. Syarikat yang dihentikan oleh MSE tidak dipulihkan dengan ini; gunakan Sambung semula."
+        },
+        "convert": {
+          "menu": "Tukar kepada berbayar",
+          "title": "Tukar kepada berbayar",
+          "description": "Tamatkan percubaan {company} dan mulakan langganan berbayar. PIN pengesahan enam digit anda diperlukan.",
+          "confirm": "Tukar kepada berbayar"
+        }
+      },
+      "toast": {
+        "extended": "Percubaan dilanjutkan",
+        "converted": "Ditukar kepada berbayar"
+      }
+    },
+    "company": {
+      "signup": "Pendaftaran sendiri",
+      "signupLine": "Mendaftar pada {date} · kira-kira {projects} projek · {staff} orang di tapak"
+    }
   }
 }

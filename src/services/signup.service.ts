@@ -1,0 +1,159 @@
+/**
+ * JB339 (客户 12-03 事项 17): self sign-up, and MSE's 注册申请.
+ *
+ * The sign-up steps are public: the server takes no session for them, so a
+ * stale office token in this browser can never turn a step into a sign-out.
+ * Each step is silent - the page says what went wrong beside the field.
+ */
+
+import type { Locale } from "@/i18n/config";
+import type { Paginated, ListQuery } from "@/interfaces/api";
+import { api, toastSuccess } from "@/services/api-client";
+
+export interface SignupForm {
+  company_name: string;
+  registration_no: string;
+  contact_name: string;
+  designation: string;
+  phone: string;
+  email: string;
+  address: string;
+  state: string;
+  project_count: number | null;
+  staff_count: number | null;
+  agree_terms: boolean;
+  language: Locale;
+}
+
+/** What step 1 and 「重新发送」 answer, whatever the e-mail was. */
+export interface SignupSent {
+  application: string;
+  /** Only from step 1: this browser's key for steps 2 and 3. */
+  token?: string;
+  sent_to: string;
+  minutes: number;
+  resend_after: number;
+}
+
+export interface SignupStep {
+  application: string;
+  token: string;
+}
+
+export function startSignup(form: SignupForm): Promise<SignupSent> {
+  return api.post<SignupSent>("/api/signup/start/", form, { silent: true, auth: false });
+}
+
+export function resendSignupCode(step: SignupStep): Promise<SignupSent> {
+  return api.post<SignupSent>("/api/signup/resend_code/", step, { silent: true, auth: false });
+}
+
+export function verifySignupCode(step: SignupStep, code: string): Promise<{ verified: boolean }> {
+  return api.post<{ verified: boolean }>(
+    "/api/signup/verify_code/",
+    { ...step, code },
+    { silent: true, auth: false },
+  );
+}
+
+export function submitSignup(step: SignupStep, password: string): Promise<{ status: string }> {
+  return api.post<{ status: string }>(
+    "/api/signup/submit/",
+    { ...step, password },
+    { silent: true, auth: false },
+  );
+}
+
+// --- MSE Admin: 注册申请 ----------------------------------------------------------
+
+export type SignupStatus = "PENDING" | "APPROVED" | "REJECTED";
+
+export interface SignupApplication {
+  id: string;
+  company_name: string;
+  registration_no: string;
+  contact_name: string;
+  designation: string;
+  phone: string;
+  email: string;
+  address: string;
+  state: string;
+  project_count: number | null;
+  staff_count: number | null;
+  agreed_terms_at: string;
+  language: string;
+  status: SignupStatus;
+  possible_duplicate: boolean;
+  duplicate_names: string[];
+  submitted_at: string | null;
+  decided_at: string | null;
+  decided_by: string | null;
+  decided_by_name: string | null;
+  reject_reason: string;
+  company: string | null;
+  company_code: string | null;
+  trial_ends_on: string | null;
+  created_at: string;
+}
+
+export interface SignupApplicationPage extends Paginated<SignupApplication> {
+  counts: Record<SignupStatus, number>;
+  trial_days: number;
+}
+
+export interface SignupTrialSetting {
+  trial_days: number;
+  default_plan: string | null;
+  module_choices: string[];
+  always_on: string[];
+}
+
+export interface ApprovePayload {
+  plan?: string | null;
+  trial_days?: number | null;
+  trial_ends_on?: string | null;
+  disabled_modules: string[];
+  note?: string;
+}
+
+export function getSignupApplications(
+  query: ListQuery & { status: SignupStatus },
+): Promise<SignupApplicationPage> {
+  return api.get<SignupApplicationPage>(
+    "/api/signup-applications/get_applications/",
+    query,
+  );
+}
+
+/** One application - a bell's link may name one that is not on the page shown. */
+export function getSignupApplication(id: string): Promise<SignupApplication> {
+  return api.get<SignupApplication>(`/api/signup-applications/${id}/get_application/`);
+}
+
+export function getSignupTrialSetting(): Promise<SignupTrialSetting> {
+  return api.get<SignupTrialSetting>("/api/signup-applications/get_trial_setting/");
+}
+
+export async function setSignupTrialDays(trialDays: number): Promise<{ trial_days: number }> {
+  const saved = await api.post<{ trial_days: number }>(
+    "/api/signup-applications/set_trial_setting/",
+    { trial_days: trialDays },
+    { silent: true },
+  );
+  toastSuccess("jb339.admin.trialDaysSaved", { days: saved.trial_days });
+  return saved;
+}
+
+export async function approveSignup(
+  id: string,
+  payload: ApprovePayload,
+): Promise<SignupApplication & { company_id: string; email_sent: boolean }> {
+  return api.post(`/api/signup-applications/${id}/approve/`, payload, { silent: true });
+}
+
+export async function rejectSignup(
+  id: string,
+  reason: string,
+): Promise<SignupApplication & { email_sent: boolean }> {
+  return api.post(`/api/signup-applications/${id}/reject/`, { reason }, { silent: true });
+}
