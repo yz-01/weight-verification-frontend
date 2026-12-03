@@ -29,13 +29,16 @@ describe("JB346 two-way links on screen", () => {
     expect(lists).toMatch(/onOpenMachine=\{async \(machineId\) => \{\s*const machine = await getSiteEquipmentItem\(machineId\);\s*closeMovement\(\);\s*setViewingMachine\(machine\);/);
   });
 
-  it("a progress record names the plan activities that used it, each a link to it", () => {
+  it("a progress record names the plan activities and 日报告 that used it, each opened over it", () => {
     const lists = src("components/contractor-ops/office-module-lists.tsx");
-    const dialog = lists.slice(lists.indexOf("export function ProgressRecordDialog("));
+    const dialog = lists.slice(lists.indexOf("export function ProgressRecordDialog("), lists.indexOf("async function getProgressRecord"));
     expect(dialog).toContain('tRoot("jb346.scheduleTasks")');
-    expect(dialog).toContain(
-      "href={`/schedule?project=${shown.project}&plan=${task.plan_id}&revision=${task.revision_id}&task=${task.id}`}",
-    );
+    expect(dialog).toContain("onClick={() => setOpenedTask(task)}");
+    expect(dialog).toContain("<LinkedRecordsDialog");
+    expect(dialog).toContain("onClick={() => setOpenedReport(report.id)}");
+    expect(dialog).toContain("<DailyReportBook key={openedReport} report={openedReport}");
+    // Lucas 10-30 「不要跳转页面」: the shared window never leaves the page.
+    expect(dialog).not.toMatch(/<Link/);
   });
 
   it("施工计划 opens the activity a link names (plan, revision, its 关联记录 window)", () => {
@@ -151,7 +154,6 @@ describe("JB346 follow-up (coordinator for Lucas 12-04)", () => {
     expect(hours).toContain("href={`/site-equipment?view=register&machine=${day.equipment}&project=${day.project}`}");
     const lists = src("components/contractor-ops/office-module-lists.tsx");
     expect(lists).toContain("href={`/equipment-operator-hours?project=${machine.project}&equipment=${machine.id}`}");
-    expect(lists).toContain("href={`/progress?tab=reports&project=${shown.project}&report=${report.id}`}");
     const statements = src("components/labour/labour-statements.tsx");
     expect(statements).toContain("attendanceOf={{ project: data.project, month: data.month }}");
     expect(statements).toContain("&view=day&person=${encodeURIComponent(line.person_key)}");

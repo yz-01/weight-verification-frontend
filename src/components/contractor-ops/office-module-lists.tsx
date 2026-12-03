@@ -40,6 +40,9 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { MaterialItemRefusedNote, MaterialTabs, isItemRefusal } from "@/components/receipts/material-tabs";
+import { DailyReportBook } from "@/components/progress/daily-reports";
+import { LinkedRecordsDialog } from "@/components/schedule-planning/schedule-records";
+import type { ScheduleTask } from "@/interfaces/schedule-planning";
 import { SpecCell } from "@/components/receipts/spec-pending-tag";
 import { ReturnSupplierCell } from "@/components/contractor-ops/return-supplier";
 import {
@@ -2614,6 +2617,11 @@ export function ProgressRecordDialog({
   const reference = useProgressReference();
   // The 实际完成比例 correction form, open in place of the figure (2026-10-09).
   const [editingPercent, setEditingPercent] = useState(false);
+  // JB346: the 日报告 and the 施工计划 activity that hold this record, opened here.
+  const [openedReport, setOpenedReport] = useState<string | null>(null);
+  const [openedTask, setOpenedTask] = useState<NonNullable<SiteProgressRecord["schedule_tasks"]>[number] | null>(
+    null,
+  );
   // The list, the weighted figure and anything showing a record, refreshed
   // after a change to one (a correction, or the 【确认】 that archives it).
   const refreshProgress = () => {
@@ -2710,16 +2718,19 @@ export function ProgressRecordDialog({
             ? [
                 {
                   label: tRoot("jb346.dailyReports"),
+                  // Opened over this window, never leaving the page (Lucas 10-30).
                   value: (
-                    <span className="flex flex-col gap-1">
+                    <span className="flex flex-col items-start gap-1">
                       {shown.daily_reports.map((report) => (
-                        <Link
+                        <Button
                           key={report.id}
-                          href={`/progress?tab=reports&project=${shown.project}&report=${report.id}`}
-                          className="font-medium text-primary hover:underline"
+                          size="sm"
+                          variant="outline"
+                          data-slot="progress-daily-report"
+                          onClick={() => setOpenedReport(report.id)}
                         >
                           {[report.record_no, report.name].filter(Boolean).join(" · ")}
-                        </Link>
+                        </Button>
                       ))}
                     </span>
                   ),
@@ -2734,15 +2745,17 @@ export function ProgressRecordDialog({
                 {
                   label: tRoot("jb346.scheduleTasks"),
                   value: (
-                    <span className="flex flex-col gap-1">
+                    <span className="flex flex-col items-start gap-1">
                       {shown.schedule_tasks.map((task) => (
-                        <Link
+                        <Button
                           key={task.id}
-                          href={`/schedule?project=${shown.project}&plan=${task.plan_id}&revision=${task.revision_id}&task=${task.id}`}
-                          className="font-medium text-primary hover:underline"
+                          size="sm"
+                          variant="outline"
+                          data-slot="progress-schedule-task"
+                          onClick={() => setOpenedTask(task)}
                         >
                           {`${task.wbs_code} ${task.name} · ${task.plan_name}`}
-                        </Link>
+                        </Button>
                       ))}
                     </span>
                   ),
@@ -2859,6 +2872,16 @@ export function ProgressRecordDialog({
         // closure for its status, so it is refreshed at once (2026-10-09).
         closure={{ kind: "PROGRESS", recordId: shown.id, onConfirmed: refreshProgress }}
       />
+      {openedReport ? (
+        <DailyReportBook key={openedReport} report={openedReport} onClose={() => setOpenedReport(null)} />
+      ) : null}
+      {openedTask ? (
+        <LinkedRecordsDialog
+          // Only its number, name and id are read (JB273's 关联记录 window).
+          task={{ id: openedTask.id, wbs_code: openedTask.wbs_code, name: openedTask.name } as ScheduleTask}
+          onClose={() => setOpenedTask(null)}
+        />
+      ) : null}
     </RecordDetailDialog>
   );
 }
