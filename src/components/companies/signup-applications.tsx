@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
+import { toast } from "sonner";
 
 import { toggleModule } from "@/components/companies/company-modules-panel";
 import { useAuth } from "@/components/providers/auth-provider";
@@ -242,7 +243,7 @@ function TrialDaysSetting() {
   }
   return (
     <div className="flex flex-wrap items-end gap-2">
-      <FieldWrapper label={t("trialDaysLabel")} required error={save.isError ? saveRefusalLine(save.error, t("notDone")) : undefined}>
+      <FieldWrapper label={t("trialDaysLabel")} required error={save.isError ? (saveRefusalLine(save.error, t("notDone")) ?? undefined) : undefined}>
         <Input type="number" min={1} max={365} value={days} onChange={(event) => setDays(event.target.value)} className="w-28" />
       </FieldWrapper>
       <Button
@@ -389,10 +390,14 @@ function ApproveForm({
         disabled_modules: disabled,
         note: note.trim(),
       }),
-    onSuccess: () => {
+    onSuccess: (answer) => {
       void queryClient.invalidateQueries({ queryKey: ["signup-applications"] });
       void queryClient.invalidateQueries({ queryKey: ["companies"] });
       void queryClient.invalidateQueries({ queryKey: ["subscriptions"] });
+      // The company is open either way; MSE is told when the applicant was
+      // not e-mailed, so somebody phones them instead.
+      if (answer.email_sent) toast.success(t("approved"));
+      else toast.warning(t("approvedNoEmail", { phone: application.phone }));
       onDone();
     },
   });
@@ -497,8 +502,10 @@ function RejectForm({
   const [reason, setReason] = useState("");
   const reject = useMutation({
     mutationFn: () => rejectSignup(application.id, reason.trim()),
-    onSuccess: () => {
+    onSuccess: (answer) => {
       void queryClient.invalidateQueries({ queryKey: ["signup-applications"] });
+      if (answer.email_sent) toast.success(t("rejected"));
+      else toast.warning(t("rejectedNoEmail", { phone: application.phone }));
       onDone();
     },
   });

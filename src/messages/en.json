@@ -26593,7 +26593,11 @@
       "approveConfirm": "Approve (trial until {date})",
       "rejectTitle": "Reject this application",
       "rejectHelp": "The reason is e-mailed to the applicant, who may apply again later with the same e-mail.",
-      "rejectConfirm": "Reject"
+      "rejectConfirm": "Reject",
+      "approved": "Approved. The applicant has been e-mailed.",
+      "approvedNoEmail": "Approved and opened, but the e-mail did not go out. Please phone the applicant on {phone}.",
+      "rejected": "Rejected. The reason has been e-mailed to the applicant.",
+      "rejectedNoEmail": "Rejected, but the e-mail did not go out. Please phone the applicant on {phone}."
     },
     "trial": {
       "column": "Trial / paid",

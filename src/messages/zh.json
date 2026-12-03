@@ -26593,7 +26593,11 @@
       "approveConfirm": "确认通过（试用到 {date}）",
       "rejectTitle": "拒绝这个申请",
       "rejectHelp": "原因会用邮件发给申请人。申请人以后可以用同一个邮箱再申请。",
-      "rejectConfirm": "确认拒绝"
+      "rejectConfirm": "确认拒绝",
+      "approved": "已通过，已发邮件通知申请人。",
+      "approvedNoEmail": "已通过，公司已开通，但通知邮件没有发出去。请打电话 {phone} 告诉申请人。",
+      "rejected": "已拒绝，原因已发邮件给申请人。",
+      "rejectedNoEmail": "已拒绝，但邮件没有发出去。请打电话 {phone} 告诉申请人。"
     },
     "trial": {
       "column": "试用 / 正式",

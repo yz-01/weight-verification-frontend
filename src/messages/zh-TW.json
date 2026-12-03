@@ -26593,7 +26593,11 @@
       "approveConfirm": "確認通過（試用到 {date}）",
       "rejectTitle": "拒絕這個申請",
       "rejectHelp": "原因會用郵件發給申請人。申請人以後可以用同一個郵箱再申請。",
-      "rejectConfirm": "確認拒絕"
+      "rejectConfirm": "確認拒絕",
+      "approved": "已通過，已發郵件通知申請人。",
+      "approvedNoEmail": "已通過，公司已開通，但通知郵件沒有發出去。請打電話 {phone} 告訴申請人。",
+      "rejected": "已拒絕，原因已發郵件給申請人。",
+      "rejectedNoEmail": "已拒絕，但郵件沒有發出去。請打電話 {phone} 告訴申請人。"
     },
     "trial": {
       "column": "試用 / 正式",
