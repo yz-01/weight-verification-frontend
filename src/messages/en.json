@@ -26435,5 +26435,10 @@
     "namesHint": "Fill in at least one. Chinese screens show the Chinese name; English and Malay screens show the English name. With only one filled in, that one is shown everywhere. Either name finds this category in a search; the code and the records already filed do not change.",
     "nameZhPlaceholder": "e.g. 顾问要求整改",
     "nameEnPlaceholder": "e.g. Consultant-Requested Rectification"
+  },
+  "jb346": {
+    "settledOnly": "Only the settled claims are listed here, by the day they were archived - the same amount as the site cost overview.",
+    "showAll": "Show every claim",
+    "rentalSettled": "Settled RM {amount} (counted in the site cost overview)"
   }
 }

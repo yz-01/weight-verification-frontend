@@ -38,6 +38,8 @@ const read = (file: string) => readFileSync(path.join(ROOT, file), "utf8").repla
 
 const { InspectionList } = await import("@/components/document-workflow/inspection");
 const { ClaimRowsTable, SundryClaimLinks } = await import("@/components/contractor-ops/return-checks");
+const { siteCostReportHref } = await import("@/services/site-cost-overview.service");
+const { RentalFeeTable } = await import("@/components/reports/rental-fee-table");
 
 function render(node: React.ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -141,6 +143,52 @@ describe("杂费报销 and MR show their packages", () => {
     expect(read("src/components/material-requests/material-requests-office.tsx")).toContain(
       '<RecordPackBadge kind="MATERIAL_REQUEST" recordId={row.id} />',
     );
+  });
+});
+
+describe("项目现场费用总览 【查看明细】 adds up to its card", () => {
+  const filters = { project: "p1", date_from: "2026-10-01", date_to: "2026-10-31" };
+
+  it("Progress Claim opens the report on the 已结算 claims by 审核归档 day", () => {
+    const href = siteCostReportHref("progress_claim", filters);
+    expect(href).toMatch(/^\/reports\/contractor\/claims\?/);
+    expect(new URLSearchParams(href.split("?")[1]).get("settled")).toBe("1");
+    // Every other card's link is as it was.
+    expect(siteCostReportHref("sundry_claims", filters)).not.toContain("settled");
+    expect(siteCostReportHref("material_cost", filters)).not.toContain("settled");
+  });
+
+  it("the report reads it for the claims report only, sends it and can drop it", () => {
+    const page = read("src/components/contractor-ops/contractor-report-workspace.tsx");
+    expect(page).toContain('const settledOnly = reportType === "claims" && list.filters.settled === "1";');
+    expect(page).toContain('...(settledOnly ? { settled: "1" } : {}),');
+    expect(page).toContain('onClick={() => list.setFilter("settled", undefined)}');
+  });
+
+  it("the rental report says the 已结算 part the card counts", () => {
+    const rental = {
+      rows: [],
+      totals: {
+        days_worked: 0, normal_hours: "0.00", overtime_hours: "0.00", base_rent: "9000.00",
+        overtime_fee: "0.00", diesel_fee: "0.00", adjustment_amount: "0.00", rental_total: "9000.00",
+        settled_amount: "4500.00",
+      },
+    };
+    const html = render(<RentalFeeTable rental={rental} />);
+    expect(html).toContain('data-slot="rental-settled-total"');
+    expect(html).toContain("其中已结算 RM 4,500.00");
+    const narrowed = render(<RentalFeeTable rental={{ ...rental, totals: { ...rental.totals, settled_amount: undefined } }} />);
+    expect(narrowed).not.toContain("rental-settled-total");
+  });
+
+  it.each([
+    ["zh", zh],
+    ["zh-TW", zhTW],
+    ["en", en],
+    ["ms", ms],
+  ])("%s has the words", (_locale, messages) => {
+    const group = (messages as unknown as { jb346: Record<string, string> }).jb346;
+    for (const key of ["settledOnly", "showAll", "rentalSettled"]) expect(group[key], key).toBeTruthy();
   });
 });
 

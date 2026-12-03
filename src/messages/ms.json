@@ -26435,5 +26435,10 @@
     "namesHint": "Isi sekurang-kurangnya satu. Skrin bahasa Cina menunjukkan nama Cina; skrin bahasa Inggeris dan Melayu menunjukkan nama Inggeris. Jika hanya satu diisi, yang itu ditunjukkan di mana-mana. Kedua-dua nama menemui kategori ini dalam carian; kod dan rekod yang sudah difailkan tidak berubah.",
     "nameZhPlaceholder": "cth. 顾问要求整改",
     "nameEnPlaceholder": "cth. Consultant-Requested Rectification"
+  },
+  "jb346": {
+    "settledOnly": "Hanya tuntutan yang telah diselesaikan disenaraikan di sini, mengikut tarikh diarkibkan - jumlah yang sama dengan ringkasan kos tapak.",
+    "showAll": "Tunjuk semua tuntutan",
+    "rentalSettled": "Telah diselesaikan RM {amount} (dikira dalam ringkasan kos tapak)"
   }
 }
