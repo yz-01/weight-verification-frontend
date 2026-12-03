@@ -195,12 +195,14 @@ describe("JB208 admin dashboard", () => {
       "/companies/admin/projects",
       "/subscriptions/companies?state=EXPIRING_SOON",
       "/subscriptions/companies?state=EXPIRED",
-      "/billing/search?kind=SAAS",
       "/billing/search?kind=COMMISSION",
       "/companies/admin/directory",
     ]) {
       expect(html, href).toContain(`href="${href.replace(/&/g, "&amp;")}"`);
     }
+    // JB346c: a month's money tile opens that month's issued bills of its kind.
+    expect(html).toContain('href="/billing/search?kind=SAAS&amp;date_basis=issued&amp;issued_only=true&amp;date_from=');
+    expect(html).toContain('href="/billing/search?kind=COMMISSION&amp;date_basis=issued&amp;issued_only=true&amp;date_from=');
     // None of the module addresses that dropped the filter is left.
     for (const hub of [
       'href="/companies"',
