@@ -877,6 +877,20 @@ export interface ConstructionPhase {
 export interface SiteProgressRecord extends RecordedBy {
   /** Record No. (I6): `FT-<project>-001`, running on per project. */
   record_no?: string;
+  /**
+   * JB346: the 施工计划 activities whose 「确认实际进度」 used this record -
+   * the way back to the plan (客户 11-26 / 11-27c).
+   */
+  /** JB346: the 日报告 that hold this record - the way back to them. */
+  daily_reports?: { id: string; record_no: string; name: string; report_date: string | null }[];
+  schedule_tasks?: {
+    id: string;
+    wbs_code: string;
+    name: string;
+    revision_id: string;
+    plan_id: string;
+    plan_name: string;
+  }[];
   /** The first photograph's watermarked thumbnail, or null (E3). */
   cover_photo_url?: string | null;
   /** How many photographs the record has (E3). */

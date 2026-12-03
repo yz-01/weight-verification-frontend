@@ -4125,7 +4125,9 @@
       "deduction_withdrawn": "撤回扣雜",
       "share_link_stopped": "停用分享連結",
       "consultant_reassigned": "改派顧問",
-      "application_withdrawn": "撤回顧問申請"
+      "application_withdrawn": "撤回顧問申請",
+      "permit_withdrawn": "撤回準證申請",
+      "equipment_rental_terms_ended_on_exit": "設備退場確認，租賃條件結束"
     },
     "objectType": {
       "SignOffAssistant": "助理副密碼",
@@ -9997,7 +9999,11 @@
       "settlement_waive_not_allowed": "只有已收運或已過磅、還沒有結算單的訂單，才能無須結算結束。",
       "deduction_not_in_recheck": "只有產廢方要求複檢的扣雜才能修改。",
       "file_share_link_not_stoppable": "只有發送的人或總部可以停用還有效的連結。",
-      "consultant_application_not_stranded": "只有在等一位已經沒有項目權限的顧問時，才能改派或撤回申請。"
+      "consultant_application_not_stranded": "只有在等一位已經沒有項目權限的顧問時，才能改派或撤回申請。",
+      "remedial_not_open": "這份申請現在不能開整改。只有審核中或「批准並要求整改」的申請可以開整改。",
+      "permit_withdraw_not_allowed": "只有申請人或批准準證的人可以撤回 {incident_no}。",
+      "permit_withdraw_reason_required": "請寫撤回的原因。",
+      "equipment_hours_month_confirmed": "{month} 的租賃金額已經確認，這個月的工時不能再改。請先在設備租賃費用按【取消確認】，再改工時。"
     },
     "backToDashboard": "返回儀表板",
     "field": {
@@ -16568,9 +16574,10 @@
       "INVESTIGATING": "調查中",
       "OPEN": "待處理",
       "RECTIFICATION_SUBMITTED": "待驗收",
-      "RESOLVED": "已解決",
+      "RESOLVED": "已完成",
       "RETURNED": "已退回整改",
-      "VERIFIED": "已驗收"
+      "VERIFIED": "已完成",
+      "WITHDRAWN": "已撤回"
     },
     "submit": {
       "description": "拍攝完成後的現場照片、獲取 GPS，並說明已完成的工作。",
@@ -21681,7 +21688,9 @@
       "RECTIFICATION_SUBMITTED": "待審批",
       "RETURNED": "已退回",
       "VERIFIED": "已批准",
-      "RESOLVED": "已批准"
+      "RESOLVED": "已批准",
+      "WITHDRAWN": "已撤回",
+      "EXPIRED": "已過期"
     },
     "filter": {
       "allStatuses": "全部狀態",
@@ -26678,7 +26687,24 @@
     "materialPending": "還有 {count} 筆待驗收（{amount}），不算在內",
     "materialPendingCount": "還有 {count} 筆待驗收，不算在內",
     "sundrySettledOnly": "這裡只列出已收款（已結算）的雜費報銷，按付款日期統計，和「項目現場費用總覽」的金額一樣。",
-    "sundryShowAll": "顯示全部雜費報銷"
+    "sundryShowAll": "顯示全部雜費報銷",
+    "scheduleTasks": "施工計劃活動",
+    "openMachine": "打開設備檔案",
+    "withdraw": "撤回申請",
+    "withdrawHelp": "不再重新提交這張準證的話，寫上原因後撤回。撤回後這張申請就結束了，記錄會保留。",
+    "withdrawReason": "撤回原因",
+    "withdrawnNotice": "這張申請已撤回：{reason}",
+    "withdrawnToast": "{reference} 已撤回",
+    "openHours": "查看這台設備的工時",
+    "openAttendance": "查看這個月的出勤",
+    "openRecord": "打開記錄",
+    "dailyReports": "日報告",
+    "filedIn": "文件檔案",
+    "countedExplain": "這裡列出「項目現場費用總覽」人工費用算進去的每一天：{from} 至 {to}，已核對或已結算的人工結算單裡的工作日，共 {count} 天，合計 RM {total}。",
+    "countedShowAll": "顯示全部人工月結單",
+    "countedWhat": "人工費用明細",
+    "countedStatement": "人工結算單",
+    "countedNone": "這些日期裡沒有已核對或已結算的人工費用。"
   },
   "jb346c": {
     "needsDriver": "待派車",

@@ -17,6 +17,7 @@ import {
   PermitApplyForm,
   PermitDetail,
   PermitStatusBadge,
+  shownPermitStatus,
 } from "@/components/permits/permit-parts";
 import { useAuth } from "@/components/providers/auth-provider";
 import { FileThumbs } from "@/components/shared/file-thumbs";
@@ -132,7 +133,7 @@ export function PermitsOffice() {
         accessorKey: "status",
         meta: { label: t("field.status") },
         header: sortable(t("field.status")),
-        cell: ({ row }) => <PermitStatusBadge status={row.original.status} />,
+        cell: ({ row }) => <PermitStatusBadge status={shownPermitStatus(row.original)} />,
       },
       {
         id: "verified_at",
@@ -166,13 +167,16 @@ export function PermitsOffice() {
         { key: "applied_at", label: t("field.appliedAt") },
         { key: "approver_name", label: t("field.approver") },
         {
-          key: "status",
+          // JB346: what the list shows - 已撤回 / 已过期 too.
+          key: "shown_status",
           label: t("field.status"),
           values: {
             RECTIFICATION_SUBMITTED: t("status.RECTIFICATION_SUBMITTED"),
             RETURNED: t("status.RETURNED"),
             VERIFIED: t("status.VERIFIED"),
             RESOLVED: t("status.RESOLVED"),
+            WITHDRAWN: t("status.WITHDRAWN"),
+            EXPIRED: t("status.EXPIRED"),
           },
         },
         { key: "decided_by_name", label: t("field.decidedBy") },

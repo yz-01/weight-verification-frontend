@@ -8,9 +8,15 @@
 import type { RecordedBy } from "@/interfaces/recorder";
 
 /** 待审批 · 已退回 · 已批准: the three states the list filters on. */
-export type PermitStatus = "RECTIFICATION_SUBMITTED" | "RETURNED" | "VERIFIED" | "RESOLVED";
+export type PermitStatus = "RECTIFICATION_SUBMITTED" | "RETURNED" | "VERIFIED" | "RESOLVED" | "WITHDRAWN";
 
-export const PERMIT_STATUSES = ["RECTIFICATION_SUBMITTED", "RETURNED", "VERIFIED"] as const;
+/**
+ * JB346: what the screens show - the status, or 「已过期」 (`EXPIRED`) once an
+ * approved permit's e-permit 有效期至 has passed (`permit_shown_status`).
+ */
+export type PermitShownStatus = PermitStatus | "EXPIRED";
+
+export const PERMIT_STATUSES = ["RECTIFICATION_SUBMITTED", "RETURNED", "VERIFIED", "WITHDRAWN"] as const;
 
 export interface PermitFile {
   id: string;
@@ -72,6 +78,12 @@ export interface Permit extends RecordedBy {
   submission: number;
   can_decide: boolean;
   can_resubmit: boolean;
+  /** JB346: 【撤回申请】 on a returned permit - its applicant or an approver. */
+  can_withdraw?: boolean;
+  /** JB346: the state to show (「已过期」 past 有效期至); `status` stays the stored one. */
+  shown_status?: PermitShownStatus;
+  /** JB346: why it was withdrawn; "" unless it was. */
+  withdraw_reason?: string;
   is_closed: boolean;
   /** Waits for this reader's decision (the list's 「待处理」). */
   needs_action?: boolean;

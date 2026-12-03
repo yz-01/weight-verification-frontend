@@ -177,7 +177,8 @@ export function LabourCostsPage() {
   const [group, setGroup] = useState<LabourSummaryGroup>("person");
   const [company, setCompany] = useState(ALL);
   const [trade, setTrade] = useState(ALL);
-  const [person, setPerson] = useState(ALL);
+  // JB346: a 人工结算单's line opens here on its person (`?person=`).
+  const [person, setPerson] = useState(address?.get("person") || ALL);
   const [flagged, setFlagged] = useState(false);
   const [dialog, setDialog] = useState<
     | { kind: "rates"; prefill?: LabourRatePrefill }

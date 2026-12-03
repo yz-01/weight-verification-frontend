@@ -4125,7 +4125,9 @@
       "deduction_withdrawn": "Potongan ditarik balik",
       "share_link_stopped": "Pautan kongsi dihentikan",
       "consultant_reassigned": "Perunding ditukar",
-      "application_withdrawn": "Permohonan perunding ditarik balik"
+      "application_withdrawn": "Permohonan perunding ditarik balik",
+      "permit_withdrawn": "Permohonan permit ditarik balik",
+      "equipment_rental_terms_ended_on_exit": "Syarat sewaan tamat semasa keluar disahkan"
     },
     "objectType": {
       "SignOffAssistant": "PIN pembantu",
@@ -9997,7 +9999,11 @@
       "settlement_waive_not_allowed": "Hanya pesanan yang sudah dikutip atau ditimbang dan belum ada penyelesaian boleh ditutup tanpa penyelesaian.",
       "deduction_not_in_recheck": "Hanya potongan yang dihantar balik oleh penghasil untuk semakan semula boleh diubah.",
       "file_share_link_not_stoppable": "Hanya penghantar atau ibu pejabat boleh menghentikan pautan yang masih berfungsi.",
-      "consultant_application_not_stranded": "Permohonan hanya boleh diberikan kepada perunding lain atau ditarik balik semasa ia menunggu perunding yang tiada akses lagi ke projek."
+      "consultant_application_not_stranded": "Permohonan hanya boleh diberikan kepada perunding lain atau ditarik balik semasa ia menunggu perunding yang tiada akses lagi ke projek.",
+      "remedial_not_open": "Tiada perkara pembaikan boleh dibuka pada permohonan ini sekarang. Hanya permohonan dalam semakan atau diluluskan dengan kerja pembaikan boleh.",
+      "permit_withdraw_not_allowed": "Hanya pemohon atau pelulus permit boleh menarik balik {incident_no}.",
+      "permit_withdraw_reason_required": "Nyatakan sebab permohonan ditarik balik.",
+      "equipment_hours_month_confirmed": "Jumlah sewaan {month} telah disahkan, jadi jam bulan itu tidak boleh diubah. Batalkan pengesahan bulan itu di Sewaan peralatan dahulu, kemudian ubah jam."
     },
     "backToDashboard": "Kembali ke papan pemuka",
     "field": {
@@ -16568,9 +16574,10 @@
       "INVESTIGATING": "Dalam siasatan",
       "OPEN": "Terbuka",
       "RECTIFICATION_SUBMITTED": "Menunggu pengesahan",
-      "RESOLVED": "Diselesaikan",
+      "RESOLVED": "Selesai",
       "RETURNED": "Dikembalikan untuk pembetulan",
-      "VERIFIED": "Disahkan"
+      "VERIFIED": "Selesai",
+      "WITHDRAWN": "Ditarik balik"
     },
     "submit": {
       "description": "Ambil foto kerja siap, rakam lokasi GPS dan terangkan kerja yang dilakukan.",
@@ -21681,7 +21688,9 @@
       "RECTIFICATION_SUBMITTED": "Menunggu kelulusan",
       "RETURNED": "Dipulangkan",
       "VERIFIED": "Diluluskan",
-      "RESOLVED": "Diluluskan"
+      "RESOLVED": "Diluluskan",
+      "WITHDRAWN": "Ditarik balik",
+      "EXPIRED": "Tamat tempoh"
     },
     "filter": {
       "allStatuses": "Semua status",
@@ -26678,7 +26687,24 @@
     "materialPending": "Lagi {count} penghantaran menunggu penerimaan ({amount}), tidak dikira",
     "materialPendingCount": "Lagi {count} penghantaran menunggu penerimaan, tidak dikira",
     "sundrySettledOnly": "Hanya tuntutan pelbagai yang telah dibayar (diselesaikan) disenaraikan di sini, mengikut tarikh dibayar - jumlah yang sama dengan ringkasan kos tapak.",
-    "sundryShowAll": "Tunjuk semua tuntutan pelbagai"
+    "sundryShowAll": "Tunjuk semua tuntutan pelbagai",
+    "scheduleTasks": "Aktiviti jadual",
+    "openMachine": "Buka rekod jentera",
+    "withdraw": "Tarik balik permohonan",
+    "withdrawHelp": "Jika permit ini tidak akan dihantar semula, tulis sebabnya dan tarik balik. Permohonan tamat; rekodnya disimpan.",
+    "withdrawReason": "Sebab tarik balik",
+    "withdrawnNotice": "Permohonan ini telah ditarik balik: {reason}",
+    "withdrawnToast": "{reference} ditarik balik",
+    "openHours": "Lihat jam jentera ini",
+    "openAttendance": "Lihat kehadiran bulan ini",
+    "openRecord": "Buka rekod",
+    "dailyReports": "Laporan harian",
+    "filedIn": "Arkib dokumen",
+    "countedExplain": "Ini hari-hari yang dikira dalam kos buruh gambaran kos tapak: {from} hingga {to}, hari bekerja penyata buruh yang disemak atau diselesaikan - {count} hari, jumlah RM {total}.",
+    "countedShowAll": "Tunjuk semua penyata buruh bulanan",
+    "countedWhat": "Butiran kos buruh",
+    "countedStatement": "Penyata buruh",
+    "countedNone": "Tiada kos buruh yang disemak atau diselesaikan dalam tarikh ini."
   },
   "jb346c": {
     "needsDriver": "Perlu pemandu",

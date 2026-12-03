@@ -1594,6 +1594,8 @@ function TrackingDialog({
   onClose: () => void;
 }) {
   const t = useTranslations("wasteOutgoing");
+  // JB346: the settlement's state in words, never its code.
+  const tRoot = useTranslations();
   const df = useDateFormat();
   // This dialog is the contractor's half of "all three parties see the same
   // order". The recycler and driver portals already subscribe; without this the
@@ -1808,7 +1810,11 @@ function TrackingDialog({
                 <p className="text-sm font-semibold">{t("settlement.title")}</p>
                 <dl className="mt-2 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
                   <div><dt className="text-muted-foreground">{t("settlement.number")}</dt><dd className="font-medium">{data.settlement.settlement_no}</dd></div>
-                  <div><dt className="text-muted-foreground">{t("settlement.state")}</dt><dd className="font-medium">{data.settlement.state}</dd></div>
+                  <div><dt className="text-muted-foreground">{t("settlement.state")}</dt><dd className="font-medium">{data.settlement.state
+                    ? tRoot.has(`settlements.state.${data.settlement.state}`)
+                      ? tRoot(`settlements.state.${data.settlement.state}`)
+                      : data.settlement.state
+                    : "-"}</dd></div>
                   <div><dt className="text-muted-foreground">{t("settlement.weight")}</dt><dd className="font-medium tabular-nums">{data.settlement.settled_weight_kg} kg</dd></div>
                   <div><dt className="text-muted-foreground">{t("settlement.amount")}</dt><dd className="font-medium tabular-nums">{data.settlement.total_amount ? `${data.settlement.currency} ${data.settlement.total_amount}` : "-"}</dd></div>
                 </dl>

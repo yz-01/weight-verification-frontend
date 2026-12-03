@@ -49,6 +49,7 @@ import { RecordNo } from "@/components/shared/record-no";
 import { clickOpensRow } from "@/components/shared/inside-row-control";
 import { useAuth } from "@/components/providers/auth-provider";
 import { ExportButton } from "@/components/shared/export-button";
+import { InPlaceRecord } from "@/components/shared/in-place-record";
 import { FileActionButtons } from "@/components/shared/file-actions";
 import { ProjectListFilter } from "@/components/shared/module-records-table";
 import { FieldWrapper, FilterBar, QueryFailedNote } from "@/components/shared/page-primitives";
@@ -591,10 +592,25 @@ function EntryBlock({
   onOpen?: (photoId: string) => void;
 }) {
   const t = useTranslations("progressPage");
+  const tRoot = useTranslations();
   const df = useDateFormat();
   const percent = usePercentText();
+  // JB346 (客户 12-03 事项 24 「双向追溯」): the entry opens its 进度记录.
+  const [recordOpen, setRecordOpen] = useState(false);
   return (
     <li className="space-y-2 rounded-xl border border-panel-border p-3">
+      {!entry.is_deleted ? (
+        <Button
+          size="sm"
+          variant="outline"
+          className="float-right"
+          data-slot="daily-entry-open-record"
+          onClick={() => setRecordOpen(true)}
+        >
+          {entry.record_no ? `${tRoot("jb346.openRecord")} ${entry.record_no}` : tRoot("jb346.openRecord")}
+        </Button>
+      ) : null}
+      {recordOpen ? <InPlaceRecord kind="PROGRESS" id={entry.id} onClose={() => setRecordOpen(false)} /> : null}
       {entry.is_deleted ? (
         // D4: deleted after the report was saved; the report keeps it.
         <span className="inline-flex rounded-md bg-tone-rose/10 px-1.5 py-0.5 text-xs font-medium text-tone-rose">

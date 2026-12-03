@@ -37,6 +37,7 @@ import {
 } from "@/components/schedule-planning/schedule-records";
 import { ScheduleTaskTable } from "@/components/schedule-planning/schedule-task-table";
 import { InPlaceRecord } from "@/components/shared/in-place-record";
+import { useUrlSelection } from "@/hooks/use-url-selection";
 import { Pager } from "@/components/progress/progress-photos";
 import { isDelayed } from "@/components/schedule-planning/task-status";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -197,8 +198,15 @@ export function SchedulePlanningWorkspace({
     queryFn: () => getSchedulePlans({ project, page_size: 200 }),
     enabled: Boolean(project),
   });
+  // JB346 (客户 11-26 「施工计划与顾问申请的双向关联」): a consultant
+  // application's 「施工计划」 link opens its activity - `?plan=&revision=&task=`
+  // pick the plan and revision and open the activity's 关联记录 window.
+  const [urlPlan] = useUrlSelection("plan");
+  const [urlRevision] = useUrlSelection("revision");
+  const [urlTask, setUrlTask] = useUrlSelection("task");
   const plan =
     plans.data?.results.find((row) => row.id === selectedPlan) ??
+    plans.data?.results.find((row) => row.id === urlPlan) ??
     plans.data?.results[0] ??
     null;
   const revisions = useQuery({
@@ -212,12 +220,15 @@ export function SchedulePlanningWorkspace({
     revisions.data?.results[0] ??
     null;
   const revision =
-    revisions.data?.results.find((row) => row.id === selectedRevision) ?? defaultRevision;
+    revisions.data?.results.find((row) => row.id === selectedRevision) ??
+    (selectedRevision ? undefined : revisions.data?.results.find((row) => row.id === urlRevision)) ??
+    defaultRevision;
   const tasks = useQuery({
     queryKey: ["schedule-tasks", revision?.id],
     queryFn: () => getScheduleTasks({ revision: revision?.id, page_size: 200 }),
     enabled: Boolean(revision),
   });
+  const urlTaskRow = urlTask ? tasks.data?.results.find((row) => row.id === urlTask) ?? null : null;
   // The figures of the revision on screen, not whichever the server would
   // pick: a draft opens ahead of the current revision, and the cards used to
   // describe the current one beside the draft's tasks.
@@ -550,7 +561,15 @@ export function SchedulePlanningWorkspace({
       {progressTask && (
         <ProgressDialog project={project} task={progressTask} onClose={() => setProgressTask(null)} onSaved={async () => { setProgressTask(null); await invalidate(); }} />
       )}
-      {linkedTask && <LinkedRecordsDialog task={linkedTask} onClose={() => setLinkedTask(null)} />}
+      {(linkedTask ?? urlTaskRow) && (
+        <LinkedRecordsDialog
+          task={(linkedTask ?? urlTaskRow)!}
+          onClose={() => {
+            setLinkedTask(null);
+            setUrlTask(null);
+          }}
+        />
+      )}
       {openedApplication && (
         <InPlaceRecord kind="CONSULTANT_APPLICATION" id={openedApplication} onClose={() => setOpenedApplication(null)} />
       )}

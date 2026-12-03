@@ -33,6 +33,7 @@ import { useMemo, useState } from "react";
 import { officeMay } from "@/components/contractor-ops/return-checks";
 import { LabourCostsPage } from "@/components/labour/labour-costs";
 import { LABOUR_MANAGE, LABOUR_VIEW } from "@/components/labour/labour-shared";
+import { CountedLabourDays } from "@/components/labour/counted-labour-days";
 import { LabourStatementsPage } from "@/components/labour/labour-statements";
 import { useAuth } from "@/components/providers/auth-provider";
 import { DataTable, SortableHeader } from "@/components/shared/data-table";
@@ -103,6 +104,13 @@ export function SiteWorkers() {
   const asked = searchParams.get("tab") as Tab | null;
   const tab: Tab = asked && tabs.includes(asked) ? asked : "roster";
   const [viewing, setViewing] = useState<string | null>(null);
+  // JB346: `?counted=1&date_from=&date_to=` - what the cost overview's 人工费用 counts.
+  const countedFrom = searchParams.get("date_from") ?? "";
+  const countedTo = searchParams.get("date_to") ?? "";
+  const counted =
+    searchParams.get("counted") === "1" && /^\d{4}-\d{2}-\d{2}$/.test(countedFrom) && /^\d{4}-\d{2}-\d{2}$/.test(countedTo)
+      ? { from: countedFrom, to: countedTo }
+      : null;
 
   const go = (next: Tab, extra: Record<string, string> = {}) => {
     const params = new URLSearchParams();
@@ -133,7 +141,16 @@ export function SiteWorkers() {
         </div>
       ) : null}
       {tab === "statements" ? (
-        <div className="min-h-0 flex-1 overflow-y-auto" data-slot="site-workers-statements">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto" data-slot="site-workers-statements">
+          {/* JB346: 项目现场费用总览 人工费用's 【查看明细】 - the counted days of its dates. */}
+          {counted ? (
+            <CountedLabourDays
+              project={searchParams.get("project")}
+              dateFrom={counted.from}
+              dateTo={counted.to}
+              onShowAll={() => go("statements")}
+            />
+          ) : null}
           <LabourStatementsPage />
         </div>
       ) : null}

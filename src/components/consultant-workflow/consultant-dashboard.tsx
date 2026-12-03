@@ -18,6 +18,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { useAuth } from "@/components/providers/auth-provider";
+import { tones } from "@/components/consultant-workflow/applications-list";
 import { ConsultantProjectPicker } from "@/components/consultant-workflow/project-scope-picker";
 import { usePageProject } from "@/components/providers/current-project-provider";
 import {
@@ -385,10 +386,8 @@ function ApplicationList({
 }
 
 function statusTone(status: ConsultantDashboardRow["status"]) {
-  if (["APPROVED", "APPROVED_WITH_REMEDIAL", "REMEDIAL_ACCEPTED", "ARCHIVED"].includes(status)) return "positive" as const;
-  if (["REJECTED", "REVISE_RESUBMIT"].includes(status)) return "danger" as const;
-  if (status === "SUBMITTED") return "warning" as const;
-  return "neutral" as const;
+  // JB346: the list's own colours, so a status reads the same on both pages.
+  return tones[status as keyof typeof tones] ?? ("neutral" as const);
 }
 
 function DashboardSkeleton() {

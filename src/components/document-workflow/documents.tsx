@@ -2267,8 +2267,13 @@ export function DocumentDetailBody({
   const [inspecting, setInspecting] = useState(false);
   // The picked files the photo row does not show (JB62-3).
   const otherFiles = systemFiles.filter((file) => !isStripPhoto(file));
+  // JB346 (客户 10-16 「文件档案直接关联原始完整业务记录…点击可查看完整记录」): a linked
+  // whole record opens in its own window over this one, not only as a PDF.
+  const linkOpener = useRecordOpener();
+  const opensRecords = user?.account_type !== "CONSULTANT";
   return (
     <div className="min-w-0 space-y-6">
+      {linkOpener.sheet}
       <SourcePhotoStrip
         files={systemFiles}
         shownKey={previewing}
@@ -2364,6 +2369,23 @@ export function DocumentDetailBody({
                         : t("documents.recordLinks.gone")}
                   </p>
                 </div>
+                {link.exists && opensRecords && !link.not_granted ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      linkOpener.open(link.kind, link.record_id, {
+                        reference: link.reference,
+                        project_id: document.project ?? null,
+                        project_name: link.project_name ?? "",
+                        submitted_at: null,
+                      })
+                    }
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                    {t("documents.sourcePhotos.openRecord")}
+                  </Button>
+                ) : null}
                 {link.exists ? (
                   <RecordExportButton
                     kind={link.kind as RecordPdfKind}

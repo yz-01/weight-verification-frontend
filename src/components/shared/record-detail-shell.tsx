@@ -56,7 +56,9 @@ import {
 } from "@/components/shared/photo-zoom";
 import { RecordAttachmentsPanel } from "@/components/shared/record-attachments";
 import { RecordClosurePanel } from "@/components/shared/record-closure";
+import { RecordConsultantApprovals } from "@/components/shared/record-consultant-approvals";
 import { RecordConversationPanel } from "@/components/shared/record-conversation";
+import { RecordFiledDocuments } from "@/components/shared/record-filed-documents";
 import { RecordExportButton } from "@/components/shared/record-export-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -616,6 +618,18 @@ export function RecordDetailShell({
               </ShellPanel>
             ) : null}
             {aside ? <div className="order-6 min-w-0 space-y-4">{aside}</div> : null}
+            {/* JB346 (客户 12-03 事项 24 「双向追溯」): the consultant applications
+                that linked this record, where its own module opens it. */}
+            {closure ? (
+              <div className="order-6 min-w-0">
+                <RecordConsultantApprovals kind={closure.kind} recordId={closure.recordId} />
+              </div>
+            ) : null}
+            {closure ? (
+              <div className="order-6 min-w-0">
+                <RecordFiledDocuments kind={closure.kind} recordId={closure.recordId} />
+              </div>
+            ) : null}
             {signatures.length > 0 && (
               <ShellPanel title={t("signatures")} className="order-7">
                 <div className="grid grid-cols-2 gap-3">

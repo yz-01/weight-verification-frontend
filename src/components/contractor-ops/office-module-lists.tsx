@@ -40,6 +40,9 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { MaterialItemRefusedNote, MaterialTabs, isItemRefusal } from "@/components/receipts/material-tabs";
+import { DailyReportBook } from "@/components/progress/daily-reports";
+import { LinkedRecordsDialog } from "@/components/schedule-planning/schedule-records";
+import type { ScheduleTask } from "@/interfaces/schedule-planning";
 import { SpecCell } from "@/components/receipts/spec-pending-tag";
 import { ReturnSupplierCell } from "@/components/contractor-ops/return-supplier";
 import {
@@ -1482,6 +1485,11 @@ export function SiteEquipmentOffice() {
             setMoving({ machine, movement });
           }}
           onCompleteProfile={(machineId) => void completeProfile(machineId)}
+          onOpenMachine={async (machineId) => {
+            const machine = await getSiteEquipmentItem(machineId);
+            closeMovement();
+            setViewingMachine(machine);
+          }}
         />
       )}
 
@@ -1713,6 +1721,16 @@ export function MachineRecordDialog({
                   {t("equipment.movementsLink")}
                 </Link>
               )}
+              {/* JB346 (客户 12-03 事项 24 「双向追溯」): its 设备工时, the page
+                  opened on this machine. */}
+              <Link
+                href={`/equipment-operator-hours?project=${machine.project}&equipment=${machine.id}`}
+                onClick={onClose}
+                className="self-stretch text-center text-sm text-primary underline-offset-2 hover:underline"
+                data-slot="machine-hours-link"
+              >
+                {tRoot("jb346.openHours")}
+              </Link>
             </div>
           ) : null
         }
@@ -1755,6 +1773,7 @@ function MovementRecordDialog({
   onShow,
   onHandover,
   onCompleteProfile,
+  onOpenMachine,
 }: {
   movement: EquipmentMovement;
   onClose: () => void;
@@ -1764,6 +1783,11 @@ function MovementRecordDialog({
   onHandover: (movement: EquipmentMovement) => void | Promise<void>;
   /** 「补齐档案」: the machine's profile, from an entry waiting for acceptance. */
   onCompleteProfile: (machineId: string) => void;
+  /**
+   * JB346 (客户 12-03 事项 24 「双向追溯」): back to the machine's own record
+   * (设备档案), which lists this movement - offered on 设备进退场's own list.
+   */
+  onOpenMachine?: (machineId: string) => void;
 }) {
   const t = useTranslations("contractorOps");
   const tRoot = useTranslations();
@@ -1869,7 +1893,16 @@ function MovementRecordDialog({
           },
           {
             label: t("field.name"),
-            value: `${shownMovement.equipment_name} · ${shownMovement.equipment_registration_no || shownMovement.equipment_code}`,
+            value: onOpenMachine ? (
+              <span className="flex flex-wrap items-center gap-2">
+                <span>{`${shownMovement.equipment_name} · ${shownMovement.equipment_registration_no || shownMovement.equipment_code}`}</span>
+                <Button size="sm" variant="outline" onClick={() => onOpenMachine(shownMovement.equipment)}>
+                  {tRoot("jb346.openMachine")}
+                </Button>
+              </span>
+            ) : (
+              `${shownMovement.equipment_name} · ${shownMovement.equipment_registration_no || shownMovement.equipment_code}`
+            ),
           },
           // One movement is one machine (F3, Q27); a record from before
           // that in another quantity still says how many.
@@ -2584,6 +2617,11 @@ export function ProgressRecordDialog({
   const reference = useProgressReference();
   // The 实际完成比例 correction form, open in place of the figure (2026-10-09).
   const [editingPercent, setEditingPercent] = useState(false);
+  // JB346: the 日报告 and the 施工计划 activity that hold this record, opened here.
+  const [openedReport, setOpenedReport] = useState<string | null>(null);
+  const [openedTask, setOpenedTask] = useState<NonNullable<SiteProgressRecord["schedule_tasks"]>[number] | null>(
+    null,
+  );
   // The list, the weighted figure and anything showing a record, refreshed
   // after a change to one (a correction, or the 【确认】 that archives it).
   const refreshProgress = () => {
@@ -2672,6 +2710,56 @@ export function ProgressRecordDialog({
                 {
                   label: t("progress.confirmedBy"),
                   value: `${shown.confirmed_by_name}${shown.confirmed_at ? ` · ${df.dateTime(shown.confirmed_at)}` : ""}`,
+                },
+              ]
+            : []),
+          // JB346: the 日报告 that hold this record, each opening its book.
+          ...(shown.daily_reports?.length
+            ? [
+                {
+                  label: tRoot("jb346.dailyReports"),
+                  // Opened over this window, never leaving the page (Lucas 10-30).
+                  value: (
+                    <span className="flex flex-col items-start gap-1">
+                      {shown.daily_reports.map((report) => (
+                        <Button
+                          key={report.id}
+                          size="sm"
+                          variant="outline"
+                          data-slot="progress-daily-report"
+                          onClick={() => setOpenedReport(report.id)}
+                        >
+                          {[report.record_no, report.name].filter(Boolean).join(" · ")}
+                        </Button>
+                      ))}
+                    </span>
+                  ),
+                  wide: true,
+                },
+              ]
+            : []),
+          // JB346 (客户 11-26 「施工计划…双向关联」): the plan activities that
+          // used this record, each opening its own 关联记录 on 施工计划.
+          ...(shown.schedule_tasks?.length
+            ? [
+                {
+                  label: tRoot("jb346.scheduleTasks"),
+                  value: (
+                    <span className="flex flex-col items-start gap-1">
+                      {shown.schedule_tasks.map((task) => (
+                        <Button
+                          key={task.id}
+                          size="sm"
+                          variant="outline"
+                          data-slot="progress-schedule-task"
+                          onClick={() => setOpenedTask(task)}
+                        >
+                          {`${task.wbs_code} ${task.name} · ${task.plan_name}`}
+                        </Button>
+                      ))}
+                    </span>
+                  ),
+                  wide: true,
                 },
               ]
             : []),
@@ -2784,6 +2872,16 @@ export function ProgressRecordDialog({
         // closure for its status, so it is refreshed at once (2026-10-09).
         closure={{ kind: "PROGRESS", recordId: shown.id, onConfirmed: refreshProgress }}
       />
+      {openedReport ? (
+        <DailyReportBook key={openedReport} report={openedReport} onClose={() => setOpenedReport(null)} />
+      ) : null}
+      {openedTask ? (
+        <LinkedRecordsDialog
+          // Only its number, name and id are read (JB273's 关联记录 window).
+          task={{ id: openedTask.id, wbs_code: openedTask.wbs_code, name: openedTask.name } as ScheduleTask}
+          onClose={() => setOpenedTask(null)}
+        />
+      ) : null}
     </RecordDetailDialog>
   );
 }
