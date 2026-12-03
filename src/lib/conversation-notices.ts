@@ -22,6 +22,15 @@ export function fieldBellCount(
   summary: NotificationSummary | undefined,
 ): { total: number; today: number; earlier: number } | undefined {
   if (!summary) return undefined;
+  // JB342 J6: the server's phone number - each unread chat message, not one
+  // per thread - is the icon's badge; the dot shows the same number. Today /
+  // earlier stay the bell's split, kept within it.
+  if (typeof summary.phone_total === "number") {
+    const legacy = fieldBellCount({ ...summary, phone_total: undefined })!;
+    const total = Math.max(0, summary.phone_total);
+    const today = Math.min(legacy.today, total);
+    return { total, today, earlier: total - today };
+  }
   const conversations = summary.conversations ?? 0;
   const conversationsToday = summary.conversations_today ?? 0;
   const notices = summary.notices ?? 0;

@@ -81,6 +81,14 @@ export interface NotificationSummary {
   notices?: number;
   /** Of `notices`, how many arrived today. */
   notices_today?: number;
+  /**
+   * JB342 J6 (客户 12-03 事项 20: 「连续收到五至六条未读消息，桌面红色数字却只显示
+   * 1」): a phone account's number - each unread chat message until its
+   * conversation is opened, plus each other waiting notice. Exactly the
+   * `badge` every push carries, so the phone's red dot and the icon's number
+   * are one. `null` for office accounts; absent from a server before JB342.
+   */
+  phone_total?: number | null;
 }
 
 export type HealthStatus =
