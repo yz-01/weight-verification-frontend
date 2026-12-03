@@ -26092,5 +26092,32 @@
     "more": "Tunjuk lagi",
     "empty": "Tiada pemberitahuan dijumpai.",
     "historyTitle": "Sejarah pemberitahuan"
+  },
+  "jb336": {
+    "toolbar": "Format teks",
+    "heading": "Tajuk",
+    "headingNormal": "Teks biasa",
+    "heading1": "Tajuk",
+    "heading2": "Subtajuk",
+    "size": "Saiz fon",
+    "sizeSmall": "Kecil",
+    "sizeMedium": "Sederhana",
+    "sizeLarge": "Besar",
+    "bold": "Tebal",
+    "paragraph": "Perenggan",
+    "bullet": "Senarai",
+    "numbered": "Senarai bernombor",
+    "align": "Jajaran",
+    "alignLeft": "Kiri",
+    "alignCenter": "Tengah",
+    "alignRight": "Kanan",
+    "editorHint": "Tetapkan tajuk, saiz fon, tebal, perenggan dan jajaran. Simpan, pratonton, eksport PDF dan cetak mengekalkan format.",
+    "signature": "Tandatangan",
+    "signatureHint": "Pilihan. Penulis menandatangani di sini; simpan, pratonton, eksport PDF dan cetak termasuk tandatangan.",
+    "signatureClear": "Padam",
+    "resign": "Tandatangan semula",
+    "keepSignature": "Ditandatangani: {name} · {when}. Tanpa tandatangan semula, tandatangan kekal.",
+    "noSignature": "Belum ditandatangani",
+    "signerAction": "Ditandatangani"
   }
 }

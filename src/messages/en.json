@@ -26092,5 +26092,32 @@
     "more": "Show more",
     "empty": "No notifications found.",
     "historyTitle": "Notification history"
+  },
+  "jb336": {
+    "toolbar": "Text formatting",
+    "heading": "Heading",
+    "headingNormal": "Normal text",
+    "heading1": "Heading",
+    "heading2": "Subheading",
+    "size": "Font size",
+    "sizeSmall": "Small",
+    "sizeMedium": "Medium",
+    "sizeLarge": "Large",
+    "bold": "Bold",
+    "paragraph": "Paragraphs",
+    "bullet": "Bullet list",
+    "numbered": "Numbered list",
+    "align": "Align",
+    "alignLeft": "Left",
+    "alignCenter": "Centre",
+    "alignRight": "Right",
+    "editorHint": "Set headings, font size, bold, paragraphs and alignment. Saving, preview, PDF export and printing keep the formatting.",
+    "signature": "Signature",
+    "signatureHint": "Optional. The writer signs here; saving, preview, PDF export and printing include the signature.",
+    "signatureClear": "Clear",
+    "resign": "Sign again",
+    "keepSignature": "Signed: {name} · {when}. Without signing again, the signature stays as it is.",
+    "noSignature": "Not signed",
+    "signerAction": "Signed"
   }
 }

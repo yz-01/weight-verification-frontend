@@ -61,6 +61,16 @@ export interface DailyReport {
   /** 日报名称 */
   name: string;
   body: string;
+  /**
+   * JB336 (客户 12-03 事项 14): the formatted 「内容」, cleaned by the server to
+   * h2 / h3 / p / strong / ul / ol / li / span.fs-small|fs-large / text-align.
+   * Empty for a report written before: show `body` as it always was.
+   */
+  body_html?: string;
+  /** JB336 「电子签名」 of the 填写人: the drawn picture (white), who and when. */
+  signature_url?: string | null;
+  signed_name?: string;
+  signed_at?: string | null;
   /** The first day the report covers. */
   report_date: string;
   /** The last day; null when the report covers `report_date` only. */
@@ -85,7 +95,8 @@ export interface DailyReport {
   updated_at: string;
 }
 
-export type DailyReportSignatureAction = "CREATE" | "UPDATE" | "EXPORT" | "DELETE";
+/** JB336: SIGN - the 填写人's 电子签名 drawn (again). */
+export type DailyReportSignatureAction = "CREATE" | "UPDATE" | "EXPORT" | "DELETE" | "SIGN";
 
 export interface DailyReportSignature {
   id: string;
@@ -107,6 +118,10 @@ export interface DailyReportPayload {
   end_date: string | null;
   /** 「重新整理」: collect the report's days again when saving. */
   recollect?: boolean;
+  /** JB336: the formatted body (the server cleans it and derives `body`). */
+  body_html?: string;
+  /** JB336: a new 电子签名, `data:image/png;base64,…`; left out keeps the one there. */
+  signature?: string;
 }
 
 /**

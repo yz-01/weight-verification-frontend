@@ -26092,5 +26092,32 @@
     "more": "顯示更多",
     "empty": "沒有找到通知。",
     "historyTitle": "通知歷史記錄"
+  },
+  "jb336": {
+    "toolbar": "文字編輯工具列",
+    "heading": "標題",
+    "headingNormal": "正文",
+    "heading1": "大標題",
+    "heading2": "小標題",
+    "size": "字體大小",
+    "sizeSmall": "小",
+    "sizeMedium": "中",
+    "sizeLarge": "大",
+    "bold": "加粗",
+    "paragraph": "分段",
+    "bullet": "列表",
+    "numbered": "編號",
+    "align": "對齊",
+    "alignLeft": "左",
+    "alignCenter": "中",
+    "alignRight": "右",
+    "editorHint": "可以設定標題、字體大小、加粗、分段和對齊。儲存、預覽、匯出 PDF 和列印都會保留這些排版。",
+    "signature": "電子簽名",
+    "signatureHint": "選填。填寫人在這裡簽名，儲存、預覽、匯出 PDF 和列印都會帶上簽名。",
+    "signatureClear": "清除",
+    "resign": "重新簽名",
+    "keepSignature": "已簽名：{name} · {when}。不重新簽名，就保留原來的簽名。",
+    "noSignature": "未簽名",
+    "signerAction": "電子簽名"
   }
 }

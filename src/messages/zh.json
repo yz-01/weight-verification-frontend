@@ -26092,5 +26092,32 @@
     "more": "显示更多",
     "empty": "没有找到通知。",
     "historyTitle": "通知历史记录"
+  },
+  "jb336": {
+    "toolbar": "文字编辑工具栏",
+    "heading": "标题",
+    "headingNormal": "正文",
+    "heading1": "大标题",
+    "heading2": "小标题",
+    "size": "字体大小",
+    "sizeSmall": "小",
+    "sizeMedium": "中",
+    "sizeLarge": "大",
+    "bold": "加粗",
+    "paragraph": "分段",
+    "bullet": "列表",
+    "numbered": "编号",
+    "align": "对齐",
+    "alignLeft": "左",
+    "alignCenter": "中",
+    "alignRight": "右",
+    "editorHint": "可以设置标题、字体大小、加粗、分段和对齐。保存、预览、导出 PDF 和打印都会保留这些排版。",
+    "signature": "电子签名",
+    "signatureHint": "选填。填写人在这里签名，保存、预览、导出 PDF 和打印都会带上签名。",
+    "signatureClear": "清除",
+    "resign": "重新签名",
+    "keepSignature": "已签名：{name} · {when}。不重新签名，就保留原来的签名。",
+    "noSignature": "未签名",
+    "signerAction": "电子签名"
   }
 }
