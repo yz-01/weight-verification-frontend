@@ -149,6 +149,9 @@ export const getCompanyCategories = (kind: CompanyCategoryKind) =>
 export const createCompanyCategory = async (payload: {
   kind: CompanyCategoryKind;
   name: string;
+  /** 中文名称 / 英文名称 (JB323): at least one. */
+  name_zh?: string;
+  name_en?: string;
   description?: string;
   default_unit?: string;
   form_style?: CompanyCategory["form_style"];
@@ -162,7 +165,10 @@ export const createCompanyCategory = async (payload: {
 export const updateCompanyCategory = async (
   id: string,
   payload: Partial<
-    Pick<CompanyCategory, "name" | "description" | "default_unit" | "form_style" | "is_active" | "sort_order">
+    Pick<
+      CompanyCategory,
+      "name" | "name_zh" | "name_en" | "description" | "default_unit" | "form_style" | "is_active" | "sort_order"
+    >
   >,
   { quiet = false }: { quiet?: boolean } = {},
 ) => {

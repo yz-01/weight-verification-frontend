@@ -26426,5 +26426,10 @@
     "stopLink": "Stop this driver clock-in link",
     "stopConfirm": "Once stopped, \"{name}\" can no longer clock in with this link. It then saves again by itself.",
     "stopFailed": "The link was not stopped. Please try again."
+  },
+  "jb323": {
+    "namesHint": "Fill in at least one. Chinese screens show the Chinese name; English and Malay screens show the English name. With only one filled in, that one is shown everywhere. Either name finds this category in a search; the code and the records already filed do not change.",
+    "nameZhPlaceholder": "e.g. 顾问要求整改",
+    "nameEnPlaceholder": "e.g. Consultant-Requested Rectification"
   }
 }

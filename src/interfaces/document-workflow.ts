@@ -21,7 +21,12 @@ export interface DocumentTaxonomyScope {
 export interface DocumentCategory extends DocumentTaxonomyScope {
   id: string;
   code: string;
+  /** In the reader's language (JB323): the same as `display_name`. */
   name: string;
+  /** 中文名称 / 英文名称 (JB323); blank on a row with its one name. */
+  name_zh?: string;
+  name_en?: string;
+  display_name?: string;
   description: string;
   is_active: boolean;
   /** Documents filed under this category that the reader can see (D-125). */
@@ -35,7 +40,12 @@ export interface DocumentSubcategory extends DocumentTaxonomyScope {
   category: string;
   category_name: string;
   code: string;
+  /** In the reader's language (JB323): the same as `display_name`. */
   name: string;
+  /** 中文名称 / 英文名称 (JB323); blank on a row with its one name. */
+  name_zh?: string;
+  name_en?: string;
+  display_name?: string;
   description: string;
   is_active: boolean;
   /** 「需要检验栏位」 (J12-6): documents here take inspection results. */
@@ -232,6 +242,9 @@ export interface DocumentTaxonomyScopePayload {
 export interface DocumentCategoryPayload extends DocumentTaxonomyScopePayload {
   code: string;
   name: string;
+  /** 中文名称 / 英文名称 (JB323): at least one. */
+  name_zh?: string;
+  name_en?: string;
   description?: string;
   is_active?: boolean;
 }
@@ -240,6 +253,9 @@ export interface DocumentSubcategoryPayload extends DocumentTaxonomyScopePayload
   category: string;
   code: string;
   name: string;
+  /** 中文名称 / 英文名称 (JB323): at least one. */
+  name_zh?: string;
+  name_en?: string;
   description?: string;
   is_active?: boolean;
   needs_inspection?: boolean;

@@ -73,6 +73,12 @@ import {
   useEquipmentClasses,
 } from "@/components/contractor-ops/equipment-classes";
 import { EquipmentNameSelect } from "@/components/contractor-ops/equipment-name-select";
+import {
+  CategoryNameFields,
+  hasAName,
+  namesOf,
+  namesPayload,
+} from "@/components/contractor-ops/category-name-fields";
 import { SupplierQrScanner } from "@/components/field-staff/supplier-qr-scanner";
 import { OpenExitOfficeFiles } from "@/components/field-staff/office-sent-files";
 import { RecordConversationButton } from "@/components/shared/record-conversation-button";
@@ -386,9 +392,11 @@ export function CategoryDialog({
     group: row?.group ?? group ?? null,
     code: row?.code ?? "",
     name: row?.name ?? "",
-    // Both names as stored (JB293); `name` above is the reader's language.
-    name_zh: row ? (row.name_zh ?? (row.name_en ? "" : row.name)) : "",
-    name_en: row?.name_en ?? "",
+    // Both names as stored (JB293, every category since JB323); `name` above
+    // is the reader's language. A row with its one name only: that name in
+    // the box its characters say.
+    name_zh: namesOf(row).zh,
+    name_en: namesOf(row).en,
     // A new column joins the list it was created from. An existing row keeps
     // whatever it already is, including the BOTH marker on a column the split
     // could not classify; the picker below is where somebody who knows
@@ -474,21 +482,21 @@ export function CategoryDialog({
   });
   const save = useMutation({
     mutationFn: () => {
+      // The two names (JB293 a material, every category since JB323); the
+      // server keeps `name` from them.
+      const names = namesPayload(form.name_zh ?? "", form.name_en ?? "");
       const payload: ProjectCategoryPayload = isMaterial
         ? {
             ...form,
-            // The two names (JB293); the server keeps `name` from them.
-            name: (form.name_zh ?? "").trim() || (form.name_en ?? "").trim(),
-            name_zh: (form.name_zh ?? "").trim(),
-            name_en: (form.name_en ?? "").trim(),
+            ...names,
             default_unit: defaultUnit,
             suppliers: supplierIds,
             manufacturers: manufacturerIds,
           }
         : isEquipment || takesParent
-          ? { ...form, parent: form.parent || null }
+          ? { ...form, ...names, parent: form.parent || null }
           : // A material's second level is its specifications (I19); not sent.
-            { ...form, parent: undefined };
+            { ...form, ...names, parent: undefined };
       // The server numbers a new category (J28); an old one keeps its code.
       if (!row) payload.code = "";
       if (row) delete payload.group;
@@ -533,39 +541,19 @@ export function CategoryDialog({
   const restrictedEmpty =
     form.access_mode === "RESTRICTED" &&
     !(form.allowed_roles?.length || form.allowed_users?.length);
-  // A material's 中文名称 and 英文名称 (JB293, 客户 11-27g): at least one, shown
-  // by the reader's language. Every other category keeps its one name.
-  const twoNames = isMaterial && !form.parent;
-  const anyName = twoNames ? (form.name_zh ?? "").trim() || (form.name_en ?? "").trim() : form.name;
-  const nameField = twoNames ? (
-    // Either name is enough: required as a group, said in words (JB293).
-    <FieldWrapper
-      label={tRoot("jb293.anyName")}
-      required="quiet"
-      hint={tRoot("jb293.namesHint")}
+  // 中文名称 and 英文名称 (JB293 a material; every category, specification
+  // and sub-category since JB323, 客户 12-03 事项 1): at least one, shown by
+  // the reader's language.
+  const anyName = hasAName(form.name_zh ?? "", form.name_en ?? "");
+  const nameField = (
+    <CategoryNameFields
+      zh={form.name_zh ?? ""}
+      en={form.name_en ?? ""}
+      onZhChange={(value) => set("name_zh", value)}
+      onEnChange={(value) => set("name_en", value)}
+      material={isMaterial && !form.parent}
       className="sm:col-span-2"
-    >
-      <div className="grid gap-3 sm:grid-cols-2">
-        <FieldWrapper label={tRoot("jb293.nameZh")}>
-          <Input
-            value={form.name_zh ?? ""}
-            placeholder={tRoot("jb293.nameZhPlaceholder")}
-            onChange={(e) => set("name_zh", e.target.value)}
-          />
-        </FieldWrapper>
-        <FieldWrapper label={tRoot("jb293.nameEn")}>
-          <Input
-            value={form.name_en ?? ""}
-            placeholder={tRoot("jb293.nameEnPlaceholder")}
-            onChange={(e) => set("name_en", e.target.value)}
-          />
-        </FieldWrapper>
-      </div>
-    </FieldWrapper>
-  ) : (
-    <FieldWrapper label={t("field.name")} required>
-      <Input value={form.name} onChange={(e) => set("name", e.target.value)} />
-    </FieldWrapper>
+    />
   );
   const equipmentParentField = (
 
@@ -967,7 +955,7 @@ export function CategoryDialog({
           <Button
             requires={[
               [form.project, t("field.project")],
-              [anyName, twoNames ? tRoot("jb293.anyName") : t("field.name")],
+              [anyName, tRoot("jb293.anyName")],
               [!restrictedEmpty, t("categories.accessTitle")],
             ]}
             disabled={save.isPending}

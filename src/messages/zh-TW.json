@@ -26426,5 +26426,10 @@
     "stopLink": "停用這個司機打卡連結",
     "stopConfirm": "停用後，「{name}」不能再用這個連結打卡。停用後會自動再儲存一次。",
     "stopFailed": "沒有停用成功，請再試一次。"
+  },
+  "jb323": {
+    "namesHint": "至少填一個。中文介面顯示中文名稱，英文和馬來文介面顯示英文名稱；只填了一個的，都顯示那一個。兩個名稱都能搜尋到這個分類，編號和已經歸檔的記錄都不會變。",
+    "nameZhPlaceholder": "例如：顧問要求整改",
+    "nameEnPlaceholder": "例如：Consultant-Requested Rectification"
   }
 }

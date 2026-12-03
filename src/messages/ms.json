@@ -26426,5 +26426,10 @@
     "stopLink": "Hentikan pautan daftar masuk pemandu ini",
     "stopConfirm": "Selepas dihentikan, \"{name}\" tidak boleh lagi daftar masuk dengan pautan ini. Kemudian ia disimpan semula sendiri.",
     "stopFailed": "Pautan tidak dihentikan. Sila cuba lagi."
+  },
+  "jb323": {
+    "namesHint": "Isi sekurang-kurangnya satu. Skrin bahasa Cina menunjukkan nama Cina; skrin bahasa Inggeris dan Melayu menunjukkan nama Inggeris. Jika hanya satu diisi, yang itu ditunjukkan di mana-mana. Kedua-dua nama menemui kategori ini dalam carian; kod dan rekod yang sudah difailkan tidak berubah.",
+    "nameZhPlaceholder": "cth. 顾问要求整改",
+    "nameEnPlaceholder": "cth. Consultant-Requested Rectification"
   }
 }

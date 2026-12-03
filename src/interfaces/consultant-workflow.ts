@@ -530,7 +530,13 @@ export interface ConsultantDashboardData {
 export interface EvidenceFilterOptions {
   modules: { value: string; count: number }[];
   kinds: { value: string; count: number }[];
-  categories: { value: string; count: number; subcategories: { value: string; count: number }[] }[];
+  /** `label`: the name in the reader's language (JB323); `value` is what the filter sends. */
+  categories: {
+    value: string;
+    label?: string;
+    count: number;
+    subcategories: { value: string; label?: string; count: number }[];
+  }[];
   uploaders: { value: string; label: string; count: number }[];
 }
 

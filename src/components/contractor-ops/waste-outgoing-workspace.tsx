@@ -47,6 +47,7 @@ import { RecordNo } from "@/components/shared/record-no";
 import { useListQuery } from "@/hooks/use-list-query";
 import { useUrlSelection } from "@/hooks/use-url-selection";
 import { PrintTicketButton } from "@/components/weighing/print-ticket-button";
+import { CategoryNameFields, hasAName, namesPayload } from "@/components/contractor-ops/category-name-fields";
 import { ExportButton } from "@/components/shared/export-button";
 import {
   FieldWrapper,
@@ -1856,18 +1857,22 @@ function WasteCategoryDialog({
   onChanged: () => void;
 }) {
   const t = useTranslations("wasteOutgoing");
-  const [name, setName] = useState("");
+  const tRoot = useTranslations();
+  // 中文名称 / 英文名称 (JB323, 客户 12-03 事项 1).
+  const [nameZh, setNameZh] = useState("");
+  const [nameEn, setNameEn] = useState("");
   const [dispatchType, setDispatchType] = useState(dispatchTypes[0] ?? "");
 
   const create = useMutation({
     mutationFn: () =>
       // The server numbers it (JB102, 客户 11-05 「分类编号全部自动生成」).
       createWasteCategory({
-        name: name.trim(),
+        ...namesPayload(nameZh, nameEn),
         dispatch_type: dispatchType,
       }),
     onSuccess: () => {
-      setName("");
+      setNameZh("");
+      setNameEn("");
       onChanged();
     },
   });
@@ -1939,12 +1944,13 @@ function WasteCategoryDialog({
         </ul>
 
         <div className="grid gap-4 sm:grid-cols-3">
-          <FieldWrapper label={t("category.name")} required className="sm:col-span-2">
-            <Input
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-            />
-          </FieldWrapper>
+          <CategoryNameFields
+            zh={nameZh}
+            en={nameEn}
+            onZhChange={setNameZh}
+            onEnChange={setNameEn}
+            className="sm:col-span-2"
+          />
           <FieldWrapper label={t("category.dispatchType")}>
             <select
               className="native-control"
@@ -1965,7 +1971,7 @@ function WasteCategoryDialog({
             {t("action.close")}
           </Button>
           <Button
-            requires={[[name, t("category.name")]]}
+            requires={[[hasAName(nameZh, nameEn), tRoot("jb293.anyName")]]}
             disabled={create.isPending}
             onClick={() => create.mutate()}
           >
