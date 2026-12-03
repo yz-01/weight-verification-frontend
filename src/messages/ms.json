@@ -3508,6 +3508,7 @@
     "impersonatedBy": "Bertindak melalui {name}",
     "noChanges": "Tiada perubahan ruangan direkodkan",
     "operation": {
+      "sundry_claim_payee_filled": "Penerima bayaran / jumlah diluluskan Sundry Claim diisi",
       "CREATE": "Langganan dicipta",
       "DOWNGRADE": "Pakej diturun taraf",
       "EXPIRE": "Langganan tamat tempoh",
@@ -9183,6 +9184,8 @@
   },
   "errors": {
     "api": {
+      "sundry_payee_not_fillable": "{reference} tidak boleh diubah di sini: hanya pakej yang sudah diarkib, belum disemak dan masih ada tuntutan pelbagai untuk dibayar. Jumlah diluluskan yang sudah ada tidak diubah.",
+      "sundry_payee_required": "{reference} tiada penerima bayaran. Isi penerima bayaran dahulu, kemudian semak.",
       "project_closed": "Projek ini telah tamat; ia tidak boleh diubah lagi.",
       "account_inactive": "Akaun ini tidak lagi aktif.",
       "announcement_not_found": "Pengumuman itu tidak dijumpai.",
@@ -22391,6 +22394,7 @@
       "reset": "PIN ditetapkan semula. Orang itu menetapkan yang baharu kali seterusnya."
     },
     "action": {
+      "sundry_claim_payee": "Isi penerima bayaran atau jumlah diluluskan Sundry Claim",
       "generic": "Operasi ini memerlukan PIN pengesahan anda.",
       "daily_report_create": "Tulis laporan harian",
       "daily_report_update": "Ubah laporan harian",
@@ -26044,5 +26048,32 @@
     "modulesMenu": "Konfigurasi modul perniagaan",
     "notDone": "Ini tidak berjaya (pelayan tidak selesai). Apa yang anda isi masih ada; cuba lagi, dan jika masih gagal, hubungi pengurus sistem.",
     "noOtherPlan": "Tiada pakej lain untuk ditukar: Pengurusan pakej perlu ada pakej lain yang aktif untuk jenis syarikat ini dan dipaparkan dalam pilihan pakej."
+  },
+  "jb340": {
+    "payee": "Penerima bayaran (Payee)",
+    "payeeHint": "Pilihan. Jika kosong, penuntut (yang menghantar tuntutan pelbagai) dibayar. Isi hanya untuk membayar orang lain atau syarikat. Maksimum 120 aksara.",
+    "payeePlaceholder": "cth. Ah Ong Hardware",
+    "payeeLine": "Penerima bayaran: {name}",
+    "payeeIsClaimant": "Tidak diisi: penuntut dibayar: {name}",
+    "payeeSave": "Simpan penerima bayaran",
+    "state": {
+      "AMOUNT_MISSING": "Jumlah diluluskan belum diisi"
+    },
+    "notNeeded": {
+      "NO_CLAIM": "Tiada tuntutan pelbagai untuk dibayar dalam pakej ini (semua ditolak atau ditarik balik), jadi tiada penyelesaian diperlukan."
+    },
+    "amountMissing": "Tiada jumlah diluluskan dan satu tuntutan pelbagai tiada jumlah. Isi jumlah diluluskan dahulu, kemudian semak.",
+    "fromClaims": "Mengikut jumlah tuntutan pelbagai (jumlah diluluskan tidak diisi semasa kelulusan)",
+    "fill": "Isi penerima bayaran",
+    "correct": "Ubah penerima bayaran",
+    "fillAmount": "Isi jumlah diluluskan",
+    "fillTitle": "Penerima bayaran · {reference}",
+    "fillHelp": "Pakej ini sudah diarkib dan belum disemak. Penerima bayaran boleh diisi atau diubah; jumlah diluluskan yang tiada boleh diisi sekali. Kandungan lain pakej tidak berubah. PIN enam digit anda diminta dan rekod audit menyimpan sebelum dan selepas.",
+    "fillPayeeHint": "Wajib. Siapa yang dibayar (orang atau syarikat), maksimum 120 aksara. Asalnya penuntut.",
+    "approvedAmount": "Jumlah diluluskan (RM)",
+    "approvedAmountHint": "Hanya jika tiada jumlah diluluskan; diisi sekali.",
+    "fillSave": "Sahkan",
+    "filled": "Penerima bayaran {reference} disimpan.",
+    "tabHelpPending": "Pakej yang diluluskan dan diarkib, dengan tuntutan pelbagai belum dibayar, menunggu di sini untuk disemak. Pakej yang diluluskan tanpa jumlah diluluskan disemak mengikut jumlah tuntutan pelbagai."
   }
 }

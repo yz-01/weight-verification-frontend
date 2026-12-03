@@ -3508,6 +3508,7 @@
     "impersonatedBy": "Acting through {name}",
     "noChanges": "No field changes recorded",
     "operation": {
+      "sundry_claim_payee_filled": "Sundry Claim payee / approved amount filled in",
       "CREATE": "Subscription created",
       "DOWNGRADE": "Package downgraded",
       "EXPIRE": "Subscription expired",
@@ -9183,6 +9184,8 @@
   },
   "errors": {
     "api": {
+      "sundry_payee_not_fillable": "{reference} cannot be changed here: only an archived package not checked yet, with a sundry claim still to pay, can. An approved amount already there is not changed.",
+      "sundry_payee_required": "{reference} has no payee. Fill in the payee first, then check it.",
       "project_closed": "This project has ended; it can no longer be changed.",
       "account_inactive": "This account is no longer active.",
       "announcement_not_found": "That announcement could not be found.",
@@ -22391,6 +22394,7 @@
       "reset": "Sign-off PIN reset. The person sets a new one next time."
     },
     "action": {
+      "sundry_claim_payee": "Fill in a Sundry Claim's payee or approved amount",
       "generic": "This operation needs your sign-off PIN.",
       "daily_report_create": "Write a daily report",
       "daily_report_update": "Change a daily report",
@@ -26044,5 +26048,32 @@
     "modulesMenu": "Business modules",
     "notDone": "This did not go through (the server did not finish). What you filled in is still here; try again, and if it keeps failing, contact whoever runs the system.",
     "noOtherPlan": "There is no other package to change to: Package management needs another active package for this kind of company that is shown in package selection."
+  },
+  "jb340": {
+    "payee": "Payee",
+    "payeeHint": "Optional. Left empty, the claimant (who sent the sundry claim) is paid. Fill it in only to pay someone else or a company. Up to 120 characters.",
+    "payeePlaceholder": "e.g. Ah Ong Hardware",
+    "payeeLine": "Payee: {name}",
+    "payeeIsClaimant": "Not filled in: the claimant is paid: {name}",
+    "payeeSave": "Save payee",
+    "state": {
+      "AMOUNT_MISSING": "Approved amount to fill in"
+    },
+    "notNeeded": {
+      "NO_CLAIM": "No sundry claim to pay in this package (all rejected or withdrawn), so no settlement is needed."
+    },
+    "amountMissing": "No approved amount, and a sundry claim has no amount. Fill in the approved amount first, then check it.",
+    "fromClaims": "By the sundry claims' amounts (no approved amount was typed at approval)",
+    "fill": "Fill in payee",
+    "correct": "Change payee",
+    "fillAmount": "Fill in approved amount",
+    "fillTitle": "Payee · {reference}",
+    "fillHelp": "This package is archived and not checked yet. The payee can be filled in or changed; a missing approved amount can be filled in once. Nothing else of the package changes. Your six-digit PIN is asked, and an audit record keeps before and after.",
+    "fillPayeeHint": "Required. Who is paid (a person or a company), up to 120 characters. It was the claimant.",
+    "approvedAmount": "Approved amount (RM)",
+    "approvedAmountHint": "Only when there is no approved amount; filled in once.",
+    "fillSave": "Confirm",
+    "filled": "Payee of {reference} saved.",
+    "tabHelpPending": "Packages approved and archived, with a sundry claim still unpaid, wait here to be checked. One approved without an approved amount is checked by its sundry claims' amounts."
   }
 }

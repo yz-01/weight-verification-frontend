@@ -33,6 +33,7 @@ import {
   SundryAnomalyBanner,
   SundryAnomalyTag,
   SundryPaidBlock,
+  SundryPayeeBlock,
   type SettleKind,
   claimSettleTabOf,
   useClaimWindows,
@@ -729,6 +730,10 @@ function NewPackageDialog({
   // JB254: 申请金额（Claim Amount RM）on the two money types; the PIN is asked when filled.
   const [claimAmount, setClaimAmount] = useState("");
   const money = isMoneyType({ package_type: packageType });
+  // JB340: a Sundry Claim's 付款对象（Payee）, optional (empty = the 报销人).
+  const [sundryPayee, setSundryPayeeText] = useState("");
+  const isSundry = packageType === "SUNDRY_CLAIM";
+  const t340 = useTranslations("jb340");
   // JB309-1: a subcontractor's claim also names 施工分类 / 日期范围 / 期数 /
   // Claim No. and must carry its 申请金额.
   const application = useClaimIsApplication(project, claimInfo);
@@ -741,6 +746,7 @@ function NewPackageDialog({
         name,
         package_type: packageType,
         ...(isClaim ? claimInfoPayload(claimInfo, application) : {}),
+        ...(isSundry && sundryPayee.trim() ? { claim_payee: sundryPayee.trim() } : {}),
         ...(money && claimAmount.trim() ? { claim_amount: claimAmount.trim() } : {}),
       }),
     onSuccess: (row) => {
@@ -780,6 +786,17 @@ function NewPackageDialog({
           />
         </FieldWrapper>
         {isClaim && <ClaimInfoFields project={project} value={claimInfo} onChange={setClaimInfo} />}
+        {isSundry && (
+          <FieldWrapper label={t340("payee")} hint={t340("payeeHint")}>
+            <Input
+              value={sundryPayee}
+              maxLength={120}
+              placeholder={t340("payeePlaceholder")}
+              onChange={(event) => setSundryPayeeText(event.target.value)}
+              data-slot="new-sundry-payee"
+            />
+          </FieldWrapper>
+        )}
         {money && (
           <FieldWrapper label={loop("money.claim")} required={isClaim && application} hint={loop("money.pinHint")}>
             <Input
@@ -1119,6 +1136,10 @@ function PackageWindowContent({
             )}
             {/* JB315 第 3 点: 「异常」 on top of the window too. */}
             {data.package_type === "SUNDRY_CLAIM" && <SundryAnomalyBanner anomaly={data.sundry_anomaly} />}
+            {/* JB340 (客户 12-03 事项 18): 付款对象（Payee） - who is paid. */}
+            {data.package_type === "SUNDRY_CLAIM" && (
+              <SundryPayeeBlock pkg={data} canEdit={isDraft && can("package.manage")} onChanged={refresh} />
+            )}
             {data.claim && data.package_type === "SUNDRY_CLAIM" && (
               <ClaimFacetBlock facet={data.claim} onChanged={refresh} />
             )}

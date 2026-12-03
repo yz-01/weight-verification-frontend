@@ -23,6 +23,11 @@
  * JB317 (客户 11-30 事项 7): a Progress Claim is paid to its 分包商 or its
  * 收款对象（Payee）; one with neither says why it is 不需要结算, and an archived
  * one takes its 收款对象 afterwards (`FillPayeeButton`, PIN-signed).
+ *
+ * JB340 (客户 12-03 事项 18): a Sundry Claim package is settled even without a
+ * package 批准金额 (by its 杂费报销's own amounts), and says who is paid - its
+ * 付款对象（Payee）, the 报销人 unless typed; 【填写付款对象】 / 【填写批准金额】 is
+ * the same window (`FillPayeeButton`, kind SUNDRY).
  */
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -46,7 +51,8 @@ import type {
   SundryPaidRow,
 } from "@/interfaces/contractor-ops";
 import { useDateFormat } from "@/lib/dates";
-import { setClaimPayee } from "@/services/return-check.service";
+import { updateEvidencePackage } from "@/services/contractor-ops.service";
+import { setClaimPayee, setSundryPayee } from "@/services/return-check.service";
 
 /** 「待核对｜已核对｜已结算｜全部 Claim」, kept in the address as `?settle=…`. */
 export type ClaimSettleTab = "pending" | "checked" | "settled" | "all";
@@ -80,6 +86,8 @@ const STATE_TONE: Record<ClaimSettleState, "warning" | "info" | "positive" | "ne
   PAID_IN_SUNDRY: "positive",
   // 「异常」: another package keeps one of its 杂费报销 - never 待核对.
   ANOMALY: "danger",
+  // JB340 「待填写批准金额」: archived, waiting for its amount.
+  AMOUNT_MISSING: "warning",
   WAITING: "neutral",
   NOT_NEEDED: "neutral",
 };
@@ -94,6 +102,7 @@ export function ClaimSettleTabs({
   kind?: SettleKind;
 }) {
   const t = useTranslations(WORDS[kind]);
+  const t340 = useTranslations("jb340");
   return (
     <div className="flex flex-col gap-1">
       <div
@@ -116,7 +125,9 @@ export function ClaimSettleTabs({
           </Button>
         ))}
       </div>
-      <p className="text-xs text-muted-foreground">{t(`tabHelp.${tab}`)}</p>
+      <p className="text-xs text-muted-foreground">
+        {kind === "SUNDRY" && tab === "pending" ? t340("tabHelpPending") : t(`tabHelp.${tab}`)}
+      </p>
     </div>
   );
 }
@@ -136,17 +147,36 @@ export function ClaimSettleCell({
   onOpenCheck: (id: string) => void;
   onOpenSettlement: (id: string) => void;
 }) {
-  const t = useTranslations(WORDS[kindOf(row)]);
+  const kind = kindOf(row);
+  const t = useTranslations(WORDS[kind]);
   const t317 = useTranslations("jb317");
+  const t340 = useTranslations("jb340");
   const info = row.claim_settlement;
   if (!info) return <span className="text-muted-foreground">—</span>;
+  const sundry = kind === "SUNDRY";
   return (
     <div className="flex flex-col items-start gap-0.5">
-      <StatusBadge label={t(`state.${info.state}`)} tone={STATE_TONE[info.state]} />
-      {/* JB317: 「不需要结算」 says why - and how to make it payable. */}
+      <StatusBadge
+        label={info.state === "AMOUNT_MISSING" ? t340("state.AMOUNT_MISSING") : t(`state.${info.state}`)}
+        tone={STATE_TONE[info.state]}
+      />
+      {/* JB317 / JB340: 「不需要结算」 says why - and how to make it payable. */}
       {info.state === "NOT_NEEDED" && info.not_needed_reason ? (
         <span className="max-w-60 text-xs text-muted-foreground" data-slot="claim-not-needed-reason">
-          {t317(`notNeeded.${info.not_needed_reason}`)}
+          {info.not_needed_reason === "NO_CLAIM"
+            ? t340("notNeeded.NO_CLAIM")
+            : t317(`notNeeded.${info.not_needed_reason}`)}
+        </span>
+      ) : null}
+      {info.state === "AMOUNT_MISSING" ? (
+        <span className="max-w-60 text-xs text-warning" data-slot="sundry-amount-missing">
+          {t340("amountMissing")}
+        </span>
+      ) : null}
+      {/* JB340: who a Sundry Claim package pays - its 付款对象（Payee）. */}
+      {sundry && info.payee_name && info.state !== "NOT_NEEDED" ? (
+        <span className="max-w-60 text-xs text-muted-foreground" data-slot="sundry-payee-line">
+          {t340("payeeLine", { name: info.payee_name })}
         </span>
       ) : null}
       {info.can_fill_payee ? <FillPayeeButton row={row} /> : null}
@@ -178,7 +208,10 @@ export function ClaimSettleCell({
  * nothing else of the package changes, and it moves to 待核对.
  */
 export function FillPayeeButton({ row }: { row: EvidencePackageRow }) {
-  const t = useTranslations("jb317");
+  // JB340: a Sundry Claim package's 付款对象（Payee） - the same window.
+  const sundry = kindOf(row) === "SUNDRY";
+  const t = useTranslations(sundry ? "jb340" : "jb317");
+  const t317 = useTranslations("jb317");
   const t298 = useTranslations("jb298");
   const common = useTranslations("common");
   const queryClient = useQueryClient();
@@ -188,13 +221,19 @@ export function FillPayeeButton({ row }: { row: EvidencePackageRow }) {
   const payeeEditable = info?.payee_editable ?? true;
   const amountMissing = Boolean(info?.amount_missing);
   const current = info?.payee ?? row.claim_info?.payee ?? "";
+  // JB340: a Sundry Claim's starts from who it pays today (its 报销人).
+  const shown = sundry ? current || info?.payee_default || "" : current;
   const [open, setOpen] = useState(false);
-  const [payee, setPayee] = useState(current);
+  const [payee, setPayee] = useState(shown);
   const [amount, setAmount] = useState("");
-  const label = !payeeEditable ? t("fillAmount") : current ? t("correct") : t("fill");
-  const changed = (payeeEditable && payee.trim() && payee.trim() !== current) || (amountMissing && amount.trim());
+  const label = (!payeeEditable || sundry) && amountMissing ? t("fillAmount") : current ? t("correct") : t("fill");
+  const payeeChanged = Boolean(payeeEditable && payee.trim() && payee.trim() !== shown);
+  const changed = payeeChanged || (amountMissing && amount.trim());
   const save = useMutation({
-    mutationFn: () => setClaimPayee(row.id, payeeEditable ? payee : "", amountMissing ? amount : ""),
+    mutationFn: () =>
+      sundry
+        ? setSundryPayee(row.id, payeeChanged ? payee : "", amountMissing ? amount : "")
+        : setClaimPayee(row.id, payeeEditable ? payee : "", amountMissing ? amount : ""),
     onSuccess: () => {
       setOpen(false);
       setAmount("");
@@ -227,7 +266,7 @@ export function FillPayeeButton({ row }: { row: EvidencePackageRow }) {
                 />
               </FieldWrapper>
             ) : (
-              <p className="text-sm text-muted-foreground">{t("payeeLocked")}</p>
+              <p className="text-sm text-muted-foreground">{t317("payeeLocked")}</p>
             )}
             {amountMissing ? (
               <FieldWrapper label={t("approvedAmount")} hint={t("approvedAmountHint")}>
@@ -261,6 +300,68 @@ export function FillPayeeButton({ row }: { row: EvidencePackageRow }) {
         </Dialog>
       ) : null}
     </>
+  );
+}
+
+/**
+ * JB340 (客户 12-03 事项 18) 「付款对象（Payee）」 in a Sundry Claim package's window:
+ * who is paid. A draft types it (empty = the 报销人); archived and not checked
+ * yet, 【填写付款对象】 (PIN); otherwise it is read.
+ */
+export function SundryPayeeBlock({
+  pkg,
+  canEdit,
+  onChanged,
+}: {
+  pkg: EvidencePackageRow;
+  canEdit: boolean;
+  onChanged: () => void;
+}) {
+  const t = useTranslations("jb340");
+  const info = pkg.claim_settlement;
+  const typed = pkg.claim_payee ?? info?.payee ?? "";
+  const [payee, setPayee] = useState<string | null>(null);
+  const save = useMutation({
+    mutationFn: () => updateEvidencePackage(pkg.id, { claim_payee: (payee ?? "").trim() }),
+    onSuccess: () => {
+      setPayee(null);
+      onChanged();
+    },
+  });
+  return (
+    <section className="space-y-2 rounded-xl border p-4" data-slot="sundry-payee-block">
+      {canEdit ? (
+        <FieldWrapper label={t("payee")} hint={t("payeeHint")}>
+          <div className="flex flex-wrap gap-2">
+            <Input
+              value={payee ?? typed}
+              maxLength={120}
+              className="w-72"
+              placeholder={info?.payee_default || t("payeePlaceholder")}
+              onChange={(event) => setPayee(event.target.value)}
+              data-slot="sundry-payee-input"
+            />
+            <Button
+              variant="outline"
+              disabled={payee === null || payee.trim() === typed || save.isPending}
+              disabledReason={t("payee")}
+              onClick={() => save.mutate()}
+            >
+              {t("payeeSave")}
+            </Button>
+          </div>
+        </FieldWrapper>
+      ) : (
+        <p className="text-sm">
+          <span className="text-muted-foreground">{t("payee")}：</span>
+          <span className="font-medium">{info?.payee_name || typed || "—"}</span>
+        </p>
+      )}
+      {!typed && info?.payee_default ? (
+        <p className="text-xs text-muted-foreground">{t("payeeIsClaimant", { name: info.payee_default })}</p>
+      ) : null}
+      {info?.can_fill_payee ? <FillPayeeButton row={pkg} /> : null}
+    </section>
   );
 }
 
@@ -392,6 +493,7 @@ export function ClaimSettleTable({
   const t = useTranslations("jb298");
   const t315 = useTranslations("jb315");
   const t317 = useTranslations("jb317");
+  const t340 = useTranslations("jb340");
   const df = useDateFormat();
   const money = useSeesAmounts();
   const sundry = kind === "SUNDRY";
@@ -408,7 +510,7 @@ export function ClaimSettleTable({
         <TableHeader>
           <TableRow>
             <TableHead>{t("col.package")}</TableHead>
-            <TableHead>{sundry ? t315("col.payee") : t317("party")}</TableHead>
+            <TableHead>{sundry ? t340("payee") : t317("party")}</TableHead>
             {sundry ? null : <TableHead>{t("col.period")}</TableHead>}
             <TableHead>{t("col.appliedAt")}</TableHead>
             <TableHead>{t("col.archivedAt")}</TableHead>
@@ -421,12 +523,12 @@ export function ClaimSettleTable({
         <TableBody>
           {rows.map((row) => {
             const info = row.claim_settlement;
-            const changed =
-              info?.checked_amount != null && Number(info.checked_amount) !== Number(row.approved_amount ?? 0);
+            // JB340: a Sundry Claim without a package 批准金额 is settled by its
+            // 杂费报销's own amounts.
+            const approved = row.approved_amount ?? (sundry ? info?.settle_amount : null) ?? null;
+            const changed = info?.checked_amount != null && Number(info.checked_amount) !== Number(approved ?? 0);
             const due =
-              info?.due_amount != null && Number(info.due_amount) !== Number(row.approved_amount ?? 0)
-                ? info.due_amount
-                : null;
+              info?.due_amount != null && Number(info.due_amount) !== Number(approved ?? 0) ? info.due_amount : null;
             return (
               <TableRow
                 key={row.id}
@@ -463,7 +565,12 @@ export function ClaimSettleTable({
                 </TableCell>
                 {money ? (
                   <TableCell className="tabular text-right font-semibold">
-                    {row.approved_amount ?? "—"}
+                    {approved ?? "—"}
+                    {sundry && info?.amount_source === "CLAIMS" ? (
+                      <span className="block text-xs font-normal text-muted-foreground" data-slot="sundry-from-claims">
+                        {t340("fromClaims")}
+                      </span>
+                    ) : null}
                     {due ? (
                       <span className="block text-xs font-normal text-warning">{t315("dueLine", { due })}</span>
                     ) : null}
@@ -474,7 +581,7 @@ export function ClaimSettleTable({
                     <span className="tabular font-semibold">{info?.checked_amount ?? "—"}</span>
                     {changed ? (
                       <span className="block text-xs text-warning">
-                        {t("bothAmounts", { approved: row.approved_amount ?? "—", checked: info?.checked_amount ?? "—" })}
+                        {t("bothAmounts", { approved: approved ?? "—", checked: info?.checked_amount ?? "—" })}
                         {info?.checked_reason ? ` · ${info.checked_reason}` : ""}
                       </span>
                     ) : null}

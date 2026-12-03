@@ -3508,6 +3508,7 @@
     "impersonatedBy": "由 {name} 代為操作",
     "noChanges": "未記錄字段變更",
     "operation": {
+      "sundry_claim_payee_filled": "Sundry Claim 填寫付款對象 / 批准金額",
       "CREATE": "建立訂閱",
       "DOWNGRADE": "套餐降級",
       "EXPIRE": "訂閱到期",
@@ -9183,6 +9184,8 @@
   },
   "errors": {
     "api": {
+      "sundry_payee_not_fillable": "{reference} 不能在這裡改：只有已歸檔、還沒核對、還有雜費報銷要付款的資料包可以；已有批准金額的不能再改金額。",
+      "sundry_payee_required": "{reference} 沒有付款對象，請先填寫付款對象，再核對。",
       "project_closed": "這個項目已經結束，不能再改動。",
       "account_inactive": "此賬號已不再有效。",
       "announcement_not_found": "找不到該公告。",
@@ -22391,6 +22394,7 @@
       "reset": "已重設簽核密碼，對方下次要重新設定。"
     },
     "action": {
+      "sundry_claim_payee": "填寫 Sundry Claim 付款對象或批准金額",
       "generic": "這個操作要用簽核密碼確認。",
       "daily_report_create": "寫日報告",
       "daily_report_update": "修改日報告",
@@ -26044,5 +26048,32 @@
     "modulesMenu": "業務模組配置",
     "notDone": "這次沒有完成（伺服器沒有完成）。你填的內容都還在，請再試一次；還是不行請聯絡負責系統的人。",
     "noOtherPlan": "沒有別的套餐可以換：「套餐管理」裡要有同一類公司、「啟用」並「在套餐選擇中顯示」的其他套餐。"
+  },
+  "jb340": {
+    "payee": "付款對象（Payee）",
+    "payeeHint": "選填。不填就是報銷人（提交雜費報銷的人）。要付給別人或公司時才填寫，最多 120 字。",
+    "payeePlaceholder": "例如：Ah Ong Hardware",
+    "payeeLine": "付款對象：{name}",
+    "payeeIsClaimant": "沒有填寫，就付給報銷人：{name}",
+    "payeeSave": "儲存付款對象",
+    "state": {
+      "AMOUNT_MISSING": "待填寫批准金額"
+    },
+    "notNeeded": {
+      "NO_CLAIM": "資料包裡沒有要付款的雜費報銷（都已拒絕或撤回），所以不需要結算。"
+    },
+    "amountMissing": "沒有批准金額，雜費報銷也沒有金額；請先填寫批准金額，再核對。",
+    "fromClaims": "按雜費報銷金額（審批時沒有填批准金額）",
+    "fill": "填寫付款對象",
+    "correct": "修改付款對象",
+    "fillAmount": "填寫批准金額",
+    "fillTitle": "付款對象 · {reference}",
+    "fillHelp": "這個資料包已經歸檔、還沒核對。付款對象可以填寫或修改；沒有批准金額的可以補填一次。資料包其他內容不會改變。需要輸入六位數簽核密碼，並留下審計記錄（改前、改後）。",
+    "fillPayeeHint": "必填。付給誰就寫誰（人或公司名稱），最多 120 字。原來是報銷人。",
+    "approvedAmount": "批准金額（RM）",
+    "approvedAmountHint": "沒有批准金額才可以在這裡補填，只能填一次。",
+    "fillSave": "確認填寫",
+    "filled": "已儲存 {reference} 的付款對象。",
+    "tabHelpPending": "審批完成並歸檔、還有雜費報銷沒付款的資料包，在這裡等核對。審批時沒有填批准金額的，按雜費報銷的金額核對。"
   }
 }

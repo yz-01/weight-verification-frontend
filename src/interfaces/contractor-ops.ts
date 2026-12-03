@@ -2399,6 +2399,8 @@ export interface EvidencePackageRow {
   claim_work_from?: string | null;
   claim_work_to?: string | null;
   claim_ref_no?: string;
+  /** JB317 收款对象 (Progress Claim); JB340 付款对象（Payee） (Sundry Claim). */
+  claim_payee?: string;
   claim_info?: PackageClaimInfo | null;
   send_status?: PackageSendStatus;
   /** 资料包编号, `PKG-<project>-<YYMMDD>-<NNN>` (2026-10-10). */
@@ -2478,7 +2480,9 @@ export type ClaimSettleState =
   | "NOT_NEEDED"
   | "PAID_IN_SUNDRY"
   /** A Sundry Claim package another package's duplicate CLM blocks (never 待核对). */
-  | "ANOMALY";
+  | "ANOMALY"
+  /** JB340: a Sundry Claim package archived with no amount at all - 【填写批准金额】. */
+  | "AMOUNT_MISSING";
 
 /** JB315: a 杂费报销 paid in 杂费报销 itself, in its Sundry Claim package. */
 export interface SundryPaidRow {
@@ -2502,7 +2506,7 @@ export interface ClaimSettlementInfo {
   /** JB315 (Sundry Claim): who is paid - the 报销人; JB317 (Progress Claim): the 分包商 or 收款对象. */
   payee_name?: string;
   /** JB317: why a claim is 不需要结算 - no 分包商 nor 收款对象, or no 批准金额. */
-  not_needed_reason?: "NO_PARTY" | "NO_AMOUNT" | "";
+  not_needed_reason?: "NO_PARTY" | "NO_AMOUNT" | "NO_CLAIM" | "";
   /** JB317: whether the reader may fill in its 收款对象 now (【填写收款对象】). */
   can_fill_payee?: boolean;
   /** Audit B16: the 收款对象 as typed, beside a 分包商 too. */
@@ -2510,6 +2514,11 @@ export interface ClaimSettlementInfo {
   /** Audit B8: the window may change the 收款对象 (no 分包商) / fill the 批准金额 (none yet). */
   payee_editable?: boolean;
   amount_missing?: boolean;
+  /** JB340 (Sundry Claim): the 报销人 the 付款对象 defaults to. */
+  payee_default?: string;
+  /** JB340 (Sundry Claim): the amount settled by - the 批准金额, else its 杂费报销's own amounts. */
+  settle_amount?: string | null;
+  amount_source?: "PACKAGE" | "CLAIMS" | "";
   /** JB315: what is still to pay (待核对 / 待归档), RM. */
   due_amount?: string | null;
   /** JB315: its 杂费报销 already paid in 杂费报销 itself. */
