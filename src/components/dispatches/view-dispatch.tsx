@@ -44,6 +44,7 @@ import { cn } from "@/lib/utils";
 import { photoMeta } from "@/lib/photo-meta";
 import { getWasteTracking } from "@/services/waste-outgoing.service";
 import { PrintTicketButton } from "@/components/weighing/print-ticket-button";
+import { TraceLink } from "@/components/shared/trace-link";
 import {
   addDispatchPhoto,
   cancelDispatch,
@@ -496,7 +497,8 @@ export function ViewDispatch({
               <ShellPanel title={t("dispatches.section.weighing")}>
                 <PanelFacts
                   facts={[
-                    { label: t("dispatches.field.weighingNo"), value: execution.weighing.session_no },
+                    // JB346c: the load's weighing opens from here, and back (weighing → 出场单).
+                    { label: t("dispatches.field.weighingNo"), value: <TraceLink href={`/weighing/${execution.weighing.session_id}`}>{execution.weighing.session_no}</TraceLink> },
                     { label: t("dispatches.field.firstWeight"), value: execution.weighing.first_weight_kg ? `${execution.weighing.first_weight_kg} kg` : null },
                     { label: t("dispatches.field.secondWeight"), value: execution.weighing.second_weight_kg ? `${execution.weighing.second_weight_kg} kg` : null },
                     { label: t("dispatches.field.netWeight"), value: execution.weighing.net_weight_kg ? `${execution.weighing.net_weight_kg} kg` : null },
@@ -509,7 +511,7 @@ export function ViewDispatch({
               <ShellPanel title={t("dispatches.section.settlement")}>
                 <PanelFacts
                   facts={[
-                    { label: t("dispatches.field.settlementNo"), value: execution.settlement.settlement_no ?? null },
+                    { label: t("dispatches.field.settlementNo"), value: execution.settlement.id ? <TraceLink href={`/settlements/${execution.settlement.id}`}>{execution.settlement.settlement_no}</TraceLink> : null },
                     { label: t("dispatches.field.settlementState"), value: codeWords(t, "settlements.state", execution.settlement.state) },
                     { label: t("settlements.field.deductionWeight"), value: execution.settlement.deduction_weight_kg ? `${execution.settlement.deduction_weight_kg} kg` : "0 kg" },
                     { label: t("dispatches.field.settledWeight"), value: execution.settlement.settled_weight_kg ? `${execution.settlement.settled_weight_kg} kg` : null },

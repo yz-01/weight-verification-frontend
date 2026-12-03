@@ -13,6 +13,7 @@ import {
   Upload,
 } from "lucide-react";
 import Link from "next/link";
+import { TraceLink } from "@/components/shared/trace-link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
@@ -322,6 +323,18 @@ export function ViewWeighSession({ id }: { id: string }) {
               value={record.scale_name}
             />
             <ReadField label={t("weighing.field.site")} value={record.site_name} />
+            {/* JB346c: the load this weighing belongs to opens from here (its
+                settlement is on the load's page). */}
+            {record.dispatch && (
+              <ReadField
+                label={t("dispatches.field.dispatchNo")}
+                value={
+                  <TraceLink href={`/dispatches/${record.dispatch}`}>
+                    {record.dispatch_no ?? record.dispatch}
+                  </TraceLink>
+                }
+              />
+            )}
             <ReadField
               label={t("weighing.field.vehiclePlate")}
               value={closedValue(record, record.vehicle_plate)}
