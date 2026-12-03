@@ -91,7 +91,7 @@ describe("检测报告 → 取样 and 材料进场", () => {
 });
 
 describe("核对 / 结算 → package and each CLM", () => {
-  const claimRow = {
+  const claimRow: import("@/services/return-check.service").ClaimCheckRow = {
     id: "pkg-7",
     package_no: "PKG-PRJ-0003-007",
     name: "site sundries",
@@ -112,7 +112,7 @@ describe("核对 / 结算 → package and each CLM", () => {
       { id: "c-1", claim_no: "CLM-L-01" },
       { id: "c-2", claim_no: "CLM-L-02" },
     ],
-  } as const;
+  };
 
   it("the package number opens the package", () => {
     const html = render(<ClaimRowsTable kind="SUNDRY" rows={[claimRow]} />);
