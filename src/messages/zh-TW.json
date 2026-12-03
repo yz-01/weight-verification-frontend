@@ -3508,6 +3508,7 @@
     "impersonatedBy": "由 {name} 代為操作",
     "noChanges": "未記錄字段變更",
     "operation": {
+      "sundry_claim_payee_filled": "Sundry Claim 填寫付款對象 / 批准金額",
       "CREATE": "建立訂閱",
       "DOWNGRADE": "套餐降級",
       "EXPIRE": "訂閱到期",
@@ -9191,6 +9192,8 @@
   },
   "errors": {
     "api": {
+      "sundry_payee_not_fillable": "{reference} 不能在這裡改：只有已歸檔、還沒核對、還有雜費報銷要付款的資料包可以；已有批准金額的不能再改金額。",
+      "sundry_payee_required": "{reference} 沒有付款對象，請先填寫付款對象，再核對。",
       "project_closed": "這個項目已經結束，不能再改動。",
       "account_inactive": "此賬號已不再有效。",
       "announcement_not_found": "找不到該公告。",
@@ -22405,6 +22408,7 @@
       "reset": "已重設簽核密碼，對方下次要重新設定。"
     },
     "action": {
+      "sundry_claim_payee": "填寫 Sundry Claim 付款對象或批准金額",
       "generic": "這個操作要用簽核密碼確認。",
       "daily_report_create": "寫日報告",
       "daily_report_update": "修改日報告",
@@ -26106,5 +26110,76 @@
   "jb331": {
     "safetyTypeHint": "施工准證、整改記錄及安全事故證據",
     "wholePdf": "每筆記錄會放進它原有的完整 PDF"
+  },
+  "jb340": {
+    "payee": "付款對象（Payee）",
+    "payeeHint": "選填。不填就是報銷人（提交雜費報銷的人）。要付給別人或公司時才填寫，最多 120 字。",
+    "payeePlaceholder": "例如：Ah Ong Hardware",
+    "payeeLine": "付款對象：{name}",
+    "payeeIsClaimant": "沒有填寫，就付給報銷人：{name}",
+    "payeeSave": "儲存付款對象",
+    "state": {
+      "AMOUNT_MISSING": "待填寫批准金額"
+    },
+    "notNeeded": {
+      "NO_CLAIM": "資料包裡沒有要付款的雜費報銷（都已拒絕或撤回），所以不需要結算。"
+    },
+    "amountMissing": "沒有批准金額，雜費報銷也沒有金額；請先填寫批准金額，再核對。",
+    "fromClaims": "按雜費報銷金額（審批時沒有填批准金額）",
+    "fill": "填寫付款對象",
+    "correct": "修改付款對象",
+    "fillAmount": "填寫批准金額",
+    "fillTitle": "付款對象 · {reference}",
+    "fillHelp": "這個資料包已經歸檔、還沒核對。付款對象可以填寫或修改；沒有批准金額的可以補填一次。資料包其他內容不會改變。需要輸入六位數簽核密碼，並留下審計記錄（改前、改後）。",
+    "fillPayeeHint": "必填。付給誰就寫誰（人或公司名稱），最多 120 字。原來是報銷人。",
+    "approvedAmount": "批准金額（RM）",
+    "approvedAmountHint": "沒有批准金額才可以在這裡補填，只能填一次。",
+    "fillSave": "確認填寫",
+    "filled": "已儲存 {reference} 的付款對象。",
+    "tabHelpPending": "審批完成並歸檔、還有雜費報銷沒付款的資料包，在這裡等核對。審批時沒有填批准金額的，按雜費報銷的金額核對。"
+  },
+  "jb326": {
+    "tabPending": "待處理",
+    "tabHistory": "歷史記錄",
+    "tabsLabel": "通知中心：待處理或歷史記錄",
+    "historyHelp": "這裡保留你所有的通知：待處理、確認完成、已閉環，以及你移除的。可以按日期、類別和關鍵詞（標題、內容或單號）查找。",
+    "dateFrom": "開始日期",
+    "dateTo": "結束日期",
+    "group": "類別",
+    "allGroups": "全部類別",
+    "removed": "已移除",
+    "phonePending": "待處理",
+    "phoneHistory": "歷史",
+    "phoneSearch": "搜尋標題、內容或單號",
+    "more": "顯示更多",
+    "empty": "沒有找到通知。",
+    "historyTitle": "通知歷史記錄"
+  },
+  "jb336": {
+    "toolbar": "文字編輯工具列",
+    "heading": "標題",
+    "headingNormal": "正文",
+    "heading1": "大標題",
+    "heading2": "小標題",
+    "size": "字體大小",
+    "sizeSmall": "小",
+    "sizeMedium": "中",
+    "sizeLarge": "大",
+    "bold": "加粗",
+    "paragraph": "分段",
+    "bullet": "列表",
+    "numbered": "編號",
+    "align": "對齊",
+    "alignLeft": "左",
+    "alignCenter": "中",
+    "alignRight": "右",
+    "editorHint": "可以設定標題、字體大小、加粗、分段和對齊。儲存、預覽、匯出 PDF 和列印都會保留這些排版。",
+    "signature": "電子簽名",
+    "signatureHint": "選填。填寫人在這裡簽名，儲存、預覽、匯出 PDF 和列印都會帶上簽名。",
+    "signatureClear": "清除",
+    "resign": "重新簽名",
+    "keepSignature": "已簽名：{name} · {when}。不重新簽名，就保留原來的簽名。",
+    "noSignature": "未簽名",
+    "signerAction": "電子簽名"
   }
 }

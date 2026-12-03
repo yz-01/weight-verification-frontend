@@ -24,6 +24,7 @@ import {
   writeAlertSoundMuted,
 } from "@/lib/alert-sound";
 import { ActionCardStack } from "@/components/notifications/action-card-stack";
+import { NoticeHistoryList } from "@/components/notifications/notice-history-list";
 import {
   PushTestButton,
   PushTestResult,
@@ -66,6 +67,9 @@ export function NotificationButton() {
   const router = useRouter();
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
+  // JB326 (客户 12-03 事项 4): the phone's 「待处理 / 历史」.
+  const t326 = useTranslations("jb326");
+  const [phoneHistory, setPhoneHistory] = useState(false);
   /**
    * Which notification is showing its whole message (T-217).
    *
@@ -288,6 +292,7 @@ export function NotificationButton() {
         // Closing the list forgets what was expanded, so reopening it looks
         // the way it did before rather than mid-read.
         if (!next) setExpanded(null);
+        if (!next) setPhoneHistory(false);
       }}
     >
       <PopoverTrigger asChild>
@@ -421,6 +426,48 @@ export function NotificationButton() {
           // Without the push settings the "turn on phone alerts" offer cannot be shown.
           <QueryFailedNote query={pushConfig} what={t("notifications.what.pushConfig")} className="border-b px-4 py-2" />
         )}
+        {/* JB326: the phone keeps every notice too - 「历史」, read-only. The
+            office has its 「历史记录」 in the notification centre. */}
+        {user?.is_field_staff && (
+          <div
+            role="tablist"
+            aria-label={t326("tabsLabel")}
+            className="flex gap-1 border-b px-4 py-2"
+            data-slot="phone-notice-tabs"
+          >
+            <Button
+              role="tab"
+              size="sm"
+              aria-selected={!phoneHistory}
+              variant={phoneHistory ? "ghost" : "default"}
+              onClick={() => setPhoneHistory(false)}
+            >
+              {t326("phonePending")}
+            </Button>
+            <Button
+              role="tab"
+              size="sm"
+              aria-selected={phoneHistory}
+              variant={phoneHistory ? "default" : "ghost"}
+              onClick={() => setPhoneHistory(true)}
+              data-slot="phone-notice-history-tab"
+            >
+              {t326("phoneHistory")}
+            </Button>
+          </div>
+        )}
+        {user?.is_field_staff && phoneHistory ? (
+          <div className="max-h-[28rem] overflow-y-auto">
+            <NoticeHistoryList
+              onOpen={(notification) => {
+                // Its record, or - with no screen of its own - the notice
+                // itself, whole (JB97's `?notice=`).
+                setOpen(false);
+                openFieldHref(destination(notification) ?? `/field-staff?notice=${notification.id}`, router.push);
+              }}
+            />
+          </div>
+        ) : (
         <div className="max-h-96 overflow-y-auto">
           {listQuery.isError ? (
             <div className="px-4 py-10 text-center">
@@ -519,6 +566,7 @@ export function NotificationButton() {
             ))
           )}
         </div>
+        )}
       </PopoverContent>
     </Popover>
     </>

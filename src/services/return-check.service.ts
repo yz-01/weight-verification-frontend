@@ -170,6 +170,21 @@ export async function setClaimPayee(packageId: string, payee: string, approvedAm
   return row;
 }
 
+/**
+ * JB340 (客户 12-03 事项 18) 【填写付款对象】 / 【填写批准金额】: an archived Sundry Claim
+ * package not checked yet gets its 付款对象（Payee） and, when it has no amount at
+ * all, its 批准金额 (once) - PIN-signed, in the audit log.
+ */
+export async function setSundryPayee(packageId: string, payee: string, approvedAmount = "") {
+  const row = await api.post<ClaimCheckRow>("/api/sundry-settlements/set_payee/", {
+    package: packageId,
+    ...(payee.trim() ? { payee: payee.trim() } : {}),
+    ...(approvedAmount.replace(/,/g, "").trim() ? { approved_amount: approvedAmount.replace(/,/g, "").trim() } : {}),
+  });
+  toastSuccess("jb340.filled", { reference: row.package_no });
+  return row;
+}
+
 /** A supplier (or 所属公司 / equipment company) with records waiting, and how many. */
 export interface PendingReturnSupplier {
   id: string;

@@ -45,7 +45,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { ExportButton } from "@/components/shared/export-button";
 import { useListQuery } from "@/hooks/use-list-query";
-import { ApiError } from "@/interfaces/api";
+import { ApiError, type ListQuery } from "@/interfaces/api";
 import type { NotificationRow } from "@/interfaces/platform-ops";
 import { useDateFormat } from "@/lib/dates";
 import { officeNoticeHref } from "@/lib/office-notification";
@@ -59,6 +59,7 @@ import {
 import {
   exportNotifications,
   getNotifications,
+  getNotificationHistoryGroups,
   dismissNotification,
   confirmNotificationDone,
   getOutstandingNotificationCount,
@@ -104,13 +105,29 @@ export function Notifications({
   const [chosenNotice, setChosenNotice] = useState<string | null>(null);
   const shownNotice = linkedNotice ?? chosenNotice;
   const { can } = useAuth();
-  const list = useListQuery(["category", "today"]);
+  const list = useListQuery(["category", "today", "view", "group", "date_from", "date_to"]);
   const [composeOpen, setComposeOpen] = useState(
     searchParams.get("create") === "1" && can("notification.send"),
   );
+  // JB326 (客户 12-03 事项 4): 「历史记录」 - every notice of this person,
+  // whatever its state, by date, 类别 and keyword. The default view and the
+  // red dot stay D-206's: what is still waiting.
+  const history = !card && list.filters.view === "history";
+  const centreQuery = useMemo<ListQuery>(() => {
+    const { view: _view, group, date_from, date_to, ...rest } = list.query;
+    void _view;
+    return history ? { ...rest, history: "1", group, date_from, date_to } : rest;
+  }, [history, list.query]);
+  const t326 = useTranslations("jb326");
+  // query-failure: without its categories the 类别 filter offers 「全部类别」 only; the table says when the list fails
+  const historyGroups = useQuery({
+    queryKey: ["notifications", "history-groups"],
+    queryFn: getNotificationHistoryGroups,
+    enabled: history,
+  });
   const query = useQuery({
-    queryKey: ["notifications", card ?? "all", list.query],
-    queryFn: () => getNotifications(card ? { ...list.query, card } : list.query),
+    queryKey: ["notifications", card ?? "all", centreQuery],
+    queryFn: () => getNotifications(card ? { ...centreQuery, card } : centreQuery),
     refetchInterval: 30_000,
   });
 
@@ -175,6 +192,19 @@ export function Notifications({
           />
         ),
       },
+      // JB326: the history's 类别 (the server's one table, in the reader's words).
+      ...(history
+        ? [
+            {
+              id: "group",
+              meta: { label: t326("group") },
+              header: () => t326("group"),
+              cell: ({ row }: { row: { original: NotificationRow } }) => (
+                <span className="text-xs whitespace-nowrap">{row.original.group_label ?? "—"}</span>
+              ),
+            } satisfies ColumnDef<NotificationRow, unknown>,
+          ]
+        : []),
       {
         accessorKey: "title",
         meta: { label: t("notifications.field.notification") },
@@ -192,12 +222,16 @@ export function Notifications({
         id: "status",
         meta: { label: t("notifications.field.status") },
         header: () => t("notifications.field.status"),
-        cell: ({ row }) => (
-          <StatusBadge
-            label={t(`notifications.state.${row.original.state}`)}
-            tone={row.original.state === "PENDING" ? "info" : "neutral"}
-          />
-        ),
+        cell: ({ row }) =>
+          row.original.is_removed ? (
+            // JB326: removed from the inbox, still kept here.
+            <StatusBadge label={t326("removed")} tone="neutral" />
+          ) : (
+            <StatusBadge
+              label={t(`notifications.state.${row.original.state}`)}
+              tone={row.original.state === "PENDING" ? "info" : "neutral"}
+            />
+          ),
       },
       {
         id: "actions",
@@ -222,7 +256,8 @@ export function Notifications({
                   </Link>
                 </Button>
               )}
-              {row.original.is_outstanding && (
+              {/* JB326: the history is for looking back - nothing changes there. */}
+              {!history && row.original.is_outstanding && (
                 <Button
                   variant="ghost"
                   size="icon"
@@ -234,23 +269,36 @@ export function Notifications({
                   <Check className="h-4 w-4" />
                 </Button>
               )}
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8 text-destructive"
-                title={t("notifications.remove")}
-                disabled={dismiss.isPending}
-                onClick={() => dismiss.mutate(row.original.id)}
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button>
+              {!history && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 text-destructive"
+                  title={t("notifications.remove")}
+                  disabled={dismiss.isPending}
+                  onClick={() => dismiss.mutate(row.original.id)}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              )}
             </div>
           );
         },
       },
     ],
-    [confirm, df, dismiss, t],
+    [confirm, df, dismiss, history, t, t326],
   );
+  /** 「待处理 / 历史记录」: switching clears the other view's filters. */
+  const switchView = (next: "pending" | "history") =>
+    list.setFilters({
+      view: next === "history" ? "history" : undefined,
+      group: undefined,
+      date_from: undefined,
+      date_to: undefined,
+      today: undefined,
+      category: undefined,
+      search: undefined,
+    });
 
   const count = query.data?.count ?? 0;
   return (
@@ -303,18 +351,21 @@ export function Notifications({
                   format,
                   title: t(titleKey),
                   subtitle: t("notifications.count", { count }),
-                  query: card ? { ...list.query, card } : list.query,
+                  // JB326: the history exports as it is filtered on screen.
+                  query: card ? { ...centreQuery, card } : centreQuery,
                   columns: [
                     { key: "created_at", label: t("notifications.field.time") },
+                    ...(history ? [{ key: "group_label", label: t326("group") }] : []),
                     { key: "title", label: t("notifications.field.notification") },
                     { key: "message", label: t("notifications.compose.message") },
                     {
-                      key: "state",
+                      key: history ? "history_state" : "state",
                       label: t("notifications.field.status"),
                       values: {
                         PENDING: t("notifications.state.PENDING"),
                         DONE: t("notifications.state.DONE"),
                         CLOSED: t("notifications.state.CLOSED"),
+                        ...(history ? { REMOVED: t326("removed") } : {}),
                       },
                     },
                   ],
@@ -330,6 +381,38 @@ export function Notifications({
           </div>
         }
       />
+      {/* JB326 (客户 12-03 事项 4): 「待处理 / 历史记录」 - the centre itself. */}
+      {!card && (
+        <div className="flex flex-col gap-1">
+          <div
+            role="tablist"
+            aria-label={t326("tabsLabel")}
+            className="inline-flex self-start rounded-lg border bg-muted/40 p-1"
+            data-slot="notification-view-tabs"
+          >
+            <Button
+              role="tab"
+              aria-selected={!history}
+              variant={history ? "ghost" : "default"}
+              className="h-10 px-5 text-base"
+              onClick={() => switchView("pending")}
+            >
+              {t326("tabPending")}
+            </Button>
+            <Button
+              role="tab"
+              aria-selected={history}
+              variant={history ? "default" : "ghost"}
+              className="h-10 px-5 text-base"
+              data-slot="notification-history-tab"
+              onClick={() => switchView("history")}
+            >
+              {t326("tabHistory")}
+            </Button>
+          </div>
+          {history ? <p className="text-xs text-muted-foreground">{t326("historyHelp")}</p> : null}
+        </div>
+      )}
       <DataTable
         onRowClick={(row) => {
           const href = officeNoticeHref(row);
@@ -349,7 +432,7 @@ export function Notifications({
         sortBy={list.sortBy}
         sortOrder={list.sortOrder}
         storageKey="notifications"
-        filterPills={[
+        filterPills={history ? [] : [
           {
             key: "all",
             label: t("notifications.filter.allOutstanding", {
@@ -390,8 +473,47 @@ export function Notifications({
         toolbarActions={
           <div className="flex min-w-0 flex-1 flex-wrap justify-end gap-2">
             <QueryFailedNote query={counts} what={t("notifications.what.counts")} className="basis-full justify-end" />
+            {/* JB326: 「按日期、类别及关键词搜索」 - the keyword is the table's search box. */}
+            {history ? (
+              <>
+                <FieldWrapper label={t326("dateFrom")} className="w-40">
+                  <Input
+                    type="date"
+                    value={list.filters.date_from ?? ""}
+                    onChange={(event) => list.setFilter("date_from", event.target.value || undefined)}
+                    data-slot="history-date-from"
+                  />
+                </FieldWrapper>
+                <FieldWrapper label={t326("dateTo")} className="w-40">
+                  <Input
+                    type="date"
+                    value={list.filters.date_to ?? ""}
+                    onChange={(event) => list.setFilter("date_to", event.target.value || undefined)}
+                    data-slot="history-date-to"
+                  />
+                </FieldWrapper>
+                <FieldWrapper label={t326("group")} className="w-full sm:w-52">
+                  <Select
+                    value={list.filters.group ?? "all"}
+                    onValueChange={(value) => list.setFilter("group", value === "all" ? undefined : value)}
+                  >
+                    <SelectTrigger aria-label={t326("group")} data-slot="history-group">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">{t326("allGroups")}</SelectItem>
+                      {(historyGroups.data ?? []).map((group) => (
+                        <SelectItem key={group.code} value={group.code}>
+                          {group.label} · {group.count}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </FieldWrapper>
+              </>
+            ) : null}
             {/* Categorising mail is a reading job, not a working one. */}
-            {card ? null : (
+            {card || history ? null : (
             <Select
               value={list.filters.category ?? "all"}
               onValueChange={(value) =>
@@ -419,7 +541,11 @@ export function Notifications({
         onSortChange={list.setSort}
         onPageChange={list.setPage}
         onPageSizeChange={list.setPageSize}
-        onClearFilters={list.clearFilters}
+        onClearFilters={
+          history
+            ? () => list.setFilters({ group: undefined, date_from: undefined, date_to: undefined, search: undefined })
+            : list.clearFilters
+        }
       />
       {composeOpen && (
         <ProjectNotificationDialog
