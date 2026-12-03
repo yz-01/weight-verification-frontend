@@ -93,12 +93,15 @@ describe("JB293 第 1 点: two names on one material, at least one", () => {
   });
 
   it("the project's category window asks for both names on a material and sends them", () => {
+    // Since JB323 every category's window does, through one shared field
+    // (`category-name-fields.tsx`); a material keeps JB293's words.
     const source = read("components/contractor-ops/operations-workspaces.tsx");
-    expect(source).toContain('const twoNames = isMaterial && !form.parent;');
-    expect(source).toContain('label={tRoot("jb293.nameZh")}');
-    expect(source).toContain('label={tRoot("jb293.nameEn")}');
-    expect(source).toContain('name_zh: (form.name_zh ?? "").trim(),');
-    expect(source).toContain('[anyName, twoNames ? tRoot("jb293.anyName") : t("field.name")]');
+    expect(source).toContain("material={isMaterial && !form.parent}");
+    expect(source).toContain('const names = namesPayload(form.name_zh ?? "", form.name_en ?? "");');
+    expect(source).toContain('[anyName, tRoot("jb293.anyName")]');
+    const fields = read("components/contractor-ops/category-name-fields.tsx");
+    expect(fields).toContain('label={t("jb293.nameZh")}');
+    expect(fields).toContain('label={t("jb293.nameEn")}');
   });
 });
 
