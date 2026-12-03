@@ -23,7 +23,7 @@ import { useMemo, useRef, useState } from "react";
 import { RequestLinkPicker } from "@/components/material-requests/request-links";
 import { FormFooterError } from "@/components/shared/form-shell";
 import { MaterialLinesEditor, useMaterialCatalogue } from "@/components/shared/material-lines";
-import { FieldWrapper } from "@/components/shared/page-primitives";
+import { FieldWrapper, LoadFailed } from "@/components/shared/page-primitives";
 import { recordClosureKey } from "@/components/shared/record-closure";
 import { Button } from "@/components/ui/button";
 import {
@@ -53,7 +53,6 @@ export function ArchivedCorrectionDialog({
   onClose: () => void;
 }) {
   const t = useTranslations("jb337.correct");
-  const tLines = useTranslations("materialLines");
   const common = useTranslations("common");
   const queryClient = useQueryClient();
   const stored = receipt.lines ?? [];
@@ -146,17 +145,22 @@ export function ArchivedCorrectionDialog({
             />
           </FieldWrapper>
           <FieldWrapper label={t("requests")}>
-            <RequestLinkPicker
-              project={receipt.project ?? ""}
-              value={value}
-              onChange={(next) => {
-                setError("");
-                setChosen(next);
-              }}
-              disabled={save.isPending || links.isLoading}
-              pinned={current}
-              materials={fitMaterials}
-            />
+            {links.isError ? (
+              // Without its current links the window cannot say what changes.
+              <LoadFailed what={t("requests")} onRetry={() => void links.refetch()} className="p-3" />
+            ) : (
+              <RequestLinkPicker
+                project={receipt.project ?? ""}
+                value={value}
+                onChange={(next) => {
+                  setError("");
+                  setChosen(next);
+                }}
+                disabled={save.isPending || links.isLoading}
+                pinned={current}
+                materials={fitMaterials}
+              />
+            )}
           </FieldWrapper>
           <FieldWrapper label={t("reason")} required>
             <Textarea rows={2} maxLength={2000} value={reason} onChange={(event) => setReason(event.target.value)} />
@@ -173,10 +177,10 @@ export function ArchivedCorrectionDialog({
           <Button
             type="button"
             requires={[
-              [complete, tLines("title")],
+              [complete, t("materials")],
               [reason.trim(), t("reason")],
             ]}
-            disabled={save.isPending}
+            disabled={save.isPending || links.isLoading || links.isError}
             onClick={() => save.mutate()}
           >
             <Save className="size-4" />
