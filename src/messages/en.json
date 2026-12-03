@@ -13008,6 +13008,10 @@
       "CLOSED": "Completed"
     },
     "field": {
+      "material_requests": "Linked request",
+      "material_samples": "Material sampling",
+      "linked_records": "Linked material records",
+      "reconciliation_no": "Check no. · Settlement no.",
       "application_no": "Application no.",
       "archived_at": "Archived at",
       "category": "Category",
@@ -26650,5 +26654,15 @@
       "signup": "Self sign-up",
       "signupLine": "Signed up on {date} · about {projects} projects · {staff} people on site"
     }
+  },
+  "jb346": {
+    "settledOnly": "Only the settled claims are listed here, by the day they were archived - the same amount as the site cost overview.",
+    "showAll": "Show every claim",
+    "rentalSettled": "Settled RM {amount} (counted in the site cost overview)",
+    "materialNotCounted": "Another {amount} waiting for acceptance, not counted",
+    "materialPending": "Another {count} deliveries waiting for acceptance ({amount}), not counted",
+    "materialPendingCount": "Another {count} deliveries waiting for acceptance, not counted",
+    "sundrySettledOnly": "Only the paid (settled) sundry claims are listed here, by the day they were paid - the same amount as the site cost overview.",
+    "sundryShowAll": "Show every sundry claim"
   }
 }

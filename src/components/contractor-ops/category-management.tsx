@@ -1330,6 +1330,8 @@ export function QuantityCell({
   inline?: boolean;
 }) {
   const t = useTranslations("categoryManagement");
+  // 「另有 x 吨待验收」 - P3's words on 申请累计 (JB346 Q1).
+  const tPending = useTranslations("jb337.totals");
   // Built-in codes translated, a unit the company added by its own label (A4).
   const unitName = useUnitName();
   if (quantities.length === 0) {
@@ -1363,6 +1365,16 @@ export function QuantityCell({
               {t("quantityReturned", {
                 quantity: `${quantity.returned} ${unitName(quantity.unit)}`,
               })}
+            </span>
+          )}
+          {/* JB346 Q1 (Lucas 12-04 「也只算已验收」): 待验收 apart, not in the figure. */}
+          {Number(quantity.pending ?? 0) > 0 && (
+            <span
+              data-slot="quantity-pending"
+              className={inline ? "text-xs text-muted-foreground" : "block text-xs text-muted-foreground"}
+            >
+              {inline ? " · " : null}
+              {tPending("pending", { quantity: quantity.pending ?? "", unit: unitName(quantity.unit) })}
             </span>
           )}
         </span>

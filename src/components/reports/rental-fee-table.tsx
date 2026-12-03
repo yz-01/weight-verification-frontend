@@ -59,6 +59,7 @@ function hasTerms(row: RentalReportRow): row is RentalReportRow & { rental_terms
 export function RentalFeeTable({ rental }: { rental: RentalReport }) {
   const t = useTranslations("jb257");
   const tRental = useTranslations("equipmentRental");
+  const tJb346 = useTranslations("jb346");
   const df = useDateFormat();
   return (
     <section className="surface-panel overflow-hidden rounded-xl" data-slot="rental-fees">
@@ -72,6 +73,12 @@ export function RentalFeeTable({ rental }: { rental: RentalReport }) {
           <span className="tabular text-lg font-semibold" data-slot="rental-grand-total">
             RM {rentalMoney(rental.totals.rental_total)}
           </span>
+          {/* JB346 (事项 24): the 已结算 part - the amount 项目现场费用总览 counts. */}
+          {rental.totals.settled_amount != null ? (
+            <span className="block text-xs text-muted-foreground" data-slot="rental-settled-total">
+              {tJb346("rentalSettled", { amount: rentalMoney(rental.totals.settled_amount) })}
+            </span>
+          ) : null}
         </p>
       </div>
       {rental.rows.length === 0 ? (

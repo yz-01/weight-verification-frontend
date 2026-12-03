@@ -30,6 +30,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
+import { RecordPackBadge } from "@/components/contractor-ops/pack-collect";
 import { ReconciliationVouchers } from "@/components/contractor-ops/reconciliation-vouchers";
 import { useAuth } from "@/components/providers/auth-provider";
 import { PhotoLink } from "@/components/shared/photo-link";
@@ -413,6 +414,9 @@ export function SundryClaimDetail({ id, onClose }: { id: string; onClose: () => 
         }))}
         panel={
           <>
+          {/* JB346 (事项 24, 双向追溯): 「已打包 X 次」 from the moment the CLM is
+              put in a package - before its 核对 too - each PKG opening. */}
+          {claim.reconciliation ? null : <RecordPackBadge kind="SUNDRY_CLAIM" recordId={claim.id} />}
           {/* JB315 「状态同步」: paid through a Multi Engine Sundry Claim package -
               its 核对 / 结算, amounts and vouchers, and the package. */}
           {claim.reconciliation ? (

@@ -41,6 +41,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { ClipboardCheck, Eye, HandCoins, Loader2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 import { OutgoingDecision } from "@/components/dashboard/approval-opener";
@@ -76,6 +77,8 @@ import type { MaterialOutgoing } from "@/interfaces/contractor-ops";
 import { ATTACHMENT_ACCEPT } from "@/lib/attachment-whitelist";
 import { useDateFormat } from "@/lib/dates";
 import { useMoneyStep } from "@/lib/money-steps";
+import { packageHref } from "@/lib/pack-collect";
+import { recordTarget } from "@/lib/record-routes";
 import { saveRefusalLine } from "@/lib/save-refusal";
 import { getSupplierReturns } from "@/services/contractor.service";
 import { getLabourStatements, type LabourStatementSummary } from "@/services/labour-statement.service";
@@ -779,6 +782,31 @@ function SubcontractorPendingClaims({
  * 审核归档｜批准金额｜核对金额 (and why it differs). While ticking (`onEdit`),
  * the 核对金额 is a box that starts at the 批准金额.
  */
+/** JB346 (事项 24): a Sundry package's 杂费报销, each opening its CLM; the
+ * joined numbers when the server sent no ids. */
+export function SundryClaimLinks({ row }: { row: Pick<ClaimCheckRow, "claims" | "claim_numbers"> }) {
+  if (!row.claims?.length) return <>{row.claim_numbers || "—"}</>;
+  return (
+    <span className="flex flex-col gap-0.5">
+      {row.claims.map((claim) => {
+        const target = recordTarget("SUNDRY_CLAIM", claim.id);
+        return target && "href" in target ? (
+          <Link
+            key={claim.id}
+            href={target.href}
+            data-slot="claim-check-clm"
+            className="text-primary underline-offset-2 hover:underline"
+          >
+            {claim.claim_no}
+          </Link>
+        ) : (
+          <span key={claim.id}>{claim.claim_no}</span>
+        );
+      })}
+    </span>
+  );
+}
+
 export function ClaimRowsTable({
   kind = "CLAIM",
   rows,
@@ -823,14 +851,21 @@ export function ClaimRowsTable({
               <TableRow key={row.id} data-slot="claim-check-row" className="align-top">
                 <TickCell selection={selection} id={row.id} reference={row.package_no} />
                 <TableCell>
-                  <span className="block text-xs text-muted-foreground tabular">{row.package_no}</span>
+                  {/* JB346 (事项 24, 双向追溯): 核对 / 结算 opens the package it covers. */}
+                  <Link
+                    href={packageHref(row.id)}
+                    data-slot="claim-check-package"
+                    className="block text-xs text-primary tabular underline-offset-2 hover:underline"
+                  >
+                    {row.package_no}
+                  </Link>
                   <span className="font-medium">{row.name}</span>
                   {row.category_name ? (
                     <span className="block text-xs text-muted-foreground">{row.category_name}</span>
                   ) : null}
                 </TableCell>
                 <TableCell className={sundry ? "text-xs tabular" : "tabular whitespace-nowrap"}>
-                  {sundry ? row.claim_numbers || "—" : month(row.claim_period)}
+                  {sundry ? <SundryClaimLinks row={row} /> : month(row.claim_period)}
                 </TableCell>
                 <TableCell className="tabular whitespace-nowrap">{df.date(row.created_at)}</TableCell>
                 <TableCell className="tabular whitespace-nowrap">

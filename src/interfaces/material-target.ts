@@ -28,6 +28,8 @@ export interface MaterialTarget {
   returned: string;
   /** 累计净进场: received less returned. */
   net: string;
+  /** JB346 Q1: 待验收 - shown apart, never in ``net``. */
+  pending?: string;
   remaining: string;
   exceeded: string;
   percent: number | null;

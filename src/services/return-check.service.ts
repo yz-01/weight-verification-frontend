@@ -141,6 +141,8 @@ export interface ClaimCheckRow {
   payee?: string;
   /** JB315: a Sundry Claim package's 杂费报销 (CLM-…), 「、」-joined. */
   claim_numbers?: string;
+  /** JB346: the same 杂费报销 with their ids, so 核对 / 结算 opens each one. */
+  claims?: { id: string; claim_no: string }[];
   /** JB315: what is still to pay - the 核对金额 starts here (批准金额 less what 杂费报销 paid). */
   due_amount?: string | null;
 }

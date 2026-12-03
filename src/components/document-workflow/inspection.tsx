@@ -22,6 +22,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ClipboardCheck, Loader2, Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { type Ref, useEffect, useRef, useState } from "react";
 
 import { FieldWrapper, QueryFailedNote, StatusBadge } from "@/components/shared/page-primitives";
@@ -101,6 +102,7 @@ export function InspectionBadge({ inspection }: { inspection: InspectionInfo | n
 export function InspectionList({ rows }: { rows: InspectionInfo[] }) {
   const t = useTranslations("documents.inspection");
   const tJb330 = useTranslations("jb330");
+  const tSample = useTranslations("jb334.column");
   const df = useDateFormat();
   if (rows.length === 0) return <p className="text-sm text-muted-foreground">{t("none")}</p>;
   return (
@@ -125,6 +127,28 @@ export function InspectionList({ rows }: { rows: InspectionInfo[] }) {
               .filter(Boolean)
               .join(" · ")}
           </p>
+          {/* JB346 (事项 24, 双向追溯): a material test report opens its 取样
+              record and the 材料进场 the sample was taken from. */}
+          {row.sample || row.receipt ? (
+            <p className="flex flex-wrap gap-x-3 text-xs" data-testid="inspection-sources">
+              {row.sample && row.sample_no ? (
+                <Link
+                  className="text-primary underline-offset-2 hover:underline"
+                  href={`/material-samples?sample=${encodeURIComponent(row.sample)}`}
+                >
+                  {tSample("sampleNo")} {row.sample_no}
+                </Link>
+              ) : null}
+              {row.receipt && row.receipt_no ? (
+                <Link
+                  className="text-primary underline-offset-2 hover:underline"
+                  href={`/receipts/${encodeURIComponent(row.receipt)}`}
+                >
+                  {tSample("receiptNo")} {row.receipt_no}
+                </Link>
+              ) : null}
+            </p>
+          ) : null}
           {/* JB330 (事项 8): 备注, and 「系统自动记录确认人及确认时间」. */}
           {row.note ? <p className="text-xs text-muted-foreground">{tJb330("noteLine", { note: row.note })}</p> : null}
           {row.confirmed_by_name && row.confirmed_at ? (

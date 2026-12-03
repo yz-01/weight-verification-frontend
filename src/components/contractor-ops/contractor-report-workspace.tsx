@@ -238,7 +238,13 @@ function ContractorReportWorkspaceBody({
   const list = useListQuery([
     "project", "date_from", "date_to", "category", "subcategory", "keyword",
     ...ALL_REPORT_FILTERS,
+    // JB346: 项目现场费用总览's Progress Claim 【查看明细】.
+    "settled",
   ]);
+  const tJb346 = useTranslations("jb346");
+  // Q2 (Lucas 12-04): the 杂费报销报表 the same - its 已收款 claims by the day paid.
+  const sundrySettled = reportType === "sundry_claims";
+  const settledOnly = (reportType === "claims" || sundrySettled) && list.filters.settled === "1";
   // JB300 (客户 11-28d 事项 3): the 进度 Claim 报表's dates stay when the page
   // is left and opened again, until changed or 【清除】.
   const kept = useKeptFilters(reportType === "claims" ? "report-claims" : null, ["date_from", "date_to"]);
@@ -307,8 +313,10 @@ function ContractorReportWorkspaceBody({
       ...Object.fromEntries(
         REPORT_FILTERS[reportType].map((key) => [key, list.filters[key]]),
       ),
+      // JB346: only the 已结算 claims, by their 审核归档 day (the overview's card).
+      ...(settledOnly ? { settled: "1" } : {}),
     }),
-    [category, dateFrom, dateTo, list.filters, project, reportType, subcategory],
+    [category, dateFrom, dateTo, list.filters, project, reportType, settledOnly, subcategory],
   );
   const report = useQuery({
     queryKey: ["contractor-reports", "report", filters],
@@ -461,6 +469,15 @@ function ContractorReportWorkspaceBody({
           onChange={list.setFilters}
         />
         <ReportClearButton active={list.hasFilters} onClear={list.clearFilters} />
+        {settledOnly && (
+          // JB346 (事项 24): opened from 项目现场费用总览 - the same claims the card adds up.
+          <p data-slot="claims-settled-only" className="flex basis-full flex-wrap items-center gap-2 text-sm">
+            <span>{tJb346(sundrySettled ? "sundrySettledOnly" : "settledOnly")}</span>
+            <Button size="sm" variant="outline" onClick={() => list.setFilter("settled", undefined)}>
+              {tJb346(sundrySettled ? "sundryShowAll" : "showAll")}
+            </Button>
+          </p>
+        )}
         <div className="flex flex-wrap items-end gap-2 max-sm:[&>*]:flex-1">
           {/* 预览 · 打印 · 导出 · 发送 (PDF 统一操作规则). */}
           {mayExport && (

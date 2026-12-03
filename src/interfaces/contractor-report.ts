@@ -70,6 +70,8 @@ export interface ContractorReportFilters {
   subcontractor?: string;
   plan?: string;
   target_type?: string;
+  /** JB346: 进度 Claim 报表 from 项目现场费用总览 - only 已结算, by 审核归档 day. */
+  settled?: string;
 }
 
 /** A filter of the report centre's filter bar (`lib/report-filters`). */
@@ -192,6 +194,8 @@ export interface RentalReport {
     diesel_fee: string | null;
     adjustment_amount: string | null;
     rental_total: string | null;
+    /** JB346: the 已结算 月结单 part - 项目现场费用总览's card; absent when the report is narrowed. */
+    settled_amount?: string | null;
   };
 }
 

@@ -118,7 +118,8 @@ describe("项目现场费用总览", () => {
     );
     expect(siteCostReportHref("equipment_rental", filters)).toMatch(/^\/reports\/contractor\/equipment\?/);
     expect(siteCostReportHref("progress_claim", filters)).toMatch(/^\/reports\/contractor\/claims\?/);
-    expect(siteCostReportHref("sundry_claims", filters)).toContain("status=CONFIRMED");
+    // JB346 Q2 (Lucas 12-04 「只算已结算」): the 已收款 claims, as the card counts.
+    expect(siteCostReportHref("sundry_claims", filters)).toContain("settled=1");
     expect(siteCostReportHref("disposal", filters)).toMatch(/^\/reports\/contractor\/recycling\?/);
     const html = render();
     expect(html).toContain("/reports/contractor/equipment?project=p1&amp;date_from=2026-09-01&amp;date_to=2026-11-24");
