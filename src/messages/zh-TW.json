@@ -26439,6 +26439,11 @@
   "jb346": {
     "settledOnly": "這裡只列出已結算的 Claim，按審核歸檔日期統計，和「項目現場費用總覽」的金額一樣。",
     "showAll": "顯示全部 Claim",
-    "rentalSettled": "其中已結算 RM {amount}（計入「項目現場費用總覽」）"
+    "rentalSettled": "其中已結算 RM {amount}（計入「項目現場費用總覽」）",
+    "materialNotCounted": "還有 {amount} 待驗收，不算在內",
+    "materialPending": "還有 {count} 筆待驗收（{amount}），不算在內",
+    "materialPendingCount": "還有 {count} 筆待驗收，不算在內",
+    "sundrySettledOnly": "這裡只列出已收款（已結算）的雜費報銷，按付款日期統計，和「項目現場費用總覽」的金額一樣。",
+    "sundryShowAll": "顯示全部雜費報銷"
   }
 }

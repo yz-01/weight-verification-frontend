@@ -26439,6 +26439,11 @@
   "jb346": {
     "settledOnly": "Hanya tuntutan yang telah diselesaikan disenaraikan di sini, mengikut tarikh diarkibkan - jumlah yang sama dengan ringkasan kos tapak.",
     "showAll": "Tunjuk semua tuntutan",
-    "rentalSettled": "Telah diselesaikan RM {amount} (dikira dalam ringkasan kos tapak)"
+    "rentalSettled": "Telah diselesaikan RM {amount} (dikira dalam ringkasan kos tapak)",
+    "materialNotCounted": "Lagi {amount} menunggu penerimaan, tidak dikira",
+    "materialPending": "Lagi {count} penghantaran menunggu penerimaan ({amount}), tidak dikira",
+    "materialPendingCount": "Lagi {count} penghantaran menunggu penerimaan, tidak dikira",
+    "sundrySettledOnly": "Hanya tuntutan pelbagai yang telah dibayar (diselesaikan) disenaraikan di sini, mengikut tarikh dibayar - jumlah yang sama dengan ringkasan kos tapak.",
+    "sundryShowAll": "Tunjuk semua tuntutan pelbagai"
   }
 }

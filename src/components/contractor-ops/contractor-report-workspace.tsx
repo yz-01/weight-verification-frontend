@@ -242,7 +242,9 @@ function ContractorReportWorkspaceBody({
     "settled",
   ]);
   const tJb346 = useTranslations("jb346");
-  const settledOnly = reportType === "claims" && list.filters.settled === "1";
+  // Q2 (Lucas 12-04): the 杂费报销报表 the same - its 已收款 claims by the day paid.
+  const sundrySettled = reportType === "sundry_claims";
+  const settledOnly = (reportType === "claims" || sundrySettled) && list.filters.settled === "1";
   // JB300 (客户 11-28d 事项 3): the 进度 Claim 报表's dates stay when the page
   // is left and opened again, until changed or 【清除】.
   const kept = useKeptFilters(reportType === "claims" ? "report-claims" : null, ["date_from", "date_to"]);
@@ -470,9 +472,9 @@ function ContractorReportWorkspaceBody({
         {settledOnly && (
           // JB346 (事项 24): opened from 项目现场费用总览 - the same claims the card adds up.
           <p data-slot="claims-settled-only" className="flex basis-full flex-wrap items-center gap-2 text-sm">
-            <span>{tJb346("settledOnly")}</span>
+            <span>{tJb346(sundrySettled ? "sundrySettledOnly" : "settledOnly")}</span>
             <Button size="sm" variant="outline" onClick={() => list.setFilter("settled", undefined)}>
-              {tJb346("showAll")}
+              {tJb346(sundrySettled ? "sundryShowAll" : "showAll")}
             </Button>
           </p>
         )}

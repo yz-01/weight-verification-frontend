@@ -91,10 +91,9 @@ export function siteCostReportHref(
   }[source];
   // 人工费用: the 已核对 人工月结单 - what the amount counts (JB295), in its tab on 人员名单.
   if (source === "labour") return `${base}?tab=statements&state=checked`;
-  // 杂费报销: the claims the office approved - what the amount counts.
-  if (source === "sundry_claims") params.set("status", "CONFIRMED");
-  // JB346 (事项 24): Progress Claim - the 已结算 claims by their 审核归档 day,
-  // exactly the ones the card adds up (the report's own default is 申请日期).
-  if (source === "progress_claim") params.set("settled", "1");
+  // JB346 (事项 24): Progress Claim - the 已结算 claims by their 审核归档 day;
+  // 杂费报销 (Q2, Lucas 12-04 「只算已结算」) - the 已收款 claims by the day paid.
+  // Exactly the ones the card adds up (each report's own default is unchanged).
+  if (source === "progress_claim" || source === "sundry_claims") params.set("settled", "1");
   return `${base}?${params.toString()}`;
 }

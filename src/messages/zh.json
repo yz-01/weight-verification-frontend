@@ -26439,6 +26439,11 @@
   "jb346": {
     "settledOnly": "这里只列出已结算的 Claim，按审核归档日期统计，和「项目现场费用总览」的金额一样。",
     "showAll": "显示全部 Claim",
-    "rentalSettled": "其中已结算 RM {amount}（计入「项目现场费用总览」）"
+    "rentalSettled": "其中已结算 RM {amount}（计入「项目现场费用总览」）",
+    "materialNotCounted": "还有 {amount} 待验收，不算在内",
+    "materialPending": "还有 {count} 笔待验收（{amount}），不算在内",
+    "materialPendingCount": "还有 {count} 笔待验收，不算在内",
+    "sundrySettledOnly": "这里只列出已收款（已结算）的杂费报销，按付款日期统计，和「项目现场费用总览」的金额一样。",
+    "sundryShowAll": "显示全部杂费报销"
   }
 }

@@ -1799,6 +1799,9 @@ export interface ColumnQuantity {
   received: string;
   returned: string;
   deliveries: number;
+  /** JB346 Q1: 待验收 - shown apart, never in ``received``. */
+  pending?: string;
+  pending_count?: number;
 }
 
 /** One material inside a material category, with its own total (D-281). */

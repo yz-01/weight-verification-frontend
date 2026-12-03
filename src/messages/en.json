@@ -26439,6 +26439,11 @@
   "jb346": {
     "settledOnly": "Only the settled claims are listed here, by the day they were archived - the same amount as the site cost overview.",
     "showAll": "Show every claim",
-    "rentalSettled": "Settled RM {amount} (counted in the site cost overview)"
+    "rentalSettled": "Settled RM {amount} (counted in the site cost overview)",
+    "materialNotCounted": "Another {amount} waiting for acceptance, not counted",
+    "materialPending": "Another {count} deliveries waiting for acceptance ({amount}), not counted",
+    "materialPendingCount": "Another {count} deliveries waiting for acceptance, not counted",
+    "sundrySettledOnly": "Only the paid (settled) sundry claims are listed here, by the day they were paid - the same amount as the site cost overview.",
+    "sundryShowAll": "Show every sundry claim"
   }
 }

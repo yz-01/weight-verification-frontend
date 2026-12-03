@@ -921,6 +921,8 @@ export interface ReceiptSummary {
   total_cost: string | null;
   priced_receipts: number;
   unpriced_receipts: number;
+  /** JB346 Q1: the 待验收 deliveries of the selection - shown apart, never counted. */
+  pending?: { count: number; total_cost: string | null };
   /**
    * 「按材料统计数量」: per material, specification and unit (E5) - the only
    * quantity figures (JB232: the per-unit ones added different materials).

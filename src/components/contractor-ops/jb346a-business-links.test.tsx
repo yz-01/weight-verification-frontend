@@ -153,16 +153,36 @@ describe("项目现场费用总览 【查看明细】 adds up to its card", () =
     const href = siteCostReportHref("progress_claim", filters);
     expect(href).toMatch(/^\/reports\/contractor\/claims\?/);
     expect(new URLSearchParams(href.split("?")[1]).get("settled")).toBe("1");
-    // Every other card's link is as it was.
-    expect(siteCostReportHref("sundry_claims", filters)).not.toContain("settled");
+    // Q2: 杂费报销 the same (its 已收款 claims); 材料成本 as it was.
+    const sundry = siteCostReportHref("sundry_claims", filters);
+    expect(new URLSearchParams(sundry.split("?")[1]).get("settled")).toBe("1");
+    expect(sundry).not.toContain("status=");
     expect(siteCostReportHref("material_cost", filters)).not.toContain("settled");
   });
 
-  it("the report reads it for the claims report only, sends it and can drop it", () => {
+  it("the report reads it for the claims and sundry reports only, sends it and can drop it", () => {
     const page = read("src/components/contractor-ops/contractor-report-workspace.tsx");
-    expect(page).toContain('const settledOnly = reportType === "claims" && list.filters.settled === "1";');
+    expect(page).toContain(
+      'const settledOnly = (reportType === "claims" || sundrySettled) && list.filters.settled === "1";',
+    );
     expect(page).toContain('...(settledOnly ? { settled: "1" } : {}),');
     expect(page).toContain('onClick={() => list.setFilter("settled", undefined)}');
+    expect(page).toContain('tJb346(sundrySettled ? "sundrySettledOnly" : "settledOnly")');
+  });
+
+  it("the overview's 材料成本 and 杂费报销 cards say what they leave out", () => {
+    const card = read("src/components/reports/site-cost-overview.tsx");
+    expect(card).toContain('key === "progress_claim" || key === "equipment_rental" || key === "sundry_claims"');
+    expect(card).toContain('tJb346("materialNotCounted", { amount: rm(row.not_counted_amount) })');
+    expect(zh.jb346.materialNotCounted).toBe("还有 {amount} 待验收，不算在内");
+  });
+
+  it("累计进场 and 材料目标 show 待验收 apart", () => {
+    expect(read("src/components/contractor-ops/category-management.tsx")).toContain(
+      'tPending("pending", { quantity: quantity.pending ?? "", unit: unitName(quantity.unit) })',
+    );
+    expect(read("src/components/receipts/material-overview.tsx")).toContain('data-slot="target-pending"');
+    expect(read("src/components/reports/material-report.tsx")).toContain('t("jb346.materialPending"');
   });
 
   it("the rental report says the 已结算 part the card counts", () => {
@@ -188,7 +208,10 @@ describe("项目现场费用总览 【查看明细】 adds up to its card", () =
     ["ms", ms],
   ])("%s has the words", (_locale, messages) => {
     const group = (messages as unknown as { jb346: Record<string, string> }).jb346;
-    for (const key of ["settledOnly", "showAll", "rentalSettled"]) expect(group[key], key).toBeTruthy();
+    for (const key of [
+      "settledOnly", "showAll", "rentalSettled", "materialNotCounted", "materialPending",
+      "materialPendingCount", "sundrySettledOnly", "sundryShowAll",
+    ]) expect(group[key], key).toBeTruthy();
   });
 });
 
