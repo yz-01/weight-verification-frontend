@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, Share } from "lucide-react";
+import { Loader2, Share, Smartphone } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
@@ -14,7 +14,7 @@ import {
 import {
   detectInstallEnvironment,
   fieldReadyPath,
-  showInstallBanner,
+  iphonePageBanner,
 } from "@/lib/field-install";
 import { createFieldPwaBootstrap } from "@/services/field-access.service";
 
@@ -32,20 +32,24 @@ import { createFieldPwaBootstrap } from "@/services/field-access.service";
  * 「什么通知都没有」): an iPhone sends notifications, sounds and the icon's
  * number only to the app opened from its Home Screen icon, never to a tab.
  *
- * Gone once the app is on the Home Screen (JB151): the server knows from the
- * app's own sign-in, which a browser tab cannot see.
+ * Once the app is on the Home Screen (JB151; the server knows from the app's
+ * own sign-in) the button goes: since JB342 I.3 (客户 12-03 事项 20, his Safari
+ * normal / private test) the page then says plainly that a web page - private
+ * mode too - gets no notifications or sound, and to open the MSE Trace icon.
+ * Never inside the home-screen app itself.
  */
 export function FieldInstallBanner() {
   const t = useTranslations("fieldAccess");
+  const words = useTranslations("jb342.banner");
   const { user } = useAuth();
   const hasHomeScreenApp = user?.has_home_screen_app === true;
-  const [visible, setVisible] = useState(false);
+  const [kind, setKind] = useState<ReturnType<typeof iphonePageBanner>>(null);
   const [pending, setPending] = useState(false);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() =>
-      setVisible(
-        showInstallBanner({
+      setKind(
+        iphonePageBanner({
           environment: detectInstallEnvironment(),
           standalone: isStandaloneApp(),
           hasHomeScreenApp,
@@ -55,7 +59,20 @@ export function FieldInstallBanner() {
     return () => window.cancelAnimationFrame(frame);
   }, [hasHomeScreenApp]);
 
-  if (!visible) return null;
+  if (!kind) return null;
+
+  // The app is on this phone already: a web page cannot ring, so say so and
+  // send him to the icon - nothing to install (JB342 I.3).
+  if (kind === "open-icon") {
+    return (
+      <div className="mx-auto w-full max-w-2xl px-4 pt-3" data-testid="field-iphone-page" data-banner="open-icon">
+        <div className="flex items-start gap-3 rounded-xl border border-warning/50 bg-warning/15 px-3 py-3 text-base leading-7">
+          <Smartphone className="mt-1 size-5 shrink-0 text-warning" />
+          <p className="min-w-0 flex-1 font-medium">{words("openIcon")}</p>
+        </div>
+      </div>
+    );
+  }
 
   const open = async () => {
     setPending(true);
@@ -71,7 +88,7 @@ export function FieldInstallBanner() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 pt-3">
+    <div className="mx-auto w-full max-w-2xl px-4 pt-3" data-testid="field-iphone-page" data-banner="install">
       <div className="flex items-center gap-3 rounded-xl border border-primary/30 bg-primary/10 px-3 py-2.5 text-sm">
         <Share className="size-5 shrink-0 text-primary" />
         <p className="min-w-0 flex-1 leading-5">{t("installBannerBody")}</p>

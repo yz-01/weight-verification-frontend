@@ -32,9 +32,13 @@ export function versionedBrandIconUrl(
 
 /**
  * Runs before React hydrates so a returning browser never waits for /auth/me
- * before showing the correct tenant title and favicon.
+ * before showing the correct tenant title.
+ *
+ * The favicon and the apple-touch-icon stay MSE Trace's on every page (JB343,
+ * 客户 12-03 事项 21: 「建筑公司的 Logo 只在系统内部显示」): only the recycler's
+ * driver pages, whose own manifest is unchanged, still take the company's.
  */
-export const BRANDING_BOOTSTRAP_SCRIPT = `(()=>{try{const p=location.pathname;const f=p.startsWith('/field-staff')||p.startsWith('/trace/field-')||p.startsWith('/field-pwa-bootstrap');const d=p==='/driver'||p.startsWith('/driver/');const key=f?'${FIELD_BRANDING_KEY}':d?'${DRIVER_BRANDING_KEY}':'${STANDARD_BRANDING_KEY}';const raw=localStorage.getItem(key);const b=raw?JSON.parse(raw):{name:'MSE Trace',icon_url:'/mse-icon-192.png',revision:null,company_id:null};if(typeof b.name==='string'&&b.name.trim())document.title=b.name.trim();let u;if(typeof b.revision==='string'&&b.revision&&typeof b.icon_url==='string'&&b.icon_url){u=new URL('/brand-icon/192',location.origin);if(typeof b.company_id==='string'&&b.company_id)u.searchParams.set('company',b.company_id);u.searchParams.set('brand',b.revision)}else if(typeof b.icon_url==='string'&&b.icon_url){u=new URL(b.icon_url,location.origin)}else{return}if(u.protocol!=='http:'&&u.protocol!=='https:')return;for(const rel of ['icon','apple-touch-icon']){const l=document.head.querySelector('link[data-mse-branding="'+rel+'"]');if(!l)continue;l.href=u.href}}catch{}})();`;
+export const BRANDING_BOOTSTRAP_SCRIPT = `(()=>{try{const p=location.pathname;const f=p.startsWith('/field-staff')||p.startsWith('/trace/field-')||p.startsWith('/field-pwa-bootstrap');const d=p==='/driver'||p.startsWith('/driver/');const key=f?'${FIELD_BRANDING_KEY}':d?'${DRIVER_BRANDING_KEY}':'${STANDARD_BRANDING_KEY}';const raw=localStorage.getItem(key);const b=raw?JSON.parse(raw):{name:'MSE Trace',icon_url:'/mse-icon-192.png',revision:null,company_id:null};if(typeof b.name==='string'&&b.name.trim())document.title=b.name.trim();if(!d)return;let u;if(typeof b.revision==='string'&&b.revision&&typeof b.icon_url==='string'&&b.icon_url){u=new URL('/brand-icon/192',location.origin);if(typeof b.company_id==='string'&&b.company_id)u.searchParams.set('company',b.company_id);u.searchParams.set('brand',b.revision)}else if(typeof b.icon_url==='string'&&b.icon_url){u=new URL(b.icon_url,location.origin)}else{return}if(u.protocol!=='http:'&&u.protocol!=='https:')return;for(const rel of ['icon','apple-touch-icon']){const l=document.head.querySelector('link[data-mse-branding="'+rel+'"]');if(!l)continue;l.href=u.href}}catch{}})();`;
 
 export function getCachedBranding(
   fieldSession = false,

@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuth } from "@/components/providers/auth-provider";
+import { OpenedFromLine } from "@/components/field-staff/opened-from-line";
 import { QueryFailedNote } from "@/components/shared/page-primitives";
 import { Button } from "@/components/ui/button";
 import {
@@ -412,6 +413,9 @@ export function NotificationButton() {
           )}
           </div>
         </div>
+        {/* JB342 I.4: where this phone page was opened - the icon, or a page
+            that cannot ring - read-only, at a glance. */}
+        {user?.is_field_staff && <OpenedFromLine className="border-b px-4 py-2" />}
         {pushFailed && (
           <p role="alert" className="border-b px-4 py-2 text-xs text-destructive">
             {t(`fieldAlerts.failed.${pushFailed}`)}

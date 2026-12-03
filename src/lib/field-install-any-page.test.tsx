@@ -23,7 +23,6 @@ import {
   fieldManifestHref,
   fieldManifestStartUrl,
   installGuideVariant,
-  manifestReloadNeeded,
   unboundCode,
 } from "@/lib/field-install";
 import { buildClientErrorReport } from "@/lib/client-error-report";
@@ -82,7 +81,7 @@ describe("the server renders the manifest link with the hand-off", () => {
   it("the PIN screen too", async () => {
     const { generateMetadata } = await import("@/app/(auth)/trace/field-login/page");
     cookieJar.set(FIELD_BOOTSTRAP_COOKIE, TOKEN);
-    expect((await generateMetadata()).manifest).toBe(
+    expect((await generateMetadata({ searchParams: Promise.resolve({}) })).manifest).toBe(
       `/field-manifest.webmanifest?bootstrap=${TOKEN}`,
     );
   });
@@ -130,19 +129,21 @@ describe("the manifest route", () => {
     expect(fieldManifestStartUrl(new URLSearchParams(), TOKEN)).toBe(body.start_url);
   });
 
-  it("names the app in the company's language, not 「… Field Staff」 (JB164)", { timeout: SLOW_IMPORT }, async () => {
+  it("names the app 「MSE Trace」 in every language (JB343 reverses JB164); only the description is worded", { timeout: SLOW_IMPORT }, async () => {
     const { NextRequest } = await import("next/server");
     const { GET } = await import("@/app/field-manifest.webmanifest/route");
     const named = async (headers: Record<string, string>) =>
       (await (await GET(new NextRequest("https://app.example/field-manifest.webmanifest", { headers }))).json()) as {
         name: string;
+        short_name: string;
         description: string;
       };
-    expect((await named({ cookie: "mse_locale=zh" })).name).toBe("MSE Trace 现场");
-    expect((await named({ cookie: "mse_locale=zh-TW" })).name).toBe("MSE Trace 現場");
+    for (const headers of [{ cookie: "mse_locale=zh" }, { cookie: "mse_locale=zh-TW" }, { cookie: "mse_locale=ms" }, {}] as Record<string, string>[]) {
+      const body = await named(headers);
+      expect(body.name).toBe("MSE Trace");
+      expect(body.short_name).toBe("MSE Trace");
+    }
     expect((await named({ "accept-language": "zh-CN,zh;q=0.9,en;q=0.8" })).description).toBe("MSE Trace 现场工作台");
-    expect((await named({ cookie: "mse_locale=en", "accept-language": "zh-CN" })).name).toBe("MSE Trace Field Staff");
-    expect((await named({})).name).toBe("MSE Trace Field Staff");
   });
 
   it("takes the company's language first, then the account's cookie, then the phone's", async () => {
@@ -155,26 +156,11 @@ describe("the manifest route", () => {
   });
 });
 
-describe("a page rendered before the cookie existed loads once more", () => {
-  const base = {
-    renderedHref: "/field-manifest.webmanifest",
-    held: TOKEN,
-    cookie: TOKEN,
-    environment: "ios-safari" as const,
-    standalone: false,
-    alreadyReloaded: false,
-  };
-  it("iPhone Safari tab, plain link, cookie set: once", () => {
-    expect(manifestReloadNeeded(base)).toBe(true);
-    expect(manifestReloadNeeded({ ...base, alreadyReloaded: true })).toBe(false);
-  });
-  it("never when the link already carries it, in the app, off iPhone, or without the cookie", () => {
-    expect(manifestReloadNeeded({ ...base, renderedHref: fieldManifestHref(TOKEN) })).toBe(false);
-    expect(manifestReloadNeeded({ ...base, standalone: true })).toBe(false);
-    expect(manifestReloadNeeded({ ...base, environment: "android" })).toBe(false);
-    expect(manifestReloadNeeded({ ...base, environment: "ios-in-app" })).toBe(false);
-    expect(manifestReloadNeeded({ ...base, cookie: null })).toBe(false);
-    expect(manifestReloadNeeded({ ...base, held: null })).toBe(false);
+describe("no page reloads itself for its manifest (JB342 J2)", () => {
+  it("the field shell only mirrors the hand-off into the cookie", () => {
+    const patcher = read("components/field-staff/field-manifest-token.tsx");
+    expect(patcher).not.toMatch(/location\.reload|link\.href =|querySelector/);
+    expect(patcher).toContain("syncFieldBootstrapCookie()");
   });
 });
 
@@ -248,8 +234,9 @@ describe("the banner opens the ready page with a fresh hand-off", () => {
 
   it("a hand-off made on the page never starts a reload racing that navigation", () => {
     const patcher = read("components/field-staff/field-manifest-token.tsx");
-    expect(patcher).toContain("sync(true);");
-    expect(patcher).toContain("const later = () => sync(false);");
+    // Nothing on the page reloads it at all since JB342 J2.
+    expect(patcher).not.toContain("location.reload");
+    expect(patcher).toContain("window.addEventListener(FIELD_BOOTSTRAP_EVENT, syncFieldBootstrapCookie)");
   });
 });
 
@@ -270,19 +257,16 @@ describe("why the phone is not linked", () => {
     expect(unboundCode({ standalone: false, environment: "ios-in-app" })).toBe("in-app");
   });
 
-  it("the help keeps the reason off the screen and draws real icons, never □↑ or ⋯", async () => {
-    // JB159: 「原因：refused:field_account_stopped」 was printed for the worker
-    // to read. The reason stays on the box as a data attribute (and the log).
-    const { FieldUnboundHelp } = await import("@/components/field-staff/field-unbound-help");
+  it("the chat-app help draws real icons, never □↑ or ⋯, and never says to delete the icon (JB342)", async () => {
+    const { FieldInAppHelp } = await import("@/components/field-staff/field-unbound-help");
     const html = renderToStaticMarkup(
       <NextIntlClientProvider locale="zh" messages={zh} timeZone="Asia/Kuala_Lumpur">
-        <FieldUnboundHelp reason="installed-app" code="refused:field_link_replaced" standalone />
+        <FieldInAppHelp />
       </NextIntlClientProvider>,
     );
-    expect(html).toContain('data-unbound-code="refused:field_link_replaced"');
     const words = html.replace(/<[^>]*>/g, "");
     expect(words).not.toContain("refused:");
-    expect(words).not.toContain("原因");
+    expect(words).not.toMatch(/删除它|删掉|再加到主屏幕/);
     expect(html).toContain('aria-label="更多"');
     expect(html).not.toMatch(/□|↑|⋯|<more>/);
   });
@@ -295,10 +279,12 @@ describe("why the phone is not linked", () => {
     expect(report.kind).toBe("unbound");
     expect(report.code).toBe("refused:field_link_replaced");
     expect(buildClientErrorReport(new Error("x"), { boundary: "global" }).kind).toBe("crash");
-    expect(read("components/field-staff/field-unbound-help.tsx")).toContain('kind: "unbound"');
+    // The sign-in screen reports the refusal once (JB342: the help box that
+    // used to do it is gone with its "delete the icon" steps).
     const access = read("components/field-staff/field-access.tsx");
+    expect(access).toContain('kind: "unbound"');
     expect(access).toContain("setRefusedCode(cause.code)");
-    expect(access).toContain("code={unboundCode({");
+    expect(access).toContain("message: unboundCode({");
   });
 });
 
@@ -317,7 +303,6 @@ describe("install steps draw real icons in all four languages", () => {
         <>
           <p>{t.rich("iosStep1", icons)}</p>
           <p>{t.rich("iosStep2", icons)}</p>
-          <p>{t.rich("unboundAppStep3", icons)}</p>
           <p>{t.rich("unboundInAppBody", icons)}</p>
           <p>{t.rich("androidStep1", icons)}</p>
         </>
@@ -330,7 +315,7 @@ describe("install steps draw real icons in all four languages", () => {
     );
     expect(html).toContain(`aria-label="${share}"`);
     expect(html).toContain(`aria-label="${more}"`);
-    expect(html.match(/<svg/g)?.length).toBeGreaterThanOrEqual(7);
+    expect(html.match(/<svg/g)?.length).toBeGreaterThanOrEqual(6);
     expect(html).not.toMatch(/□|↑|⋯|<share>|<more>|<menu>|<pagemenu>/);
     expect(JSON.stringify(messages.fieldAccess)).not.toMatch(/□|⋯/);
   });

@@ -124,15 +124,23 @@ export default async function RootLayout({
       className={`${plexSans.variable} ${chakraPetch.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
+        {/* JB342 J1 (客户 12-03 事项 20: three icons that each opened inside
+            Safari): the classic tag iOS still reads when it cannot use the
+            manifest at the moment of 添加到主屏幕 - without it the icon is a
+            bookmark that opens in Safari. Next emits only
+            mobile-web-app-capable for appleWebApp.capable. */}
+        <meta name="apple-mobile-web-app-capable" content="yes" />
         <link
           rel="icon"
           href="/mse-icon-192.png"
           sizes="any"
           data-mse-branding="icon"
         />
+        {/* JB343: the Home Screen gets MSE Trace's own 180 px picture on
+            every page, never the company's (客户 12-03 事项 21). */}
         <link
           rel="apple-touch-icon"
-          href="/mse-icon-192.png"
+          href="/mse-icon-180.png"
           sizes="180x180"
           data-mse-branding="apple-touch-icon"
         />

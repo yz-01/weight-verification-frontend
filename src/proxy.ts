@@ -28,6 +28,9 @@ const PUBLIC_PREFIXES = [
   "/mse-icon.svg",
   "/mse-icon-192.png",
   "/mse-icon-512.png",
+  // The home-screen icons (JB343): the phone fetches them with no session.
+  "/mse-icon-180.png",
+  "/mse-icon-maskable-512.png",
   "/offline",
   "/external",
   "/disposal-task",
