@@ -1,5 +1,6 @@
-import { DriverTasks } from "@/components/driver/driver-tasks";
+import { DriverRetired } from "@/components/driver/driver-retired";
 
-export default function DriverJobsPage() {
-  return <DriverTasks />;
+/** JB347: the old driver app is retired; drivers open their task link. */
+export default function DriverRetiredPage() {
+  return <DriverRetired />;
 }

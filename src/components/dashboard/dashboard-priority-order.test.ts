@@ -93,28 +93,8 @@ describe("dashboard first-screen priorities", () => {
     expect(history).toBeGreaterThan(overview);
   });
 
-  it("renders the driver's job in hand before the three-number summary", () => {
-    /*
-     * The driver's 待办 is not an approval queue. The customer named the
-     * driver app alongside the consoles - 「包括现场工作人员，司机，superadmin
-     * 后台，consultant也是一样」 - and the thing that needs attention there is
-     * the run they are on, so that is what leads. What used to lead was a row
-     * of three counts, which tells a driver how the day is going rather than
-     * what to do next.
-     */
-    const code = source("src/components/driver/driver-dashboard.tsx");
-    const priority = code.indexOf("data-dashboard-priority");
-    const overview = code.indexOf("data-dashboard-overview");
-
-    expect(priority).toBeGreaterThan(-1);
-    expect(overview).toBeGreaterThan(priority);
-
-    // Notifications above the summary too, for the same reason: they are
-    // something new to know, not a recap.
-    const notices = code.indexOf('aria-labelledby="driver-latest-notices"');
-    expect(notices).toBeGreaterThan(-1);
-    expect(overview).toBeGreaterThan(notices);
-  });
+  // JB347: the driver app (and its dashboard) is retired - drivers no longer
+  // sign in; every /driver page says to open the task link instead.
 
   it("marks every console, so none of them can drift unguarded", () => {
     // The gap this closes: two of the four complied by accident. A console
@@ -124,7 +104,6 @@ describe("dashboard first-screen priorities", () => {
       "src/components/dashboard/admin-dashboard.tsx",
       "src/components/recycler-business/recycler-dashboard.tsx",
       "src/components/consultant-workflow/consultant-dashboard.tsx",
-      "src/components/driver/driver-dashboard.tsx",
     ]) {
       expect(source(file), file).toContain("data-dashboard-priority");
     }
