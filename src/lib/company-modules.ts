@@ -33,6 +33,7 @@ export const REPORT_SOURCE_MODULES: Readonly<Record<string, readonly string[]>> 
   material_outgoing: ["material_outgoing"],
   material_returns: ["material_outgoing"],
   material_rejections: ["material_receipts"],
+  equipment_inspections: ["equipment"],
   // 材料数量报表 / 材料成本报表 read 材料进场's deliveries.
   material_quantity: ["material_receipts"],
   material_cost: ["material_receipts"],

@@ -1453,6 +1453,16 @@ export const PORTAL_NAVIGATION = {
           // JB225: 验收不合格 goes with 材料进场 for a consultant.
           "report_material_rejections",
         ),
+        // 设备检验 (JB330, 客户 12-03 事项 8 「报表中心：支持按设备、检验结果及
+        // 日期筛选、统计和导出」) - with the other equipment reports.
+        child(
+          "13.2.9G",
+          "contractorReports.type.equipment_inspections",
+          "/reports/contractor/equipment_inspections",
+          "report_center",
+          undefined,
+          "report_contractor",
+        ),
         // 施工计划 moved under 工程进度 (I8, ID24); the address stays.
         {
           ...child(

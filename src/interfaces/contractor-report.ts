@@ -22,7 +22,9 @@ export type ContractorReportType =
   | "sundry_claims"
   // 材料退货记录（RN）and 材料不合格记录 (J29).
   | "material_returns"
-  | "material_rejections";
+  | "material_rejections"
+  // 设备检验 (JB330, 客户 12-03 事项 8).
+  | "equipment_inspections";
 
 /**
  * A report being made in the background, or one that was not made (JB48):
@@ -87,7 +89,10 @@ export type ReportFilterKey =
   | "material"
   | "specification"
   // 照片来源 on the photo report (JB29).
-  | "origin";
+  | "origin"
+  // 检验结果 and 有效状态 on the 设备检验 report (JB330).
+  | "result"
+  | "validity";
 
 /**
  * One choice of a filter. `label` is a name (a person, a machine) or, for a
@@ -131,6 +136,14 @@ export interface ContractorReportData {
     reference_amount?: string | null;
     no_fee_count: number;
     running_count?: number;
+  };
+  /** 设备检验 (JB330): 合格 / 不合格 / 30 天内到期 / 已过期 over the rows. */
+  inspection_counts?: {
+    total: number;
+    pass: number;
+    fail: number;
+    expiring: number;
+    expired: number;
   };
 }
 

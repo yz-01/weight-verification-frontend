@@ -146,6 +146,9 @@ const STATUS_NAMESPACE: Partial<Record<ContractorReportType, string>> = {
 
 /** Columns that hold a code, wherever they appear. */
 const COLUMN_NAMESPACE: Record<string, string> = {
+  // 设备检验 (JB330): 合格 / 不合格, and 有效 / 30 天内到期 / 已过期 / 不合格.
+  result: "documents.inspection.result",
+  validity: "jb330.state",
   final_decision: "consultantWorkflow.status",
   // 清运与回收报表's 结算状态 (JB287): 未核对 / 准备结算 / 结算完毕 ...
   settlement_status: "jb287.state",

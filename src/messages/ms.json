@@ -7853,7 +7853,15 @@
       "settlement_status": "Status penyelesaian",
       "checked_amount": "Amaun semakan (RM)",
       "claim_settle_state": "Status penyelesaian",
-      "check_no": "No. semakan"
+      "check_no": "No. semakan",
+      "inspection_no": "No. pemeriksaan",
+      "equipment_no": "No. peralatan",
+      "result": "Keputusan",
+      "validity": "Status sah",
+      "inspector": "Pemeriksa / badan ujian",
+      "inspected_on": "Tarikh pemeriksaan",
+      "valid_until": "Sah sehingga",
+      "inspection_note": "Catatan"
     },
     "description": {
       "attendance": "Semak bukti kemasukan tapak, ketepatan GPS dan geofence.",
@@ -8043,7 +8051,8 @@
       "progress_summary": "Ringkasan kemajuan",
       "material_issue_statement": "Penyata pengeluaran bahan",
       "material_cost": "Laporan kos bahan",
-      "material_quantity": "Laporan kuantiti bahan"
+      "material_quantity": "Laporan kuantiti bahan",
+      "equipment_inspections": "Pemeriksaan peralatan"
     },
     "what": {
       "filterOptions": "pilihan penapis",
@@ -9460,6 +9469,7 @@
       "return_note_locked": "Pemulangan ini sudah diputuskan, jadi Return Note tidak boleh diubah lagi. Keadaan terkini kini dipaparkan.",
       "equipment_hours_equipment_unavailable": "Mesin ini tidak boleh dipilih (tidak aktif atau telah dilupuskan). Pilih mesin yang digunakan di tapak.",
       "inspection_equipment_not_on_site": "Satu mesin yang anda tandakan telah keluar dari tapak, jadi ia dikeluarkan dari senarai. Semak senarai dan tekan Hantar semula.",
+      "inspection_incomplete": "Pemeriksaan belum lengkap. Semak ruangan yang dinamakan.",
       "equipment_hours_day_not_found": "Catatan jam ini tidak ditemui. Muat semula dan cuba lagi.",
       "equipment_hours_end_before_start": "Masa tamat mesti selepas masa mula.",
       "equipment_hours_end_too_late": "Masa ini bertindih dengan foto sebelum atau selepas mesin ini, atau pada masa hadapan.",
@@ -26044,5 +26054,69 @@
     "modulesMenu": "Konfigurasi modul perniagaan",
     "notDone": "Ini tidak berjaya (pelayan tidak selesai). Apa yang anda isi masih ada; cuba lagi, dan jika masih gagal, hubungi pengurus sistem.",
     "noOtherPlan": "Tiada pakej lain untuk ditukar: Pengurusan pakej perlu ada pakej lain yang aktif untuk jenis syarikat ini dan dipaparkan dalam pilihan pakej."
+  },
+  "jb330": {
+    "button": "Periksa peralatan",
+    "title": "Pemeriksaan peralatan",
+    "help": "Butiran mesin sudah diisi. Isi keputusan, muat naik laporan, semak semua, tanda kotak dan tekan Sahkan dan arkibkan, kemudian masukkan PIN enam digit anda. Tandatangan tidak diperlukan.",
+    "numberAuto": "Diberi secara automatik semasa diarkibkan",
+    "machine": {
+      "number": "No. peralatan",
+      "name": "Nama peralatan",
+      "plate": "No. plat",
+      "supplier": "Pembekal",
+      "project": "Projek",
+      "status": "Status"
+    },
+    "field": {
+      "number": "No. pemeriksaan",
+      "result": "Keputusan",
+      "inspector": "Pemeriksa / badan ujian",
+      "inspected_on": "Tarikh pemeriksaan",
+      "valid_until": "Sah sehingga",
+      "note": "Catatan",
+      "report_files": "Laporan pemeriksaan",
+      "files": "Foto dan lampiran",
+      "confirmed": "Saya telah menyemak butiran",
+      "equipment": "Peralatan",
+      "reportAndFiles": "Laporan dan lampiran"
+    },
+    "validUntilHint": "Wajib jika lulus; pilihan jika gagal.",
+    "reportHint": "Muat naik sekurang-kurangnya satu laporan (PDF, Word, Excel atau foto).",
+    "filesHint": "Foto mesin dan fail lain - pilihan.",
+    "archive": "Sahkan dan arkibkan",
+    "cancel": "Batal",
+    "missing": "Belum diisi: {fields}",
+    "failed": "Tidak berjaya diarkibkan. Sila cuba lagi - apa yang anda isi masih ada.",
+    "notOnSite": "Mesin ini telah keluar dari tapak, jadi tidak boleh diperiksa.",
+    "state": {
+      "VALID": "Sah",
+      "EXPIRING": "Tamat dalam 30 hari",
+      "EXPIRED": "Sudah tamat",
+      "FAIL": "Gagal"
+    },
+    "validUntilShort": "Sah sehingga {date}",
+    "inspectedOnShort": "Diperiksa {date}",
+    "open": "Lihat pemeriksaan penuh",
+    "latest": "Pemeriksaan terkini",
+    "history": "Sejarah pemeriksaan",
+    "none": "Belum ada pemeriksaan.",
+    "loading": "Memuatkan…",
+    "loadFailed": "Pemeriksaan tidak dapat dimuatkan. Sila cuba lagi nanti.",
+    "confirmedBy": "Disahkan oleh",
+    "document": "No. dokumen",
+    "noteLine": "Catatan: {note}",
+    "confirmedLine": "Disahkan oleh {name} · {at}",
+    "toast": {
+      "filed": "Pemeriksaan peralatan diarkibkan"
+    },
+    "counts": {
+      "title": "Kiraan pemeriksaan",
+      "total": "Pemeriksaan",
+      "pass": "Lulus",
+      "fail": "Gagal",
+      "expiring": "Tamat dalam 30 hari",
+      "expired": "Sudah tamat"
+    }
   }
 }

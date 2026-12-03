@@ -7853,7 +7853,15 @@
       "settlement_status": "結算狀態",
       "checked_amount": "核對金額 (RM)",
       "claim_settle_state": "結算狀態",
-      "check_no": "核對編號"
+      "check_no": "核對編號",
+      "inspection_no": "檢驗編號",
+      "equipment_no": "設備編號",
+      "result": "檢驗結果",
+      "validity": "有效狀態",
+      "inspector": "檢驗人員 / 檢測單位",
+      "inspected_on": "檢驗日期",
+      "valid_until": "有效期限",
+      "inspection_note": "備註"
     },
     "description": {
       "attendance": "查看人員進場證據、GPS 精度與圍欄結果。",
@@ -8043,7 +8051,8 @@
       "progress_summary": "項目進度摘要",
       "material_issue_statement": "材料領用結帳單",
       "material_cost": "材料成本報表",
-      "material_quantity": "材料數量報表"
+      "material_quantity": "材料數量報表",
+      "equipment_inspections": "設備檢驗"
     },
     "what": {
       "filterOptions": "篩選選項",
@@ -9460,6 +9469,7 @@
       "return_note_locked": "這筆退場已經審批過，Return Note 不能再修改。已刷新為最新狀態。",
       "equipment_hours_equipment_unavailable": "這台設備現在不能選（已停用或已報廢），請選工地上在用的設備。",
       "inspection_equipment_not_on_site": "勾選的設備裡有一台已經退場，已從清單拿掉。請看一下清單，再按「提交」。",
+      "inspection_incomplete": "檢驗資料還沒填好，請看一下標出的欄位。",
       "equipment_hours_day_not_found": "找不到這一筆工時記錄，請刷新後再試。",
       "equipment_hours_end_before_start": "結束時間要在開始時間之後。",
       "equipment_hours_end_too_late": "這個時間和這台設備的上一張或下一張照片重疊了，或者晚於現在。",
@@ -26044,5 +26054,69 @@
     "modulesMenu": "業務模組配置",
     "notDone": "這次沒有完成（伺服器沒有完成）。你填的內容都還在，請再試一次；還是不行請聯絡負責系統的人。",
     "noOtherPlan": "沒有別的套餐可以換：「套餐管理」裡要有同一類公司、「啟用」並「在套餐選擇中顯示」的其他套餐。"
+  },
+  "jb330": {
+    "button": "設備檢驗",
+    "title": "設備檢驗",
+    "help": "設備資料已經自動帶入。填好檢驗結果，上傳檢驗報告，核對資料後打勾，再按「確認歸檔」，輸入六位數密碼就完成。不需要簽名。",
+    "numberAuto": "確認歸檔時自動生成",
+    "machine": {
+      "number": "設備編號",
+      "name": "設備名稱",
+      "plate": "車牌號碼",
+      "supplier": "供應商",
+      "project": "項目",
+      "status": "狀態"
+    },
+    "field": {
+      "number": "檢驗編號",
+      "result": "檢驗結果",
+      "inspector": "檢驗人員 / 檢測單位",
+      "inspected_on": "檢驗日期",
+      "valid_until": "有效期限",
+      "note": "備註",
+      "report_files": "檢驗報告",
+      "files": "照片及附件",
+      "confirmed": "我已核對資料",
+      "equipment": "設備",
+      "reportAndFiles": "檢驗報告及附件"
+    },
+    "validUntilHint": "合格必須填寫；不合格可以不填。",
+    "reportHint": "最少上傳一份檢驗報告（PDF、Word、Excel 或照片）。",
+    "filesHint": "設備照片和其他附件，可以不放。",
+    "archive": "確認歸檔",
+    "cancel": "取消",
+    "missing": "還沒填好：{fields}",
+    "failed": "沒有歸檔成功，請再試一次。你填的內容都還在。",
+    "notOnSite": "這台設備已經退場，不能做檢驗。",
+    "state": {
+      "VALID": "有效",
+      "EXPIRING": "30 天內到期",
+      "EXPIRED": "已過期",
+      "FAIL": "不合格"
+    },
+    "validUntilShort": "有效期至 {date}",
+    "inspectedOnShort": "檢驗日期 {date}",
+    "open": "查看完整檢驗資料",
+    "latest": "最新檢驗",
+    "history": "歷史檢驗記錄",
+    "none": "還沒有檢驗記錄。",
+    "loading": "載入中…",
+    "loadFailed": "檢驗記錄載入不了，請稍後再試。",
+    "confirmedBy": "確認人",
+    "document": "文檔編號",
+    "noteLine": "備註：{note}",
+    "confirmedLine": "確認人：{name} · {at}",
+    "toast": {
+      "filed": "設備檢驗已歸檔"
+    },
+    "counts": {
+      "title": "檢驗統計",
+      "total": "檢驗筆數",
+      "pass": "合格",
+      "fail": "不合格",
+      "expiring": "30 天內到期",
+      "expired": "已過期"
+    }
   }
 }

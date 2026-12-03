@@ -68,6 +68,7 @@ import { useDateFormat } from "@/lib/dates";
 import { isRouteAllowed } from "@/lib/navigation";
 import { useUnitExportValues } from "@/hooks/use-material-units";
 import { RentalFeeTable, rentalLabels } from "@/components/reports/rental-fee-table";
+import { InspectionCounts } from "@/components/contractor-ops/report-counts";
 import { DisposalFeeTotal } from "@/components/contractor-ops/disposal-fee-panel";
 import {
   REPORT_REFERENCE_COLUMNS,
@@ -129,6 +130,9 @@ export const REPORT_DATE_TIME_COLUMNS: ReadonlySet<string> = new Set([
 
 const REPORT_DATE_ONLY_COLUMNS = new Set([
   "report_date",
+  // 设备检验 (JB330): 检验日期, 有效期限.
+  "inspected_on",
+  "valid_until",
   "claim_period",
   "end_date",
   "application_date",
@@ -488,6 +492,8 @@ function ContractorReportWorkspaceBody({
       {report.data?.rental ? <RentalFeeTable rental={report.data.rental} /> : null}
       {/* JB287: 垃圾清运's 费用金额 added up, above the records. */}
       {report.data?.disposal_fees ? <DisposalFeeTotal fees={report.data.disposal_fees} /> : null}
+      {/* JB330: 合格 / 不合格 / 30 天内到期 / 已过期, above the records. */}
+      {report.data?.inspection_counts ? <InspectionCounts counts={report.data.inspection_counts} /> : null}
 
       <section className="surface-panel overflow-hidden rounded-xl">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-panel-border px-4 py-3 sm:px-6">

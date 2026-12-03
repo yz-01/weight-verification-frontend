@@ -130,6 +130,8 @@ const REPORT_TYPES: ReadonlyArray<
   "progress", "safety", "consultant", "attendance", "equipment", "recycling", "schedule", "target",
   "photos", "documents", "daily_report", "progress_summary", "field_tasks", "material_outgoing",
   "claims", "sundry_claims", "material_returns", "material_rejections",
+  // 设备检验 (JB330).
+  "equipment_inspections",
   // 材料报表's PDF of more than 20 deliveries, made in the background (JB48).
   "material_report",
   // 材料领用结账单, printed / exported / sent from 材料出场 › 材料领用 (JB179).
