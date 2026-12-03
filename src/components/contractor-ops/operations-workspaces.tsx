@@ -155,7 +155,7 @@ import type {
   SiteEquipment,
 } from "@/interfaces/contractor-ops";
 import { ApiError } from "@/interfaces/api";
-import { useMaterialUnits, useUnitName } from "@/hooks/use-material-units";
+import { useMaterialUnits, useUnitExportValues, useUnitName } from "@/hooks/use-material-units";
 import { ManufacturerCell, ManufacturerPicker } from "@/components/shared/manufacturer-picker";
 import {
   createConstructionPhase,
@@ -3630,6 +3630,8 @@ export function MaterialOutgoingWorkspace({ initialProject = "", fieldTaskId, on
   const qc = useQueryClient();
   const [project, setProject] = useState(initialProject);
   const unitName = useUnitName();
+  // JB324: the PDF prints the screen's words, never a code.
+  const unitValues = useUnitExportValues();
   // Kept in the draft, so tapping this 挂号 again reopens the form it was in
   // (D-259). Outside a draft (the office) this is ordinary state.
   const [creating, setCreating] = useDraftState("open:creating", Boolean(fieldTaskId));
@@ -3696,12 +3698,21 @@ export function MaterialOutgoingWorkspace({ initialProject = "", fieldTaskId, on
         { key: "reference_no", label: t("outgoing.referenceNo") },
         { key: "material_name", label: t("field.material") },
         { key: "quantity", label: t("field.quantity") },
-        { key: "unit", label: t("field.unit") },
+        { key: "unit", label: t("field.unit"), values: unitValues },
         { key: "destination", label: t("field.destination") },
         // DO and plate head every record that has them (2026-10 C12).
         { key: "delivery_note_no", label: t("field.deliveryNote") },
         { key: "vehicle_plate", label: t("field.vehiclePlate") },
-        { key: "status", label: t("field.status") },
+        {
+          key: "status",
+          label: t("field.status"),
+          values: Object.fromEntries(
+            (["PENDING", "APPROVED", "REJECTED", "RELEASED", "PROCESSED", "COMPLETED"] as const).map((state) => [
+              state,
+              t(`outgoingStatus.${state}`),
+            ]),
+          ),
+        },
         { key: "submitted_by_name", label: t("outgoing.submittedBy") },
         { key: "captured_at", label: t("outgoing.capturedAt") },
       ],
