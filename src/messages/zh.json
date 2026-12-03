@@ -11831,6 +11831,7 @@
     "outcome": {
       "BAD_CREDENTIALS": "凭据错误",
       "COMPANY_SUSPENDED": "公司已停用",
+      "DRIVER_LINK_ONLY": "司机不用登录（用任务链接）",
       "PORTAL_MISMATCH": "登录入口错误",
       "SUCCESS": "登录成功",
       "USER_SUSPENDED": "账号已停用"

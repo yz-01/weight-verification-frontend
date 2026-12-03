@@ -181,7 +181,8 @@ export function LoginRecords() {
                     key: "outcome",
                     label: t("loginRecords.field.outcome"),
                     values: Object.fromEntries(
-                      (["SUCCESS", "BAD_CREDENTIALS", "USER_SUSPENDED", "COMPANY_SUSPENDED", "PORTAL_MISMATCH"] as const).map(
+                      // JB347: DRIVER_LINK_ONLY too - a driver's refused sign-in.
+                      (["SUCCESS", "BAD_CREDENTIALS", "USER_SUSPENDED", "COMPANY_SUSPENDED", "PORTAL_MISMATCH", "DRIVER_LINK_ONLY"] as const).map(
                         (code) => [code, t(`loginRecords.outcome.${code}`)],
                       ),
                     ),

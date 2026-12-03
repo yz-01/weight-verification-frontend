@@ -11831,6 +11831,7 @@
     "outcome": {
       "BAD_CREDENTIALS": "Wrong credentials",
       "COMPANY_SUSPENDED": "Company suspended",
+      "DRIVER_LINK_ONLY": "Driver - uses task links",
       "PORTAL_MISMATCH": "Wrong sign-in portal",
       "SUCCESS": "Signed in",
       "USER_SUSPENDED": "Account suspended"

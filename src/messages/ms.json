@@ -11831,6 +11831,7 @@
     "outcome": {
       "BAD_CREDENTIALS": "Kelayakan salah",
       "COMPANY_SUSPENDED": "Syarikat digantung",
+      "DRIVER_LINK_ONLY": "Pemandu - guna pautan tugas",
       "PORTAL_MISMATCH": "Portal log masuk salah",
       "SUCCESS": "Berjaya log masuk",
       "USER_SUSPENDED": "Akaun digantung"
