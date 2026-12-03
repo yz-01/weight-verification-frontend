@@ -195,7 +195,6 @@ describe("JB208 admin dashboard", () => {
       "/companies/admin/projects",
       "/subscriptions/companies?state=EXPIRING_SOON",
       "/subscriptions/companies?state=EXPIRED",
-      "/billing/search?kind=COMMISSION",
       "/companies/admin/directory",
     ]) {
       expect(html, href).toContain(`href="${href.replace(/&/g, "&amp;")}"`);

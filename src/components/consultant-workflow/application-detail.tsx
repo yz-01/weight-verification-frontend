@@ -127,6 +127,7 @@ import {
   deleteConsultantApplication,
 } from "@/services/consultant-workflow.service";
 import { FileThumbs } from "@/components/shared/file-thumbs";
+import { StrandedConsultantPanel } from "@/components/consultant-workflow/stranded-consultant";
 import { isImageFile, PhotoLink } from "@/components/shared/photo-link";
 
 /**
@@ -666,6 +667,11 @@ export function ConsultantApplicationDetail({
               <div className="space-y-4">
                 <ReadField label={t("field.consultantCompany")} value={application.consultant_organization_name} />
                 <ReadField label={t("field.consultant")} value={application.consultant_name} />
+                {/* JB346c: 改派 / 撤回 when its consultant lost access. */}
+                <StrandedConsultantPanel application={application} />
+                {application.withdrawn_at ? (
+                  <ReadField label={t("status.WITHDRAWN")} value={application.withdrawn_reason} />
+                ) : null}
                 <ReadField label={t("field.project")} value={application.project_name} />
                 <ReadField label={t("field.projectAddress")} value={application.project_address} />
                 <ReadField label={t("detail.receivedAt")} value={application.received_at ? `${new Date(application.received_at).toLocaleString()} - ${application.received_by_name ?? ""}` : ""} />

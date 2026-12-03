@@ -43,6 +43,8 @@ export interface NotificationDeliveryRecord {
   notification: string;
   notification_title: string;
   recipient_email: string;
+  /** JB346c: the person, so the record opens them. */
+  recipient?: string;
   channel: "IN_APP" | "EMAIL" | "PUSH";
   mode: "SIMULATED" | "LIVE" | "NOT_CONFIGURED";
   status: "PENDING" | "SENT" | "FAILED";
@@ -57,6 +59,8 @@ export interface NotificationStatusRecord {
   notification: string;
   notification_title: string;
   recipient_email: string;
+  /** JB346c: the person, so the record opens them. */
+  recipient?: string;
   status: "UNREAD" | "READ" | "DELETED";
   changed_by: string | null;
   changed_by_name: string | null;

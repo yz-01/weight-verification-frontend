@@ -416,7 +416,9 @@ export const PORTAL_NAVIGATION = {
       "/billing",
       Receipt,
       "finance",
-      undefined,
+      // JB346c: the overview's 今日结算金额 opens the recyclers' settlements
+      // it adds up (read-only for MSE; issuing stays with the recycler).
+      ["/settlements"],
       false,
       [
         child("5.2.1", "nav.submodule.invoiceSearch", "/billing/search"),

@@ -1045,6 +1045,9 @@ export interface WasteDispatchEvent {
 
 export interface WasteDispatch {
   id: string;
+  /** JB346c 「无须结算，结束订单」: SETTLED with no settlement - when and why. */
+  settlement_waived_at?: string | null;
+  settlement_waived_reason?: string;
   dispatch_no: string;
   contractor_name: string;
   project: string;

@@ -48,3 +48,35 @@ export function auditObjectTypeLabel(objectType: unknown, t: Translate, locale: 
   if (!objectType.includes(".") && t.has(key)) return t(key);
   return locale === "en" ? objectType : null;
 }
+
+/**
+ * JB346c (客户 12-03 事项 24 「双向追溯」): the page an audit row's record
+ * opens on, where the row names one and this portal has that page. ``null``
+ * when there is no page to open (the row then stays text).
+ */
+const TENANT_RECORD_PAGES: Record<string, string> = {
+  User: "/users",
+  Role: "/roles",
+  Project: "/projects",
+  MaterialReceipt: "/receipts",
+  ConsultantApplication: "/consultant-applications",
+  WasteDispatch: "/dispatches",
+  DriverTask: "/tasks",
+  Settlement: "/settlements",
+  WeighSession: "/weighing",
+};
+
+const PLATFORM_RECORD_PAGES: Record<string, string> = {
+  Company: "/companies",
+};
+
+export function auditRecordHref(
+  objectType: unknown,
+  objectId: unknown,
+  portal: string | undefined,
+): string | null {
+  if (typeof objectType !== "string" || typeof objectId !== "string" || !objectId.trim()) return null;
+  const pages = portal === "MSE_ADMIN" ? PLATFORM_RECORD_PAGES : TENANT_RECORD_PAGES;
+  const base = pages[objectType.trim()];
+  return base ? `${base}/${encodeURIComponent(objectId.trim())}` : null;
+}

@@ -4110,7 +4110,14 @@
       "material_request_spec_matched": "選擇進場 / 退場 / 領用的材料歸入 MR 的哪一項（規格核對）",
       "receipt_archived_without_request": "無 MR 獨立歸檔（材料進場）",
       "receipt_archived_corrected": "授權更正已歸檔的材料進場",
-      "material_sample_taken": "材料取樣"
+      "material_sample_taken": "材料取樣",
+      "trip_closed_after_weighing": "結束已過磅的司機任務",
+      "order_closed_without_settlement": "無須結算，結束訂單",
+      "deduction_revised": "修改扣雜",
+      "deduction_withdrawn": "撤回扣雜",
+      "share_link_stopped": "停用分享連結",
+      "consultant_reassigned": "改派顧問",
+      "application_withdrawn": "撤回顧問申請"
     },
     "objectType": {
       "SignOffAssistant": "助理副密碼",
@@ -6247,7 +6254,8 @@
       "REJECTED": "已拒絕",
       "REMEDIAL_ACCEPTED": "整改驗收通過",
       "REVISE_RESUBMIT": "修改後重提",
-      "SUBMITTED": "待審批"
+      "SUBMITTED": "待審批",
+      "WITHDRAWN": "已撤回"
     },
     "stepStatus": {
       "APPROVED": "已批准",
@@ -8418,7 +8426,8 @@
       "AUTO_ACCEPTED": "自動通過",
       "PENDING": "等產廢方回應",
       "RECHECK": "要求複檢",
-      "REJECTED": "已拒絕"
+      "REJECTED": "已拒絕",
+      "WITHDRAWN": "已撤回"
     },
     "thresholdNote": "超過 {threshold} 公斤要交給產廢方確認，以下自動通過——二十噸貨裡一百公斤水分不值得開會，硬要開會的結果是所有人學會不看就點同意。",
     "title": "扣雜",
@@ -9960,7 +9969,12 @@
       "material_request_no_match": "{reference} 裡沒有這筆進場的任何材料，不能關聯。請選材料相符的 MR，或不關聯。",
       "receipt_standalone_reason_required": "請寫明沒有 MR 的原因，再確認歸檔。",
       "receipt_standalone_linked": "這筆進場已經關聯 MR，請按一般方式確認歸檔。",
-      "receipt_not_archived": "這筆進場還沒有歸檔，請用「更正」或「增加材料」修改。"
+      "receipt_not_archived": "這筆進場還沒有歸檔，請用「更正」或「增加材料」修改。",
+      "task_close_needs_official_ticket": "這車貨還沒有確認的地磅單，還不能結束這趟任務。",
+      "settlement_waive_not_allowed": "只有已收運或已過磅、還沒有結算單的訂單，才能無須結算結束。",
+      "deduction_not_in_recheck": "只有產廢方要求複檢的扣雜才能修改。",
+      "file_share_link_not_stoppable": "只有發送的人或總部可以停用還有效的連結。",
+      "consultant_application_not_stranded": "只有在等一位已經沒有項目權限的顧問時，才能改派或撤回申請。"
     },
     "backToDashboard": "返回儀表板",
     "field": {
@@ -26432,5 +26446,52 @@
     "namesHint": "至少填一個。中文介面顯示中文名稱，英文和馬來文介面顯示英文名稱；只填了一個的，都顯示那一個。兩個名稱都能搜尋到這個分類，編號和已經歸檔的記錄都不會變。",
     "nameZhPlaceholder": "例如：顧問要求整改",
     "nameEnPlaceholder": "例如：Consultant-Requested Rectification"
+  },
+  "jb346c": {
+    "needsDriver": "待派車",
+    "tripClose": {
+      "action": "已過磅，結束這趟任務",
+      "title": "結束這趟已過磅的任務",
+      "description": "司機中途沒有再按下一步，但這車貨已經有確認的地磅單。結束後這趟任務記成「已完成」，司機的連結也會關閉。請寫明原因。",
+      "confirm": "結束任務",
+      "needsTicket": "這車貨還沒有確認的地磅單，還不能結束這趟任務。"
+    },
+    "noSettlement": {
+      "action": "無須結算，結束訂單",
+      "title": "無須結算，結束這張訂單",
+      "description": "這車貨不會再結算（例如扣雜已經扣完全部重量，或者不會定價）。結束後訂單記成「無須結算」，結算金額為 0，不收平台佣金，建築商的出場記錄也會完成。請寫明原因。",
+      "state": "無須結算",
+      "closedNote": "無須結算，已結束：{when}。原因：{reason}"
+    },
+    "stopLink": {
+      "action": "停用連結",
+      "title": "停用這條連結",
+      "description": "停用後，對方再打開這條連結會顯示「已過期」，不能再下載檔案。這個操作會記錄在操作記錄裡。",
+      "done": "連結已停用",
+      "stopped": "連結已停用"
+    },
+    "consultant": {
+      "noAccess": "顧問 {name} 已經沒有這個項目的權限，這份申請在等他審批。你可以改派給這個項目的其他顧問，或者撤回申請。",
+      "choose": "選擇顧問",
+      "noneToChoose": "這個項目還沒有其他獲授權的顧問",
+      "reassign": "改派顧問",
+      "withdraw": "撤回申請",
+      "withdrawTitle": "撤回這份申請",
+      "withdrawDescription": "撤回後申請記成「已撤回」，相關的通知會關閉，記錄全部保留。請寫明原因。",
+      "reassigned": "已改派顧問",
+      "withdrawn": "申請已撤回"
+    },
+    "deduction": {
+      "revise": "修改扣雜",
+      "withdraw": "撤回扣雜",
+      "reviseTitle": "修改這筆扣雜",
+      "reviseDescription": "產廢方要求複檢。修改重量和原因後，會再請產廢方確認。",
+      "weight": "扣雜重量（公斤）",
+      "reason": "原因",
+      "withdrawTitle": "撤回這筆扣雜",
+      "withdrawDescription": "撤回後這筆扣雜不再計算，也不會擋住結算。請寫明原因。",
+      "revised": "已修改，等產廢方確認",
+      "withdrawn": "扣雜已撤回"
+    }
   }
 }

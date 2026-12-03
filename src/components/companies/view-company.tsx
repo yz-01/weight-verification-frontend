@@ -98,6 +98,13 @@ export function ViewCompany({ id }: { id: string }) {
                 </Link>
               </Button>
             ) : null}
+            {can("support.view") ? (
+              <Button asChild variant="outline" size="sm">
+                <Link href={`/support-tickets/tickets?company=${data.id}`}>
+                  {t("nav.submodule.supportTickets")}
+                </Link>
+              </Button>
+            ) : null}
             {can("user.create") ? (
               accountsClosed ? (
                 <Button

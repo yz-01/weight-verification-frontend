@@ -4110,7 +4110,14 @@
       "material_request_spec_matched": "Memilih baris MR bagi rekod bahan (semakan spesifikasi)",
       "receipt_archived_without_request": "Penghantaran diarkibkan tanpa MR",
       "receipt_archived_corrected": "Penghantaran yang diarkibkan dibetulkan (dibenarkan)",
-      "material_sample_taken": "Sampel bahan diambil"
+      "material_sample_taken": "Sampel bahan diambil",
+      "trip_closed_after_weighing": "Perjalanan yang ditimbang ditamatkan oleh pejabat",
+      "order_closed_without_settlement": "Pesanan ditutup tanpa penyelesaian",
+      "deduction_revised": "Potongan diubah",
+      "deduction_withdrawn": "Potongan ditarik balik",
+      "share_link_stopped": "Pautan kongsi dihentikan",
+      "consultant_reassigned": "Perunding ditukar",
+      "application_withdrawn": "Permohonan perunding ditarik balik"
     },
     "objectType": {
       "SignOffAssistant": "PIN pembantu",
@@ -6247,7 +6254,8 @@
       "REJECTED": "Ditolak",
       "REMEDIAL_ACCEPTED": "Kerja pembaikan diterima",
       "REVISE_RESUBMIT": "Semak dan hantar semula",
-      "SUBMITTED": "Menunggu kelulusan"
+      "SUBMITTED": "Menunggu kelulusan",
+      "WITHDRAWN": "Ditarik balik"
     },
     "stepStatus": {
       "APPROVED": "Diluluskan",
@@ -8418,7 +8426,8 @@
       "AUTO_ACCEPTED": "Diterima automatik",
       "PENDING": "Menunggu penghasil",
       "RECHECK": "Semakan semula diminta",
-      "REJECTED": "Ditolak"
+      "REJECTED": "Ditolak",
+      "WITHDRAWN": "Ditarik balik"
     },
     "thresholdNote": "Apa-apa melebihi {threshold} kg pergi kepada penghasil untuk diterima. Di bawah itu diterima automatik — seratus kilo lembap pada muatan dua puluh tan tidak berbaloi dibincangkan, dan menjadikannya satu perbincangan mengajar semua orang menekan terima tanpa membaca.",
     "title": "Potongan",
@@ -9960,7 +9969,12 @@
       "material_request_no_match": "{reference} tidak mengandungi sebarang bahan penghantaran ini, jadi tidak boleh dipautkan. Pilih MR dengan bahan yang sama, atau jangan pautkan.",
       "receipt_standalone_reason_required": "Tulis sebab tiada MR, kemudian sahkan.",
       "receipt_standalone_linked": "Penghantaran ini dipautkan kepada MR. Arkibkan dengan cara biasa.",
-      "receipt_not_archived": "Penghantaran ini belum diarkibkan. Ubah dengan “Betulkan” atau “Tambah bahan”."
+      "receipt_not_archived": "Penghantaran ini belum diarkibkan. Ubah dengan “Betulkan” atau “Tambah bahan”.",
+      "task_close_needs_official_ticket": "Muatan ini belum ada tiket timbang yang disahkan, jadi perjalanan belum boleh ditamatkan.",
+      "settlement_waive_not_allowed": "Hanya pesanan yang sudah dikutip atau ditimbang dan belum ada penyelesaian boleh ditutup tanpa penyelesaian.",
+      "deduction_not_in_recheck": "Hanya potongan yang dihantar balik oleh penghasil untuk semakan semula boleh diubah.",
+      "file_share_link_not_stoppable": "Hanya penghantar atau ibu pejabat boleh menghentikan pautan yang masih berfungsi.",
+      "consultant_application_not_stranded": "Permohonan hanya boleh diberikan kepada perunding lain atau ditarik balik semasa ia menunggu perunding yang tiada akses lagi ke projek."
     },
     "backToDashboard": "Kembali ke papan pemuka",
     "field": {
@@ -26432,5 +26446,52 @@
     "namesHint": "Isi sekurang-kurangnya satu. Skrin bahasa Cina menunjukkan nama Cina; skrin bahasa Inggeris dan Melayu menunjukkan nama Inggeris. Jika hanya satu diisi, yang itu ditunjukkan di mana-mana. Kedua-dua nama menemui kategori ini dalam carian; kod dan rekod yang sudah difailkan tidak berubah.",
     "nameZhPlaceholder": "cth. 顾问要求整改",
     "nameEnPlaceholder": "cth. Consultant-Requested Rectification"
+  },
+  "jb346c": {
+    "needsDriver": "Perlu pemandu",
+    "tripClose": {
+      "action": "Sudah ditimbang - tamatkan perjalanan",
+      "title": "Tamatkan perjalanan yang sudah ditimbang",
+      "description": "Pemandu berhenti mengemas kini perjalanan, tetapi muatan ini sudah ada tiket timbang yang disahkan. Perjalanan akan direkod sebagai selesai dan pautan pemandu akan ditutup. Sila nyatakan sebabnya.",
+      "confirm": "Tamatkan perjalanan",
+      "needsTicket": "Muatan ini belum ada tiket timbang yang disahkan, jadi perjalanan belum boleh ditamatkan."
+    },
+    "noSettlement": {
+      "action": "Tutup tanpa penyelesaian",
+      "title": "Tutup pesanan ini tanpa penyelesaian",
+      "description": "Muatan ini tidak akan diselesaikan (contohnya potongan mengambil semua berat, atau tiada harga). Pesanan ditutup sebagai 'tiada penyelesaian', jumlah 0 dan tiada komisen platform, dan rekod pembina diselesaikan. Sila nyatakan sebabnya.",
+      "state": "Tiada penyelesaian",
+      "closedNote": "Ditutup tanpa penyelesaian: {when}. Sebab: {reason}"
+    },
+    "stopLink": {
+      "action": "Hentikan pautan",
+      "title": "Hentikan pautan ini",
+      "description": "Selepas dihentikan, pautan akan menunjukkan 'tamat tempoh' dan fail tidak boleh dimuat turun lagi. Ini disimpan dalam log operasi.",
+      "done": "Pautan dihentikan",
+      "stopped": "Pautan dihentikan"
+    },
+    "consultant": {
+      "noAccess": "Perunding {name} tidak lagi mempunyai akses ke projek ini, dan permohonan ini menunggu beliau. Anda boleh berikan kepada perunding lain dalam projek ini, atau tarik balik permohonan.",
+      "choose": "Pilih perunding",
+      "noneToChoose": "Belum ada perunding lain yang mempunyai akses ke projek ini",
+      "reassign": "Beri kepada perunding lain",
+      "withdraw": "Tarik balik permohonan",
+      "withdrawTitle": "Tarik balik permohonan ini",
+      "withdrawDescription": "Permohonan direkod sebagai ditarik balik, notisnya ditutup, dan semua rekod disimpan. Sila nyatakan sebabnya.",
+      "reassigned": "Diberikan kepada perunding lain",
+      "withdrawn": "Permohonan ditarik balik"
+    },
+    "deduction": {
+      "revise": "Ubah tuntutan",
+      "withdraw": "Tarik balik tuntutan",
+      "reviseTitle": "Ubah potongan ini",
+      "reviseDescription": "Penghasil meminta semakan semula. Selepas anda ubah berat dan sebab, penghasil akan ditanya semula.",
+      "weight": "Berat potongan (kg)",
+      "reason": "Sebab",
+      "withdrawTitle": "Tarik balik potongan ini",
+      "withdrawDescription": "Selepas ditarik balik, potongan ini tidak dikira lagi dan tidak menghalang penyelesaian. Sila nyatakan sebabnya.",
+      "revised": "Diubah - menunggu penghasil",
+      "withdrawn": "Potongan ditarik balik"
+    }
   }
 }

@@ -4110,7 +4110,14 @@
       "material_request_spec_matched": "Chose which MR line a material record counts under (spec check)",
       "receipt_archived_without_request": "Delivery archived with no MR",
       "receipt_archived_corrected": "Archived delivery corrected (authorised)",
-      "material_sample_taken": "Material sample taken"
+      "material_sample_taken": "Material sample taken",
+      "trip_closed_after_weighing": "Weighed trip ended by the office",
+      "order_closed_without_settlement": "Order closed without settlement",
+      "deduction_revised": "Deduction changed",
+      "deduction_withdrawn": "Deduction withdrawn",
+      "share_link_stopped": "Share link stopped",
+      "consultant_reassigned": "Consultant changed",
+      "application_withdrawn": "Consultant application withdrawn"
     },
     "objectType": {
       "SignOffAssistant": "Assistant PIN",
@@ -6247,7 +6254,8 @@
       "REJECTED": "Rejected",
       "REMEDIAL_ACCEPTED": "Remedial works accepted",
       "REVISE_RESUBMIT": "Revise and resubmit",
-      "SUBMITTED": "Pending approval"
+      "SUBMITTED": "Pending approval",
+      "WITHDRAWN": "Withdrawn"
     },
     "stepStatus": {
       "APPROVED": "Approved",
@@ -8418,7 +8426,8 @@
       "AUTO_ACCEPTED": "Accepted automatically",
       "PENDING": "Waiting for the producer",
       "RECHECK": "Recheck requested",
-      "REJECTED": "Rejected"
+      "REJECTED": "Rejected",
+      "WITHDRAWN": "Withdrawn"
     },
     "thresholdNote": "Anything over {threshold} kg goes to the producer to accept. Below that it is accepted automatically — a hundred kilos of damp on a twenty-tonne load is not worth a conversation, and making it one teaches everybody to click accept without reading.",
     "title": "Deductions",
@@ -9960,7 +9969,12 @@
       "material_request_no_match": "{reference} holds none of this delivery's materials, so it cannot be linked. Choose an MR with the same material, or link none.",
       "receipt_standalone_reason_required": "Write why there is no MR, then confirm.",
       "receipt_standalone_linked": "This delivery is linked to an MR. Archive it the normal way.",
-      "receipt_not_archived": "This delivery is not archived yet. Change it with “Correct” or “Add material”."
+      "receipt_not_archived": "This delivery is not archived yet. Change it with “Correct” or “Add material”.",
+      "task_close_needs_official_ticket": "This load has no confirmed weigh ticket yet, so the trip cannot be ended.",
+      "settlement_waive_not_allowed": "Only a collected or weighed order with no settlement can be closed without one.",
+      "deduction_not_in_recheck": "Only a deduction the producer sent back for a recheck can be changed.",
+      "file_share_link_not_stoppable": "Only the sender or head office can stop a link that still works.",
+      "consultant_application_not_stranded": "An application can be given to another consultant or withdrawn only while it waits on a consultant who no longer has access to the project."
     },
     "backToDashboard": "Back to dashboard",
     "field": {
@@ -26432,5 +26446,52 @@
     "namesHint": "Fill in at least one. Chinese screens show the Chinese name; English and Malay screens show the English name. With only one filled in, that one is shown everywhere. Either name finds this category in a search; the code and the records already filed do not change.",
     "nameZhPlaceholder": "e.g. 顾问要求整改",
     "nameEnPlaceholder": "e.g. Consultant-Requested Rectification"
+  },
+  "jb346c": {
+    "needsDriver": "Needs a driver",
+    "tripClose": {
+      "action": "Weighed - end this trip",
+      "title": "End this weighed trip",
+      "description": "The driver stopped updating the trip, but this load already has a confirmed weigh ticket. The trip will be recorded as completed and the driver's link will close. Please give the reason.",
+      "confirm": "End trip",
+      "needsTicket": "This load has no confirmed weigh ticket yet, so the trip cannot be ended."
+    },
+    "noSettlement": {
+      "action": "Close without settlement",
+      "title": "Close this order without a settlement",
+      "description": "This load will never be settled (for example the deductions took the whole weight, or it will not be priced). The order is closed as 'no settlement', with 0 settled and no platform commission, and the builder's record is completed. Please give the reason.",
+      "state": "No settlement",
+      "closedNote": "Closed without settlement: {when}. Reason: {reason}"
+    },
+    "stopLink": {
+      "action": "Stop link",
+      "title": "Stop this link",
+      "description": "Once stopped, the link shows 'expired' and the file can no longer be downloaded. This is kept in the operation log.",
+      "done": "Link stopped",
+      "stopped": "Link stopped"
+    },
+    "consultant": {
+      "noAccess": "Consultant {name} no longer has access to this project, and this application is waiting on them. You can give it to another consultant on the project, or withdraw it.",
+      "choose": "Choose a consultant",
+      "noneToChoose": "No other consultant has access to this project yet",
+      "reassign": "Give to another consultant",
+      "withdraw": "Withdraw application",
+      "withdrawTitle": "Withdraw this application",
+      "withdrawDescription": "The application is recorded as withdrawn, its notices close, and every record is kept. Please give the reason.",
+      "reassigned": "Given to another consultant",
+      "withdrawn": "Application withdrawn"
+    },
+    "deduction": {
+      "revise": "Change claim",
+      "withdraw": "Withdraw claim",
+      "reviseTitle": "Change this deduction",
+      "reviseDescription": "The producer asked for a recheck. After you change the weight and reason, the producer is asked again.",
+      "weight": "Deduction weight (kg)",
+      "reason": "Reason",
+      "withdrawTitle": "Withdraw this deduction",
+      "withdrawDescription": "Once withdrawn, this deduction no longer counts and no longer holds up the settlement. Please give the reason.",
+      "revised": "Changed - waiting for the producer",
+      "withdrawn": "Deduction withdrawn"
+    }
   }
 }

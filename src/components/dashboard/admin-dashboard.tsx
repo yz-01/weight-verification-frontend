@@ -340,7 +340,7 @@ export function AdminDashboard({
     {
       key: "settlementAmount",
       value: data.business_today.settlement_amount,
-      href: "/billing/search?kind=COMMISSION",
+      href: `/settlements?date_from=${today}&date_to=${today}`,
       feature: "billing_commission",
       icon: CircleDollarSign,
       format: "currency",

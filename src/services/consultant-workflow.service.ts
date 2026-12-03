@@ -726,6 +726,20 @@ export const getConsultantGrants = (project: string) =>
     { project },
   );
 
+/** JB346c 「改派顾问」: the consultant it waited on lost access to the project. */
+export const reassignApplicationConsultant = (id: string, consultant: string) =>
+  api.post<ConsultantApplication>(
+    `/api/consultant-applications/${id}/reassign_consultant/`,
+    { consultant },
+  );
+
+/** JB346c 「撤回申请」, with the reason. */
+export const withdrawConsultantApplication = (id: string, reason: string) =>
+  api.post<ConsultantApplication>(
+    `/api/consultant-applications/${id}/withdraw_application/`,
+    { reason },
+  );
+
 /** JB176: the consultants open on the reader's own projects now, read-only. */
 export const getOpenConsultants = () =>
   api.get<OpenConsultant[]>("/api/consultant-applications/get_open_consultants/");
