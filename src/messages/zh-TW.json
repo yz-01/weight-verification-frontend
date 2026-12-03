@@ -4109,7 +4109,8 @@
       "disposal_settlement_voucher_added": "補上傳清運結算付款憑證",
       "material_request_spec_matched": "選擇進場 / 退場 / 領用的材料歸入 MR 的哪一項（規格核對）",
       "receipt_archived_without_request": "無 MR 獨立歸檔（材料進場）",
-      "receipt_archived_corrected": "授權更正已歸檔的材料進場"
+      "receipt_archived_corrected": "授權更正已歸檔的材料進場",
+      "material_sample_taken": "材料取樣"
     },
     "objectType": {
       "SignOffAssistant": "助理副密碼",
@@ -7862,7 +7863,21 @@
       "permit_status": "狀態",
       "permit_valid_period": "有效期限",
       "permit_approved_by": "批准人",
-      "permit_approved_at": "批准時間"
+      "permit_approved_at": "批准時間",
+      "inspection_no": "檢驗編號",
+      "equipment_no": "設備編號",
+      "result": "檢驗結果",
+      "validity": "有效狀態",
+      "inspector": "檢驗人員 / 檢測單位",
+      "inspected_on": "檢驗日期",
+      "valid_until": "有效期限",
+      "inspection_note": "備註",
+      "sample_no": "取樣編號",
+      "sampled_at": "取樣時間",
+      "sampled_by": "取樣人",
+      "test_state": "檢測結果",
+      "report_count": "檢測報告份數",
+      "latest_report": "最新檢測報告"
     },
     "description": {
       "attendance": "查看人員進場證據、GPS 精度與圍欄結果。",
@@ -7882,7 +7897,9 @@
       "material_outgoing": "材料出場和退貨（RN）記錄。",
       "field_tasks": "現場任務的派發、完成和照片。",
       "daily_report": "按日期看日報告：每篇的全文、收進的記錄和照片。匯出 PDF 時每篇從新的一頁開始，照片帶浮水印。",
-      "progress_summary": "這段期間更新過的項目進度摘要。匯出 PDF 時每份從新的一頁開始。"
+      "progress_summary": "這段期間更新過的項目進度摘要。匯出 PDF 時每份從新的一頁開始。",
+      "equipment_inspections": "每一次設備檢驗：檢驗結果、有效期限和有效狀態，確認人和時間；上面有合格、不合格、30 天內到期、已過期的筆數。",
+      "material_samples": "每一筆材料取樣：來自哪張進場單、取樣人和時間、檢測結果和檢測報告；取樣數量不算進進場數量和成本。"
     },
     "empty": "此項目和日期範圍沒有符合的記錄。",
     "filter": {
@@ -7910,7 +7927,9 @@
         "material_returns": "搜尋 RN 編號、進場單、材料、規格、供應商、原因",
         "material_rejections": "搜尋進場單編號、材料、規格、供應商、原因、DO、車牌",
         "claims": "搜尋資料包編號、名稱、Claim 編號、備註、分類、分包商",
-        "sundry_claims": "搜尋編號、說明、申請人"
+        "sundry_claims": "搜尋編號、說明、申請人",
+        "equipment_inspections": "搜尋檢驗編號、設備編號、設備名稱、檢驗人員",
+        "material_samples": "搜尋取樣編號、進場編號、材料、供應商"
       },
       "noMatch": "沒有符合的選項",
       "submittedBy": "提交人",
@@ -8052,7 +8071,9 @@
       "progress_summary": "項目進度摘要",
       "material_issue_statement": "材料領用結帳單",
       "material_cost": "材料成本報表",
-      "material_quantity": "材料數量報表"
+      "material_quantity": "材料數量報表",
+      "equipment_inspections": "設備檢驗",
+      "material_samples": "材料取樣"
     },
     "what": {
       "filterOptions": "篩選選項",
@@ -9471,6 +9492,9 @@
       "return_note_locked": "這筆退場已經審批過，Return Note 不能再修改。已刷新為最新狀態。",
       "equipment_hours_equipment_unavailable": "這台設備現在不能選（已停用或已報廢），請選工地上在用的設備。",
       "inspection_equipment_not_on_site": "勾選的設備裡有一台已經退場，已從清單拿掉。請看一下清單，再按「提交」。",
+      "inspection_incomplete": "檢驗資料還沒填好，請看一下標出的欄位。",
+      "sample_incomplete": "取樣資料還沒填好：要選材料進場記錄，最少拍一張取樣照片，數量要填數字。",
+      "sample_not_found": "找不到這筆取樣記錄，請重新整理後再試。",
       "equipment_hours_day_not_found": "找不到這一筆工時記錄，請刷新後再試。",
       "equipment_hours_end_before_start": "結束時間要在開始時間之後。",
       "equipment_hours_end_too_late": "這個時間和這台設備的上一張或下一張照片重疊了，或者晚於現在。",
@@ -26181,5 +26205,190 @@
     "keepSignature": "已簽名：{name} · {when}。不重新簽名，就保留原來的簽名。",
     "noSignature": "未簽名",
     "signerAction": "電子簽名"
+  },
+  "jb330": {
+    "button": "設備檢驗",
+    "title": "設備檢驗",
+    "help": "設備資料已經自動帶入。填好檢驗結果，上傳檢驗報告，核對資料後打勾，再按「確認歸檔」，輸入六位數密碼就完成。不需要簽名。",
+    "numberAuto": "確認歸檔時自動生成",
+    "machine": {
+      "number": "設備編號",
+      "name": "設備名稱",
+      "plate": "車牌號碼",
+      "supplier": "供應商",
+      "project": "項目",
+      "status": "狀態"
+    },
+    "field": {
+      "number": "檢驗編號",
+      "result": "檢驗結果",
+      "inspector": "檢驗人員 / 檢測單位",
+      "inspected_on": "檢驗日期",
+      "valid_until": "有效期限",
+      "note": "備註",
+      "report_files": "檢驗報告",
+      "files": "照片及附件",
+      "confirmed": "我已核對資料",
+      "equipment": "設備",
+      "reportAndFiles": "檢驗報告及附件"
+    },
+    "validUntilHint": "合格必須填寫；不合格可以不填。",
+    "reportHint": "最少上傳一份檢驗報告（PDF、Word、Excel 或照片）。",
+    "filesHint": "設備照片和其他附件，可以不放。",
+    "archive": "確認歸檔",
+    "cancel": "取消",
+    "missing": "還沒填好：{fields}",
+    "failed": "沒有歸檔成功，請再試一次。你填的內容都還在。",
+    "notOnSite": "這台設備已經退場，不能做檢驗。",
+    "state": {
+      "VALID": "有效",
+      "EXPIRING": "30 天內到期",
+      "EXPIRED": "已過期",
+      "FAIL": "不合格"
+    },
+    "validUntilShort": "有效期至 {date}",
+    "inspectedOnShort": "檢驗日期 {date}",
+    "open": "查看完整檢驗資料",
+    "latest": "最新檢驗",
+    "history": "歷史檢驗記錄",
+    "none": "還沒有檢驗記錄。",
+    "loading": "載入中…",
+    "loadFailed": "檢驗記錄載入不了，請稍後再試。",
+    "confirmedBy": "確認人",
+    "document": "文檔編號",
+    "noteLine": "備註：{note}",
+    "confirmedLine": "確認人：{name} · {at}",
+    "toast": {
+      "filed": "設備檢驗已歸檔"
+    },
+    "counts": {
+      "title": "檢驗統計",
+      "total": "檢驗筆數",
+      "pass": "合格",
+      "fail": "不合格",
+      "expiring": "30 天內到期",
+      "expired": "已過期"
+    }
+  },
+  "jb334": {
+    "menu": "材料取樣（Material Sampling）",
+    "tab": "材料取樣",
+    "title": "材料取樣",
+    "empty": "還沒有取樣記錄。",
+    "loading": "載入中…",
+    "testButton": "材料檢測（已勾選 {count} 個）",
+    "tick": "勾選 {number}",
+    "tickFirst": "請先勾選要送檢的取樣記錄。",
+    "oneProject": "一次只能選同一個項目的取樣記錄。",
+    "reportCount": "{count} 份檢測報告",
+    "noReport": "還沒有檢測報告。",
+    "reports": "檢測報告",
+    "addReport": "材料檢測",
+    "confirmedBy": "確認人：{name}",
+    "noGps": "沒有定位",
+    "receiptSection": "材料取樣及檢測",
+    "filter": {
+      "search": "搜尋",
+      "searchHint": "取樣編號、進場編號、材料、供應商",
+      "dateFrom": "取樣日期從",
+      "dateTo": "到",
+      "allStates": "全部"
+    },
+    "column": {
+      "sampleNo": "取樣編號",
+      "takenAt": "取樣時間",
+      "material": "材料名稱",
+      "spec": "規格",
+      "supplier": "供應商",
+      "receiptNo": "進場編號",
+      "quantity": "取樣數量",
+      "takenBy": "取樣人",
+      "testState": "檢測結果",
+      "gps": "GPS 位置",
+      "note": "備註"
+    },
+    "state": {
+      "UNTESTED": "未檢測",
+      "PASS": "合格",
+      "FAIL": "不合格",
+      "PARTIAL": "部分"
+    },
+    "source": {
+      "AT_DELIVERY": "進場時取樣",
+      "LATER": "後期取樣"
+    },
+    "test": {
+      "title": "材料檢測",
+      "help": "材料資料和取樣照片已經自動帶入。選分類、子分類，填檢測結果，上傳檢測報告，核對後打勾，再按「確認歸檔」，輸入六位數密碼就完成。",
+      "receiptLine": "進場 {number}",
+      "photoCount": "{count} 張取樣照片",
+      "photosByReference": "取樣照片會直接放進這份文檔，不用再上傳。",
+      "choose": "請選擇",
+      "subcategoryHint": "只列出有「檢驗欄位」的子分類。",
+      "reportHint": "最少上傳一份檢測報告（PDF、Word、Excel 或照片）。",
+      "filesHint": "其他附件，可以不放。",
+      "missing": "還沒填好：{fields}",
+      "failed": "沒有歸檔成功，請再試一次。你填的內容都還在。",
+      "cancel": "取消",
+      "archive": "確認歸檔",
+      "field": {
+        "category": "分類",
+        "subcategory": "子分類",
+        "result": "檢測結果",
+        "inspector": "檢測單位",
+        "report_date": "報告日期",
+        "inspected_on": "報告日期",
+        "note": "備註",
+        "report_files": "檢測報告",
+        "files": "其他附件",
+        "confirmed": "我已核對資料",
+        "samples": "取樣記錄",
+        "target": "檢測對象"
+      }
+    },
+    "phone": {
+      "tile": "後期取樣",
+      "sectionTitle": "取樣拍照（可選）",
+      "sectionHint": "要取樣才填。收貨照片和數量照常填，取樣另外拍。",
+      "sampleNumber": "樣品 {number}",
+      "remove": "刪除",
+      "addSample": "加一個取樣",
+      "addAnother": "再加一個取樣",
+      "photoNumber": "取樣照片 {number}",
+      "morePhoto": "再拍一張",
+      "takePhoto": "拍取樣照片",
+      "quantity": "取樣數量",
+      "unit": "單位",
+      "optional": "可不填",
+      "quantityNote": "取樣數量不算進收貨數量和成本。",
+      "note": "備註",
+      "laterHint": "選原來的材料進場記錄，拍取樣照片。不用再填收貨數量。",
+      "project": "項目",
+      "receipt": "材料進場記錄",
+      "receiptHint": "可以用進場編號、材料或日期搜尋，最新的在上面。",
+      "change": "換一個",
+      "searchHint": "進場編號 / 材料 / 日期",
+      "noReceipts": "找不到材料進場記錄。",
+      "line": "哪一種材料",
+      "photos": "取樣照片",
+      "location": "GPS 位置",
+      "locationReady": "已取得位置",
+      "save": "保存取樣",
+      "failed": "沒有保存成功，請再試一次。",
+      "chooseProject": "選擇項目"
+    },
+    "toast": {
+      "saved": "取樣已保存",
+      "tested": "材料檢測已歸檔"
+    },
+    "counts": {
+      "title": "檢測統計",
+      "total": "取樣筆數",
+      "untested": "未檢測",
+      "pass": "合格",
+      "fail": "不合格",
+      "partial": "部分"
+    },
+    "photoLabel": "取樣照片 {number}"
   }
 }

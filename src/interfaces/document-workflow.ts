@@ -271,6 +271,31 @@ export interface InspectionInfo {
   expiry: "EXPIRING" | "EXPIRED" | null;
   created_by_name: string;
   created_at: string;
+  /** JB330: 备注 typed with the 设备检验 ("" for older ones). */
+  note?: string;
+  /** JB330: 有效 / 30 天内到期 / 已过期 / 不合格. */
+  validity?: InspectionValidity;
+  /** JB330: 「系统自动记录确认人及确认时间」 - who archived its document, when. */
+  confirmed_by_name?: string;
+  confirmed_at?: string | null;
+  document_status?: string;
+  /** JB334: the material sample this test report is for. */
+  sample?: string | null;
+  sample_no?: string;
+  receipt_no?: string;
+}
+
+export type InspectionValidity = "VALID" | "EXPIRING" | "EXPIRED" | "FAIL";
+
+/** JB330: one inspection with its document's files (设备档案's history). */
+export interface InspectionWithFiles extends InspectionInfo {
+  files: DocumentVersion[];
+}
+
+/** JB330 / JB334: what 【确认归档】 of a 设备检验 / 材料检测 answers. */
+export interface InspectionFiled {
+  document: DocumentDetail;
+  inspections: InspectionWithFiles[];
 }
 
 export interface InspectionPayload {

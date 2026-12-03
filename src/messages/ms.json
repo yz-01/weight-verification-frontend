@@ -4109,7 +4109,8 @@
       "disposal_settlement_voucher_added": "Tambah baucar bayaran penyelesaian pembersihan yang tiada",
       "material_request_spec_matched": "Memilih baris MR bagi rekod bahan (semakan spesifikasi)",
       "receipt_archived_without_request": "Penghantaran diarkibkan tanpa MR",
-      "receipt_archived_corrected": "Penghantaran yang diarkibkan dibetulkan (dibenarkan)"
+      "receipt_archived_corrected": "Penghantaran yang diarkibkan dibetulkan (dibenarkan)",
+      "material_sample_taken": "Sampel bahan diambil"
     },
     "objectType": {
       "SignOffAssistant": "PIN pembantu",
@@ -7862,7 +7863,21 @@
       "permit_status": "Status",
       "permit_valid_period": "Tempoh sah",
       "permit_approved_by": "Diluluskan oleh",
-      "permit_approved_at": "Diluluskan pada"
+      "permit_approved_at": "Diluluskan pada",
+      "inspection_no": "No. pemeriksaan",
+      "equipment_no": "No. peralatan",
+      "result": "Keputusan",
+      "validity": "Status sah",
+      "inspector": "Pemeriksa / badan ujian",
+      "inspected_on": "Tarikh pemeriksaan",
+      "valid_until": "Sah sehingga",
+      "inspection_note": "Catatan",
+      "sample_no": "No. sampel",
+      "sampled_at": "Masa disampel",
+      "sampled_by": "Disampel oleh",
+      "test_state": "Keputusan ujian",
+      "report_count": "Laporan ujian",
+      "latest_report": "Laporan ujian terkini"
     },
     "description": {
       "attendance": "Semak bukti kemasukan tapak, ketepatan GPS dan geofence.",
@@ -7882,7 +7897,9 @@
       "material_outgoing": "Bahan keluar tapak dan pemulangan (RN).",
       "field_tasks": "Tugasan tapak yang diberi dan disiapkan, dengan fotonya.",
       "daily_report": "Laporan harian mengikut tarikh: teks penuh setiap laporan, rekod dan fotonya. Dalam PDF setiap laporan bermula di halaman baharu, fotonya bertera air.",
-      "progress_summary": "Ringkasan kemajuan yang dikemas kini dalam tempoh ini. Dalam PDF setiap ringkasan bermula di halaman baharu."
+      "progress_summary": "Ringkasan kemajuan yang dikemas kini dalam tempoh ini. Dalam PDF setiap ringkasan bermula di halaman baharu.",
+      "equipment_inspections": "Setiap pemeriksaan peralatan: keputusan, tarikh sah dan status sah, siapa mengesahkan dan bila; dengan kiraan lulus, gagal, tamat dalam 30 hari dan sudah tamat.",
+      "material_samples": "Setiap sampel bahan: penghantaran asalnya, siapa mengambil dan bila, keputusan dan laporan ujiannya; kuantiti sampel tidak dikira dalam penghantaran atau kos."
     },
     "empty": "Tiada rekod sepadan dengan projek dan tarikh ini.",
     "filter": {
@@ -7910,7 +7927,9 @@
         "material_returns": "Cari RN, penerimaan, bahan, spesifikasi, pembekal, sebab",
         "material_rejections": "Cari no. penerimaan, bahan, spesifikasi, pembekal, sebab, DO, plat",
         "claims": "Cari no. pakej, nama, no. tuntutan, catatan, kategori, subkontraktor",
-        "sundry_claims": "Cari nombor, keterangan, pemohon"
+        "sundry_claims": "Cari nombor, keterangan, pemohon",
+        "equipment_inspections": "Cari no. pemeriksaan, no. peralatan, nama, pemeriksa",
+        "material_samples": "Cari no. sampel, no. penghantaran, bahan, pembekal"
       },
       "noMatch": "Tiada pilihan yang sepadan",
       "submittedBy": "Dihantar oleh",
@@ -8052,7 +8071,9 @@
       "progress_summary": "Ringkasan kemajuan",
       "material_issue_statement": "Penyata pengeluaran bahan",
       "material_cost": "Laporan kos bahan",
-      "material_quantity": "Laporan kuantiti bahan"
+      "material_quantity": "Laporan kuantiti bahan",
+      "equipment_inspections": "Pemeriksaan peralatan",
+      "material_samples": "Persampelan bahan"
     },
     "what": {
       "filterOptions": "pilihan penapis",
@@ -9471,6 +9492,9 @@
       "return_note_locked": "Pemulangan ini sudah diputuskan, jadi Return Note tidak boleh diubah lagi. Keadaan terkini kini dipaparkan.",
       "equipment_hours_equipment_unavailable": "Mesin ini tidak boleh dipilih (tidak aktif atau telah dilupuskan). Pilih mesin yang digunakan di tapak.",
       "inspection_equipment_not_on_site": "Satu mesin yang anda tandakan telah keluar dari tapak, jadi ia dikeluarkan dari senarai. Semak senarai dan tekan Hantar semula.",
+      "inspection_incomplete": "Pemeriksaan belum lengkap. Semak ruangan yang dinamakan.",
+      "sample_incomplete": "Sampel belum lengkap: pilih penghantaran, ambil sekurang-kurangnya satu foto sampel, dan isi kuantiti sebagai nombor.",
+      "sample_not_found": "Sampel ini tidak ditemui. Muat semula dan cuba lagi.",
       "equipment_hours_day_not_found": "Catatan jam ini tidak ditemui. Muat semula dan cuba lagi.",
       "equipment_hours_end_before_start": "Masa tamat mesti selepas masa mula.",
       "equipment_hours_end_too_late": "Masa ini bertindih dengan foto sebelum atau selepas mesin ini, atau pada masa hadapan.",
@@ -26181,5 +26205,190 @@
     "keepSignature": "Ditandatangani: {name} · {when}. Tanpa tandatangan semula, tandatangan kekal.",
     "noSignature": "Belum ditandatangani",
     "signerAction": "Ditandatangani"
+  },
+  "jb330": {
+    "button": "Periksa peralatan",
+    "title": "Pemeriksaan peralatan",
+    "help": "Butiran mesin sudah diisi. Isi keputusan, muat naik laporan, semak semua, tanda kotak dan tekan Sahkan dan arkibkan, kemudian masukkan PIN enam digit anda. Tandatangan tidak diperlukan.",
+    "numberAuto": "Diberi secara automatik semasa diarkibkan",
+    "machine": {
+      "number": "No. peralatan",
+      "name": "Nama peralatan",
+      "plate": "No. plat",
+      "supplier": "Pembekal",
+      "project": "Projek",
+      "status": "Status"
+    },
+    "field": {
+      "number": "No. pemeriksaan",
+      "result": "Keputusan",
+      "inspector": "Pemeriksa / badan ujian",
+      "inspected_on": "Tarikh pemeriksaan",
+      "valid_until": "Sah sehingga",
+      "note": "Catatan",
+      "report_files": "Laporan pemeriksaan",
+      "files": "Foto dan lampiran",
+      "confirmed": "Saya telah menyemak butiran",
+      "equipment": "Peralatan",
+      "reportAndFiles": "Laporan dan lampiran"
+    },
+    "validUntilHint": "Wajib jika lulus; pilihan jika gagal.",
+    "reportHint": "Muat naik sekurang-kurangnya satu laporan (PDF, Word, Excel atau foto).",
+    "filesHint": "Foto mesin dan fail lain - pilihan.",
+    "archive": "Sahkan dan arkibkan",
+    "cancel": "Batal",
+    "missing": "Belum diisi: {fields}",
+    "failed": "Tidak berjaya diarkibkan. Sila cuba lagi - apa yang anda isi masih ada.",
+    "notOnSite": "Mesin ini telah keluar dari tapak, jadi tidak boleh diperiksa.",
+    "state": {
+      "VALID": "Sah",
+      "EXPIRING": "Tamat dalam 30 hari",
+      "EXPIRED": "Sudah tamat",
+      "FAIL": "Gagal"
+    },
+    "validUntilShort": "Sah sehingga {date}",
+    "inspectedOnShort": "Diperiksa {date}",
+    "open": "Lihat pemeriksaan penuh",
+    "latest": "Pemeriksaan terkini",
+    "history": "Sejarah pemeriksaan",
+    "none": "Belum ada pemeriksaan.",
+    "loading": "Memuatkan…",
+    "loadFailed": "Pemeriksaan tidak dapat dimuatkan. Sila cuba lagi nanti.",
+    "confirmedBy": "Disahkan oleh",
+    "document": "No. dokumen",
+    "noteLine": "Catatan: {note}",
+    "confirmedLine": "Disahkan oleh {name} · {at}",
+    "toast": {
+      "filed": "Pemeriksaan peralatan diarkibkan"
+    },
+    "counts": {
+      "title": "Kiraan pemeriksaan",
+      "total": "Pemeriksaan",
+      "pass": "Lulus",
+      "fail": "Gagal",
+      "expiring": "Tamat dalam 30 hari",
+      "expired": "Sudah tamat"
+    }
+  },
+  "jb334": {
+    "menu": "Persampelan Bahan (Material Sampling)",
+    "tab": "Persampelan bahan",
+    "title": "Persampelan bahan",
+    "empty": "Belum ada sampel.",
+    "loading": "Memuatkan…",
+    "testButton": "Ujian bahan ({count} ditanda)",
+    "tick": "Tanda {number}",
+    "tickFirst": "Tanda sampel yang hendak diuji dahulu.",
+    "oneProject": "Tanda sampel daripada satu projek sahaja setiap kali.",
+    "reportCount": "{count} laporan ujian",
+    "noReport": "Belum ada laporan ujian.",
+    "reports": "Laporan ujian",
+    "addReport": "Ujian bahan",
+    "confirmedBy": "Disahkan oleh {name}",
+    "noGps": "Tiada lokasi",
+    "receiptSection": "Sampel dan ujian",
+    "filter": {
+      "search": "Cari",
+      "searchHint": "No. sampel, no. penghantaran, bahan, pembekal",
+      "dateFrom": "Disampel dari",
+      "dateTo": "Hingga",
+      "allStates": "Semua"
+    },
+    "column": {
+      "sampleNo": "No. sampel",
+      "takenAt": "Masa disampel",
+      "material": "Bahan",
+      "spec": "Spesifikasi",
+      "supplier": "Pembekal",
+      "receiptNo": "No. penghantaran",
+      "quantity": "Kuantiti sampel",
+      "takenBy": "Disampel oleh",
+      "testState": "Keputusan ujian",
+      "gps": "Lokasi GPS",
+      "note": "Catatan"
+    },
+    "state": {
+      "UNTESTED": "Belum diuji",
+      "PASS": "Lulus",
+      "FAIL": "Gagal",
+      "PARTIAL": "Sebahagian"
+    },
+    "source": {
+      "AT_DELIVERY": "Disampel semasa penghantaran",
+      "LATER": "Disampel kemudian"
+    },
+    "test": {
+      "title": "Ujian bahan",
+      "help": "Butiran bahan dan foto sampel sudah diisi. Pilih kategori dan subkategori, isi keputusan, muat naik laporan, semak semua, tanda kotak dan tekan Sahkan dan arkibkan, kemudian masukkan PIN enam digit anda.",
+      "receiptLine": "Penghantaran {number}",
+      "photoCount": "{count} foto sampel",
+      "photosByReference": "Foto sampel dimasukkan terus ke dokumen ini - tidak perlu dimuat naik semula.",
+      "choose": "Pilih",
+      "subcategoryHint": "Hanya subkategori yang mengambil keputusan disenaraikan.",
+      "reportHint": "Muat naik sekurang-kurangnya satu laporan ujian (PDF, Word, Excel atau foto).",
+      "filesHint": "Lampiran lain - pilihan.",
+      "missing": "Belum diisi: {fields}",
+      "failed": "Tidak berjaya diarkibkan. Sila cuba lagi - apa yang anda isi masih ada.",
+      "cancel": "Batal",
+      "archive": "Sahkan dan arkibkan",
+      "field": {
+        "category": "Kategori",
+        "subcategory": "Subkategori",
+        "result": "Keputusan ujian",
+        "inspector": "Badan ujian",
+        "report_date": "Tarikh laporan",
+        "inspected_on": "Tarikh laporan",
+        "note": "Catatan",
+        "report_files": "Laporan ujian",
+        "files": "Lampiran lain",
+        "confirmed": "Saya telah menyemak butiran",
+        "samples": "Sampel",
+        "target": "Apa yang diuji"
+      }
+    },
+    "phone": {
+      "tile": "Sampel kemudian",
+      "sectionTitle": "Foto sampel (pilihan)",
+      "sectionHint": "Hanya jika anda mengambil sampel. Isi penghantaran seperti biasa; sampel ada foto sendiri.",
+      "sampleNumber": "Sampel {number}",
+      "remove": "Buang",
+      "addSample": "Tambah sampel",
+      "addAnother": "Tambah sampel lain",
+      "photoNumber": "Foto sampel {number}",
+      "morePhoto": "Ambil lagi",
+      "takePhoto": "Ambil foto sampel",
+      "quantity": "Kuantiti sampel",
+      "unit": "Unit",
+      "optional": "Pilihan",
+      "quantityNote": "Kuantiti sampel tidak dikira dalam kuantiti atau kos penghantaran.",
+      "note": "Catatan",
+      "laterHint": "Pilih penghantaran dan ambil foto sampel. Tidak perlu isi kuantiti penghantaran semula.",
+      "project": "Projek",
+      "receipt": "Penghantaran bahan",
+      "receiptHint": "Cari dengan no. penghantaran, bahan atau tarikh; yang terbaru di atas.",
+      "change": "Tukar",
+      "searchHint": "No. penghantaran / bahan / tarikh",
+      "noReceipts": "Tiada penghantaran ditemui.",
+      "line": "Bahan yang mana",
+      "photos": "Foto sampel",
+      "location": "Lokasi GPS",
+      "locationReady": "Lokasi diperoleh",
+      "save": "Simpan sampel",
+      "failed": "Tidak berjaya disimpan. Sila cuba lagi.",
+      "chooseProject": "Pilih projek"
+    },
+    "toast": {
+      "saved": "Sampel disimpan",
+      "tested": "Ujian bahan diarkibkan"
+    },
+    "counts": {
+      "title": "Kiraan ujian",
+      "total": "Sampel",
+      "untested": "Belum diuji",
+      "pass": "Lulus",
+      "fail": "Gagal",
+      "partial": "Sebahagian"
+    },
+    "photoLabel": "Foto sampel {number}"
   }
 }

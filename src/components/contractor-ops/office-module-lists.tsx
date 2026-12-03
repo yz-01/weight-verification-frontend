@@ -162,7 +162,13 @@ import {
 } from "@/services/contractor-ops.service";
 import { materialUnitSummary } from "@/services/contractor.service";
 import { getEquipmentToday } from "@/services/equipment-hours.service";
-import { InspectionBadge } from "@/components/document-workflow/inspection";
+import { DocumentInPlace } from "@/components/document-workflow/documents";
+import {
+  EquipmentInspectionButton,
+  EquipmentInspectionDialog,
+  EquipmentInspectionPanel,
+  InspectionStateBadge,
+} from "@/components/document-workflow/equipment-inspection";
 import { LIST_FITS } from "@/lib/list-fits";
 
 const OUTGOING_STATES = [
@@ -781,6 +787,9 @@ export function SiteEquipmentOffice() {
   const [viewingMachine, setViewingMachine] = useState<SiteEquipment | null>(
     null,
   );
+  // JB330 (客户 12-03 事项 8): 【设备检验】 on a row, and its result opened in place.
+  const [inspectingMachine, setInspectingMachine] = useState<SiteEquipment | null>(null);
+  const [inspectionDocument, setInspectionDocument] = useState<string | null>(null);
   // A notification or a card links to one movement or one machine (C8, B14).
   const [linkedMovement, setLinkedMovement] = useUrlSelection("movement");
   const [linkedMachine, setLinkedMachine] = useUrlSelection("machine");
@@ -1026,11 +1035,23 @@ export function SiteEquipmentOffice() {
         },
       },
       {
-        // 检验 (J11-1, J11-2): 合格 / 不合格 and the date; empty for none.
+        // 检验 (J11-1, J11-2; JB330 事项 8): the latest result's 有效 / 30 天内到期 /
+        // 已过期 / 不合格 and its 有效期限 - clicked, the whole record opens in
+        // place - and 【设备检验】 for the people who file one.
         id: "inspection",
         meta: { label: t("equipmentInspection.column") },
         header: () => <PlainHeader label={t("equipmentInspection.column")} />,
-        cell: ({ row }) => <InspectionBadge inspection={row.original.inspection} />,
+        cell: ({ row }) => (
+          <div className="flex flex-col items-start gap-1">
+            <InspectionStateBadge
+              inspection={row.original.inspection}
+              onOpen={(inspection) => setInspectionDocument(inspection.document)}
+            />
+            {can("inspection.record") && (
+              <EquipmentInspectionButton machine={row.original} onClick={() => setInspectingMachine(row.original)} />
+            )}
+          </div>
+        ),
       },
       {
         id: "site_no",
@@ -1158,7 +1179,7 @@ export function SiteEquipmentOffice() {
         ),
       },
     ],
-    [t, tRoot, ticked, pageMachines, todayRows],
+    [t, tRoot, ticked, pageMachines, todayRows, can],
   );
 
   const runExport = (format: "xlsx" | "pdf") =>
@@ -1465,6 +1486,12 @@ export function SiteEquipmentOffice() {
       )}
 
       {qrMachine && <EquipmentQrDialog machine={qrMachine} onClose={() => setQrMachine(null)} />}
+      {inspectingMachine && (
+        <EquipmentInspectionDialog machine={inspectingMachine} onClose={() => setInspectingMachine(null)} />
+      )}
+      {inspectionDocument && (
+        <DocumentInPlace id={inspectionDocument} onClose={() => setInspectionDocument(null)} />
+      )}
       {stickers.element}
 
       {shownMachine && (
@@ -1552,7 +1579,11 @@ export function MachineRecordDialog({
   const tRoot = useTranslations();
   const df = useDateFormat();
   const { can } = useAuth();
+  // JB330 (事项 8): 【设备检验】 from here too, and an inspection opened in place.
+  const [inspecting, setInspecting] = useState(false);
+  const [inspectionDocument, setInspectionDocument] = useState<string | null>(null);
   return (
+    <>
     <RecordDetailDialog
       title={`${machine.registration_no || machine.code} - ${machine.name}`}
       description={t(`equipmentStatus.${machine.status}`)}
@@ -1685,8 +1716,23 @@ export function MachineRecordDialog({
             </div>
           ) : null
         }
+        // 「设备档案：利用现有右侧空白区域，显示完整检验资料、报告附件及历史检验记录」
+        // (JB330, 客户 12-03 事项 8).
+        aside={
+          <EquipmentInspectionPanel
+            machine={machine}
+            canFile={can("inspection.record")}
+            onInspect={() => setInspecting(true)}
+            onOpen={(inspection) => setInspectionDocument(inspection.document)}
+          />
+        }
       />
     </RecordDetailDialog>
+    {inspecting && <EquipmentInspectionDialog machine={machine} onClose={() => setInspecting(false)} />}
+    {inspectionDocument && (
+      <DocumentInPlace id={inspectionDocument} onClose={() => setInspectionDocument(null)} />
+    )}
+    </>
   );
 }
 

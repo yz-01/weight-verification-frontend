@@ -54,7 +54,8 @@ describe("inspection results", () => {
 
   it("show on the machine, the hours rows, the delivery and the dashboard", () => {
     expect(read("src/components/contractor-ops/office-module-lists.tsx")).toContain(
-      "<InspectionBadge inspection={row.original.inspection} />",
+      // JB330 (客户 12-03 事项 8): 有效 / 30 天内到期 / 已过期 / 不合格 and the 有效期限.
+      "<InspectionStateBadge",
     );
     expect(read("src/components/equipment-hours/equipment-operator-hours.tsx")).toContain(
       "<InspectionBadge inspection={row.inspection} />",

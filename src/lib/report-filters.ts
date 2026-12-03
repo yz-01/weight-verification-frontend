@@ -41,6 +41,10 @@ export const REPORT_FILTERS: Record<ContractorReportType, readonly ReportFilterK
   // 供应商、材料名称、规格 (J29); the period is every report's own.
   material_returns: ["supplier", "material", "specification"],
   material_rejections: ["supplier", "material", "specification"],
+  // 设备、检验结果、有效状态 (JB330); the period is the 检验日期.
+  equipment_inspections: ["equipment", "result", "validity"],
+  // 材料名称、规格、供应商、检测结果 (JB334); 取样日期 is the period, 进场编号 the keyword.
+  material_samples: ["material", "specification", "supplier", "test_state"],
 };
 
 /** Every filter any report has, for the address (`useListQuery`). */
@@ -74,6 +78,9 @@ const FILTER_COLUMN: Record<ReportFilterKey, string> = {
   material: "material",
   specification: "specification",
   origin: "origin",
+  result: "result",
+  validity: "validity",
+  test_state: "test_state",
 };
 
 const ACTOR_LABEL: Partial<Record<ContractorReportType, string>> = {

@@ -39,7 +39,9 @@ import type {
   WasteDispatchDetail,
 } from "@/interfaces/contractor";
 import type { MaterialOutgoing } from "@/interfaces/contractor-ops";
+import type { DeliverySampleDraft } from "@/interfaces/material-sample";
 import type { QRCodeIssue } from "@/interfaces/qrcode";
+import { appendDeliverySamples } from "@/services/material-sample.service";
 import { api, download, toastSuccess } from "@/services/api-client";
 
 /** One column in an export, worded by the caller. */
@@ -814,6 +816,8 @@ export async function createReceiptWithEvidence(payload: {
   deliveryNotePhoto?: File;
   sitePhotos: File[];
   deviceId: string;
+  /** JB334 「进场时取样」: filed with the delivery, in the same request. */
+  samples?: DeliverySampleDraft[];
 }): Promise<MaterialReceiptDetail> {
   const data = new FormData();
   for (const [key, value] of Object.entries(payload.receipt)) {
@@ -850,6 +854,7 @@ export async function createReceiptWithEvidence(payload: {
     data.append(`photo_caption_${index}`, photo.caption);
   }
   data.append("device_id", payload.deviceId);
+  appendDeliverySamples(data, payload.samples);
 
   const receipt = await api.post<MaterialReceiptDetail>(
     "/api/receipts/create_receipt/",

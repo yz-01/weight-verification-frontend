@@ -4109,7 +4109,8 @@
       "disposal_settlement_voucher_added": "Added missing clearance settlement payment voucher",
       "material_request_spec_matched": "Chose which MR line a material record counts under (spec check)",
       "receipt_archived_without_request": "Delivery archived with no MR",
-      "receipt_archived_corrected": "Archived delivery corrected (authorised)"
+      "receipt_archived_corrected": "Archived delivery corrected (authorised)",
+      "material_sample_taken": "Material sample taken"
     },
     "objectType": {
       "SignOffAssistant": "Assistant PIN",
@@ -7862,7 +7863,21 @@
       "permit_status": "Status",
       "permit_valid_period": "Valid period",
       "permit_approved_by": "Approved by",
-      "permit_approved_at": "Approved at"
+      "permit_approved_at": "Approved at",
+      "inspection_no": "Inspection no.",
+      "equipment_no": "Equipment no.",
+      "result": "Result",
+      "validity": "Validity",
+      "inspector": "Inspector / testing body",
+      "inspected_on": "Inspection date",
+      "valid_until": "Valid until",
+      "inspection_note": "Remarks",
+      "sample_no": "Sample no.",
+      "sampled_at": "Sampled at",
+      "sampled_by": "Sampled by",
+      "test_state": "Test result",
+      "report_count": "Test reports",
+      "latest_report": "Latest test report"
     },
     "description": {
       "attendance": "Review site entry evidence, GPS accuracy and geofence result.",
@@ -7882,7 +7897,9 @@
       "material_outgoing": "Material leaving site and returns (RN).",
       "field_tasks": "Site tasks assigned and completed, with their photos.",
       "daily_report": "Daily reports by date: each report's full text, the records it holds and their photos. In the PDF each report starts on a new page, its photos watermarked.",
-      "progress_summary": "Progress summaries updated in this period. In the PDF each summary starts on a new page."
+      "progress_summary": "Progress summaries updated in this period. In the PDF each summary starts on a new page.",
+      "equipment_inspections": "Every equipment inspection: result, valid-until date and validity, who confirmed it and when; with counts of passed, failed, expiring within 30 days and expired.",
+      "material_samples": "Every material sample: the delivery it came from, who took it and when, its test result and reports; sample quantities are not counted in deliveries or cost."
     },
     "empty": "No records match this project and date range.",
     "filter": {
@@ -7910,7 +7927,9 @@
         "material_returns": "Search RN, delivery, material, spec, supplier, reason",
         "material_rejections": "Search delivery number, material, spec, supplier, reason, DO, plate",
         "claims": "Search package no., name, claim no., remarks, category, subcontractor",
-        "sundry_claims": "Search number, description, applicant"
+        "sundry_claims": "Search number, description, applicant",
+        "equipment_inspections": "Search inspection no., equipment no., name, inspector",
+        "material_samples": "Search sample no., delivery no., material, supplier"
       },
       "noMatch": "Nothing matches",
       "submittedBy": "Submitted by",
@@ -8052,7 +8071,9 @@
       "progress_summary": "Progress summaries",
       "material_issue_statement": "Material issue statement",
       "material_cost": "Material cost report",
-      "material_quantity": "Material quantity report"
+      "material_quantity": "Material quantity report",
+      "equipment_inspections": "Equipment inspections",
+      "material_samples": "Material sampling"
     },
     "what": {
       "filterOptions": "the filter choices",
@@ -9471,6 +9492,9 @@
       "return_note_locked": "This return has already been decided, so its Return Note can no longer be changed. The latest state is now shown.",
       "equipment_hours_equipment_unavailable": "This machine cannot be chosen (inactive or retired). Choose a machine in use on the site.",
       "inspection_equipment_not_on_site": "A machine you ticked has left the site, so it was taken off the list. Check the list and press Submit again.",
+      "inspection_incomplete": "The inspection is not complete yet. Check the fields named.",
+      "sample_incomplete": "The sample is not complete: choose the delivery, take at least one sample photo, and enter the quantity as a number.",
+      "sample_not_found": "This sample could not be found. Refresh and try again.",
       "equipment_hours_day_not_found": "This hours entry could not be found. Refresh and try again.",
       "equipment_hours_end_before_start": "The end time must be after the start time.",
       "equipment_hours_end_too_late": "This time overlaps the machine's previous or next photo, or lies in the future.",
@@ -26181,5 +26205,190 @@
     "keepSignature": "Signed: {name} · {when}. Without signing again, the signature stays as it is.",
     "noSignature": "Not signed",
     "signerAction": "Signed"
+  },
+  "jb330": {
+    "button": "Inspect equipment",
+    "title": "Equipment inspection",
+    "help": "The machine's details are filled in. Fill in the result, upload the report, check everything, tick the box and press Confirm and archive, then enter your six-digit PIN. No signature is needed.",
+    "numberAuto": "Given automatically when archived",
+    "machine": {
+      "number": "Equipment no.",
+      "name": "Equipment name",
+      "plate": "Plate no.",
+      "supplier": "Supplier",
+      "project": "Project",
+      "status": "Status"
+    },
+    "field": {
+      "number": "Inspection no.",
+      "result": "Result",
+      "inspector": "Inspector / testing body",
+      "inspected_on": "Inspection date",
+      "valid_until": "Valid until",
+      "note": "Remarks",
+      "report_files": "Inspection report",
+      "files": "Photos and attachments",
+      "confirmed": "I have checked the details",
+      "equipment": "Equipment",
+      "reportAndFiles": "Report and attachments"
+    },
+    "validUntilHint": "Required when it passes; optional when it fails.",
+    "reportHint": "Upload at least one report (PDF, Word, Excel or a photo).",
+    "filesHint": "Photos of the machine and other files - optional.",
+    "archive": "Confirm and archive",
+    "cancel": "Cancel",
+    "missing": "Still to fill in: {fields}",
+    "failed": "It was not archived. Please try again - what you filled in is still here.",
+    "notOnSite": "This machine has left the site, so it cannot be inspected.",
+    "state": {
+      "VALID": "Valid",
+      "EXPIRING": "Expires within 30 days",
+      "EXPIRED": "Expired",
+      "FAIL": "Failed"
+    },
+    "validUntilShort": "Valid until {date}",
+    "inspectedOnShort": "Inspected {date}",
+    "open": "View the whole inspection",
+    "latest": "Latest inspection",
+    "history": "Inspection history",
+    "none": "No inspection yet.",
+    "loading": "Loading…",
+    "loadFailed": "The inspections could not be loaded. Please try again later.",
+    "confirmedBy": "Confirmed by",
+    "document": "Document no.",
+    "noteLine": "Remarks: {note}",
+    "confirmedLine": "Confirmed by {name} · {at}",
+    "toast": {
+      "filed": "Equipment inspection archived"
+    },
+    "counts": {
+      "title": "Inspection counts",
+      "total": "Inspections",
+      "pass": "Passed",
+      "fail": "Failed",
+      "expiring": "Expire within 30 days",
+      "expired": "Expired"
+    }
+  },
+  "jb334": {
+    "menu": "Material Sampling",
+    "tab": "Material sampling",
+    "title": "Material sampling",
+    "empty": "No samples yet.",
+    "loading": "Loading…",
+    "testButton": "Material test ({count} ticked)",
+    "tick": "Tick {number}",
+    "tickFirst": "Tick the samples to test first.",
+    "oneProject": "Tick samples of one project at a time.",
+    "reportCount": "{count, plural, one {# test report} other {# test reports}}",
+    "noReport": "No test report yet.",
+    "reports": "Test reports",
+    "addReport": "Material test",
+    "confirmedBy": "Confirmed by {name}",
+    "noGps": "No location",
+    "receiptSection": "Samples and tests",
+    "filter": {
+      "search": "Search",
+      "searchHint": "Sample no., delivery no., material, supplier",
+      "dateFrom": "Sampled from",
+      "dateTo": "To",
+      "allStates": "All"
+    },
+    "column": {
+      "sampleNo": "Sample no.",
+      "takenAt": "Sampled at",
+      "material": "Material",
+      "spec": "Specification",
+      "supplier": "Supplier",
+      "receiptNo": "Delivery no.",
+      "quantity": "Sample quantity",
+      "takenBy": "Sampled by",
+      "testState": "Test result",
+      "gps": "GPS location",
+      "note": "Remarks"
+    },
+    "state": {
+      "UNTESTED": "Not tested",
+      "PASS": "Passed",
+      "FAIL": "Failed",
+      "PARTIAL": "Partly passed"
+    },
+    "source": {
+      "AT_DELIVERY": "Sampled at delivery",
+      "LATER": "Sampled later"
+    },
+    "test": {
+      "title": "Material test",
+      "help": "The material details and the sample photos are filled in. Choose the category and sub-category, fill in the result, upload the report, check everything, tick the box and press Confirm and archive, then enter your six-digit PIN.",
+      "receiptLine": "Delivery {number}",
+      "photoCount": "{count, plural, one {# sample photo} other {# sample photos}}",
+      "photosByReference": "The sample photos go into this document as they are - no need to upload them again.",
+      "choose": "Choose",
+      "subcategoryHint": "Only sub-categories that take a result are listed.",
+      "reportHint": "Upload at least one test report (PDF, Word, Excel or a photo).",
+      "filesHint": "Other attachments - optional.",
+      "missing": "Still to fill in: {fields}",
+      "failed": "It was not archived. Please try again - what you filled in is still here.",
+      "cancel": "Cancel",
+      "archive": "Confirm and archive",
+      "field": {
+        "category": "Category",
+        "subcategory": "Sub-category",
+        "result": "Test result",
+        "inspector": "Testing body",
+        "report_date": "Report date",
+        "inspected_on": "Report date",
+        "note": "Remarks",
+        "report_files": "Test report",
+        "files": "Other attachments",
+        "confirmed": "I have checked the details",
+        "samples": "Samples",
+        "target": "What is tested"
+      }
+    },
+    "phone": {
+      "tile": "Later sample",
+      "sectionTitle": "Sample photos (optional)",
+      "sectionHint": "Only when you take a sample. Fill in the delivery as usual; the sample has its own photos.",
+      "sampleNumber": "Sample {number}",
+      "remove": "Remove",
+      "addSample": "Add a sample",
+      "addAnother": "Add another sample",
+      "photoNumber": "Sample photo {number}",
+      "morePhoto": "Take another",
+      "takePhoto": "Take a sample photo",
+      "quantity": "Sample quantity",
+      "unit": "Unit",
+      "optional": "Optional",
+      "quantityNote": "The sample quantity is not counted in the delivery quantity or cost.",
+      "note": "Remarks",
+      "laterHint": "Choose the delivery and take the sample photos. No need to fill in the delivery quantity again.",
+      "project": "Project",
+      "receipt": "Material delivery",
+      "receiptHint": "Search by delivery no., material or date; the newest are on top.",
+      "change": "Change",
+      "searchHint": "Delivery no. / material / date",
+      "noReceipts": "No delivery found.",
+      "line": "Which material",
+      "photos": "Sample photos",
+      "location": "GPS location",
+      "locationReady": "Location found",
+      "save": "Save the sample",
+      "failed": "It was not saved. Please try again.",
+      "chooseProject": "Choose the project"
+    },
+    "toast": {
+      "saved": "Sample saved",
+      "tested": "Material test archived"
+    },
+    "counts": {
+      "title": "Test counts",
+      "total": "Samples",
+      "untested": "Not tested",
+      "pass": "Passed",
+      "fail": "Failed",
+      "partial": "Partly passed"
+    },
+    "photoLabel": "Sample photo {number}"
   }
 }

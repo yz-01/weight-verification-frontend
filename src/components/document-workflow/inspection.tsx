@@ -100,6 +100,7 @@ export function InspectionBadge({ inspection }: { inspection: InspectionInfo | n
 /** Every result filed with a document, newest first (J12-11). */
 export function InspectionList({ rows }: { rows: InspectionInfo[] }) {
   const t = useTranslations("documents.inspection");
+  const tJb330 = useTranslations("jb330");
   const df = useDateFormat();
   if (rows.length === 0) return <p className="text-sm text-muted-foreground">{t("none")}</p>;
   return (
@@ -124,6 +125,13 @@ export function InspectionList({ rows }: { rows: InspectionInfo[] }) {
               .filter(Boolean)
               .join(" · ")}
           </p>
+          {/* JB330 (事项 8): 备注, and 「系统自动记录确认人及确认时间」. */}
+          {row.note ? <p className="text-xs text-muted-foreground">{tJb330("noteLine", { note: row.note })}</p> : null}
+          {row.confirmed_by_name && row.confirmed_at ? (
+            <p className="text-xs text-muted-foreground">
+              {tJb330("confirmedLine", { name: row.confirmed_by_name, at: df.dateTime(row.confirmed_at) })}
+            </p>
+          ) : null}
         </li>
       ))}
     </ul>

@@ -46,6 +46,7 @@ import { useRecordShownInPlace } from "@/components/shared/dialog-navigation";
 import { useRecordArchived } from "@/components/shared/record-closure";
 import { RecordCorrectionHistory } from "@/components/shared/record-correction";
 import { InspectionBadge } from "@/components/document-workflow/inspection";
+import { ReceiptSamples } from "@/components/receipts/receipt-samples";
 import { ReceiptLinesDialog } from "@/components/receipts/receipt-lines-dialog";
 import { ArchivedCorrectionDialog } from "@/components/receipts/archived-correction-dialog";
 import { ConsultantApprovalsPanel } from "@/components/receipts/consultant-approvals-panel";
@@ -602,6 +603,8 @@ export function ViewReceipt({
               canEdit={can("receipt.update") && !data.superseded_by && !archived}
               onEdit={setEditingLines}
             />
+            {/* JB334 (客户 12-03 事项 12): this delivery's own samples and their test reports. */}
+            <ReceiptSamples receiptId={data.id} />
             {/* JB279 (客户 11-26 事项 20): the MR / 其他申请 it belongs to -
                 linked before 确认归档. */}
             {!data.superseded_by && <RecordRequestLinksPanel kind="MATERIAL_RECEIPT" recordId={data.id} />}

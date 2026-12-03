@@ -956,6 +956,14 @@ export const PORTAL_NAVIGATION = {
             "/material-targets",
             "material_receipts",
           ),
+          // 材料取样（Material Sampling） (JB334, 客户 12-03 事项 12: 「在材料管理下
+          // 设置独立的「材料取样（Material Sampling）」栏目」).
+          child(
+            "5.2.4",
+            "jb334.menu",
+            "/material-samples",
+            "material_receipts",
+          ),
         ],
       ),
       consultantChildren: CONSULTANT_MATERIAL_ITEMS,
@@ -1452,6 +1460,25 @@ export const PORTAL_NAVIGATION = {
           undefined,
           // JB225: 验收不合格 goes with 材料进场 for a consultant.
           "report_material_rejections",
+        ),
+        // 设备检验 (JB330, 客户 12-03 事项 8 「报表中心：支持按设备、检验结果及
+        // 日期筛选、统计和导出」) - with the other equipment reports.
+        child(
+          "13.2.9G",
+          "contractorReports.type.equipment_inspections",
+          "/reports/contractor/equipment_inspections",
+          "report_center",
+          undefined,
+          "report_contractor",
+        ),
+        // 材料取样 / 检测 (JB334, 客户 12-03 事项 12 「支持报表中心查询」).
+        child(
+          "13.2.9H",
+          "contractorReports.type.material_samples",
+          "/reports/contractor/material_samples",
+          "report_center",
+          undefined,
+          "report_contractor",
         ),
         // 施工计划 moved under 工程进度 (I8, ID24); the address stays.
         {

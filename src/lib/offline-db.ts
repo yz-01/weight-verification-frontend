@@ -210,6 +210,8 @@ export interface MaterialReceiptOfflineJob extends OfflineJobBase {
     deliveryNotePhoto?: StoredFile;
     sitePhotos: StoredFile[];
     deviceId: string;
+    /** JB334 「进场时取样」: the samples taken with this delivery; absent when none. */
+    samples?: { photos: StoredFile[]; quantity: string; unit: string; note: string }[];
   };
 }
 
