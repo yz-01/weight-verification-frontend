@@ -13171,7 +13171,8 @@
       "permit_contact_phone": "No. telefon",
       "permit_work_name": "Nama kerja",
       "lorry_sheet": "Plat lori dan tandatangan",
-      "lorry_released": "Lori dilepaskan di pintu"
+      "lorry_released": "Lori dilepaskan di pintu",
+      "expected_delivery_at": "Penghantaran dijangka"
     },
     "detailTitle": "Apa yang saya hantar",
     "photos": "Gambar",

@@ -13171,7 +13171,8 @@
       "permit_contact_phone": "联系电话",
       "permit_work_name": "施工事项名称",
       "lorry_sheet": "车牌和签名",
-      "lorry_released": "门岗放行的车"
+      "lorry_released": "门岗放行的车",
+      "expected_delivery_at": "预计送货时间"
     },
     "detailTitle": "我提交过的",
     "photos": "照片",
