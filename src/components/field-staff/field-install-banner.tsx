@@ -32,8 +32,11 @@ import { createFieldPwaBootstrap } from "@/services/field-access.service";
  * 「什么通知都没有」): an iPhone sends notifications, sounds and the icon's
  * number only to the app opened from its Home Screen icon, never to a tab.
  *
- * Gone once the app is on the Home Screen (JB151): the server knows from the
- * app's own sign-in, which a browser tab cannot see.
+ * Once the app is on the Home Screen (JB151; the server knows from the app's
+ * own sign-in) the button goes: since JB342 I.3 (客户 12-03 事项 20, his Safari
+ * normal / private test) the page then says plainly that a web page - private
+ * mode too - gets no notifications or sound, and to open the MSE Trace icon.
+ * Never inside the home-screen app itself.
  */
 export function FieldInstallBanner() {
   const t = useTranslations("fieldAccess");

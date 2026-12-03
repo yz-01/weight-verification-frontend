@@ -10291,7 +10291,7 @@
       "title": "Sedang log masuk: {count} daripada {limit}",
       "none": "Belum log masuk di mana-mana.",
       "lastSeen": "terakhir digunakan {time}",
-      "help": "Setiap pelayar atau apl Skrin Utama dikira satu, sehingga {limit}. Selepas itu, pelayar yang paling lama tidak digunakan dilog keluar; pelayar tidak akan melog keluar apl Skrin Utama yang terakhir digunakan.",
+      "help": "Setiap pelayar atau apl Skrin Utama dikira satu, sehingga {limit}. Selepas itu, pelayar yang paling lama tidak digunakan dilog keluar; pelayar tidak akan melog keluar apl Skrin Utama.",
       "app": "Apl Skrin Utama",
       "inApp": "Pelayar apl sembang",
       "computer": "Pelayar komputer",
@@ -26040,7 +26040,8 @@
     "waiting": {
       "title": "Menunggu projek",
       "body": "Anda tidak berada dalam mana-mana projek sekarang. Apabila pejabat menambah anda ke projek baharu, ini akan diteruskan sendiri - tidak perlu log masuk semula.",
-      "check": "Semak sekarang"
+      "check": "Semak sekarang",
+      "checking": "Sedang menyemak…"
     },
     "alerts": {
       "deniedTitle": "Pemberitahuan dimatikan",

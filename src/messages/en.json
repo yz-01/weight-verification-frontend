@@ -10291,7 +10291,7 @@
       "title": "Signed in now: {count} of {limit}",
       "none": "Not signed in anywhere yet.",
       "lastSeen": "last used {time}",
-      "help": "Each browser or Home Screen app counts as one, up to {limit}. Past that, the browser used longest ago is signed out; a browser never signs out the Home Screen app used last.",
+      "help": "Each browser or Home Screen app counts as one, up to {limit}. Past that, the browser used longest ago is signed out; a browser never signs out a Home Screen app.",
       "app": "Home Screen app",
       "inApp": "Chat app browser",
       "computer": "Computer browser",
@@ -26040,7 +26040,8 @@
     "waiting": {
       "title": "Waiting for a project",
       "body": "You are not on any project right now. When the office adds you to a new project, this carries on by itself - no need to sign in again.",
-      "check": "Check now"
+      "check": "Check now",
+      "checking": "Checking…"
     },
     "alerts": {
       "deniedTitle": "Notifications are turned off",

@@ -139,7 +139,7 @@ describe("the manifest route", () => {
         short_name: string;
         description: string;
       };
-    for (const headers of [{ cookie: "mse_locale=zh" }, { cookie: "mse_locale=zh-TW" }, { cookie: "mse_locale=ms" }, {}]) {
+    for (const headers of [{ cookie: "mse_locale=zh" }, { cookie: "mse_locale=zh-TW" }, { cookie: "mse_locale=ms" }, {}] as Record<string, string>[]) {
       const body = await named(headers);
       expect(body.name).toBe("MSE Trace");
       expect(body.short_name).toBe("MSE Trace");

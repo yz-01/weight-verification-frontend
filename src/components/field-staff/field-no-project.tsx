@@ -48,6 +48,7 @@ export function FieldNoProject() {
         variant="outline"
         className="h-12 text-base"
         disabled={checking}
+        disabledReason={checking ? t("checking") : undefined}
         onClick={() => {
           setChecking(true);
           void refresh().finally(() => setChecking(false));

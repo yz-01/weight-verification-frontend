@@ -196,7 +196,7 @@ describe("A: the MSE Trace icon on every home screen (事项 21)", () => {
             selector.includes('"icon"') ? links.icon : selector.includes("apple-touch-icon") ? links["apple-touch-icon"] : null,
         },
       };
-      const storage = new Map([[key, JSON.stringify({ name: "MSE Constructor", icon_url: "https://cdn/logo.png", revision: "r1", company_id: "c-1" })]]);
+      const storage = new Map<string, string>([[key, JSON.stringify({ name: "MSE Constructor", icon_url: "https://cdn/logo.png", revision: "r1", company_id: "c-1" })]]);
       vi.stubGlobal("document", document);
       vi.stubGlobal("location", { pathname, origin: "https://app.example" });
       vi.stubGlobal("localStorage", { getItem: (name: string) => storage.get(name) ?? null });
