@@ -2425,6 +2425,8 @@
       "api_gateway_service_status": "Service status",
       "api_gateway_timeout_seconds": "Timeout (seconds)",
       "cctv_enabled": "AI CCTV enabled",
+      "cctv_evidence_retention_days": "Keep images and videos for (days)",
+      "cctv_max_upload_bytes": "Largest file per upload (bytes)",
       "cctv_mode": "AI CCTV mode",
       "cctv_recognition_parameters": "Recognition parameters",
       "cctv_service_status": "Service status",
@@ -2434,6 +2436,7 @@
       "commission_enabled": "Commission enabled",
       "commission_settlement_cycle": "Settlement cycle",
       "cwe_anomaly_parameters": "Anomaly rules",
+      "cwe_offline_alert_after_seconds": "Alert after offline for (seconds)",
       "field_mobile_history_days": "Days of history on the phone",
       "cwe_communication_parameters": "Communication parameters",
       "cwe_gateway_parameters": "Gateway parameters",
@@ -19784,7 +19787,10 @@
       "stable_tolerance_kg": "Stability tolerance (kg)",
       "stable_window_ms": "Stability window (ms)",
       "weight_freeze_tolerance_kg": "Weight freeze tolerance (kg)",
-      "weight_freeze_window_ms": "Weight freeze window (ms)"
+      "weight_freeze_window_ms": "Weight freeze window (ms)",
+      "zero_return_settle_ms": "Zero-return settle time (ms)",
+      "zero_return_tolerance_kg": "Zero-return tolerance (kg)",
+      "zero_return_window_ms": "Zero-return window (ms)"
     },
     "platformDefault": "Platform default",
     "publish": "Publish new version",

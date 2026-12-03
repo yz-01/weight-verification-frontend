@@ -2425,6 +2425,8 @@
       "api_gateway_service_status": "服務狀態",
       "api_gateway_timeout_seconds": "超時秒數",
       "cctv_enabled": "啟用 AI CCTV",
+      "cctv_evidence_retention_days": "圖片和影片保存天數",
+      "cctv_max_upload_bytes": "單個檔案上傳上限（位元組）",
       "cctv_mode": "AI CCTV 模式",
       "cctv_recognition_parameters": "識別參數",
       "cctv_service_status": "服務狀態",
@@ -2434,6 +2436,7 @@
       "commission_enabled": "啟用佣金",
       "commission_settlement_cycle": "結算週期",
       "cwe_anomaly_parameters": "異常規則",
+      "cwe_offline_alert_after_seconds": "離線多久後提醒（秒）",
       "field_mobile_history_days": "手機端保留天數",
       "cwe_communication_parameters": "通信參數",
       "cwe_gateway_parameters": "Gateway 參數",
@@ -19784,7 +19787,10 @@
       "stable_tolerance_kg": "穩定誤差值（公斤）",
       "stable_window_ms": "穩定窗口（毫秒）",
       "weight_freeze_tolerance_kg": "重量凍結容差（公斤）",
-      "weight_freeze_window_ms": "重量凍結判斷窗口（毫秒）"
+      "weight_freeze_window_ms": "重量凍結判斷窗口（毫秒）",
+      "zero_return_settle_ms": "下磅後等待穩定時長（毫秒）",
+      "zero_return_tolerance_kg": "下磅後回零容差（公斤）",
+      "zero_return_window_ms": "回零穩定判斷窗口（毫秒）"
     },
     "platformDefault": "平臺默認值",
     "publish": "發佈新版本",
