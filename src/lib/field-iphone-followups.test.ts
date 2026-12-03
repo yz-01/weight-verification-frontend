@@ -239,13 +239,18 @@ describe("reload, return and relaunch keep the session (4, 5)", () => {
     expect(source).toMatch(/context: "standalone"/);
   });
 
-  it("the PIN screen signs in with the link it holds, in the address or kept from before", () => {
+  it("the PIN screen signs this storage in with the phone number and the PIN (JB342 D4)", () => {
     expect(fieldJoinWithPinPath(TOKEN, "/field-staff")).toBe(
       `/trace/field-login?bootstrap=${TOKEN}&next=${encodeURIComponent("/field-staff")}`,
     );
     const source = read("components/field-staff/field-access.tsx");
-    expect(source).toMatch(/const link = joinLink \?\? validBootstrap\(getFieldBootstrapToken\(\)\)/);
-    expect(source).toMatch(/bootstrap: link/);
+    expect(source).toMatch(/phone: `\+60\$\{phone\}`/);
+    // Inside the icon the sign-in says so, so the place is the app's (JB342 I.2).
+    expect(source).toMatch(/const signInContext = isStandaloneApp\(\) \? "standalone" : "browser";/);
+    expect(source).toMatch(/context: signInContext,/);
+    // The fresh hand-off replaces the stored one.
+    expect(source).toContain("result.pwa_bootstrap?.token ?? result.pwa_bootstrap_token");
+    expect(source).toContain("if (bootstrapToken) setFieldBootstrapToken(bootstrapToken);");
   });
 
   it("tapping the activation link again where already signed in goes straight in (Lucas 2026-10-23)", () => {
@@ -359,9 +364,10 @@ describe("opened in Safari from a scanner or chat app with the link in the addre
     expect(source).toMatch(/const stored = resumeLink\(joinLink\);/);
   });
   it("does not show a sign-out reason from an older link", () => {
-    expect(source).toMatch(/if \(officeReason && !joinLink && !token\)/);
+    expect(source).toMatch(/if \(!token\) \{/);
+    expect(source).toMatch(/\} else if \(officeReason && !joinLink\) \{/);
   });
-  it("asks for the same PIN in plain words", () => {
-    expect(source).toMatch(/joinLink \? t\("joinBody"\) : t\("loginBody"\)/);
+  it("asks for the phone number and the PIN in plain words", () => {
+    expect(source).toContain('{error || t("loginBody")}');
   });
 });

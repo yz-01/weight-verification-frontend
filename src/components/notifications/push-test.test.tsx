@@ -58,14 +58,14 @@ describe("what the test came to", () => {
     );
   });
 
-  it("not sent on an iPhone: why, then 「打开通知」, then add the icon again from Safari", () => {
+  it("not sent on an iPhone: why, then 「打开通知」, then the phone's settings - never a new icon (JB342)", () => {
     const html = render(
       <PushTestResult state={{ sent: false, code: "push_endpoint_gone" }} button={TURN_ON} platform="ios" />,
     );
     expect(html).toContain("role=\"alert\"");
     expect(html).toContain("没有发出：苹果 / 谷歌说这支手机的通知登记已经失效。");
     expect(html).toContain(
-      "请按「打开通知」再试一次；还是不行，删掉手机上的 MSE Trace 图标，从 Safari 重新加到主屏幕。",
+      "请按「打开通知」再试一次；还是不行，请到手机「设置」›「通知」›「MSE Trace」，确认允许通知，再试一次。",
     );
   });
 
@@ -78,7 +78,8 @@ describe("what the test came to", () => {
       />,
     );
     expect(html).toContain("没有发出：苹果 / 谷歌没有回应，可能是网络问题。");
-    expect(html).toContain("请按「开启浏览器通知」再试一次；还是不行，删掉手机上的 MSE Trace 图标，用 Chrome 打开网站");
+    expect(html).toContain("请按「开启浏览器通知」再试一次；还是不行，请长按 MSE Trace 图标 ›「应用信息」›「通知」");
+    expect(html).not.toMatch(/删掉|重新安装|重新加到/);
   });
 
   it("a refusal the server already worded is shown as it is", () => {

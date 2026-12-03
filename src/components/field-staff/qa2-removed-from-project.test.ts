@@ -10,6 +10,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { FIELD_EXPLAINED_SIGN_OUTS, FIELD_OFFICE_SIGN_OUTS, FIELD_REMOVED_FROM_PROJECT } from "@/lib/auth-token";
+import { FIELD_SIGN_IN_REASONS, signInWaitsForOffice } from "@/lib/field-install";
 import en from "@/messages/en.json";
 import ms from "@/messages/ms.json";
 import zhTW from "@/messages/zh-TW.json";
@@ -24,8 +25,12 @@ describe("QA2 JB245: taken off the project, the phone says so", () => {
     expect(FIELD_EXPLAINED_SIGN_OUTS).toContain(FIELD_REMOVED_FROM_PROJECT);
   });
 
-  it("the PIN screen treats it as a PIN cannot help", () => {
-    expect(access.match(/FIELD_REMOVED_FROM_PROJECT/g)?.length).toBeGreaterThanOrEqual(4);
+  it("the sign-in screen explains it in one line, with the phone number and the PIN (JB342 D4)", () => {
+    // Since JB342 B2 the server keeps the phone signed in on 移出项目 (the
+    // waiting screen); a phone that still meets this code is not a dead end.
+    expect(FIELD_SIGN_IN_REASONS).toContain(FIELD_REMOVED_FROM_PROJECT);
+    expect(signInWaitsForOffice(FIELD_REMOVED_FROM_PROJECT)).toBe(false);
+    expect(access).toContain("signInReasonCode(cause.code)");
   });
 
   it("four languages, plain, 你", () => {

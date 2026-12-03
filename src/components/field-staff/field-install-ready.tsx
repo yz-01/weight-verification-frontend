@@ -10,11 +10,13 @@ import {
   Loader2,
   Menu,
   Share,
+  Smartphone,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 import { useInstallIconTags } from "@/components/field-staff/install-icons";
+import { useAuth } from "@/components/providers/auth-provider";
 import { Button } from "@/components/ui/button";
 import {
   fieldInstallHelpWanted,
@@ -51,6 +53,13 @@ export function FieldInstallReady({
   next?: string;
 }) {
   const t = useTranslations("fieldAccess");
+  const words = useTranslations("jb342.ready");
+  const { user, isLoading } = useAuth();
+  // JB342 E2 (客户 12-03 事项 20: 「避免重复安装」): this person's phone already
+  // has the home-screen app (the server saw it sign in there). The page says
+  // to open that icon instead; the steps wait behind 「这是另一部手机？」.
+  const hasHomeScreenApp = user?.has_home_screen_app === true;
+  const [anotherPhone, setAnotherPhone] = useState(false);
   // Keep the server and first client render identical. Browser capability and
   // a deferred install event are only known after hydration.
   const [installPrompt, setInstallPrompt] =
@@ -189,6 +198,40 @@ export function FieldInstallReady({
     }
     setShowGuide((visible) => !visible);
   };
+
+  // Who is signed in is read first, so the steps do not flash before the
+  // 「已经装好」 page.
+  if (isLoading) {
+    return (
+      <main className="flex min-h-dvh items-center justify-center">
+        <Loader2 className="size-8 animate-spin text-primary" />
+      </main>
+    );
+  }
+
+  if (hasHomeScreenApp && !anotherPhone) {
+    return (
+      <main
+        className="flex min-h-dvh flex-col items-center justify-center gap-5 px-4 py-10"
+        data-testid="field-ready-installed"
+      >
+        <span className="flex size-20 items-center justify-center rounded-full border border-panel-border bg-primary/10 text-primary shadow-glow-sm">
+          <Smartphone className="size-10" />
+        </span>
+        <h1 className="text-center text-xl font-bold leading-tight">{t("readyTitle")}</h1>
+        <p className="max-w-sm text-center text-lg font-medium leading-8">
+          {words("installed")}
+        </p>
+        <Button
+          variant="link"
+          className="h-auto whitespace-normal text-sm text-muted-foreground"
+          onClick={() => setAnotherPhone(true)}
+        >
+          {words("anotherPhone")}
+        </Button>
+      </main>
+    );
+  }
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-4 px-4 py-10">

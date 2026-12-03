@@ -40,10 +40,20 @@ function source(file: string) {
 describe("JB246 / JB247 refusals read in every language", () => {
   it.each(Object.entries(CATALOGUES))("%s words each refusal with its values", (locale, messages) => {
     const t = createTranslator({ locale, messages });
-    for (const kind of ["driver", "site_staff", "equipment_operator", "gate_guard", "other"]) {
-      const line = t("errors.api.phone_identity_in_use", { name: "asa", kind });
-      expect(line).toContain("asa");
-      expect(line).not.toContain("{");
+    // JB344: kind is field / driver_link; the api client adds `<value>_given`.
+    for (const kind of ["field", "driver_link", "driver", "other"]) {
+      for (const project of ["", "PRJ-0003 · PUTRA_MAS"]) {
+        const line = t("errors.api.phone_identity_in_use", {
+          name: "asa",
+          kind,
+          project,
+          project_given: project ? "yes" : "no",
+        });
+        expect(line).toContain("asa");
+        expect(line).not.toContain("{");
+        if (project) expect(line).toContain(project);
+        else expect(line).not.toMatch(/（）|\(\)/);
+      }
     }
     expect(t("errors.api.phone_device_in_use", { name: "asa", kind: "driver" })).toContain("asa");
     const busy = t("errors.api.equipment_hours_driver_busy", { equipment: "EQ0001", since: "10:28" });
@@ -56,10 +66,20 @@ describe("JB246 / JB247 refusals read in every language", () => {
 
   it("says in Chinese what the client asked, with the product's own words", () => {
     const t = createTranslator({ locale: "zh", messages: zh });
-    expect(t("errors.api.phone_identity_in_use", { name: "asa", kind: "driver" })).toBe(
-      "这个手机号码已经是「asa」（司机打卡链接）的有效身份。一个号码只能有一个有效身份：请先停用原来的，再建立新的。",
+    // 客户 12-03 事项 22, 图 28: who holds the number and where, in Chinese.
+    expect(
+      t("errors.api.phone_identity_in_use", {
+        name: "asa",
+        kind: "driver_link",
+        project: "PRJ-0003 · PUTRA_MAS",
+        project_given: "yes",
+      }),
+    ).toBe(
+      "这个号码现在用在司机打卡链接「asa」上（PRJ-0003 · PUTRA_MAS）。一个号码同时只能用在一个地方，先停用那个链接再加。",
     );
-    expect(t("errors.api.phone_identity_in_use", { name: "kk", kind: "gate_guard" })).toContain("门岗保安");
+    expect(
+      t("errors.api.phone_identity_in_use", { name: "asa", kind: "field", project: "PRJ-0002 · Project 2B", project_given: "yes" }),
+    ).toBe("这个号码现在是现场人员「asa」的账号（项目 PRJ-0002 · Project 2B）。一个号码同时只能用在一个地方，请先把他移出项目或删除，再加。");
     expect(t("errors.api.equipment_hours_driver_busy", { equipment: "EQ0001", since: "10:28" })).toBe(
       "你的设备 EQ0001 还没有收工（10:28 开工）。一个司机同一时间只能开一台设备：请先为它拍收工，再为这台开工。",
     );

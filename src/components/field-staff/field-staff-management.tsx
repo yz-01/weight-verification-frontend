@@ -15,7 +15,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link2, Smartphone, Trash2, UserPlus } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { FieldAccessManagementDialog } from "@/components/field-staff/field-access-management";
@@ -41,6 +41,8 @@ import { getFieldStaff, removeFieldStaff, type FieldStaffRow } from "@/services/
 export function FieldStaffManagementPage() {
   const t = useTranslations("fieldStaffManagement");
   const tAll = useTranslations();
+  const pushWords = useTranslations("jb342.push");
+  const format = useFormatter();
   const queryClient = useQueryClient();
   const [project, setProject] = useState("");
   const [search, setSearch] = useState("");
@@ -149,6 +151,31 @@ export function FieldStaffManagementPage() {
                   />
                 </div>
               </div>
+              {/* 手机通知 (JB342 G, 客户 12-03 事项 20: 「我们不可能要求每一位工作人员
+                  每天主动打开系统检查消息」): which phones will not ring, at once. */}
+              {person.push && (
+                <p
+                  className="flex flex-wrap items-center gap-2 text-sm"
+                  data-testid="field-staff-push"
+                  data-push-state={person.push.state}
+                >
+                  <span className="text-muted-foreground">{pushWords("label")}</span>
+                  <StatusBadge
+                    label={pushWords(person.push.state)}
+                    tone={person.push.state === "on" ? "positive" : person.push.state === "failing" ? "danger" : "warning"}
+                  />
+                  {person.push.last_success_at && (
+                    <span className="text-xs text-muted-foreground">
+                      {pushWords("lastSuccess", {
+                        time: format.dateTime(new Date(person.push.last_success_at), {
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                        }),
+                      })}
+                    </span>
+                  )}
+                </p>
+              )}
               <div className="flex flex-wrap gap-1.5">
                 {person.projects.map((place) => (
                   <TypeBadge key={place.id} label={`${place.code} · ${place.name}`} />

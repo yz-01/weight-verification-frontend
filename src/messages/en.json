@@ -9274,15 +9274,15 @@
       "export_unavailable": "PDF export is not available right now. Try the spreadsheet instead.",
       "feedback_not_found": "That customer feedback could not be found.",
       "field_device_already_bound": "This field account already has a bound device. Ask an administrator to reset it before changing devices.",
-      "field_device_invalid": "This phone is not linked to your account in this browser. If you added the app to the Home Screen, open it from the Home Screen icon. Otherwise open the newest link the office sent you.",
+      "field_device_invalid": "Your account is not signed in here yet. Enter your mobile number and PIN to sign in.",
       "field_invitation_invalid": "This field access link is invalid or has expired.",
-      "field_pin_expired": "This field account exceeded its configured inactivity period. Ask a project administrator to generate a new login link.",
+      "field_pin_expired": "This PIN can no longer be used. Ask the office for a new PIN, then enter your mobile number and PIN.",
       "field_pin_invalid": "The PIN is incorrect.",
-      "field_pwa_bootstrap_invalid": "This sign-in link no longer works. Tap \"Sign in\" and enter your PIN. If the PIN is not accepted, ask the office for a new link.",
-      "field_link_replaced": "The office sent a new link for your account. Open the new link to link this phone again.",
-      "field_office_signed_out": "The office signed this phone out. Enter your PIN to continue. If the PIN is not accepted, ask the office for a new link.",
+      "field_pwa_bootstrap_invalid": "This icon's automatic sign-in has run out. Enter your mobile number and PIN to sign in. If the PIN is not accepted, ask the office for a new PIN.",
+      "field_link_replaced": "The office sent new sign-in details. Enter your mobile number and PIN to sign in.",
+      "field_office_signed_out": "The office signed this phone out. Enter your mobile number and PIN to continue. If the PIN is not accepted, ask the office for a new PIN.",
       "field_account_stopped": "The office has stopped this account. Please contact the office.",
-      "field_account_removed": "This phone icon belongs to an old account that has been deleted. Delete this icon, sign in again with the new link the office sent you, then add it to the Home Screen again.",
+      "field_account_removed": "This old account has been deleted. Enter your mobile number and the new PIN the office gave you to sign in.",
       "field_bootstrap_app_only": "Use the activation link from the office to link this phone, or open the app from its Home Screen icon.",
       "field_companion_pin_required": "Type the PIN to finish linking this app.",
       "flag_not_found": "That feature flag could not be found.",
@@ -9586,7 +9586,7 @@
       "permission_switches_self_lockout": "You cannot switch off your own user management.",
       "permission_switches_last_user_manager": "Somebody in the company must keep user management.",
       "receipt_line_returned": "A return names this material, so it cannot be removed.",
-      "field_place_signed_out": "This browser was signed out because you signed in on other phones or browsers. Enter your PIN to continue here.",
+      "field_place_signed_out": "You signed in on other phones or browsers, so this one was signed out. Enter your mobile number and PIN to continue here.",
       "record_not_archived": "Confirm and archive it first to export, print or send it. It can be previewed now.",
       "schedule_progress_archive_draft": "This schedule version is still a draft. Confirm and lock it before archiving its progress report.",
       "record_archived_locked": "This is confirmed and archived. It is locked and can no longer be changed or deleted.",
@@ -9769,7 +9769,7 @@
       "exit_pass_start_not_allowed": "You cannot start this exit pass: it is pressed in the office by someone who approves material exits on this project. Ask the project manager or head office.",
       "exit_pass_already_started": "This exit pass has already been started - no need to press again. The page has been refreshed.",
       "project_left": "You have been taken off the project {project}, so you can no longer view or work on its records. Please contact the project manager if you need to.",
-      "phone_identity_in_use": "This mobile number already belongs to an active identity: {name} ({kind, select, driver {driver link} site_staff {site staff} equipment_operator {equipment operator} gate_guard {gate guard} other {field staff}}). One number can have only one active identity: stop the old one first, then create the new one.",
+      "phone_identity_in_use": "{kind, select, field {This number is now the field staff account of \"{name}\"{project_given, select, yes { (project {project})} other {}}. One number can be used in only one place at a time: take them off the project or delete them first, then add.} other {This number is now used on the driver clock-in link \"{name}\"{project_given, select, yes { ({project})} other {}}. One number can be used in only one place at a time: stop that link first, then add.}}",
       "phone_device_in_use": "This phone is already bound to another person's identity ({name}). One phone can have only one active identity: ask the office to stop the old identity first, then use the new link.",
       "field_presence_not_granted": "Your role does not include “Clock in and out on site” and “Share own location from the phone”, so the phone cannot record your arrival or departure. Ask the office to tick both for your role in Roles and permissions.",
       "equipment_hours_driver_busy": "Your machine {equipment} has not been stopped yet (started {since}). One driver can run only one machine at a time: take its stop photo first, then start this one.",
@@ -9869,7 +9869,7 @@
       "return_gate_not_released": "The gate has not photographed and released it yet (vehicle, plate and goods), so the formal exit cannot be confirmed.",
       "exit_release_shots_missing": "A material return is released with photos of the vehicle, its number plate and the goods leaving - at least one each. Take the missing ones, then press Confirm release.",
       "invite_needs_user_update": "Inviting also sets the person's permissions, so you need 'Edit users' to invite. Ask your company administrator to switch it on for you.",
-      "field_removed_from_project": "You have been taken off the project, so this phone is signed out. Ask your project manager if you still need it.",
+      "field_removed_from_project": "You have been taken off the project. Enter your mobile number and PIN to sign in, and wait for the office to add you to a new project.",
       "disposal_in_settlement": "This clearance is checked and in settlement {settlement_no}; its lorries and amount can no longer be changed",
       "disposal_fee_duplicate_date": "This supplier already has a fee set on {date}. Pick another effective date to change it.",
       "disposal_settlement_mixed": "Only clearance records of one project and one supplier can be checked together",
@@ -10174,8 +10174,6 @@
     "browserBody": "Open the browser menu and choose Install app or Add to Home screen. Then open the new icon to return without signing in again.",
     "browserTitle": "Add this app to your device",
     "desktopBody": "Press Install above. You can also use the install icon in the address bar or choose Install app from the browser menu.",
-    "desktopExpired": "This installation cannot restore its session. If an administrator reissued access, open the latest link, enter the PIN, and add it to the Home Screen again.",
-    "desktopExpiredTitle": "App automatic sign-in unavailable",
     "desktopSigningIn": "Restoring your field staff sign-in...",
     "desktopTitle": "Install from Chrome or Edge",
     "driverInstallBody": "Add this driver workspace to your Home Screen for faster access.",
@@ -10199,7 +10197,7 @@
     "iosSafariBody": "Tap Share, choose Add to Home Screen, keep Open as Web App enabled, then tap Add. Open the new icon from the Home Screen.",
     "iosSafariTitle": "Install from Safari on iPhone",
     "iosTitle": "Add on iPhone",
-    "loginBody": "Enter your 6-digit PIN. If this is a new phone or browser, tap the link from the office instead.",
+    "loginBody": "Enter your mobile number and 6-digit PIN to sign in.",
     "loginTitle": "Field staff sign in",
     "openWorkspace": "Open camera workspace",
     "phone": "Mobile number",
@@ -10221,18 +10219,8 @@
     "iosStepsNote": "Add it from this page. Then close Safari and always open the new Home Screen icon - no PIN needed.",
     "iosInAppTitle": "Open this page in Safari",
     "iosInAppBody": "A chat app cannot add to the Home Screen. Copy this page's link, open it in Safari, then follow the steps.",
-    "unboundAppTitle": "This Home Screen icon is not linked yet",
-    "unboundAppBody": "On iPhone, a Home Screen app is kept apart from Safari. Nothing is signed in here, so a PIN cannot work. Do this once:",
-    "unboundRemovedTitle": "This icon belongs to a deleted account",
-    "unboundRemovedBody": "The office deleted this old account, so this icon no longer works. Do this once to replace it with the new account's icon:",
-    "unboundAppStep1": "Press and hold this icon and delete it",
-    "unboundAppStep2": "Open the activation link from your administrator (or scan the QR code) in Safari and enter the PIN. If the link has expired, ask for a new one",
-    "unboundAppStep3": "In Safari (the \"Phone ready\" page or any workspace page), tap <more></more> → Share → Add to Home Screen",
-    "unboundAppStep4": "From then on, open only the new icon",
     "unboundInAppTitle": "Open in Safari",
     "unboundInAppBody": "This page is open inside a chat app, which cannot be linked. Tap <more></more> at the top right and choose Open in Safari, or copy the link into Safari.",
-    "unboundBrowserTitle": "This phone is not linked yet",
-    "unboundBrowserBody": "Open the activation link from your administrator again (or scan the QR code) and enter the PIN there. If the link has expired, ask for a new one.",
     "installBannerBody": "On an iPhone, notifications and sounds only arrive in the app opened from its Home Screen icon - and it needs no PIN.",
     "installBannerAction": "Add to Home Screen",
     "iconShare": "Share",
@@ -10246,7 +10234,6 @@
     "androidStep3": "Tap Install, then always open the new icon",
     "reuseLinkTip": "Keep this link. Next time just tap it again - you go straight in. It also works in another browser on this phone with the same PIN.",
     "useInBrowser": "Use in the browser for now",
-    "joinBody": "First time in this browser: enter the same 6-digit PIN to continue.",
     "privateBrowsing": "You are in private (incognito) browsing. In this mode the phone forgets the sign-in when Safari or Chrome is closed, and asks for the PIN again next time. Open the link in a normal tab, or add the workspace to the Home Screen."
   },
   "fieldAccessAdmin": {
@@ -10269,9 +10256,9 @@
     "description": "Create a mobile field account and choose the project this person works on.",
     "email": "Email",
     "emailHint": "Optional. If left blank, the system creates an internal login email automatically.",
-    "existingHelp": "The mobile number stays locked. Reissuing the link immediately unbinds the current device and signs out every old session. The first device to open the new link and enter the correct PIN becomes the only bound device. You may also move them to another project.",
+    "existingHelp": "The mobile number cannot be changed. After a project change or a new link, the MSE Trace already on their phone keeps working - no reinstall, no new sign-in. The new link and PIN are only for a new phone. You may also move them to another project.",
     "existingStaff": "Choose field staff",
-    "expiryHelp": "The activation link is only for binding the phone the first time. After that the app signs in by itself, no PIN each time. The phone needs binding again only after many days unused (set in company settings), or when the office generates a new link or stops the account.",
+    "expiryHelp": "The activation link is only for binding the phone the first time. After that the app signs in by itself, no PIN each time; a project change or a new link needs no new binding. Only after many days unused (set in company settings), or after the office uses \"Sign out everywhere\", does the phone ask for the mobile number and PIN.",
     "fullName": "Full name",
     "linkExpiresAt": "Activation link valid until",
     "linkNote": "Only for the first binding; once it expires, generate a new one",
@@ -15136,7 +15123,7 @@
       "person": "Person to add",
       "whatMembers": "The project member list",
       "onOtherProject": "On another project now: remove them there first (\"Remove from project\" or \"Delete\")",
-      "removePhoneDescription": "{name}'s phone stops at once: every phone and browser is signed out. The account, the mobile number and everything recorded stay; a link made with the same number on another project binds the same phone again.",
+      "removePhoneDescription": "{name}'s phone at once sees and hears nothing more of this project, but is not signed out. The account, the mobile number and everything recorded are kept; once they are added to another project, the same phone carries on by itself, with no reinstall.",
       "closed": "This project is suspended, completed or archived, so its people can no longer be added or removed."
     },
     "title": "Projects",
@@ -22754,8 +22741,8 @@
     "sent": "Sent. Within a few seconds this phone should ring and show the notification.",
     "notSent": "Not sent: {reason}",
     "advice": {
-      "ios": "Tap \"{button}\" and try again. If it still does not work, delete the MSE Trace icon from the phone and add it to the Home Screen again from Safari.",
-      "android": "Tap \"{button}\" and try again. If it still does not work, delete the MSE Trace icon from the phone, open the site in Chrome and tap ⋮ → \"Install app\" again.",
+      "ios": "Tap \"{button}\" and try again. If it still does not work, go to the phone's Settings › Notifications › MSE Trace, make sure notifications are allowed, then try again.",
+      "android": "Tap \"{button}\" and try again. If it still does not work, press and hold the MSE Trace icon › App info › Notifications, make sure they are on, then try again.",
       "other": "Tap \"{button}\" and try again. If it still does not work, allow notifications for this site in the browser's settings."
     }
   },
@@ -22986,7 +22973,6 @@
     "deliveryOrder": "Delivery Order"
   },
   "fieldManifest": {
-    "name": "{company} Field Staff",
     "description": "MSE Trace field staff workspace"
   },
   "materialPrices": {
@@ -26044,5 +26030,54 @@
     "modulesMenu": "Business modules",
     "notDone": "This did not go through (the server did not finish). What you filled in is still here; try again, and if it keeps failing, contact whoever runs the system.",
     "noOtherPlan": "There is no other package to change to: Package management needs another active package for this kind of company that is shown in package selection."
+  },
+  "jb342": {
+    "signIn": {
+      "tryAgain": "Try again",
+      "stoppedHelp": "Once the office restores your account, tap \"Try again\" to carry on - no reinstall needed.",
+      "offline": "No network. Check the connection, then tap \"Try again\"."
+    },
+    "waiting": {
+      "title": "Waiting for a project",
+      "body": "You are not on any project right now. When the office adds you to a new project, this carries on by itself - no need to sign in again.",
+      "check": "Check now"
+    },
+    "alerts": {
+      "deniedTitle": "Notifications are turned off",
+      "deniedBody": "The phone will not ring for new messages. Turn them on like this:",
+      "deniedIphone": "iPhone: Settings › Notifications › MSE Trace › Allow Notifications",
+      "deniedAndroid": "Android: press and hold the MSE Trace icon › App info › Notifications › On",
+      "foldToday": "Hide for today",
+      "deniedHow": "How to turn on"
+    },
+    "banner": {
+      "openIcon": "You are in a Safari web page. A web page (private mode too) gets no notifications or sound. Close this page and open MSE Trace from its Home Screen icon."
+    },
+    "ready": {
+      "installed": "MSE Trace is already on your phone. Close this web page and open it from the MSE Trace icon on the Home Screen.",
+      "anotherPhone": "Is this another phone? Add to Home Screen"
+    },
+    "openedFrom": {
+      "icon": "Opened from: Home Screen icon ✓",
+      "iphone-page": "Opened from: web page (no notifications)",
+      "page": "Opened from: web page"
+    },
+    "office": {
+      "autoMoves": "The MSE Trace on their phone moves to the new project by itself - no new link to send, nothing to reinstall. A new link is only needed for a new phone.",
+      "keepsWorking": "The MSE Trace on their phone keeps working - no new link to send, nothing to reinstall. A new link is only needed for a new phone.",
+      "forNewPhone": "The link and PIN below are only needed for a new phone."
+    },
+    "push": {
+      "label": "Phone notifications:",
+      "on": "On",
+      "off": "Off",
+      "failing": "Not delivered",
+      "lastSuccess": "last delivered {time}"
+    }
+  },
+  "jb344": {
+    "stopLink": "Stop this driver clock-in link",
+    "stopConfirm": "Once stopped, \"{name}\" can no longer clock in with this link. It then saves again by itself.",
+    "stopFailed": "The link was not stopped. Please try again."
   }
 }

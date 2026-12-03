@@ -15,6 +15,7 @@ import { useState } from "react";
 
 import { OperatorExpiryTag, OperatorProfileWindow } from "@/components/equipment-hours/operator-profile-window";
 import { OtherIdentitiesNote } from "@/components/field-staff/other-identities-note";
+import { numberHolder, StopDriverLinkButton } from "@/components/field-staff/number-held-note";
 import { FieldWrapper, QueryFailedNote, StatusBadge } from "@/components/shared/page-primitives";
 import { SupplierPicker } from "@/components/shared/supplier-picker";
 import { Button } from "@/components/ui/button";
@@ -76,6 +77,8 @@ export function DriverClockLinksDialog({
   };
   const failed = (reason: unknown) => setError(reason instanceof ApiError ? reason.message : t("office.failed"));
   const reissue = useMutation({ mutationFn: reissueDriverLink, onSuccess: done, onError: failed });
+  // JB344: 重新发送 refused because another live identity now holds the number.
+  const reissueHolder = numberHolder(reissue.error);
   const stop = useMutation({ mutationFn: stopDriverLink, onSuccess: done, onError: failed });
 
   const rows = links.data ?? [];
@@ -131,6 +134,12 @@ export function DriverClockLinksDialog({
         )}
 
         {error && <p className="text-sm text-destructive">{error}</p>}
+        {error && reissueHolder && reissue.variables && (
+          <StopDriverLinkButton
+            holder={reissueHolder}
+            onStopped={() => reissue.mutate(reissue.variables as string)}
+          />
+        )}
         <QueryFailedNote query={links} what={t("office.title")} />
         {links.isSuccess && rows.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("office.empty")}</p>
@@ -297,6 +306,9 @@ function NewLinkForm({
     onSuccess: onMade,
     onError: (reason) => setError(reason instanceof ApiError ? reason.message : t("office.failed")),
   });
+  // JB344 (客户 12-03 事项 22): the number is someone else's - who and where,
+  // and 「停用这个司机打卡链接」 when it is a link the reader may stop.
+  const holder = numberHolder(make.error);
   return (
     <section className="space-y-3 rounded-lg border p-3">
       <div className="grid gap-3 sm:grid-cols-2">
@@ -325,6 +337,7 @@ function NewLinkForm({
         </FieldWrapper>
       </div>
       {error && <p className="text-sm text-destructive">{error}</p>}
+      {holder && <StopDriverLinkButton holder={holder} onStopped={() => make.mutate()} />}
       <div className="flex justify-end gap-2">
         <Button variant="outline" onClick={onCancel}>
           {t("office.cancel")}

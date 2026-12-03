@@ -161,7 +161,8 @@ describe("the office signs a phone out (重新生成链接 / 停用 / 删除)", 
 
   it("a new link signs the phone out at once and says so in plain words", async () => {
     const { reason, assigned } = await refusedWith("field_link_replaced");
-    expect(reason).toBe("办公室已重新发出链接，请用新链接重新绑定。");
+    // JB342: never 「用新链接重新绑定」 - the same icon takes the phone number and the PIN.
+    expect(reason).toBe("办公室重新发了登录资料。请输入你的手机号码和 PIN 登录。");
     expect(assigned).toEqual(["/trace/field-login"]);
     expect(clearTokens).toHaveBeenCalled();
   });
@@ -170,7 +171,7 @@ describe("the office signs a phone out (重新生成链接 / 停用 / 删除)", 
     // 停用 then 恢复, or 强制登出: 「办公室已重新发出链接」 was untrue there.
     const { reason, code, assigned } = await refusedWith("field_office_signed_out");
     expect(reason).toBe(
-      "办公室让这台手机退出了登录。请输入你的 PIN 继续；如果 PIN 不能用，请向办公室要新的链接。",
+      "办公室让这台手机退出了登录。请输入你的手机号码和 PIN 继续；如果 PIN 不能用，请向办公室要新的 PIN。",
     );
     expect(code).toBe("field_office_signed_out");
     expect(assigned).toEqual(["/trace/field-login"]);
@@ -186,7 +187,8 @@ describe("the office signs a phone out (重新生成链接 / 停用 / 删除)", 
     // 客户 11-10: 「一开机就显示这个账号已被停用。但是我查了在项目没有停用这个账号。」
     const { reason, code, assigned } = await refusedWith("field_account_removed");
     expect(reason).toBe(
-      "这个手机图标是已经删除的旧账号。请删掉这个图标，用办公室发给你的新链接重新登录，再加到主屏幕。",
+      // JB342 (客户 12-03 图 29): never 「请删掉这个图标…再加到主屏幕」.
+      "这个旧账号已经删除了。请输入你的手机号码和办公室给你的新 PIN 登录。",
     );
     expect(code).toBe("field_account_removed");
     expect(assigned).toEqual(["/trace/field-login"]);

@@ -9274,15 +9274,15 @@
       "export_unavailable": "PDF 導出暫時不可用，請改用表格格式。",
       "feedback_not_found": "找不到該客戶反饋。",
       "field_device_already_bound": "此現場人員賬號已綁定一臺設備。如需換機，請先讓管理員重置設備。",
-      "field_device_invalid": "這個瀏覽器還沒有綁定你的帳號。如果你已經把工作台加到主畫面，請從主畫面的圖示打開；否則請打開辦公室最新發給你的連結。",
+      "field_device_invalid": "這裡還沒有登入你的帳號。請輸入你的手機號碼和 PIN 登入。",
       "field_invitation_invalid": "此現場人員鏈接無效或已過期。",
-      "field_pin_expired": "此現場賬號已連續超過設定期限未使用。請聯繫項目管理員重新生成登入鏈接。",
+      "field_pin_expired": "這個 PIN 已經不能用了。請向辦公室要新的 PIN，再輸入手機號碼和 PIN 登入。",
       "field_pin_invalid": "PIN 不正確。",
-      "field_pwa_bootstrap_invalid": "這個登入連結已經不能再用了。請按「登入」，輸入你的 PIN；如果 PIN 不能用，請向辦公室要新的連結。",
-      "field_link_replaced": "辦公室已重新發出連結，請用新連結重新綁定。",
-      "field_office_signed_out": "辦公室讓這台手機登出了。請輸入你的 PIN 繼續；如果 PIN 不能用，請向辦公室要新的連結。",
+      "field_pwa_bootstrap_invalid": "這個圖示的自動登入已經過期。請輸入你的手機號碼和 PIN 登入；如果 PIN 不能用，請向辦公室要新的 PIN。",
+      "field_link_replaced": "辦公室重新發了登入資料。請輸入你的手機號碼和 PIN 登入。",
+      "field_office_signed_out": "辦公室讓這台手機登出了。請輸入你的手機號碼和 PIN 繼續；如果 PIN 不能用，請向辦公室要新的 PIN。",
       "field_account_stopped": "這個帳號已被辦公室停用，請聯絡辦公室。",
-      "field_account_removed": "這個手機圖示是已經刪除的舊帳號。請刪掉這個圖示，用辦公室發給你的新連結重新登入，再加到主畫面。",
+      "field_account_removed": "這個舊帳號已經刪除了。請輸入你的手機號碼和辦公室給你的新 PIN 登入。",
       "field_bootstrap_app_only": "請用辦公室發給你的啟用連結綁定這台手機，或者從主畫面的圖示打開。",
       "field_companion_pin_required": "請輸入 PIN 完成這個 App 的綁定。",
       "flag_not_found": "找不到該功能開關。",
@@ -9586,7 +9586,7 @@
       "permission_switches_self_lockout": "不能關掉自己的「用戶管理」。",
       "permission_switches_last_user_manager": "公司裡至少要有一個人保留「用戶管理」。",
       "receipt_line_returned": "這項材料已有退貨記錄，不能刪除。",
-      "field_place_signed_out": "這個瀏覽器已自動登出，因為你在其他手機或瀏覽器登入了。輸入 PIN 就能在這裡繼續。",
+      "field_place_signed_out": "你在其他手機或瀏覽器登入了，這裡已自動登出。輸入手機號碼和 PIN 就能在這裡繼續。",
       "record_not_archived": "確認歸檔後才能匯出、列印或發送；現在可以先預覽。",
       "schedule_progress_archive_draft": "施工計劃還是草稿版本，確認並鎖定後才能歸檔進度摘要報表。",
       "record_archived_locked": "這份資料已確認歸檔，已經鎖定，不能修改或刪除。",
@@ -9769,7 +9769,7 @@
       "exit_pass_start_not_allowed": "你不能啟動這張出門條：要由電腦後台、有這個項目「材料出場」批准權限的人按。請聯絡項目經理或總部。",
       "exit_pass_already_started": "這張出門條已經啟動了，不用再按；頁面已刷新。",
       "project_left": "你已經被移出「{project}」項目，不能再查看或操作這個項目的資料。如有需要，請聯繫項目經理。",
-      "phone_identity_in_use": "這個手機號碼已經是「{name}」（{kind, select, driver {司機打卡連結} site_staff {工地人員} equipment_operator {設備操作人員} gate_guard {門崗保安} other {現場人員}}）的有效身份。一個號碼只能有一個有效身份：請先停用原來的，再建立新的。",
+      "phone_identity_in_use": "{kind, select, field {這個號碼現在是現場人員「{name}」的帳號{project_given, select, yes {（項目 {project}）} other {}}。一個號碼同時只能用在一個地方，請先把他移出項目或刪除，再加。} other {這個號碼現在用在司機打卡連結「{name}」上{project_given, select, yes {（{project}）} other {}}。一個號碼同時只能用在一個地方，先停用那個連結再加。}}",
       "phone_device_in_use": "這部手機已經綁定了另一個人的身份（{name}）。一部手機只能有一個有效身份：請後台先停用原來的身份，再用新的連結。",
       "field_presence_not_granted": "你的帳號角色沒有開通「現場打卡進退場」和「手機分享本人位置」，所以手機記不了你的進場和離開。請聯絡辦公室在「角色與權限」裡給你的角色勾選這兩項。",
       "equipment_hours_driver_busy": "你的設備 {equipment} 還沒有收工（{since} 開工）。一個司機同一時間只能開一台設備：請先為它拍收工，再為這台開工。",
@@ -9869,7 +9869,7 @@
       "return_gate_not_released": "門崗還沒有拍照放行（車輛、車牌及退場貨物），現在不能確認正式退場。",
       "exit_release_shots_missing": "材料退場放行要拍車輛、車牌和退場貨物，每樣至少一張。還沒拍的：請補拍後再按【確認放行】。",
       "invite_needs_user_update": "邀請時會一起設定這個人的權限，所以要有「編輯用戶」權限才能邀請。請公司管理員幫你打開。",
-      "field_removed_from_project": "你已經被移出項目，這台手機已退出登入。如果還要用，請聯繫項目經理。",
+      "field_removed_from_project": "你已經被移出項目。請輸入你的手機號碼和 PIN 登入，等辦公室把你加到新項目。",
       "disposal_in_settlement": "這筆清運已經核對，進了結算 {settlement_no}，車次和金額不能再改",
       "disposal_fee_duplicate_date": "這個供應商在 {date} 已經設過費用。要改價請選另一個生效日期。",
       "disposal_settlement_mixed": "一次只能核對同一個項目、同一個供應商的清運記錄",
@@ -10174,8 +10174,6 @@
     "browserBody": "請打開瀏覽器菜單，選擇“安裝應用”或“添加到主屏幕”。以後從新圖標打開，不需要再次登入。",
     "browserTitle": "把現場 App 加到桌面",
     "desktopBody": "按上方“安裝現場人員 App”。也可以按地址欄中的安裝圖標，或從瀏覽器菜單選擇“安裝應用”。",
-    "desktopExpired": "此安裝目前無法自動恢復登入。如果管理員已重新生成鏈接，請從最新鏈接輸入 PIN，再重新加入主畫面。",
-    "desktopExpiredTitle": "應用自動登入不可用",
     "desktopSigningIn": "正在恢復現場人員登入……",
     "desktopTitle": "使用 Chrome 或 Edge 安裝",
     "driverInstallBody": "把司機工作頁面加入主畫面，下次可以直接開啟。",
@@ -10199,7 +10197,7 @@
     "iosSafariBody": "按“分享”，選擇“加入主畫面”，保持“以網頁 App 打開”開啟，再按“添加”。以後從主畫面的新圖標打開。",
     "iosSafariTitle": "使用 iPhone Safari 安裝",
     "iosTitle": "加入 iPhone 桌面",
-    "loginBody": "請輸入你的 6 位 PIN。如果是新手機或新瀏覽器，請直接點辦公室發的連結。",
+    "loginBody": "請輸入你的手機號碼和 6 位 PIN 登入。",
     "loginTitle": "現場人員登入",
     "openWorkspace": "打開拍照工作臺",
     "phone": "手機號碼",
@@ -10221,18 +10219,8 @@
     "iosStepsNote": "一定要在這一頁加入。加入後關掉 Safari，以後只從主畫面的新圖示開啟，不用再輸入 PIN。",
     "iosInAppTitle": "請用 Safari 開啟這一頁",
     "iosInAppBody": "聊天軟體裡面不能加入主畫面。請複製這一頁的連結，貼到 Safari 開啟，再照步驟加入。",
-    "unboundAppTitle": "這個主畫面圖示還沒綁定",
-    "unboundAppBody": "iPhone 主畫面上的 App 和 Safari 是分開的，這裡還沒有登入資料，所以輸入 PIN 也進不去。請照下面做一次：",
-    "unboundRemovedTitle": "這是已經刪除的舊賬號的圖示",
-    "unboundRemovedBody": "辦公室已經刪除了這個舊賬號，這個圖示不能再用。請照下面做一次，換成新賬號的圖示：",
-    "unboundAppStep1": "長按這個圖示，刪除它",
-    "unboundAppStep2": "用 Safari 開啟管理員發的啟用連結（或掃 QR 碼），輸入 PIN。連結過期了就請管理員重新產生",
-    "unboundAppStep3": "在 Safari 裡（「手機已準備好」那一頁或工作台任何一頁都可以），點 <more></more> →「分享」→「加入主畫面」",
-    "unboundAppStep4": "以後只從新的圖示開啟",
     "unboundInAppTitle": "請用 Safari 開啟",
     "unboundInAppBody": "你現在是在聊天軟體裡面開啟的，這裡綁定不了。請點右上角 <more></more> 選「在 Safari 中開啟」，或複製連結貼到 Safari。",
-    "unboundBrowserTitle": "這台手機還沒綁定",
-    "unboundBrowserBody": "請重新開啟管理員發的啟用連結（或掃 QR 碼），在那裡輸入 PIN。連結過期了就請管理員重新產生。",
     "installBannerBody": "iPhone 要從主畫面圖示開啟，才收得到通知和聲音，也不用再輸入 PIN。",
     "installBannerAction": "加入主畫面",
     "iconShare": "分享",
@@ -10246,7 +10234,6 @@
     "androidStep3": "再點「安裝」，以後從桌面的新圖示開啟",
     "reuseLinkTip": "請保留這個連結。下次直接再點一次就能進去，不用重新要連結。在這台手機的其他瀏覽器開啟也可以，輸入同一個 PIN 就行。",
     "useInBrowser": "先用網頁版",
-    "joinBody": "這個瀏覽器第一次使用：輸入同一個 6 位 PIN 就能繼續。",
     "privateBrowsing": "你正在使用無痕（私密）瀏覽。這種模式關掉 Safari 或 Chrome 就會忘記登入，下次開啟要重新輸入 PIN。請用一般模式開啟連結，或把工作台加到主畫面。"
   },
   "fieldAccessAdmin": {
@@ -10269,9 +10256,9 @@
     "description": "建立現場人員手機賬號，並選擇該人員可以進入的項目。",
     "email": "電子郵箱",
     "emailHint": "選填。不填寫時，系統會自動生成內部登入郵箱。",
-    "existingHelp": "手機號碼不可修改。重新生成鏈接會立即解綁原有設備並註銷所有舊登入；第一個打開新鏈接並正確輸入 PIN 的設備將成為唯一綁定設備。你也可以把他換到另一個項目。",
+    "existingHelp": "手機號碼不可修改。換項目或重新生成鏈接後，他手機上已經裝好的 MSE Trace 照常能用，不用重新安裝、不用重新登入。新鏈接和 PIN 只在換新手機時才需要。你也可以把他換到另一個項目。",
     "existingStaff": "選擇現場人員",
-    "expiryHelp": "啟用連結只用來第一次綁定手機。綁定後打開就會自動登入，不用每次輸入 PIN；只有連續很多天沒打開（天數在公司設定裡改），或者辦公室重新產生連結、停用帳號，才需要重新綁定。",
+    "expiryHelp": "啟用連結只用來第一次綁定手機。綁定後打開就會自動登入，不用每次輸入 PIN；換項目、重新產生連結都不用重新綁定。只有連續很多天沒打開（天數在公司設定裡改），或者辦公室按了「全部登出」，手機才會要你輸入手機號碼和 PIN。",
     "fullName": "姓名",
     "linkExpiresAt": "啟用連結有效至",
     "linkNote": "只用於第一次綁定，過期就要重新產生",
@@ -15136,7 +15123,7 @@
       "person": "要加入的人",
       "whatMembers": "項目成員列表",
       "onOtherProject": "現在在另一個項目：請原項目先「移出項目」或「刪除」",
-      "removePhoneDescription": "{name} 的手機會立刻停用，所有手機和瀏覽器馬上登出。賬號、手機號碼和已記錄的數據都保留；之後在別的項目用同一個號碼生成鏈接，同一部手機就能重新綁定。",
+      "removePhoneDescription": "{name} 的手機馬上看不到、也收不到這個項目的任何東西，但不會被登出。賬號、手機號碼和已記錄的數據都保留；之後把他加到別的項目，同一部手機會自動繼續，不用重新安裝。",
       "closed": "這個項目已暫停、完工或歸檔，人員不能再增減。"
     },
     "title": "項目",
@@ -22754,8 +22741,8 @@
     "sent": "已發出。幾秒內這支手機應該響一聲，螢幕上出現通知。",
     "notSent": "沒有發出：{reason}",
     "advice": {
-      "ios": "請按「{button}」再試一次；還是不行，刪掉手機上的 MSE Trace 圖示，從 Safari 重新加到主畫面。",
-      "android": "請按「{button}」再試一次；還是不行，刪掉手機上的 MSE Trace 圖示，用 Chrome 開啟網站，點 ⋮ →「安裝應用程式」重新安裝。",
+      "ios": "請按「{button}」再試一次；還是不行，請到手機「設定」›「通知」›「MSE Trace」，確認允許通知，再試一次。",
+      "android": "請按「{button}」再試一次；還是不行，請長按 MSE Trace 圖示 ›「應用程式資訊」›「通知」，確認已經打開，再試一次。",
       "other": "請按「{button}」再試一次；還是不行，請在瀏覽器設定裡允許本網站的通知。"
     }
   },
@@ -22986,7 +22973,6 @@
     "deliveryOrder": "送貨單 DO"
   },
   "fieldManifest": {
-    "name": "{company} 現場",
     "description": "MSE Trace 現場工作台"
   },
   "materialPrices": {
@@ -26044,5 +26030,54 @@
     "modulesMenu": "業務模組配置",
     "notDone": "這次沒有完成（伺服器沒有完成）。你填的內容都還在，請再試一次；還是不行請聯絡負責系統的人。",
     "noOtherPlan": "沒有別的套餐可以換：「套餐管理」裡要有同一類公司、「啟用」並「在套餐選擇中顯示」的其他套餐。"
+  },
+  "jb342": {
+    "signIn": {
+      "tryAgain": "再試一次",
+      "stoppedHelp": "辦公室恢復你的帳號後，按「再試一次」就能繼續，不用重新安裝。",
+      "offline": "連不上網路。請檢查網路，再按「再試一次」。"
+    },
+    "waiting": {
+      "title": "等待安排項目",
+      "body": "你現在沒有被安排到任何項目。辦公室把你加到新項目後，這裡會自動繼續，不用重新登入。",
+      "check": "現在再看一次"
+    },
+    "alerts": {
+      "deniedTitle": "通知被關掉了",
+      "deniedBody": "有新消息手機不會響。請照下面打開：",
+      "deniedIphone": "iPhone：設定 › 通知 › MSE Trace › 允許通知",
+      "deniedAndroid": "Android：長按 MSE Trace 圖示 › 應用程式資訊 › 通知 › 打開",
+      "foldToday": "今天先收起",
+      "deniedHow": "怎麼打開"
+    },
+    "banner": {
+      "openIcon": "現在是在 Safari 網頁裡，網頁（包括無痕模式）收不到通知和聲音。請關掉網頁，從主畫面的 MSE Trace 圖示打開。"
+    },
+    "ready": {
+      "installed": "你的手機已經裝好 MSE Trace。請關掉這個網頁，從主畫面的 MSE Trace 圖示打開。",
+      "anotherPhone": "這是另一部手機？加到主畫面"
+    },
+    "openedFrom": {
+      "icon": "現在打開方式：主畫面圖示 ✓",
+      "iphone-page": "現在打開方式：網頁（收不到通知）",
+      "page": "現在打開方式：網頁"
+    },
+    "office": {
+      "autoMoves": "他手機上的 MSE Trace 會自動換到新項目，不用重新發連結、不用重新安裝。新連結只在換新手機時才需要。",
+      "keepsWorking": "他手機上的 MSE Trace 照常能用，不用重新發連結、不用重新安裝。新連結只在換新手機時才需要。",
+      "forNewPhone": "下面的連結和 PIN 只在換新手機時才需要。"
+    },
+    "push": {
+      "label": "手機通知：",
+      "on": "已開",
+      "off": "未開",
+      "failing": "沒送到",
+      "lastSuccess": "最後送到 {time}"
+    }
+  },
+  "jb344": {
+    "stopLink": "停用這個司機打卡連結",
+    "stopConfirm": "停用後，「{name}」不能再用這個連結打卡。停用後會自動再儲存一次。",
+    "stopFailed": "沒有停用成功，請再試一次。"
   }
 }

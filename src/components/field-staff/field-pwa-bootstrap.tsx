@@ -1,16 +1,13 @@
 "use client";
 
-import { Loader2, Smartphone } from "lucide-react";
+import { Loader2, WifiOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 import { useAuth } from "@/components/providers/auth-provider";
-import { FieldUnboundHelp } from "@/components/field-staff/field-unbound-help";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/interfaces/api";
 import {
-  FIELD_ACCOUNT_REMOVED,
-  bootstrapRefusalKeepsIcon,
   getFieldBootstrapToken,
   hasFieldSession,
   isStandaloneApp,
@@ -18,11 +15,9 @@ import {
   setFieldBootstrapToken,
 } from "@/lib/auth-token";
 import {
-  contextReason,
-  detectInstallEnvironment,
   fieldBootstrapStep,
   fieldJoinWithPinPath,
-  type UnboundReason,
+  fieldSignInPath,
 } from "@/lib/field-install";
 import { replacePage } from "@/lib/portal";
 import {
@@ -30,6 +25,17 @@ import {
   restoreFieldPwaSession,
 } from "@/services/field-access.service";
 
+/**
+ * Where the home-screen icon starts: it signs itself in with the hand-off in
+ * its address, and goes to work.
+ *
+ * JB342 (客户 12-03 事项 20: 「每部手机只需安装一次……都不需要重新安装图标、
+ * 重新登录或重新授权通知」): when the server refuses that hand-off, the icon
+ * never dead-ends here any more, and never says to delete it. It goes to the
+ * one sign-in screen in this same icon, which shows why in one line and asks
+ * for the phone number and the PIN (`fieldSignInPath`). Only when there is no
+ * network does it stay here, with 「再试一次」.
+ */
 export function FieldPwaBootstrap({
   token,
   next,
@@ -38,29 +44,11 @@ export function FieldPwaBootstrap({
   next?: string;
 }) {
   const t = useTranslations("fieldAccess");
+  const words = useTranslations("jb342.signIn");
   const { setUser } = useAuth();
   const started = useRef(false);
-  // Known only in the browser; read after hydration.
-  const [reason, setReason] = useState<UnboundReason | null>(null);
-  useEffect(() => {
-    const frame = window.requestAnimationFrame(() =>
-      setReason(
-        contextReason({
-          standalone: isStandaloneApp(),
-          environment: detectInstallEnvironment(),
-        }),
-      ),
-    );
-    return () => window.cancelAnimationFrame(frame);
-  }, []);
-  const [error, setError] = useState(() =>
-    token ? "" : t("desktopExpired"),
-  );
-  // Why: "no-token", or "refused:" + the server's code (a data attribute and
-  // the server log, never the words - JB159).
-  const [failure, setFailure] = useState<string | null>(() =>
-    token ? null : "no-token",
-  );
+  // The server could not be reached: nothing was refused, so try again here.
+  const [offline, setOffline] = useState(false);
 
   useEffect(() => {
     if (started.current) return;
@@ -73,15 +61,20 @@ export function FieldPwaBootstrap({
     });
     // A phone that is already signed in keeps its session: a relaunch of the
     // installed app, or a reload, must not exchange the link again. If that
-    // session turns out to be refused, the workspace comes back here (or to
-    // the sign-in screen, which tries the kept link) by itself.
+    // session turns out to be refused, the workspace comes back to the
+    // sign-in screen (which tries the kept link) by itself.
     if (step === "keep-session") {
       if (token && !getFieldBootstrapToken()) setFieldBootstrapToken(token);
       markFieldAppContext();
       replacePage(next ?? "/field-staff");
       return;
     }
-    if (step === "missing") return;
+    // No link in the address: the sign-in screen tries the one this storage
+    // keeps, then asks for the phone number and the PIN.
+    if (step === "missing") {
+      replacePage(fieldSignInPath({ next }));
+      return;
+    }
     if (step === "tab-refused") {
       // A browser tab with a link in its address (a home-screen bookmark
       // that opens in Safari, a copied workspace address): the link alone
@@ -102,27 +95,35 @@ export function FieldPwaBootstrap({
         setUser(result.user);
         replacePage(next ?? "/field-staff");
       })
-      .catch((cause) => {
+      .catch((cause: unknown) => {
         if (hasFieldSession()) {
           markFieldAppContext();
           replacePage(next ?? "/field-staff");
           return;
         }
-        // A newer hand-off is held here (a PIN typed inside the app made
-        // one): the sign-in screen tries it before asking for anything.
-        const stored = getFieldBootstrapToken();
-        if (stored && stored !== token) {
-          replacePage("/trace/field-login");
+        const refused =
+          cause instanceof ApiError &&
+          Boolean(cause.code) &&
+          !cause.isNetwork &&
+          cause.status < 500;
+        if (!refused) {
+          setOffline(true);
           return;
         }
-        setFailure(
-          `refused:${cause instanceof ApiError && cause.code ? cause.code : "network"}`,
-        );
-        setError(cause instanceof ApiError ? cause.message : t("failed"));
+        // A newer hand-off is held here (a PIN typed inside the app made
+        // one): the sign-in screen tries it once before asking for anything.
+        const stored = getFieldBootstrapToken();
+        if (stored && stored !== token) {
+          replacePage(fieldSignInPath({ next }));
+          return;
+        }
+        // The only hand-off there is has just been refused: the sign-in
+        // screen says why and asks for the phone number and the PIN.
+        replacePage(fieldSignInPath({ why: (cause as ApiError).code, next }));
       });
   }, [next, setUser, t, token]);
 
-  if (!error) {
+  if (!offline) {
     return (
       <main className="flex min-h-dvh flex-col items-center justify-center gap-4 px-4">
         <Loader2 className="size-8 animate-spin text-primary" />
@@ -131,37 +132,16 @@ export function FieldPwaBootstrap({
     );
   }
 
-  // A deleted account's icon (JB154): the PIN screen behind 「登录」 cannot
-  // bring it back - the message says to use the new link and a new icon.
-  const accountRemoved = failure === `refused:${FIELD_ACCOUNT_REMOVED}`;
-  // JB159: 停用, or a spent link - the icon itself is fine, so no 「这个主屏幕
-  // 图标还没绑定」 box telling the worker to delete it. The code stays on the
-  // page as a data attribute, never in the words.
-  const iconIsFine = bootstrapRefusalKeepsIcon(failure);
-
   return (
     <main
       className="flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center"
-      data-refusal={failure ?? undefined}
+      data-refusal="network"
     >
-      <Smartphone className="size-12 text-destructive" />
-      <h1 className="text-xl font-bold leading-tight">{t("desktopExpiredTitle")}</h1>
-      <p className="max-w-sm text-sm text-muted-foreground">{error}</p>
-      <div className="w-full max-w-sm text-left">
-        {reason && !iconIsFine && (
-          <FieldUnboundHelp
-            reason={reason}
-            code={failure ?? undefined}
-            standalone={reason === "installed-app"}
-            boundary="field-pwa-bootstrap"
-          />
-        )}
-      </div>
-      {!accountRemoved && (
-        <Button onClick={() => replacePage("/trace/field-login")}>
-          {t("signIn")}
-        </Button>
-      )}
+      <WifiOff className="size-12 text-muted-foreground" />
+      <p className="max-w-sm text-base leading-7">{words("offline")}</p>
+      <Button size="lg" className="h-12 w-full max-w-sm text-base" onClick={() => window.location.reload()}>
+        {words("tryAgain")}
+      </Button>
     </main>
   );
 }

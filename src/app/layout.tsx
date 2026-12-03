@@ -130,9 +130,11 @@ export default async function RootLayout({
           sizes="any"
           data-mse-branding="icon"
         />
+        {/* JB343: the Home Screen gets MSE Trace's own 180 px picture on
+            every page, never the company's (客户 12-03 事项 21). */}
         <link
           rel="apple-touch-icon"
-          href="/mse-icon-192.png"
+          href="/mse-icon-180.png"
           sizes="180x180"
           data-mse-branding="apple-touch-icon"
         />

@@ -1,18 +1,19 @@
 import { NextResponse } from "next/server";
 
-import { getPublicBranding } from "@/lib/branding-server";
-import { iconPath } from "@/lib/branding";
+import { APP_ICONS, APP_NAME, ROOT_APP_ID } from "@/lib/app-identity";
 
+/**
+ * The office / root app's manifest: MSE Trace's name, icons and a fixed id,
+ * whatever `?company=` says (JB343, 客户 12-03 事项 21). A company's logo is
+ * shown inside the app, never on the Home Screen.
+ */
 export async function GET(request: Request) {
-  const search = new URL(request.url).searchParams;
-  const company = search.get("company");
-  const revision = search.get("brand");
-  const branding = await getPublicBranding({ company });
+  const revision = new URL(request.url).searchParams.get("brand");
   return NextResponse.json(
     {
-      name: branding.name,
-      short_name: branding.short_name,
-      id: company ? `/company/${company}` : "/mse-trace",
+      name: APP_NAME,
+      short_name: APP_NAME,
+      id: ROOT_APP_ID,
       description: "Verified weight and traceable site operations",
       start_url: "/",
       scope: "/",
@@ -20,20 +21,7 @@ export async function GET(request: Request) {
       background_color: "#f3f6fa",
       theme_color: "#0e7490",
       orientation: "any",
-      icons: [
-        {
-          src: iconPath(192, { company, revision: branding.icon_url }),
-          sizes: "192x192",
-          type: "image/png",
-          purpose: "any",
-        },
-        {
-          src: iconPath(512, { company, revision: branding.icon_url }),
-          sizes: "512x512",
-          type: "image/png",
-          purpose: "maskable",
-        },
-      ],
+      icons: APP_ICONS,
     },
     {
       headers: {

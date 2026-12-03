@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { FieldAccess } from "@/components/field-staff/field-access";
+import { APP_NAME, APPLE_TOUCH_ICON, FAVICON } from "@/lib/app-identity";
 import { getPublicBranding } from "@/lib/branding-server";
-import { iconPath } from "@/lib/branding";
 
 type Search = Promise<{ token?: string | string[] }>;
 
@@ -29,32 +29,16 @@ export async function generateMetadata({
     manifest: token
       ? `/field-manifest.webmanifest?invitation=${encodeURIComponent(token)}`
       : "/field-manifest.webmanifest",
+    // JB343 (客户 12-03 事项 21): what reaches the Home Screen is MSE Trace's
+    // - the iPhone's icon name and picture - never the company's.
     appleWebApp: {
       capable: true,
       statusBarStyle: "default",
-      title: branding.short_name,
+      title: APP_NAME,
     },
     icons: {
-      icon: [
-        {
-          url: iconPath(32, {
-            invitation: token,
-            revision: branding.icon_url,
-          }),
-          sizes: "32x32",
-          type: "image/png",
-        },
-      ],
-      apple: [
-        {
-          url: iconPath(180, {
-            invitation: token,
-            revision: branding.icon_url,
-          }),
-          sizes: "180x180",
-          type: "image/png",
-        },
-      ],
+      icon: [{ url: FAVICON, sizes: "192x192", type: "image/png" }],
+      apple: [{ url: APPLE_TOUCH_ICON, sizes: "180x180", type: "image/png" }],
     },
   };
 }

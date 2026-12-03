@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 import { FieldInstallReady } from "@/components/field-staff/field-install-ready";
+import { APP_NAME, APPLE_TOUCH_ICON, FAVICON } from "@/lib/app-identity";
 import { getPublicBranding } from "@/lib/branding-server";
-import { iconPath } from "@/lib/branding";
 import { safeReturnPath } from "@/lib/portal";
 
 type Search = Promise<{
@@ -30,32 +30,16 @@ export async function generateMetadata({
     manifest: token
       ? `/field-manifest.webmanifest?bootstrap=${encodeURIComponent(token)}`
       : "/manifest.webmanifest",
+    // JB343 (客户 12-03 事项 21): the page the icon is added from gives the
+    // Home Screen MSE Trace's name and picture, never the company's.
     icons: {
-      icon: [
-        {
-          url: iconPath(32, {
-            bootstrap: token,
-            revision: branding.icon_url,
-          }),
-          sizes: "32x32",
-          type: "image/png",
-        },
-      ],
-      apple: [
-        {
-          url: iconPath(180, {
-            bootstrap: token,
-            revision: branding.icon_url,
-          }),
-          sizes: "180x180",
-          type: "image/png",
-        },
-      ],
+      icon: [{ url: FAVICON, sizes: "192x192", type: "image/png" }],
+      apple: [{ url: APPLE_TOUCH_ICON, sizes: "180x180", type: "image/png" }],
     },
     appleWebApp: {
       capable: true,
       statusBarStyle: "default",
-      title: branding.short_name,
+      title: APP_NAME,
     },
   };
 }

@@ -21,6 +21,7 @@ import { FieldLocationTracker } from "@/components/field-staff/field-location-tr
 import { FieldAlertsHint } from "@/components/field-staff/field-alerts-hint";
 import { FieldInstallBanner } from "@/components/field-staff/field-install-banner";
 import { FieldManifestToken } from "@/components/field-staff/field-manifest-token";
+import { FieldNoProject, fieldWaitsForProject } from "@/components/field-staff/field-no-project";
 import { FieldWorkspaceAddress } from "@/components/field-staff/field-workspace-address";
 import { MaintenanceBanner } from "@/components/platform-status/maintenance-banner";
 import { canUseRealtime, useOrderRealtime } from "@/hooks/use-order-realtime";
@@ -130,7 +131,9 @@ export function FieldStaffShell({ children }: { children: React.ReactNode }) {
       <main className="mx-auto min-w-0 w-full max-w-2xl px-4 py-5">
         {/* 系统维护 coming or under way (JB211). */}
         <MaintenanceBanner className="mb-4 rounded-lg" />
-        {children}
+        {/* JB342 B2: on no project the phone stays signed in and waits; the
+            next /me that names a project shows the pages again by itself. */}
+        {fieldWaitsForProject(user) ? <FieldNoProject /> : children}
       </main>
     </div>
   );

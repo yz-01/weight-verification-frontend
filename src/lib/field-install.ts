@@ -206,26 +206,59 @@ export function fieldAccessView(input: {
 }
 
 /**
- * Whether the PIN screen offers the PIN box and 登录.
+ * The refusals the one sign-in screen explains in a line above the phone
+ * number and the PIN (JB342 D4, 客户 12-03 事项 20: 「不需要重新安装图标、重新
+ * 登录或重新授权通知」). Each is worded under `errors.api.<code>`, and none of
+ * them says to delete the icon or add it again: the phone number and the PIN
+ * typed in this same icon sign it in where it is.
  *
- * Not for an account the office deleted (JB154: the message says to use the
- * new link) nor for one it stopped (JB164, screens 11-10 s05 variant: the
- * installed app opened on 「这个账号已被办公室停用，请联系办公室。」 under an
- * empty PIN box and 登录 - a PIN cannot sign a stopped account in; after 恢复
- * the icon opens again). Storage that has never held a device id has never
- * been linked, so a PIN cannot work there either: only the way in is shown.
+ * `field_account_stopped` (停用) is the one that shows no boxes: a PIN cannot
+ * sign a stopped account in, and after 恢复 the same icon works (JB159).
  */
-export function fieldPinUseful(input: {
-  accountRemoved: boolean;
-  accountStopped: boolean;
-  hasInvitation: boolean;
-  unbound: boolean;
-  deviceRefused: boolean;
-  hasDeviceId: boolean;
-}): boolean {
-  if (input.accountRemoved || input.accountStopped) return false;
-  if (input.hasInvitation) return true;
-  return !input.unbound || input.deviceRefused || input.hasDeviceId;
+export const FIELD_SIGN_IN_REASONS: readonly string[] = [
+  "field_account_removed",
+  "field_link_replaced",
+  "field_office_signed_out",
+  "field_place_signed_out",
+  "field_pwa_bootstrap_invalid",
+  "field_pin_expired",
+  "field_device_invalid",
+  "field_removed_from_project",
+  "field_account_stopped",
+  "account_inactive",
+];
+
+/** A `why` from an address, kept only when it is one of those refusals. */
+export function signInReasonCode(value: string | null | undefined): string | null {
+  return value && FIELD_SIGN_IN_REASONS.includes(value) ? value : null;
+}
+
+/**
+ * The one sign-in screen, with the refusal that sent the phone there.
+ *
+ * `why` is set only when the icon's own start page already tried the only
+ * hand-off this storage holds: the sign-in screen then does not try it again
+ * (it tries a stored hand-off exactly once, JB342 D4).
+ */
+export function fieldSignInPath(input: { why?: string | null; next?: string } = {}): string {
+  const query = new URLSearchParams();
+  const why = signInReasonCode(input.why);
+  if (why) query.set("why", why);
+  if (input.next) query.set("next", input.next);
+  const search = query.toString();
+  return `/trace/field-login${search ? `?${search}` : ""}`;
+}
+
+/** Whether a stopped account (停用) is what the phone was told: a wait, no boxes. */
+export function signInWaitsForOffice(code: string | null | undefined): boolean {
+  return code === "field_account_stopped" || code === "account_inactive";
+}
+
+/** Malaysian mobile digits after +60, as the office dialog takes them. */
+export function mobileSubscriberDigits(value: string): string {
+  const digits = value.replace(/\D/g, "");
+  if (digits.startsWith("60")) return digits.slice(2);
+  return digits.startsWith("0") ? digits.slice(1) : digits;
 }
 
 /**
@@ -284,6 +317,27 @@ export function showInstallBanner(input: {
   hasHomeScreenApp: boolean;
 }): boolean {
   return !input.hasHomeScreenApp && showIosInstallGuide(input);
+}
+
+/**
+ * What the top of an iPhone page (Safari, normal or private) says - never
+ * inside the home-screen app (JB342 E1 / I.3, 客户 12-03 事项 20: he switched
+ * Safari normal / private mode many times; while 「添加到主屏幕」 showed,
+ * nothing rang).
+ *
+ * - `open-icon`: the account's phone already has the app. A web page never
+ *   gets notifications or sound from Apple, so the words say that and send
+ *   him to the MSE Trace icon - no install button, no second icon.
+ * - `install`: no app yet: the 「加到主屏幕」 banner and its steps (as before).
+ * - `null`: not an iPhone page.
+ */
+export function iphonePageBanner(input: {
+  environment: InstallEnvironment;
+  standalone: boolean;
+  hasHomeScreenApp: boolean;
+}): "open-icon" | "install" | null {
+  if (!showIosInstallGuide(input)) return null;
+  return input.hasHomeScreenApp ? "open-icon" : "install";
 }
 
 /**
