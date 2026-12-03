@@ -218,6 +218,7 @@ export function MaterialTestDialog({
                 ))}
               </SelectContent>
             </Select>
+            <QueryFailedNote query={subcategories} what={label("subcategory")} />
           </FieldWrapper>
           <FieldWrapper label={label("result")} required className="sm:col-span-2">
             <div role="radiogroup" aria-label={label("result")} className="flex gap-2">

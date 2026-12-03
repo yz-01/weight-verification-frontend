@@ -79,6 +79,7 @@ export function ReceiptSampleList({
 export function ReceiptSamples({ receiptId }: { receiptId: string }) {
   const t = useTranslations("jb334");
   const [openDocument, setOpenDocument] = useState<string | null>(null);
+  // query-failure: a delivery whose samples cannot be read shows its record as before, without this block.
   const samples = useQuery({
     queryKey: ["material-samples", "receipt", receiptId],
     queryFn: () => getMaterialSamples({ receipt: receiptId, page_size: 100 }),

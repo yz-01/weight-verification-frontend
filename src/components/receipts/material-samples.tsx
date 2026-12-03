@@ -70,9 +70,9 @@ export function SampleStateBadge({ state }: { state: SampleTestState }) {
 }
 
 /** 「材料检测」 waits for ticked samples of one project. */
-export function testRefusal(ticked: MaterialSample[], t: (key: string) => string): string | undefined {
-  if (ticked.length === 0) return t("tickFirst");
-  if (!oneProject(ticked)) return t("oneProject");
+export function testRefusal(ticked: MaterialSample[], word: (key: "tickFirst" | "oneProject") => string): string | undefined {
+  if (ticked.length === 0) return word("tickFirst");
+  if (!oneProject(ticked)) return word("oneProject");
   return undefined;
 }
 

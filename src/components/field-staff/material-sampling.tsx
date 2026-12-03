@@ -23,7 +23,7 @@ import { useState } from "react";
 
 import { LocationField } from "@/components/field-staff/location-field";
 import { FieldCamera } from "@/components/shared/field-camera";
-import { FieldWrapper } from "@/components/shared/page-primitives";
+import { FieldWrapper, QueryFailedNote } from "@/components/shared/page-primitives";
 import { ProjectPicker } from "@/components/site-operations/project-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -293,6 +293,7 @@ export function LaterSamplePanel({
                 <li className="px-3 py-2 text-sm text-muted-foreground">{t("noReceipts")}</li>
               )}
             </ul>
+            <QueryFailedNote query={receipts} what={t("receipt")} />
           </div>
         )}
       </FieldWrapper>
