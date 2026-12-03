@@ -2846,6 +2846,18 @@ export interface RecordClosureState {
    * the 「关联申请」 card. On a 进场 / 退场 it is the checklist's `mr_spec`.
    */
   mr_spec_unmatched?: boolean;
+  /**
+   * JB337 (客户 12-03 事项 15 「完全不匹配的MR，禁止关联及归档」): linked to an MR
+   * that holds none of this delivery's materials. On the checklist: `mr_no_match`.
+   */
+  mr_no_match?: boolean;
+  /**
+   * JB337 (「没有MR的实际收货，应允许通过授权确认后独立归档」): a 材料进场 with no MR
+   * may be archived on its own - 「没有对应的 MR，确认独立归档」 with a reason.
+   */
+  standalone_allowed?: boolean;
+  /** 「无 MR 独立归档 · who · when · reason」, once it was. */
+  standalone?: { at: string; by_name: string; reason: string } | null;
   closure: {
     confirmed_by: string;
     confirmed_by_name: string;
@@ -2900,6 +2912,8 @@ export function confirmRecordClosure(
   record: string,
   note?: string,
   checked?: boolean,
+  /** JB337: 「没有对应的 MR，确认独立归档」 and its reason (a 材料进场 with no MR). */
+  standalone?: { reason: string } | null,
 ): Promise<RecordClosureState> {
   return api.post<RecordClosureState>("/api/record-closure/confirm_record/", {
     kind,
@@ -2907,6 +2921,7 @@ export function confirmRecordClosure(
     note: note ?? "",
     // JB276: 「我已核对所有资料，确认无误。」 - the server refuses without it.
     ...(checked ? { checked: true } : {}),
+    ...(standalone ? { without_request: true, without_request_reason: standalone.reason } : {}),
   });
 }
 

@@ -4106,7 +4106,9 @@
       "sundry_claim_settled": "Sundry Claim 結算",
       "disposal_settlement_payment_recorded": "上傳清運結算付款憑證",
       "disposal_settlement_voucher_added": "補上傳清運結算付款憑證",
-      "material_request_spec_matched": "選擇進場 / 退場 / 領用的材料歸入 MR 的哪一項（規格核對）"
+      "material_request_spec_matched": "選擇進場 / 退場 / 領用的材料歸入 MR 的哪一項（規格核對）",
+      "receipt_archived_without_request": "無 MR 獨立歸檔（材料進場）",
+      "receipt_archived_corrected": "授權更正已歸檔的材料進場"
     },
     "objectType": {
       "SignOffAssistant": "助理副密碼",
@@ -9921,7 +9923,11 @@
       "package_file_locked": "這個檔案已經隨之前的一輪提交，不能刪除。只有這一輪補充、還沒「重新簽名提交」的檔案才可以刪除。",
       "finance_approve_amounts_off": "你的帳號沒有開「金額審批」，不能審批金額。請總部在「用戶 › 編輯 › 權限開關」打開。",
       "finance_check_costs_off": "你的帳號沒有開「費用核對」，不能核對。請總部在「用戶 › 編輯 › 權限開關」打開。",
-      "finance_confirm_settlement_off": "你的帳號沒有開「結算確認」，不能結算或上傳付款憑證。請總部在「用戶 › 編輯 › 權限開關」打開。"
+      "finance_confirm_settlement_off": "你的帳號沒有開「結算確認」，不能結算或上傳付款憑證。請總部在「用戶 › 編輯 › 權限開關」打開。",
+      "material_request_no_match": "{reference} 裡沒有這筆進場的任何材料，不能關聯。請選材料相符的 MR，或不關聯。",
+      "receipt_standalone_reason_required": "請寫明沒有 MR 的原因，再確認歸檔。",
+      "receipt_standalone_linked": "這筆進場已經關聯 MR，請按一般方式確認歸檔。",
+      "receipt_not_archived": "這筆進場還沒有歸檔，請用「更正」或「增加材料」修改。"
     },
     "backToDashboard": "返回儀表板",
     "field": {
@@ -19957,7 +19963,8 @@
       "tags": "標籤",
       "trip_count": "車次",
       "do_number": "送貨單號",
-      "equipment_company": "所屬公司"
+      "equipment_company": "所屬公司",
+      "material_requests": "關聯申請"
     },
     "followsSpec": "單位跟著規格，不能改",
     "linePrice": "{name} 單價（RM / {unit}）",
@@ -26044,5 +26051,49 @@
     "modulesMenu": "業務模組配置",
     "notDone": "這次沒有完成（伺服器沒有完成）。你填的內容都還在，請再試一次；還是不行請聯絡負責系統的人。",
     "noOtherPlan": "沒有別的套餐可以換：「套餐管理」裡要有同一類公司、「啟用」並「在套餐選擇中顯示」的其他套餐。"
+  },
+  "jb337": {
+    "fit": {
+      "recommended": "推薦",
+      "matched": "相符：{lines}",
+      "none": "這張 MR 裡沒有這筆進場的任何材料，不能關聯。",
+      "recommendedHelp": "標「推薦」的 MR 有這筆進場的材料、規格和單位。請自己確認後再勾選。"
+    },
+    "link": {
+      "phoneHelp": "選這筆材料對應的 MR，相符的會標「推薦」。也可以不選，辦公室會核對；沒有對應的 MR 也可以歸檔。",
+      "missingReceipt": "還沒有關聯 MR。沒有對應的 MR 時，可以在「確認歸檔」選「沒有對應的 MR，確認獨立歸檔」。"
+    },
+    "archive": {
+      "noMatch": "關聯的 MR 裡沒有這筆進場的任何材料（去「關聯申請」改正）",
+      "standaloneOption": "沒有對應的 MR，確認獨立歸檔",
+      "standaloneHelp": "這筆進場不用關聯 MR。寫好原因，再輸入六位數密碼確認歸檔。系統會記下誰、什麼時候和原因。",
+      "standaloneReason": "原因",
+      "standaloneDefault": "沒有 MR 的實際收貨",
+      "standaloneReasonRequired": "請寫原因。",
+      "standaloneDone": "無 MR 獨立歸檔 · {name} · {when}",
+      "standaloneReasonShown": "原因：{reason}"
+    },
+    "list": {
+      "noMr": "無 MR",
+      "noMrHint": "沒有關聯 MR，已獨立歸檔"
+    },
+    "correct": {
+      "action": "授權更正",
+      "title": "{reference} · 授權更正",
+      "help": "已歸檔的材料進場只能在這裡更正：改材料、規格、數量，補上漏掉的材料，刪掉多填的材料，改正關聯的 MR。要寫原因，保存時輸入六位數密碼。更正前後的資料都會保留。",
+      "materials": "材料明細",
+      "requests": "關聯申請（MR）",
+      "reason": "更正原因",
+      "save": "保存更正",
+      "saved": "已更正",
+      "saveFailed": "更正沒有保存，請再試一次。",
+      "recomputed": "保存後，申請累計、尚未收貨、材料成本和 MR 執行狀態會馬上重新計算。"
+    },
+    "totals": {
+      "byProject": "按項目統計：同一項目、材料、規格和單位的全部已驗收進場都算在內，不管關聯哪一張 MR。",
+      "pending": "另有 {quantity} {unit}待驗收",
+      "pendingHint": "還沒驗收的進場不算實際簽收，也不扣尚未收貨。",
+      "notCounted": "待驗收，不計入"
+    }
   }
 }

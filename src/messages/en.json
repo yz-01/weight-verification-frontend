@@ -4106,7 +4106,9 @@
       "sundry_claim_settled": "Sundry Claims settled",
       "disposal_settlement_payment_recorded": "Uploaded clearance settlement payment voucher",
       "disposal_settlement_voucher_added": "Added missing clearance settlement payment voucher",
-      "material_request_spec_matched": "Chose which MR line a material record counts under (spec check)"
+      "material_request_spec_matched": "Chose which MR line a material record counts under (spec check)",
+      "receipt_archived_without_request": "Delivery archived with no MR",
+      "receipt_archived_corrected": "Archived delivery corrected (authorised)"
     },
     "objectType": {
       "SignOffAssistant": "Assistant PIN",
@@ -9921,7 +9923,11 @@
       "package_file_locked": "This file was submitted with an earlier round, so it cannot be deleted. Only a file added for this round, before you re-sign and submit, can be deleted.",
       "finance_approve_amounts_off": "Your “Approve amounts” switch is off, so you cannot approve amounts. Ask head office to turn it on in Users › Edit › Permission switches.",
       "finance_check_costs_off": "Your “Check costs” switch is off, so you cannot check. Ask head office to turn it on in Users › Edit › Permission switches.",
-      "finance_confirm_settlement_off": "Your “Confirm settlements” switch is off, so you cannot settle or upload payment vouchers. Ask head office to turn it on in Users › Edit › Permission switches."
+      "finance_confirm_settlement_off": "Your “Confirm settlements” switch is off, so you cannot settle or upload payment vouchers. Ask head office to turn it on in Users › Edit › Permission switches.",
+      "material_request_no_match": "{reference} holds none of this delivery's materials, so it cannot be linked. Choose an MR with the same material, or link none.",
+      "receipt_standalone_reason_required": "Write why there is no MR, then confirm.",
+      "receipt_standalone_linked": "This delivery is linked to an MR. Archive it the normal way.",
+      "receipt_not_archived": "This delivery is not archived yet. Change it with “Correct” or “Add material”."
     },
     "backToDashboard": "Back to dashboard",
     "field": {
@@ -19957,7 +19963,8 @@
       "tags": "Tags",
       "trip_count": "Trips",
       "do_number": "DO number",
-      "equipment_company": "Owner company"
+      "equipment_company": "Owner company",
+      "material_requests": "Linked request"
     },
     "followsSpec": "The unit follows the specification",
     "linePrice": "{name} unit price (RM / {unit})",
@@ -26044,5 +26051,49 @@
     "modulesMenu": "Business modules",
     "notDone": "This did not go through (the server did not finish). What you filled in is still here; try again, and if it keeps failing, contact whoever runs the system.",
     "noOtherPlan": "There is no other package to change to: Package management needs another active package for this kind of company that is shown in package selection."
+  },
+  "jb337": {
+    "fit": {
+      "recommended": "Suggested",
+      "matched": "Matches: {lines}",
+      "none": "This MR holds none of this delivery's materials, so it cannot be linked.",
+      "recommendedHelp": "An MR marked “Suggested” has this delivery's material, specification and unit. Check it yourself before you tick it."
+    },
+    "link": {
+      "phoneHelp": "Choose the MR this material is for; matching ones are marked “Suggested”. You may leave it empty: the office checks it, and a delivery with no MR can still be archived.",
+      "missingReceipt": "Not linked to an MR yet. If there is no MR for it, choose “No MR for this delivery – archive on its own” under “Confirm and archive”."
+    },
+    "archive": {
+      "noMatch": "The linked MR holds none of this delivery's materials (put it right under “Linked request”)",
+      "standaloneOption": "No MR for this delivery – archive on its own",
+      "standaloneHelp": "This delivery is archived without an MR. Write the reason, then confirm with your six-digit PIN. Who, when and why are recorded.",
+      "standaloneReason": "Reason",
+      "standaloneDefault": "Delivery received with no MR",
+      "standaloneReasonRequired": "Write the reason.",
+      "standaloneDone": "Archived with no MR · {name} · {when}",
+      "standaloneReasonShown": "Reason: {reason}"
+    },
+    "list": {
+      "noMr": "No MR",
+      "noMrHint": "Archived on its own, with no MR"
+    },
+    "correct": {
+      "action": "Authorised correction",
+      "title": "{reference} · Authorised correction",
+      "help": "An archived delivery is corrected only here: change a material, specification or quantity, add a missing material, remove a wrong one, put the linked MR right. Write the reason; saving asks for your six-digit PIN. What it said before and after is kept.",
+      "materials": "Material details",
+      "requests": "Linked request (MR)",
+      "reason": "Reason for the correction",
+      "save": "Save correction",
+      "saved": "Corrected",
+      "saveFailed": "The correction was not saved. Please try again.",
+      "recomputed": "Once saved, the request totals, the quantity still to come, the material cost and the MR status are worked out again at once."
+    },
+    "totals": {
+      "byProject": "By project: every accepted delivery of the same project, material, specification and unit counts, whichever MR it is linked to.",
+      "pending": "{quantity} {unit} more waiting for acceptance",
+      "pendingHint": "A delivery not yet accepted is not counted as received and does not reduce the quantity still to come.",
+      "notCounted": "Waiting for acceptance, not counted"
+    }
   }
 }

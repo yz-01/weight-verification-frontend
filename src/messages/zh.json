@@ -4106,7 +4106,9 @@
       "sundry_claim_settled": "Sundry Claim 结算",
       "disposal_settlement_payment_recorded": "上传清运结算付款凭证",
       "disposal_settlement_voucher_added": "补上传清运结算付款凭证",
-      "material_request_spec_matched": "选择进场 / 退场 / 领用的材料归入 MR 的哪一项（规格核对）"
+      "material_request_spec_matched": "选择进场 / 退场 / 领用的材料归入 MR 的哪一项（规格核对）",
+      "receipt_archived_without_request": "无 MR 独立归档（材料进场）",
+      "receipt_archived_corrected": "授权更正已归档的材料进场"
     },
     "objectType": {
       "SignOffAssistant": "助理副密码",
@@ -9921,7 +9923,11 @@
       "package_file_locked": "这个文件已经随之前的一轮提交，不能删除。只有这一轮补充、还没「重新签名提交」的文件才可以删除。",
       "finance_approve_amounts_off": "你的账号没有开「金额审批」，不能审批金额。请总部在「用户 › 编辑 › 权限开关」打开。",
       "finance_check_costs_off": "你的账号没有开「费用核对」，不能核对。请总部在「用户 › 编辑 › 权限开关」打开。",
-      "finance_confirm_settlement_off": "你的账号没有开「结算确认」，不能结算或上传付款凭证。请总部在「用户 › 编辑 › 权限开关」打开。"
+      "finance_confirm_settlement_off": "你的账号没有开「结算确认」，不能结算或上传付款凭证。请总部在「用户 › 编辑 › 权限开关」打开。",
+      "material_request_no_match": "{reference} 里没有这笔进场的任何材料，不能关联。请选材料相符的 MR，或不关联。",
+      "receipt_standalone_reason_required": "请写明没有 MR 的原因，再确认归档。",
+      "receipt_standalone_linked": "这笔进场已经关联 MR，请按一般方式确认归档。",
+      "receipt_not_archived": "这笔进场还没有归档，请用「更正」或「增加材料」修改。"
     },
     "backToDashboard": "返回仪表板",
     "field": {
@@ -19957,7 +19963,8 @@
       "tags": "标签",
       "trip_count": "车次",
       "do_number": "送货单号",
-      "equipment_company": "所属公司"
+      "equipment_company": "所属公司",
+      "material_requests": "关联申请"
     },
     "followsSpec": "单位跟着规格，不能改",
     "linePrice": "{name} 单价（RM / {unit}）",
@@ -26044,5 +26051,49 @@
     "modulesMenu": "业务模块配置",
     "notDone": "这次没有完成（服务器没有完成）。你填的内容都还在，请再试一次；还是不行请联系负责系统的人。",
     "noOtherPlan": "没有别的套餐可以换：「套餐管理」里要有同一类公司、「启用」并「在套餐选择中显示」的其他套餐。"
+  },
+  "jb337": {
+    "fit": {
+      "recommended": "推荐",
+      "matched": "相符：{lines}",
+      "none": "这张 MR 里没有这笔进场的任何材料，不能关联。",
+      "recommendedHelp": "标「推荐」的 MR 有这笔进场的材料、规格和单位。请自己确认后再勾选。"
+    },
+    "link": {
+      "phoneHelp": "选这笔材料对应的 MR，相符的会标「推荐」。也可以不选，办公室会核对；没有对应的 MR 也可以归档。",
+      "missingReceipt": "还没有关联 MR。没有对应的 MR 时，可以在「确认归档」选「没有对应的 MR，确认独立归档」。"
+    },
+    "archive": {
+      "noMatch": "关联的 MR 里没有这笔进场的任何材料（去「关联申请」改正）",
+      "standaloneOption": "没有对应的 MR，确认独立归档",
+      "standaloneHelp": "这笔进场不用关联 MR。写好原因，再输入六位数密码确认归档。系统会记下谁、什么时候和原因。",
+      "standaloneReason": "原因",
+      "standaloneDefault": "没有 MR 的实际收货",
+      "standaloneReasonRequired": "请写原因。",
+      "standaloneDone": "无 MR 独立归档 · {name} · {when}",
+      "standaloneReasonShown": "原因：{reason}"
+    },
+    "list": {
+      "noMr": "无 MR",
+      "noMrHint": "没有关联 MR，已独立归档"
+    },
+    "correct": {
+      "action": "授权更正",
+      "title": "{reference} · 授权更正",
+      "help": "已归档的材料进场只能在这里更正：改材料、规格、数量，补上漏掉的材料，删掉多填的材料，改正关联的 MR。要写原因，保存时输入六位数密码。更正前后的资料都会保留。",
+      "materials": "材料明细",
+      "requests": "关联申请（MR）",
+      "reason": "更正原因",
+      "save": "保存更正",
+      "saved": "已更正",
+      "saveFailed": "更正没有保存，请再试一次。",
+      "recomputed": "保存后，申请累计、尚未收货、材料成本和 MR 执行状态会马上重新计算。"
+    },
+    "totals": {
+      "byProject": "按项目统计：同一项目、材料、规格和单位的全部已验收进场都算在内，不管关联哪一张 MR。",
+      "pending": "另有 {quantity} {unit}待验收",
+      "pendingHint": "还没验收的进场不算实际签收，也不扣尚未收货。",
+      "notCounted": "待验收，不计入"
+    }
   }
 }

@@ -431,6 +431,10 @@ export type UnitPriceSource = "PRICE_LIST" | "MANUAL" | "";
 export interface MaterialReceipt {
   /** 「待补规格」 (J39): sent without its specification; the office fills it. */
   needs_spec?: boolean;
+  /** JB337: archived on its own with no MR - the list's 「无 MR」. */
+  standalone_archived?: boolean;
+  /** JB337: 「无 MR 独立归档 · who · when · reason」. */
+  standalone?: { at: string; by_name: string; reason: string } | null;
   /** The number before I6 renumbered it (「旧编号」); empty on a newer record. */
   legacy_no?: string;
   /** 待验收 for this reader - the sidebar counts it (2026-10-09). */

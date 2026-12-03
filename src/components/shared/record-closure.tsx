@@ -110,11 +110,17 @@ export function RecordClosurePanel({
   const tLink = useTranslations("jb279");
   const tSpec = useTranslations("jb302");
   const tChecklist = useTranslations("jb276");
+  const t337 = useTranslations("jb337.archive");
   const formatter = useDateFormat();
   const queryClient = useQueryClient();
   const [note, setNote] = useState("");
   // JB276: 「我已核对所有资料，确认无误。」 (必须勾选).
   const [ticked, setTicked] = useState(false);
+  // JB337 (客户 12-03 事项 15 「没有MR的实际收货，应允许通过授权确认后独立归档，
+  // 不需要强行关联其他MR」): 「没有对应的 MR，确认独立归档」 and its reason.
+  const [standalone, setStandalone] = useState(false);
+  const [standaloneReason, setStandaloneReason] = useState<string | null>(null);
+  const shownReason = standaloneReason ?? t337("standaloneDefault");
 
   const state = useQuery({
     queryKey: recordClosureKey(kind, recordId),
@@ -123,7 +129,13 @@ export function RecordClosurePanel({
 
   const confirm = useMutation({
     mutationFn: () =>
-      confirmRecordClosure(kind, recordId, note.trim(), Boolean(state.data?.checklist) && ticked),
+      confirmRecordClosure(
+        kind,
+        recordId,
+        note.trim(),
+        Boolean(state.data?.checklist) && ticked,
+        standalone && state.data?.standalone_allowed ? { reason: shownReason.trim() } : null,
+      ),
     onSuccess: () => {
       setNote("");
       setTicked(false);
@@ -141,6 +153,10 @@ export function RecordClosurePanel({
       // Confirmed is what 「等你处理」 and the sidebar's 待确认 badge count, so
       // the record leaves them now rather than at the next poll.
       void queryClient.invalidateQueries({ queryKey: ["contractor-dashboard"] });
+      // JB337: 「无 MR」 on the list and the record's own page.
+      if (standalone) void queryClient.invalidateQueries({ queryKey: ["receipts"] });
+      setStandalone(false);
+      setStandaloneReason(null);
       onConfirmed?.();
     },
   });
@@ -191,6 +207,19 @@ export function RecordClosurePanel({
               })}
         </p>
         {reason && <p className="mt-2 text-sm">{reason}</p>}
+        {state.data.standalone ? (
+          <div className="mt-2 rounded-md border px-2 py-1.5 text-sm" data-record-closure-standalone>
+            <p className="font-medium">
+              {t337("standaloneDone", {
+                name: state.data.standalone.by_name,
+                when: formatter.dateTime(state.data.standalone.at),
+              })}
+            </p>
+            {state.data.standalone.reason ? (
+              <p className="text-muted-foreground">{t337("standaloneReasonShown", { reason: state.data.standalone.reason })}</p>
+            ) : null}
+          </div>
+        ) : null}
       </div>
     );
   }
@@ -201,13 +230,16 @@ export function RecordClosurePanel({
   // JB276 (客户 11-26 事项 17): a 材料进场 / 材料退场 - the client's text, what
   // is still missing (the server refuses too), the tick, then the PIN.
   const checklist = Boolean(state.data.checklist);
-  const missing = state.data.missing ?? [];
+  // JB337: archived on its own, the missing MR link is no blocker (the
+  // server's rule too, `archive_blockers(standalone=True)`).
+  const standaloneChosen = standalone && Boolean(state.data.standalone_allowed);
+  const missing = (state.data.missing ?? []).filter((code) => !(standaloneChosen && code === "mr_link"));
   // JB279: 「未完成关联，不允许确认归档」 - said beside the button, which stays
   // off until the record is linked to its MR / 其他申请 (「关联申请」 above).
   // On a 进场 / 退场 it is one line of 「以下必填资料不完整」 (`mr_link`, QA1
   // audit #15), never hidden behind another reason; on a 领用, its own line.
   const linkLine: { reason: string; action?: ReactNode } | null =
-    state.data.mr_link_missing && !missing.includes("mr_link")
+    state.data.mr_link_missing && !standaloneChosen && !(state.data.missing ?? []).includes("mr_link")
       ? { reason: tLink("archiveBlocked") }
       : // JB302 「归档前的规格核对」: on a 领用 (no checklist) its own line too.
         state.data.mr_spec_unmatched && !missing.includes("mr_spec")
@@ -217,9 +249,10 @@ export function RecordClosurePanel({
   const linkHidden = Boolean(blocked && linkLine);
   const missingReason = checklist && missing.length > 0 ? tChecklist("missingShort") : null;
   const tickReason = checklist && !ticked ? tChecklist("tickFirst") : null;
+  const standaloneReasonMissing = standaloneChosen && !shownReason.trim() ? t337("standaloneReasonRequired") : null;
   // JB279 and JB276 both hold the button: the link first (said above), then
   // the checklist and the tick.
-  const lockedReason = shownBlock?.reason ?? missingReason ?? tickReason ?? undefined;
+  const lockedReason = shownBlock?.reason ?? missingReason ?? standaloneReasonMissing ?? tickReason ?? undefined;
 
   return (
     <div className="space-y-2 rounded-lg border p-3" data-record-closure="open">
@@ -237,12 +270,42 @@ export function RecordClosurePanel({
           <ul className="mt-1 list-disc space-y-0.5 pl-5">
             {missing.map((code) => (
               <li key={code} data-archive-missing-item={code}>
-                {tChecklist.has(`missing.${code}`) ? tChecklist(`missing.${code}`) : tChecklist("missing.other")}
+                {code === "mr_no_match"
+                  ? t337("noMatch")
+                  : tChecklist.has(`missing.${code}`)
+                    ? tChecklist(`missing.${code}`)
+                    : tChecklist("missing.other")}
               </li>
             ))}
           </ul>
         </div>
       )}
+      {state.data.standalone_allowed ? (
+        <div className="space-y-2 rounded-md border px-2 py-2" data-archive-standalone>
+          <label className="flex min-h-10 cursor-pointer items-start gap-2 text-sm">
+            <Checkbox
+              className="mt-0.5"
+              checked={standalone}
+              onCheckedChange={(next) => setStandalone(next === true)}
+            />
+            <span>
+              <span className="font-medium">{t337("standaloneOption")}</span>
+              <span className="block text-xs text-muted-foreground">{t337("standaloneHelp")}</span>
+            </span>
+          </label>
+          {standalone ? (
+            <div className="space-y-1">
+              <p className="text-xs font-medium">{t337("standaloneReason")}</p>
+              <Textarea
+                rows={2}
+                maxLength={2000}
+                value={shownReason}
+                onChange={(event) => setStandaloneReason(event.target.value)}
+              />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
       <Textarea
         rows={2}
         value={note}

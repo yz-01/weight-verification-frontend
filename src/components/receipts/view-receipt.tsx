@@ -47,6 +47,7 @@ import { useRecordArchived } from "@/components/shared/record-closure";
 import { RecordCorrectionHistory } from "@/components/shared/record-correction";
 import { InspectionBadge } from "@/components/document-workflow/inspection";
 import { ReceiptLinesDialog } from "@/components/receipts/receipt-lines-dialog";
+import { ArchivedCorrectionDialog } from "@/components/receipts/archived-correction-dialog";
 import { ConsultantApprovalsPanel } from "@/components/receipts/consultant-approvals-panel";
 import { MaterialLinesTable } from "@/components/shared/material-lines";
 import { receiptShownLines } from "@/lib/material-lines";
@@ -428,6 +429,8 @@ export function ViewReceipt({
   const [filing, setFiling] = useState(false);
   // 「+ 增加材料」 (J35): "add" opens with a new line waiting, "edit" without.
   const [editingLines, setEditingLines] = useState<"add" | "edit" | null>(null);
+  // JB341 「授权更正」 of an archived delivery (客户 12-03 事项 16).
+  const [correctingArchived, setCorrectingArchived] = useState(false);
 
   const { data, isLoading, isLoadingError, refetch } = useQuery({
     queryKey: ["receipts", "detail", id],
@@ -666,6 +669,14 @@ export function ViewReceipt({
                 {t("jb276.lockedNote")}
               </p>
             )}
+            {/* JB341 (客户 12-03 事项 16): 「已归档的MI允许授权人员更正」 - the
+                one change an archived 材料进场 takes, signed with the PIN. */}
+            {archived && can("receipt.update") && !data.superseded_by && data.movement_type === "ENTRY" && (
+              <Button size="sm" variant="outline" onClick={() => setCorrectingArchived(true)} data-archived-correct>
+                <Pencil />
+                {t("jb337.correct.action")}
+              </Button>
+            )}
           </>
         }
         conversation={{ kind: "MATERIAL_RECEIPT", recordId: data.id }}
@@ -679,6 +690,9 @@ export function ViewReceipt({
             : null
         }
       />
+      {correctingArchived && (
+        <ArchivedCorrectionDialog receipt={data} onClose={() => setCorrectingArchived(false)} />
+      )}
       {editingLines && (
         <ReceiptLinesDialog
           receipt={data}

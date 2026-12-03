@@ -4106,7 +4106,9 @@
       "sundry_claim_settled": "Sundry Claim diselesaikan",
       "disposal_settlement_payment_recorded": "Muat naik baucar bayaran penyelesaian pembersihan",
       "disposal_settlement_voucher_added": "Tambah baucar bayaran penyelesaian pembersihan yang tiada",
-      "material_request_spec_matched": "Memilih baris MR bagi rekod bahan (semakan spesifikasi)"
+      "material_request_spec_matched": "Memilih baris MR bagi rekod bahan (semakan spesifikasi)",
+      "receipt_archived_without_request": "Penghantaran diarkibkan tanpa MR",
+      "receipt_archived_corrected": "Penghantaran yang diarkibkan dibetulkan (dibenarkan)"
     },
     "objectType": {
       "SignOffAssistant": "PIN pembantu",
@@ -9921,7 +9923,11 @@
       "package_file_locked": "Fail ini telah dihantar bersama pusingan sebelumnya, jadi ia tidak boleh dipadam. Hanya fail yang ditambah untuk pusingan ini, sebelum anda menandatangan semula dan menghantar, boleh dipadam.",
       "finance_approve_amounts_off": "Suis “Luluskan amaun” anda dimatikan, jadi anda tidak boleh meluluskan amaun. Minta ibu pejabat menghidupkannya di Pengguna › Edit › Suis kebenaran.",
       "finance_check_costs_off": "Suis “Semak kos” anda dimatikan, jadi anda tidak boleh menyemak. Minta ibu pejabat menghidupkannya di Pengguna › Edit › Suis kebenaran.",
-      "finance_confirm_settlement_off": "Suis “Sahkan penyelesaian” anda dimatikan, jadi anda tidak boleh menyelesaikan atau memuat naik baucar bayaran. Minta ibu pejabat menghidupkannya di Pengguna › Edit › Suis kebenaran."
+      "finance_confirm_settlement_off": "Suis “Sahkan penyelesaian” anda dimatikan, jadi anda tidak boleh menyelesaikan atau memuat naik baucar bayaran. Minta ibu pejabat menghidupkannya di Pengguna › Edit › Suis kebenaran.",
+      "material_request_no_match": "{reference} tidak mengandungi sebarang bahan penghantaran ini, jadi tidak boleh dipautkan. Pilih MR dengan bahan yang sama, atau jangan pautkan.",
+      "receipt_standalone_reason_required": "Tulis sebab tiada MR, kemudian sahkan.",
+      "receipt_standalone_linked": "Penghantaran ini dipautkan kepada MR. Arkibkan dengan cara biasa.",
+      "receipt_not_archived": "Penghantaran ini belum diarkibkan. Ubah dengan “Betulkan” atau “Tambah bahan”."
     },
     "backToDashboard": "Kembali ke papan pemuka",
     "field": {
@@ -19957,7 +19963,8 @@
       "tags": "Tag",
       "trip_count": "Trip",
       "do_number": "No. DO",
-      "equipment_company": "Syarikat pemilik"
+      "equipment_company": "Syarikat pemilik",
+      "material_requests": "Permohonan dipautkan"
     },
     "followsSpec": "Unit mengikut spesifikasi",
     "linePrice": "{name} harga seunit (RM / {unit})",
@@ -26044,5 +26051,49 @@
     "modulesMenu": "Konfigurasi modul perniagaan",
     "notDone": "Ini tidak berjaya (pelayan tidak selesai). Apa yang anda isi masih ada; cuba lagi, dan jika masih gagal, hubungi pengurus sistem.",
     "noOtherPlan": "Tiada pakej lain untuk ditukar: Pengurusan pakej perlu ada pakej lain yang aktif untuk jenis syarikat ini dan dipaparkan dalam pilihan pakej."
+  },
+  "jb337": {
+    "fit": {
+      "recommended": "Dicadang",
+      "matched": "Sepadan: {lines}",
+      "none": "MR ini tidak mengandungi sebarang bahan penghantaran ini, jadi tidak boleh dipautkan.",
+      "recommendedHelp": "MR bertanda “Dicadang” mempunyai bahan, spesifikasi dan unit penghantaran ini. Semak sendiri sebelum menanda."
+    },
+    "link": {
+      "phoneHelp": "Pilih MR untuk bahan ini; yang sepadan bertanda “Dicadang”. Boleh dibiarkan kosong: pejabat akan menyemak, dan penghantaran tanpa MR masih boleh diarkibkan.",
+      "missingReceipt": "Belum dipautkan kepada MR. Jika tiada MR untuknya, pilih “Tiada MR untuk penghantaran ini – arkibkan sendiri” di “Sahkan dan arkibkan”."
+    },
+    "archive": {
+      "noMatch": "MR yang dipautkan tidak mengandungi sebarang bahan penghantaran ini (betulkan di “Permohonan dipautkan”)",
+      "standaloneOption": "Tiada MR untuk penghantaran ini – arkibkan sendiri",
+      "standaloneHelp": "Penghantaran ini diarkibkan tanpa MR. Tulis sebabnya, kemudian sahkan dengan PIN enam digit anda. Siapa, bila dan sebab direkodkan.",
+      "standaloneReason": "Sebab",
+      "standaloneDefault": "Penerimaan sebenar tanpa MR",
+      "standaloneReasonRequired": "Tulis sebabnya.",
+      "standaloneDone": "Diarkibkan tanpa MR · {name} · {when}",
+      "standaloneReasonShown": "Sebab: {reason}"
+    },
+    "list": {
+      "noMr": "Tiada MR",
+      "noMrHint": "Diarkibkan sendiri, tanpa MR"
+    },
+    "correct": {
+      "action": "Pembetulan dibenarkan",
+      "title": "{reference} · Pembetulan dibenarkan",
+      "help": "Penghantaran yang diarkibkan hanya dibetulkan di sini: tukar bahan, spesifikasi atau kuantiti, tambah bahan yang tertinggal, buang yang salah, betulkan MR yang dipautkan. Tulis sebabnya; menyimpan meminta PIN enam digit anda. Maklumat sebelum dan selepas disimpan.",
+      "materials": "Butiran bahan",
+      "requests": "Permohonan dipautkan (MR)",
+      "reason": "Sebab pembetulan",
+      "save": "Simpan pembetulan",
+      "saved": "Dibetulkan",
+      "saveFailed": "Pembetulan tidak disimpan. Sila cuba lagi.",
+      "recomputed": "Selepas disimpan, jumlah permohonan, kuantiti belum diterima, kos bahan dan status MR dikira semula serta-merta."
+    },
+    "totals": {
+      "byProject": "Mengikut projek: setiap penghantaran yang diterima bagi projek, bahan, spesifikasi dan unit yang sama dikira, tidak kira MR mana dipautkan.",
+      "pending": "{quantity} {unit} lagi menunggu penerimaan",
+      "pendingHint": "Penghantaran yang belum diterima tidak dikira sebagai diterima dan tidak mengurangkan kuantiti belum diterima.",
+      "notCounted": "Menunggu penerimaan, tidak dikira"
+    }
   }
 }

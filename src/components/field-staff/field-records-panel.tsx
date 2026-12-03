@@ -406,6 +406,7 @@ export function MaterialCapturePanel({
   const [supplierSignature, setSupplierSignature] = useDraftState<File | undefined>("supplierSignature");
   // JB279 (客户 11-26 事项 20): the MR / 其他申请 this delivery is for.
   const tLink = useTranslations("jb279.link");
+  const tLink337 = useTranslations("jb337.link");
   const [linkedRequests, setLinkedRequests] = useDraftState<string[]>("materialRequests", []);
   const receiptEventId = useDraftEventId("material-receipt");
   const clearDraft = useClearDraft();
@@ -537,6 +538,18 @@ export function MaterialCapturePanel({
   // The unit a locked specification or category decides is the one sent,
   // whatever a scanned line or an older draft put in `draft.unit`.
   const unit = specPick.unitLocked ? specPick.unit : fill.unitLocked && !specPick.typed ? fill.unit : draft.unit;
+  // JB337: what the MR list judges each MR by - the material, 规格 and unit
+  // this form will send (the same words as `save` below).
+  const fitName =
+    selectedColumn && !isOtherMaterial(selectedColumn) ? selectedColumn.name : draft.materialName.trim();
+  const fitSpec = specPick.typed
+    ? draft.materialSpecification.trim()
+    : (specPick.spec?.name ?? draft.materialSpecification.trim());
+  // A new array each render is fine: the picker keys its query by the words.
+  const fitMaterials =
+    draft.category || fitName
+      ? [{ category: draft.category, material_name: fitName, specification: fitSpec, unit }]
+      : [];
   const unitName = useUnitName();
   const units = useMaterialUnits();
   const supplierRows = (suppliers.data?.results ?? []).filter(
@@ -1132,9 +1145,18 @@ export function MaterialCapturePanel({
       />
       <Textarea value={draft.notes} onChange={(event) => setDraft((old) => ({ ...old, notes: event.target.value }))} placeholder={t("material.notes")} />
       {/* JB279: 「必须能够选择并关联本项目对应的 MR／其他申请记录」 - optional here;
-          the office links it before 确认归档 when the site did not. */}
-      <FieldWrapper label={tLink("phoneLabel")} hint={tLink("phoneHelp")}>
-        <RequestLinkPicker project={draft.project} value={linkedRequests} onChange={setLinkedRequests} />
+          the office links it before 确认归档 when the site did not. JB337
+          (客户 12-03 事项 15 / 19): the MRs holding this material, 规格 and unit
+          are marked 「推荐」 and listed first - never ticked for the worker
+          (「由工作人员确认关联」), never required (「不得强制关联」); one holding
+          none of it is greyed. */}
+      <FieldWrapper label={tLink("phoneLabel")} hint={tLink337("phoneHelp")}>
+        <RequestLinkPicker
+          project={draft.project}
+          value={linkedRequests}
+          onChange={setLinkedRequests}
+          materials={fitMaterials}
+        />
       </FieldWrapper>
       {/* 当天货不对 (10-02 D08): the same delivery, turned away here with
           both signatures - no return application, no conversation first. It

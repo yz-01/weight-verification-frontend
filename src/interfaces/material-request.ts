@@ -286,6 +286,12 @@ export interface MaterialRequestTotal {
   rn_count: number | null;
   outstanding_quantity: string | null;
   over_received_quantity: string | null;
+  /**
+   * JB338 (客户 12-03 事项 19): deliveries still waiting for 验收 - shown as
+   * 「另有 x 待验收」 under MI, never counted. `null` as MI.
+   */
+  mi_pending_quantity?: string | null;
+  mi_pending_count?: number | null;
 }
 
 /** Which figure of 申请累计 a click opens (JB243). */
@@ -309,6 +315,8 @@ export interface MaterialRequestTotalRecord {
    * the record itself says (「记录写：…」). Absent or null otherwise.
    */
   recorded_as?: { material_name: string; specification: string; unit: string; request_no: string } | null;
+  /** JB338: an MI still waiting for 验收 is listed, not counted (`false`). */
+  counted?: boolean;
   /** Where the record opens. */
   href: string;
 }
