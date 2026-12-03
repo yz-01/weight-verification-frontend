@@ -47,6 +47,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { FieldDraft } from "@/components/field-staff/field-draft";
 import { RequestTypesDialog } from "@/components/material-requests/request-types-dialog";
 import { RequestLinkedRecordsPanel } from "@/components/material-requests/request-links";
+import { RecordPackBadge } from "@/components/contractor-ops/pack-collect";
 import { TotalsTab } from "@/components/material-requests/totals-tab";
 import { requestTypeNameOptions } from "@/lib/request-types";
 import {
@@ -976,6 +977,8 @@ export function MaterialRequestDetail({
             <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{tLinked("title")}</h3>
             <RequestLinkedRecordsPanel requestId={row.id} />
           </section>
+          {/* JB346 (事项 24, 双向追溯): the packages this MR was put in, each opening. */}
+          <RecordPackBadge kind="MATERIAL_REQUEST" recordId={row.id} />
           </div>
         }
         actions={
