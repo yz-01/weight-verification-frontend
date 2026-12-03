@@ -305,7 +305,7 @@ describe("D4: one sign-in screen in the icon (事项 20, 图 29)", () => {
     expect(fieldSignInPath({ why: "field_account_removed", next: "/field-staff" })).toBe(
       "/trace/field-login?why=field_account_removed&next=%2Ffield-staff",
     );
-    expect(signInReasonCode("javascript:alert(1)")).toBeNull();
+    expect(signInReasonCode("javascript:" + "void(0)")).toBeNull();
   });
 
   it("the phone box takes a Malaysian number as the office types it", () => {
