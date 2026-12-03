@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { APP_ICONS, APP_NAME, FIELD_APP_ID } from "@/lib/app-identity";
-import { getPublicBranding } from "@/lib/branding-server";
 import { LOCALE_COOKIE } from "@/i18n/config";
 import { fieldManifestDescription, fieldManifestLocale } from "@/lib/field-manifest-words";
 import {
@@ -10,28 +9,26 @@ import {
   MANIFEST_TOKEN,
 } from "@/lib/field-install";
 
+/**
+ * The field app's manifest. It answers at once and never asks the backend
+ * (JB342 J2): the name, the icons and the id are MSE Trace's for every company
+ * (JB343), and only `start_url` varies - from the link's hand-off or
+ * invitation, else this browser's cookie copy. A slow or failed branding call
+ * at the moment iOS read the manifest was one way the same 「添加到主屏幕」 gave
+ * different icons (客户 12-03 事项 20).
+ */
 export async function GET(request: NextRequest) {
   const search = new URL(request.url).searchParams;
   // A link with no hand-off falls back to the browser's own cookie copy (sent
   // only when the manifest link asks for credentials, or the browser sends
   // them anyway). The page itself is normally rendered with the token in the
-  // link already - see the field layout.
+  // link already - see `fieldManifestFromCookie`.
   const cookieValue = request.cookies.get(FIELD_BOOTSTRAP_COOKIE)?.value ?? "";
   const cookieToken =
     !search.get("invitation") && MANIFEST_TOKEN.test(cookieValue) ? cookieValue : "";
-  const value = search.get("bootstrap") ?? "";
-  const token = MANIFEST_TOKEN.test(value) ? value : cookieToken;
-  const invitationValue = search.get("invitation") ?? "";
-  const invitation = MANIFEST_TOKEN.test(invitationValue) ? invitationValue : "";
-  // Only for the language of the (unseen) description: the name and the
-  // icons are MSE Trace's for every company (JB343).
-  const branding = await getPublicBranding(
-    token ? { bootstrap: token } : { invitation },
-  );
   const startUrl = fieldManifestStartUrl(search, cookieToken);
   const description = await fieldManifestDescription(
     fieldManifestLocale({
-      companyLanguage: (branding as { language?: string | null }).language,
       cookie: request.cookies.get(LOCALE_COOKIE)?.value,
       acceptLanguage: request.headers.get("accept-language"),
     }),
@@ -55,6 +52,7 @@ export async function GET(request: NextRequest) {
     },
     {
       headers: {
+        // start_url follows the cookie, which no shared cache may keep.
         "Cache-Control": "no-store",
         "Content-Type": "application/manifest+json",
         "Referrer-Policy": "no-referrer",

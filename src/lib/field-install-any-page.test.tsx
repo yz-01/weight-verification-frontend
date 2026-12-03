@@ -23,7 +23,6 @@ import {
   fieldManifestHref,
   fieldManifestStartUrl,
   installGuideVariant,
-  manifestReloadNeeded,
   unboundCode,
 } from "@/lib/field-install";
 import { buildClientErrorReport } from "@/lib/client-error-report";
@@ -82,7 +81,7 @@ describe("the server renders the manifest link with the hand-off", () => {
   it("the PIN screen too", async () => {
     const { generateMetadata } = await import("@/app/(auth)/trace/field-login/page");
     cookieJar.set(FIELD_BOOTSTRAP_COOKIE, TOKEN);
-    expect((await generateMetadata()).manifest).toBe(
+    expect((await generateMetadata({ searchParams: Promise.resolve({}) })).manifest).toBe(
       `/field-manifest.webmanifest?bootstrap=${TOKEN}`,
     );
   });
@@ -157,26 +156,11 @@ describe("the manifest route", () => {
   });
 });
 
-describe("a page rendered before the cookie existed loads once more", () => {
-  const base = {
-    renderedHref: "/field-manifest.webmanifest",
-    held: TOKEN,
-    cookie: TOKEN,
-    environment: "ios-safari" as const,
-    standalone: false,
-    alreadyReloaded: false,
-  };
-  it("iPhone Safari tab, plain link, cookie set: once", () => {
-    expect(manifestReloadNeeded(base)).toBe(true);
-    expect(manifestReloadNeeded({ ...base, alreadyReloaded: true })).toBe(false);
-  });
-  it("never when the link already carries it, in the app, off iPhone, or without the cookie", () => {
-    expect(manifestReloadNeeded({ ...base, renderedHref: fieldManifestHref(TOKEN) })).toBe(false);
-    expect(manifestReloadNeeded({ ...base, standalone: true })).toBe(false);
-    expect(manifestReloadNeeded({ ...base, environment: "android" })).toBe(false);
-    expect(manifestReloadNeeded({ ...base, environment: "ios-in-app" })).toBe(false);
-    expect(manifestReloadNeeded({ ...base, cookie: null })).toBe(false);
-    expect(manifestReloadNeeded({ ...base, held: null })).toBe(false);
+describe("no page reloads itself for its manifest (JB342 J2)", () => {
+  it("the field shell only mirrors the hand-off into the cookie", () => {
+    const patcher = read("components/field-staff/field-manifest-token.tsx");
+    expect(patcher).not.toMatch(/location\.reload|link\.href =|querySelector/);
+    expect(patcher).toContain("syncFieldBootstrapCookie()");
   });
 });
 
@@ -250,8 +234,9 @@ describe("the banner opens the ready page with a fresh hand-off", () => {
 
   it("a hand-off made on the page never starts a reload racing that navigation", () => {
     const patcher = read("components/field-staff/field-manifest-token.tsx");
-    expect(patcher).toContain("sync(true);");
-    expect(patcher).toContain("const later = () => sync(false);");
+    // Nothing on the page reloads it at all since JB342 J2.
+    expect(patcher).not.toContain("location.reload");
+    expect(patcher).toContain("window.addEventListener(FIELD_BOOTSTRAP_EVENT, syncFieldBootstrapCookie)");
   });
 });
 

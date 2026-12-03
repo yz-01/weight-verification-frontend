@@ -240,7 +240,8 @@ describe("the field app opens offline (H12)", () => {
 
     const kept = sw.caches.cachedUrls();
     expect(kept.some((url) => /token=|bootstrap=|_rsc=/.test(url))).toBe(false);
-    expect(kept).toContain(`${ORIGIN}/trace/field-login`);
+    // JB342 J4: the sign-in screens are never kept at all.
+    expect(kept).not.toContain(`${ORIGIN}/trace/field-login`);
     expect(kept).toContain(`${ORIGIN}/field-staff`);
   });
 
@@ -266,6 +267,6 @@ describe("the field app opens offline (H12)", () => {
   });
 
   it("bumps the shell cache so phones drop the old worker's copy", () => {
-    expect(SOURCE).toMatch(/const CACHE_NAME = "mse-trace-shell-v15";/);
+    expect(SOURCE).toMatch(/const CACHE_NAME = "mse-trace-shell-v16";/);
   });
 });

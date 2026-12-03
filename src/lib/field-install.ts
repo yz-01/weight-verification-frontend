@@ -386,31 +386,10 @@ export const MANIFEST_TOKEN = /^[A-Za-z0-9_-]{20,200}$/;
  */
 export const FIELD_BOOTSTRAP_COOKIE = "mse_field_bootstrap";
 
-/**
- * Whether a field page should load itself once more so the server renders
- * its manifest link with the hand-off.
- *
- * Only in an iPhone browser tab (where Share -> Add to Home Screen makes an
- * app with storage of its own), only when the page was rendered without the
- * hand-off the tab now holds, only once the cookie really carries it (else a
- * reload changes nothing), and at most once per tab session.
- */
-export function manifestReloadNeeded(input: {
-  renderedHref: string;
-  held: string | null;
-  cookie: string | null;
-  environment: InstallEnvironment;
-  standalone: boolean;
-  alreadyReloaded: boolean;
-}): boolean {
-  if (input.standalone || input.alreadyReloaded) return false;
-  if (!isIosEnvironment(input.environment) || input.environment === "ios-in-app") {
-    return false;
-  }
-  const held = validBootstrap(input.held);
-  if (!held || input.cookie !== held) return false;
-  return input.renderedHref !== fieldManifestHref(held);
-}
+// (JB342 J2: `manifestReloadNeeded` - a page reloading itself once so the
+// server would render its manifest link again - is gone. That reload raced
+// the worker's tap on 「添加到主屏幕」; the server renders the right link from
+// the page's own address or the cookie from the start.)
 
 /** The manifest link a field page is rendered with, given the cookie value. */
 export function fieldManifestHref(cookieToken: string | null | undefined): string {

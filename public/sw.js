@@ -1,4 +1,4 @@
-const CACHE_NAME = "mse-trace-shell-v15";
+const CACHE_NAME = "mse-trace-shell-v16";
 
 // Route families whose navigations are cached for offline replay. Driver
 // pages are the PWA shell; the recycler set is the yard's daily working
@@ -24,7 +24,20 @@ const OFFLINE_NAVIGATION_PREFIXES = [
 // `/trace/reset-password?token=`, `/trace/field-ready?bootstrap=`).
 const CREDENTIAL_PARAMS = ["token", "bootstrap", "code", "key", "uid", "invitation"];
 
+// The phone's sign-in screens are never kept (JB342 J4, 客户 12-03 事项 20):
+// a kept copy carries a manifest link and a hand-off from the moment it was
+// stored, and an icon added from it would not be the app the server means.
+// Online they always come from the network; with no network the field app's
+// cached home (`offlineBootstrap`) or the offline page stands in.
+const NEVER_CACHED_PAGES = [
+  "/trace/field-login",
+  "/trace/field-activate",
+  "/trace/field-ready",
+  "/field-pwa-bootstrap",
+];
+
 function isOfflineNavigation(pathname) {
+  if (NEVER_CACHED_PAGES.includes(pathname)) return false;
   return OFFLINE_NAVIGATION_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );

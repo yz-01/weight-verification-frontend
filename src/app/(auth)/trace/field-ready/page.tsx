@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { FieldInstallReady } from "@/components/field-staff/field-install-ready";
 import { APP_NAME, APPLE_TOUCH_ICON, FAVICON } from "@/lib/app-identity";
 import { getPublicBranding } from "@/lib/branding-server";
+import { fieldManifestFromCookie } from "@/lib/field-manifest-server";
 import { safeReturnPath } from "@/lib/portal";
 
 type Search = Promise<{
@@ -27,9 +28,12 @@ export async function generateMetadata({
     title: branding.name,
     applicationName: branding.name,
     referrer: "no-referrer",
+    // Always the field manifest, from the server (JB342 J2): with no hand-off
+    // in the address, the tab's own (its cookie) - never the root one, whose
+    // start_url "/" is not the field app.
     manifest: token
       ? `/field-manifest.webmanifest?bootstrap=${encodeURIComponent(token)}`
-      : "/manifest.webmanifest",
+      : await fieldManifestFromCookie(),
     // JB343 (客户 12-03 事项 21): the page the icon is added from gives the
     // Home Screen MSE Trace's name and picture, never the company's.
     icons: {

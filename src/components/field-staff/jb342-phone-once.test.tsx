@@ -643,3 +643,40 @@ describe("B5 / G: the office sees that the phone carries on, and who will hear",
     expect(JSON.stringify(zh.jb342) + JSON.stringify(zh.jb344)).not.toContain("您");
   });
 });
+
+// --- J6: the phone's number is the icon's number ---------------------------
+describe("J6: the red dot, the 首页 number and the icon badge are one number (连续五至六条却只显示 1)", () => {
+  const summary = {
+    total: 1,
+    action: 1,
+    today: 1,
+    earlier: 0,
+    by_kind: {},
+    conversations: 1,
+    conversations_today: 1,
+    notices: 0,
+    notices_today: 0,
+  };
+
+  it("a phone account counts each unread chat message, as the push badge does", async () => {
+    const { fieldBellCount } = await import("@/lib/conversation-notices");
+    // Six chat messages in one conversation plus one task: the server says 7.
+    expect(fieldBellCount({ ...summary, phone_total: 7 })).toEqual({ total: 7, today: 2, earlier: 5 });
+    // Opened: the server's number drops, and so does the dot.
+    expect(fieldBellCount({ ...summary, conversations: 0, conversations_today: 0, phone_total: 1 })?.total).toBe(1);
+    expect(fieldBellCount({ ...summary, phone_total: 0 })).toEqual({ total: 0, today: 0, earlier: 0 });
+    // An older server (no phone_total) and office accounts (null): as before.
+    expect(fieldBellCount(summary)?.total).toBe(2);
+    expect(fieldBellCount({ ...summary, phone_total: null })?.total).toBe(2);
+  });
+
+  it("the bell, the icon badge and 首页 all read that number", () => {
+    const bell = src("components/notifications/notification-button.tsx");
+    expect(bell).toContain("const counted = user?.is_field_staff ? fieldBellCount(countQuery.data) : countQuery.data;");
+    expect(bell).toContain("if (countQuery.isSuccess) setAppBadgeCount(count);");
+    expect(src("components/field-staff/field-staff-workspace.tsx")).toContain(
+      "const homeCount = fieldBellCount(bellCount.data)?.total ?? 0;",
+    );
+    expect(src("lib/conversation-notices.ts")).toContain('if (typeof summary.phone_total === "number") {');
+  });
+});
