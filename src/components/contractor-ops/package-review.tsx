@@ -34,7 +34,7 @@ import { Button } from "@/components/ui/button";
 import { useClearSearchParam } from "@/hooks/use-url-selection";
 import { useDateFormat } from "@/lib/dates";
 import { packageKindName } from "@/lib/package-items";
-import type { EvidencePackageRow } from "@/interfaces/contractor-ops";
+import { packagePdfPending, type EvidencePackageRow } from "@/interfaces/contractor-ops";
 import {
   exportPackagesToReview,
   getPackagesToReview,
@@ -189,6 +189,7 @@ export function PackageReviewWorkspace() {
 function ReviewSheet({ id, onClose }: { id: string; onClose: () => void }) {
   const t = useTranslations("multiEngine");
   const loop = useTranslations("jb252");
+  const jb331 = useTranslations("jb331");
   const formatter = useDateFormat();
   const queryClient = useQueryClient();
   // JB252: confirm / approve / return in one signed review (opinion, signature, PIN).
@@ -205,6 +206,8 @@ function ReviewSheet({ id, onClose }: { id: string; onClose: () => void }) {
       opened.current = true;
       return getPackageToReview(id, first);
     },
+    // JB331-7: asked again while the package's PDF is made in the background.
+    refetchInterval: (query) => (query.state.data?.pdf_state === "BUILDING" ? 4000 : false),
   });
   const thread = useQuery({
     queryKey: ["package-reviews", "messages", id],
@@ -214,6 +217,9 @@ function ReviewSheet({ id, onClose }: { id: string; onClose: () => void }) {
 
   const data = detail.data;
   const mine = data?.recipient;
+  // 「PDF 生成中…」 / 「PDF 没有生成成功」 (JB331-7): the package's file waits.
+  const pdfWaiting = data ? packagePdfPending(data) : false;
+  const pdfReason = data?.pdf_state === "FAILED" ? jb331("pdfFailedReader") : jb331("pdfBuildingReader");
   const open = Boolean(data?.can_return);
   const records: ReviewRecord[] = (data?.items ?? []).map((item) => ({
     id: item.id,
@@ -244,6 +250,8 @@ function ReviewSheet({ id, onClose }: { id: string; onClose: () => void }) {
                 // His own 顾问申请 / 资料包 work: as before, 「导出」 or not (JB210).
                 ownWork
                 allowSave
+                disabled={pdfWaiting}
+                disabledReason={pdfWaiting ? pdfReason : undefined}
                 source={{
                   load: () => reviewPackageFile(id, data.package_no || data.name, true),
                   loadToSend: () => reviewPackageFile(id, data.package_no || data.name),

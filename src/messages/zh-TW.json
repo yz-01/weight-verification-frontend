@@ -4110,7 +4110,8 @@
       "material_request_spec_matched": "選擇進場 / 退場 / 領用的材料歸入 MR 的哪一項（規格核對）",
       "receipt_archived_without_request": "無 MR 獨立歸檔（材料進場）",
       "receipt_archived_corrected": "授權更正已歸檔的材料進場",
-      "material_sample_taken": "材料取樣"
+      "material_sample_taken": "材料取樣",
+      "package_pdf_rebuilt": "重新生成資料包 PDF"
     },
     "objectType": {
       "SignOffAssistant": "助理副密碼",
@@ -9960,7 +9961,10 @@
       "material_request_no_match": "{reference} 裡沒有這筆進場的任何材料，不能關聯。請選材料相符的 MR，或不關聯。",
       "receipt_standalone_reason_required": "請寫明沒有 MR 的原因，再確認歸檔。",
       "receipt_standalone_linked": "這筆進場已經關聯 MR，請按一般方式確認歸檔。",
-      "receipt_not_archived": "這筆進場還沒有歸檔，請用「更正」或「增加材料」修改。"
+      "receipt_not_archived": "這筆進場還沒有歸檔，請用「更正」或「增加材料」修改。",
+      "package_pdf_building": "PDF 生成中…好了會通知你",
+      "package_pdf_copy_building": "PDF 正在生成，請過一會兒再打開。",
+      "package_pdf_failed": "PDF 沒有生成成功。"
     },
     "backToDashboard": "返回儀表板",
     "field": {
@@ -26119,7 +26123,14 @@
   },
   "jb331": {
     "safetyTypeHint": "施工准證、整改記錄及安全事故證據",
-    "wholePdf": "每筆記錄會放進它原有的完整 PDF"
+    "wholePdf": "每筆記錄會放進它原有的完整 PDF",
+    "pdfBuilding": "PDF 生成中…好了會通知你",
+    "pdfFailed": "PDF 沒有生成成功",
+    "pdfBuildingReader": "PDF 生成中…請稍等，好了這裡會自己更新",
+    "pdfFailedReader": "PDF 沒有生成成功，請聯絡發給你的人",
+    "rebuild": "重新生成",
+    "rebuilding": "正在重新生成 PDF，好了會通知你",
+    "buildFailed": "PDF 沒有生成成功"
   },
   "jb340": {
     "payee": "付款對象（Payee）",

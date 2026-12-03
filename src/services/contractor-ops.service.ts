@@ -2071,6 +2071,13 @@ export async function confirmEvidencePackage(id: string, remarks: string, signat
   return row;
 }
 
+/** 【重新生成】 (JB331-7): the package's PDF that failed, made again in the background. */
+export async function rebuildPackagePdf(id: string) {
+  const row = await api.post<EvidencePackageDetail>(`/api/evidence-packages/${id}/rebuild_pdf/`, {});
+  toastSuccess("jb331.rebuilding");
+  return row;
+}
+
 /**
  * The merged PDF, to preview or print in the page without downloading it
  * (T-364, D-235: 「不需要先下载」). Not counted as the package having left.

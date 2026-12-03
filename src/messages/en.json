@@ -4110,7 +4110,8 @@
       "material_request_spec_matched": "Chose which MR line a material record counts under (spec check)",
       "receipt_archived_without_request": "Delivery archived with no MR",
       "receipt_archived_corrected": "Archived delivery corrected (authorised)",
-      "material_sample_taken": "Material sample taken"
+      "material_sample_taken": "Material sample taken",
+      "package_pdf_rebuilt": "Package PDF made again"
     },
     "objectType": {
       "SignOffAssistant": "Assistant PIN",
@@ -9960,7 +9961,10 @@
       "material_request_no_match": "{reference} holds none of this delivery's materials, so it cannot be linked. Choose an MR with the same material, or link none.",
       "receipt_standalone_reason_required": "Write why there is no MR, then confirm.",
       "receipt_standalone_linked": "This delivery is linked to an MR. Archive it the normal way.",
-      "receipt_not_archived": "This delivery is not archived yet. Change it with “Correct” or “Add material”."
+      "receipt_not_archived": "This delivery is not archived yet. Change it with “Correct” or “Add material”.",
+      "package_pdf_building": "The PDF is being made… you will be notified when it is ready.",
+      "package_pdf_copy_building": "The PDF is being made. Please open it again in a minute.",
+      "package_pdf_failed": "The PDF was not made."
     },
     "backToDashboard": "Back to dashboard",
     "field": {
@@ -26119,7 +26123,14 @@
   },
   "jb331": {
     "safetyTypeHint": "Permits to work, rectification records and safety incident evidence",
-    "wholePdf": "Each record goes in as its own complete PDF."
+    "wholePdf": "Each record goes in as its own complete PDF.",
+    "pdfBuilding": "The PDF is being made… you will be notified when it is ready",
+    "pdfFailed": "The PDF was not made",
+    "pdfBuildingReader": "The PDF is being made… please wait, this page updates when it is ready",
+    "pdfFailedReader": "The PDF was not made. Please contact the person who sent it to you",
+    "rebuild": "Make again",
+    "rebuilding": "The PDF is being made again. You will be notified when it is ready",
+    "buildFailed": "The PDF was not made"
   },
   "jb340": {
     "payee": "Payee",
