@@ -4106,7 +4106,8 @@
       "sundry_claim_settled": "Sundry Claims settled",
       "disposal_settlement_payment_recorded": "Uploaded clearance settlement payment voucher",
       "disposal_settlement_voucher_added": "Added missing clearance settlement payment voucher",
-      "material_request_spec_matched": "Chose which MR line a material record counts under (spec check)"
+      "material_request_spec_matched": "Chose which MR line a material record counts under (spec check)",
+      "material_sample_taken": "Material sample taken"
     },
     "objectType": {
       "SignOffAssistant": "Assistant PIN",
@@ -7861,7 +7862,13 @@
       "inspector": "Inspector / testing body",
       "inspected_on": "Inspection date",
       "valid_until": "Valid until",
-      "inspection_note": "Remarks"
+      "inspection_note": "Remarks",
+      "sample_no": "Sample no.",
+      "sampled_at": "Sampled at",
+      "sampled_by": "Sampled by",
+      "test_state": "Test result",
+      "report_count": "Test reports",
+      "latest_report": "Latest test report"
     },
     "description": {
       "attendance": "Review site entry evidence, GPS accuracy and geofence result.",
@@ -8052,7 +8059,8 @@
       "material_issue_statement": "Material issue statement",
       "material_cost": "Material cost report",
       "material_quantity": "Material quantity report",
-      "equipment_inspections": "Equipment inspections"
+      "equipment_inspections": "Equipment inspections",
+      "material_samples": "Material sampling"
     },
     "what": {
       "filterOptions": "the filter choices",
@@ -9470,6 +9478,8 @@
       "equipment_hours_equipment_unavailable": "This machine cannot be chosen (inactive or retired). Choose a machine in use on the site.",
       "inspection_equipment_not_on_site": "A machine you ticked has left the site, so it was taken off the list. Check the list and press Submit again.",
       "inspection_incomplete": "The inspection is not complete yet. Check the fields named.",
+      "sample_incomplete": "The sample is not complete: choose the delivery, take at least one sample photo, and enter the quantity as a number.",
+      "sample_not_found": "This sample could not be found. Refresh and try again.",
       "equipment_hours_day_not_found": "This hours entry could not be found. Refresh and try again.",
       "equipment_hours_end_before_start": "The end time must be after the start time.",
       "equipment_hours_end_too_late": "This time overlaps the machine's previous or next photo, or lies in the future.",
@@ -26117,6 +26127,126 @@
       "fail": "Failed",
       "expiring": "Expire within 30 days",
       "expired": "Expired"
+    }
+  },
+  "jb334": {
+    "menu": "Material Sampling",
+    "tab": "Material sampling",
+    "title": "Material sampling",
+    "empty": "No samples yet.",
+    "loading": "Loading…",
+    "testButton": "Material test ({count} ticked)",
+    "tick": "Tick {number}",
+    "tickFirst": "Tick the samples to test first.",
+    "oneProject": "Tick samples of one project at a time.",
+    "reportCount": "{count, plural, one {# test report} other {# test reports}}",
+    "noReport": "No test report yet.",
+    "reports": "Test reports",
+    "addReport": "Material test",
+    "confirmedBy": "Confirmed by {name}",
+    "noGps": "No location",
+    "receiptSection": "Samples and tests",
+    "filter": {
+      "search": "Search",
+      "searchHint": "Sample no., delivery no., material, supplier",
+      "dateFrom": "Sampled from",
+      "dateTo": "To",
+      "allStates": "All"
+    },
+    "column": {
+      "sampleNo": "Sample no.",
+      "takenAt": "Sampled at",
+      "material": "Material",
+      "spec": "Specification",
+      "supplier": "Supplier",
+      "receiptNo": "Delivery no.",
+      "quantity": "Sample quantity",
+      "takenBy": "Sampled by",
+      "testState": "Test result",
+      "gps": "GPS location",
+      "note": "Remarks"
+    },
+    "state": {
+      "UNTESTED": "Not tested",
+      "PASS": "Passed",
+      "FAIL": "Failed",
+      "PARTIAL": "Partly passed"
+    },
+    "source": {
+      "AT_DELIVERY": "Sampled at delivery",
+      "LATER": "Sampled later"
+    },
+    "test": {
+      "title": "Material test",
+      "help": "The material details and the sample photos are filled in. Choose the category and sub-category, fill in the result, upload the report, check everything, tick the box and press Confirm and archive, then enter your six-digit PIN.",
+      "receiptLine": "Delivery {number}",
+      "photoCount": "{count, plural, one {# sample photo} other {# sample photos}}",
+      "photosByReference": "The sample photos go into this document as they are - no need to upload them again.",
+      "choose": "Choose",
+      "subcategoryHint": "Only sub-categories that take a result are listed.",
+      "reportHint": "Upload at least one test report (PDF, Word, Excel or a photo).",
+      "filesHint": "Other attachments - optional.",
+      "missing": "Still to fill in: {fields}",
+      "failed": "It was not archived. Please try again - what you filled in is still here.",
+      "cancel": "Cancel",
+      "archive": "Confirm and archive",
+      "field": {
+        "category": "Category",
+        "subcategory": "Sub-category",
+        "result": "Test result",
+        "inspector": "Testing body",
+        "report_date": "Report date",
+        "inspected_on": "Report date",
+        "note": "Remarks",
+        "report_files": "Test report",
+        "files": "Other attachments",
+        "confirmed": "I have checked the details",
+        "samples": "Samples",
+        "target": "What is tested"
+      }
+    },
+    "phone": {
+      "tile": "Later sample",
+      "sectionTitle": "Sample photos (optional)",
+      "sectionHint": "Only when you take a sample. Fill in the delivery as usual; the sample has its own photos.",
+      "sampleNumber": "Sample {number}",
+      "remove": "Remove",
+      "addSample": "Add a sample",
+      "addAnother": "Add another sample",
+      "photoNumber": "Sample photo {number}",
+      "morePhoto": "Take another",
+      "takePhoto": "Take a sample photo",
+      "quantity": "Sample quantity",
+      "unit": "Unit",
+      "optional": "Optional",
+      "quantityNote": "The sample quantity is not counted in the delivery quantity or cost.",
+      "note": "Remarks",
+      "laterHint": "Choose the delivery and take the sample photos. No need to fill in the delivery quantity again.",
+      "project": "Project",
+      "receipt": "Material delivery",
+      "receiptHint": "Search by delivery no., material or date; the newest are on top.",
+      "change": "Change",
+      "searchHint": "Delivery no. / material / date",
+      "noReceipts": "No delivery found.",
+      "line": "Which material",
+      "photos": "Sample photos",
+      "location": "GPS location",
+      "locationReady": "Location found",
+      "save": "Save the sample",
+      "failed": "It was not saved. Please try again.",
+      "chooseProject": "Choose the project"
+    },
+    "toast": {
+      "saved": "Sample saved",
+      "tested": "Material test archived"
+    },
+    "counts": {
+      "title": "Test counts",
+      "total": "Samples",
+      "untested": "Not tested",
+      "pass": "Passed",
+      "fail": "Failed",
+      "partial": "Partly passed"
     }
   }
 }

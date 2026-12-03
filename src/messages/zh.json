@@ -4106,7 +4106,8 @@
       "sundry_claim_settled": "Sundry Claim 结算",
       "disposal_settlement_payment_recorded": "上传清运结算付款凭证",
       "disposal_settlement_voucher_added": "补上传清运结算付款凭证",
-      "material_request_spec_matched": "选择进场 / 退场 / 领用的材料归入 MR 的哪一项（规格核对）"
+      "material_request_spec_matched": "选择进场 / 退场 / 领用的材料归入 MR 的哪一项（规格核对）",
+      "material_sample_taken": "材料取样"
     },
     "objectType": {
       "SignOffAssistant": "助理副密码",
@@ -7861,7 +7862,13 @@
       "inspector": "检验人员 / 检测单位",
       "inspected_on": "检验日期",
       "valid_until": "有效期限",
-      "inspection_note": "备注"
+      "inspection_note": "备注",
+      "sample_no": "取样编号",
+      "sampled_at": "取样时间",
+      "sampled_by": "取样人",
+      "test_state": "检测结果",
+      "report_count": "检测报告份数",
+      "latest_report": "最新检测报告"
     },
     "description": {
       "attendance": "查看人员进场证据、GPS 精度与围栏结果。",
@@ -8052,7 +8059,8 @@
       "material_issue_statement": "材料领用结账单",
       "material_cost": "材料成本报表",
       "material_quantity": "材料数量报表",
-      "equipment_inspections": "设备检验"
+      "equipment_inspections": "设备检验",
+      "material_samples": "材料取样"
     },
     "what": {
       "filterOptions": "筛选选项",
@@ -9470,6 +9478,8 @@
       "equipment_hours_equipment_unavailable": "这台设备现在不能选（已停用或已报废），请选工地上在用的设备。",
       "inspection_equipment_not_on_site": "勾选的设备里有一台已经退场，已从清单拿掉。请看一下清单，再按「提交」。",
       "inspection_incomplete": "检验资料还没填好，请看一下标出的栏位。",
+      "sample_incomplete": "取样资料还没填好：要选材料进场记录，最少拍一张取样照片，数量要填数字。",
+      "sample_not_found": "找不到这笔取样记录，请刷新后再试。",
       "equipment_hours_day_not_found": "找不到这一笔工时记录，请刷新后再试。",
       "equipment_hours_end_before_start": "结束时间要在开始时间之后。",
       "equipment_hours_end_too_late": "这个时间和这台设备的上一张或下一张照片重叠了，或者晚于现在。",
@@ -26117,6 +26127,126 @@
       "fail": "不合格",
       "expiring": "30 天内到期",
       "expired": "已过期"
+    }
+  },
+  "jb334": {
+    "menu": "材料取样（Material Sampling）",
+    "tab": "材料取样",
+    "title": "材料取样",
+    "empty": "还没有取样记录。",
+    "loading": "载入中…",
+    "testButton": "材料检测（已勾选 {count} 个）",
+    "tick": "勾选 {number}",
+    "tickFirst": "请先勾选要送检的取样记录。",
+    "oneProject": "一次只能选同一个项目的取样记录。",
+    "reportCount": "{count} 份检测报告",
+    "noReport": "还没有检测报告。",
+    "reports": "检测报告",
+    "addReport": "材料检测",
+    "confirmedBy": "确认人：{name}",
+    "noGps": "没有定位",
+    "receiptSection": "材料取样及检测",
+    "filter": {
+      "search": "搜索",
+      "searchHint": "取样编号、进场编号、材料、供应商",
+      "dateFrom": "取样日期从",
+      "dateTo": "到",
+      "allStates": "全部"
+    },
+    "column": {
+      "sampleNo": "取样编号",
+      "takenAt": "取样时间",
+      "material": "材料名称",
+      "spec": "规格",
+      "supplier": "供应商",
+      "receiptNo": "进场编号",
+      "quantity": "取样数量",
+      "takenBy": "取样人",
+      "testState": "检测结果",
+      "gps": "GPS 位置",
+      "note": "备注"
+    },
+    "state": {
+      "UNTESTED": "未检测",
+      "PASS": "合格",
+      "FAIL": "不合格",
+      "PARTIAL": "部分"
+    },
+    "source": {
+      "AT_DELIVERY": "进场时取样",
+      "LATER": "后期取样"
+    },
+    "test": {
+      "title": "材料检测",
+      "help": "材料资料和取样照片已经自动带入。选分类、子分类，填检测结果，上传检测报告，核对后打勾，再按「确认归档」，输入六位数密码就完成。",
+      "receiptLine": "进场 {number}",
+      "photoCount": "{count} 张取样照片",
+      "photosByReference": "取样照片会直接放进这份文档，不用再上传。",
+      "choose": "请选择",
+      "subcategoryHint": "只列出有「检验栏位」的子分类。",
+      "reportHint": "最少上传一份检测报告（PDF、Word、Excel 或照片）。",
+      "filesHint": "其他附件，可以不放。",
+      "missing": "还没填好：{fields}",
+      "failed": "没有归档成功，请再试一次。你填的内容都还在。",
+      "cancel": "取消",
+      "archive": "确认归档",
+      "field": {
+        "category": "分类",
+        "subcategory": "子分类",
+        "result": "检测结果",
+        "inspector": "检测单位",
+        "report_date": "报告日期",
+        "inspected_on": "报告日期",
+        "note": "备注",
+        "report_files": "检测报告",
+        "files": "其他附件",
+        "confirmed": "我已核对资料",
+        "samples": "取样记录",
+        "target": "检测对象"
+      }
+    },
+    "phone": {
+      "tile": "后期取样",
+      "sectionTitle": "取样拍照（可选）",
+      "sectionHint": "要取样才填。收货照片和数量照常填，取样另外拍。",
+      "sampleNumber": "样品 {number}",
+      "remove": "删除",
+      "addSample": "加一个取样",
+      "addAnother": "再加一个取样",
+      "photoNumber": "取样照片 {number}",
+      "morePhoto": "再拍一张",
+      "takePhoto": "拍取样照片",
+      "quantity": "取样数量",
+      "unit": "单位",
+      "optional": "可不填",
+      "quantityNote": "取样数量不算进收货数量和成本。",
+      "note": "备注",
+      "laterHint": "选原来的材料进场记录，拍取样照片。不用再填收货数量。",
+      "project": "项目",
+      "receipt": "材料进场记录",
+      "receiptHint": "可以用进场编号、材料或日期搜索，最新的在上面。",
+      "change": "换一个",
+      "searchHint": "进场编号 / 材料 / 日期",
+      "noReceipts": "找不到材料进场记录。",
+      "line": "哪一种材料",
+      "photos": "取样照片",
+      "location": "GPS 位置",
+      "locationReady": "已取得位置",
+      "save": "保存取样",
+      "failed": "没有保存成功，请再试一次。",
+      "chooseProject": "选择项目"
+    },
+    "toast": {
+      "saved": "取样已保存",
+      "tested": "材料检测已归档"
+    },
+    "counts": {
+      "title": "检测统计",
+      "total": "取样笔数",
+      "untested": "未检测",
+      "pass": "合格",
+      "fail": "不合格",
+      "partial": "部分"
     }
   }
 }

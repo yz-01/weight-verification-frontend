@@ -18,6 +18,8 @@ const TYPES = new Set<ContractorReportType>([
   "material_returns", "material_rejections",
   // 设备检验 (JB330).
   "equipment_inspections",
+  // 材料取样 / 检测 (JB334).
+  "material_samples",
 ]);
 
 export default async function ContractorReportPage({

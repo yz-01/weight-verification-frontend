@@ -36,3 +36,32 @@ export function InspectionCounts({
     </section>
   );
 }
+
+/** 材料取样 (JB334): 未检测 / 合格 / 不合格 / 部分 over the samples shown. */
+export function SampleCounts({
+  counts,
+}: {
+  counts: { total: number; untested: number; pass: number; fail: number; partial: number };
+}) {
+  const t = useTranslations("jb334.counts");
+  const items: [string, number][] = [
+    [t("total"), counts.total],
+    [t("untested"), counts.untested],
+    [t("pass"), counts.pass],
+    [t("fail"), counts.fail],
+    [t("partial"), counts.partial],
+  ];
+  return (
+    <section className="surface-panel rounded-xl px-4 py-3 text-sm sm:px-6" data-slot="sample-counts">
+      <p className="font-semibold">{t("title")}</p>
+      <dl className="mt-1 flex flex-wrap gap-x-6 gap-y-1">
+        {items.map(([label, value]) => (
+          <div key={label} className="flex items-baseline gap-1.5">
+            <dt className="text-muted-foreground">{label}</dt>
+            <dd className="tabular font-semibold">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}

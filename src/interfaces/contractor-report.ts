@@ -24,7 +24,9 @@ export type ContractorReportType =
   | "material_returns"
   | "material_rejections"
   // 设备检验 (JB330, 客户 12-03 事项 8).
-  | "equipment_inspections";
+  | "equipment_inspections"
+  // 材料取样 / 检测 (JB334, 客户 12-03 事项 12).
+  | "material_samples";
 
 /**
  * A report being made in the background, or one that was not made (JB48):
@@ -92,7 +94,9 @@ export type ReportFilterKey =
   | "origin"
   // 检验结果 and 有效状态 on the 设备检验 report (JB330).
   | "result"
-  | "validity";
+  | "validity"
+  // 检测结果 on the 材料取样 report (JB334).
+  | "test_state";
 
 /**
  * One choice of a filter. `label` is a name (a person, a machine) or, for a
@@ -144,6 +148,14 @@ export interface ContractorReportData {
     fail: number;
     expiring: number;
     expired: number;
+  };
+  /** 材料取样 (JB334): 未检测 / 合格 / 不合格 / 部分 over the rows. */
+  sample_counts?: {
+    total: number;
+    untested: number;
+    pass: number;
+    fail: number;
+    partial: number;
   };
 }
 

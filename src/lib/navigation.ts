@@ -956,6 +956,14 @@ export const PORTAL_NAVIGATION = {
             "/material-targets",
             "material_receipts",
           ),
+          // 材料取样（Material Sampling） (JB334, 客户 12-03 事项 12: 「在材料管理下
+          // 设置独立的「材料取样（Material Sampling）」栏目」).
+          child(
+            "5.2.4",
+            "jb334.menu",
+            "/material-samples",
+            "material_receipts",
+          ),
         ],
       ),
       consultantChildren: CONSULTANT_MATERIAL_ITEMS,
@@ -1459,6 +1467,15 @@ export const PORTAL_NAVIGATION = {
           "13.2.9G",
           "contractorReports.type.equipment_inspections",
           "/reports/contractor/equipment_inspections",
+          "report_center",
+          undefined,
+          "report_contractor",
+        ),
+        // 材料取样 / 检测 (JB334, 客户 12-03 事项 12 「支持报表中心查询」).
+        child(
+          "13.2.9H",
+          "contractorReports.type.material_samples",
+          "/reports/contractor/material_samples",
           "report_center",
           undefined,
           "report_contractor",

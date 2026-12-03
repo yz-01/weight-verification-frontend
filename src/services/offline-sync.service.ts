@@ -63,6 +63,7 @@ import { clockDriverLink } from "@/services/driver-clock.service";
 import { uploadEquipmentHoursPhoto } from "@/services/equipment-hours.service";
 import { createRainRecord } from "@/services/rain-records.service";
 import { rainJobId, rainJobPayload } from "@/lib/rain-record";
+import type { DeliverySampleDraft } from "@/interfaces/material-sample";
 import type {
   EquipmentHoursPhotoDraft,
   EquipmentHoursUpload,
@@ -120,6 +121,8 @@ interface MaterialReceiptDraft {
   deliveryNotePhoto?: File;
   sitePhotos: File[];
   deviceId: string;
+  /** JB334 「进场时取样」: sent with the delivery, filed with it. */
+  samples?: DeliverySampleDraft[];
 }
 
 export type OfflineSubmission = "uploaded" | "queued";
@@ -445,6 +448,7 @@ async function sendJob(job: OfflineJob): Promise<void> {
         : undefined,
       sitePhotos: job.payload.sitePhotos.map(restoreFile),
       deviceId: job.payload.deviceId,
+      samples: job.payload.samples?.map((sample) => ({ ...sample, photos: sample.photos.map(restoreFile) })),
     });
     return;
   }
@@ -1038,6 +1042,15 @@ export async function submitMaterialReceiptOfflineAware(
         : undefined,
       sitePhotos: await storePhotos(draft.sitePhotos),
       deviceId: draft.deviceId,
+      ...(draft.samples?.some((sample) => sample.photos.length > 0)
+        ? {
+            samples: await Promise.all(
+              draft.samples
+                .filter((sample) => sample.photos.length > 0)
+                .map(async (sample) => ({ ...sample, photos: await storePhotos(sample.photos) })),
+            ),
+          }
+        : {}),
     },
   };
   if (typeof navigator !== "undefined" && navigator.onLine) {
