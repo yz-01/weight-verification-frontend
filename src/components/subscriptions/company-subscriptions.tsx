@@ -44,6 +44,7 @@ import type {
   CompanySubscription,
   SubscriptionState,
 } from "@/interfaces/subscription";
+import { TraceLink } from "@/components/shared/trace-link";
 import { useDateFormat } from "@/lib/dates";
 import {
   exportSubscriptions,
@@ -118,7 +119,8 @@ export function CompanySubscriptions({
         accessorKey: "company_name",
         meta: { label: t("field.company") },
         header: ({ column }) => <SortableHeader label={t("field.company")} isSorted={column.getIsSorted()} onToggle={() => column.toggleSorting(column.getIsSorted() === "asc")} />,
-        cell: ({ row }) => <span className="block max-w-56 truncate font-medium" title={row.original.company_name}>{row.original.company_name}</span>,
+        // JB346c: the company opens from its subscription (and back: 公司订阅管理 on the company).
+        cell: ({ row }) => <span className="block max-w-56 truncate font-medium" title={row.original.company_name}><TraceLink href={`/companies/${row.original.id}`}>{row.original.company_name}</TraceLink></span>,
       },
       {
         accessorKey: "company_type",

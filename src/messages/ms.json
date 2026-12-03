@@ -10007,6 +10007,7 @@
       "field_one_project": "Akaun telefon hanya boleh berada di satu projek pada satu masa. Pilih satu projek.",
       "phone_role_office_account": "Akaun telefon dibuat dalam Kakitangan tapak. Akaun pejabat tidak boleh diberi peranan telefon (kakitangan tapak, operator jentera, pengawal pintu) di sini. Sila pilih peranan lain.",
       "assignee_not_on_project": "Orang ini tidak lagi berada dalam projek ini dan tidak boleh diberi tugasnya. Sila pilih orang lain.",
+      "assignee_phone_has_no_tasks": "Telefon orang ini tiada halaman tugas (operator peralatan atau pengawal pintu), jadi dia tidak boleh menerima tugas. Sila pilih orang lain.",
       "link_expiry_past": "Masa ini sudah lepas. Pilih masa selepas sekarang.",
       "supplier_inactive": "Pembekal ini dimatikan. Pilih pembekal lain.",
       "trip_number_recorded": "Sudah direkodkan - guna Betulkan untuk menukar",

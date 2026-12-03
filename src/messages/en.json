@@ -10007,6 +10007,7 @@
       "field_one_project": "A phone account can be on one project at a time. Choose one project.",
       "phone_role_office_account": "Phone accounts are made in Field staff. An office account cannot be given a phone role (site staff, equipment operator, gate guard) here. Please choose another role.",
       "assignee_not_on_project": "This person is no longer on this project and cannot be given its task. Please choose someone else.",
+      "assignee_phone_has_no_tasks": "This person's phone has no task page (equipment operator or gate guard), so they cannot receive the task. Please choose someone else.",
       "link_expiry_past": "This time has already passed. Choose a time later than now.",
       "supplier_inactive": "This supplier is switched off. Choose another supplier.",
       "trip_number_recorded": "Already recorded - use Correct to change it",

@@ -59,8 +59,10 @@ export function InvoiceList({ fixedKind, embedded = false }: { fixedKind?: Invoi
   const df = useDateFormat();
   const format = useFormatter();
   const { can, user } = useAuth();
+  const isPlatform = user?.portal === "MSE_ADMIN";
   const queryClient = useQueryClient();
-  const list = useListQuery(["state", "kind", "company", "company_type", "date_from", "date_to", "unpaid"]);
+  // date_basis / issued_only: the MSE overview's money tiles open exactly the bills they count (JB346c).
+  const list = useListQuery(["state", "kind", "company", "company_type", "date_from", "date_to", "unpaid", "date_basis", "issued_only"]);
   const [viewing, setViewing] = useState<Invoice | null>(null);
   const [showGenerate, setShowGenerate] = useState(false);
   const [closing, setClosing] = useState<Invoice | null>(null);
@@ -104,7 +106,7 @@ export function InvoiceList({ fixedKind, embedded = false }: { fixedKind?: Invoi
 
   const columns = useMemo<ColumnDef<Invoice, unknown>[]>(() => [
     { accessorKey: "invoice_no", meta: { label: t("field.invoiceNumber") }, header: ({ column }) => <SortableHeader label={t("field.invoiceNumber")} isSorted={column.getIsSorted()} onToggle={() => column.toggleSorting(column.getIsSorted() === "asc")} />, cell: ({ row }) => <span className="font-medium tabular-nums">{row.original.invoice_no}</span> },
-    { accessorKey: "company_name", meta: { label: t("field.company") }, header: () => t("field.company"), cell: ({ row }) => <div><p className="max-w-52 truncate font-medium">{row.original.company_name}</p><p className="text-xs text-muted-foreground">{row.original.company_code}</p></div> },
+    { accessorKey: "company_name", meta: { label: t("field.company") }, header: () => t("field.company"), cell: ({ row }) => <div><p className="max-w-52 truncate font-medium">{/* JB346c: MSE opens the company from its bill. */}{isPlatform ? <TraceLink href={`/companies/${row.original.company}`}>{row.original.company_name}</TraceLink> : row.original.company_name}</p><p className="text-xs text-muted-foreground">{row.original.company_code}</p></div> },
     { accessorKey: "company_type", meta: { label: t("field.companyType") }, header: () => t("field.companyType"), cell: ({ row }) => <TypeBadge label={t(`companyType.${row.original.company_type}`)} /> },
     { accessorKey: "kind", meta: { label: t("field.kind") }, header: () => t("field.kind"), cell: ({ row }) => <TypeBadge label={t(`kind.${row.original.kind}`)} /> },
     { accessorKey: "period_start", meta: { label: t("field.period") }, header: ({ column }) => <SortableHeader label={t("field.period")} isSorted={column.getIsSorted()} onToggle={() => column.toggleSorting(column.getIsSorted() === "asc")} />, cell: ({ row }) => <span className="whitespace-nowrap tabular-nums text-muted-foreground">{df.date(row.original.period_start)} - {df.date(row.original.period_end)}</span> },
@@ -127,7 +129,7 @@ export function InvoiceList({ fixedKind, embedded = false }: { fixedKind?: Invoi
         </DropdownMenu>
       </div>
     ) },
-  ], [can, common, df, format, issue, t]);
+  ], [can, common, df, format, isPlatform, issue, t]);
 
   const totalCount = invoices.data?.count ?? 0;
   const companyRows = companies.data?.results ?? [];
