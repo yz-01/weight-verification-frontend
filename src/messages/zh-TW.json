@@ -9691,6 +9691,7 @@
       "disposal_anomaly_photos_required": "每筆異常最少上傳 {minimum} 張照片。",
       "disposal_anomaly_reason_required": "請寫明異常原因。",
       "field_one_project": "{name} 現在在另一個項目{project, select, none {} other {（{project}）}}。手機賬號同一時間只能在一個項目：請原項目先「移出項目」或「刪除」，再在這裡綁定。",
+      "field_already_on_project": "這個號碼現在是現場人員「{name}」的賬號，他已經在這個項目{project, select, none {} other {（{project}）}}。不用再加：請在名單裡按他的「連結 / 二維碼」重新發鏈接。",
       "material_price_category_not_found": "找不到這個材料或規格，或者你沒有權限看。",
       "material_price_needs_unit": "請先給「{name}」選單位，單價是按單位算的。",
       "material_price_typed_on_record": "「其他」每次進場時填寫，單價也在記錄上填。",

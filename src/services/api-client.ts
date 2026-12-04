@@ -963,7 +963,12 @@ function withPresence(
  * printed under the phone box - while the top-level code, with its values,
  * says who holds the number and where in the reader's language.
  */
-const FIELD_TAKES_REFUSAL = new Set(["phone_identity_in_use"]);
+const FIELD_TAKES_REFUSAL = new Set([
+  "phone_identity_in_use",
+  // Walk 12-04: 新增现场人员 with the number of somebody already on the
+  // chosen project names him under the phone box, not 「已经有现场人员账号在用」.
+  "field_already_on_project",
+]);
 
 /**
  * DRF codes whose catalogue wording replaces the server's sentence.

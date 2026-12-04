@@ -9691,6 +9691,7 @@
       "disposal_anomaly_photos_required": "每笔异常最少上传 {minimum} 张照片。",
       "disposal_anomaly_reason_required": "请写明异常原因。",
       "field_one_project": "{name} 现在在另一个项目{project, select, none {} other {（{project}）}}。手机账号同一时间只能在一个项目：请原项目先「移出项目」或「删除」，再在这里绑定。",
+      "field_already_on_project": "这个号码现在是现场人员「{name}」的账号，他已经在这个项目{project, select, none {} other {（{project}）}}。不用再加：请在名单里按他的「链接 / 二维码」重新发链接。",
       "material_price_category_not_found": "找不到这个材料或规格，或者你没有权限看。",
       "material_price_needs_unit": "请先给「{name}」选单位，单价是按单位算的。",
       "material_price_typed_on_record": "「其他」每次进场时填写，单价也在记录上填。",

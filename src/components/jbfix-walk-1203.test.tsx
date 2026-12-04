@@ -43,4 +43,19 @@ describe("walk list 1", () => {
     }
     expect(zh.sundryClaim.status.PAID).toBe("已付款");
   });
+
+  it("3. 新增现场人员 names the holder already on the chosen project, under the phone box", () => {
+    for (const messages of [zh, zhTW, en, ms]) {
+      const words = (messages.errors.api as Record<string, string>).field_already_on_project;
+      expect(words).toContain("{name}");
+      expect(words).toContain("{project, select, none {} other {");
+    }
+    expect(zh.errors.api.field_already_on_project).toContain("已经在这个项目");
+    expect(zh.errors.api.field_already_on_project).not.toContain("您");
+    const client = src("services/api-client.ts");
+    const takes = client.slice(client.indexOf("const FIELD_TAKES_REFUSAL"), client.indexOf("]);", client.indexOf("const FIELD_TAKES_REFUSAL")));
+    expect(takes).toContain('"field_already_on_project"');
+    // The form prints the phone field's error, which now reads the refusal.
+    expect(src("components/field-staff/field-access-management.tsx")).toContain('fieldErrors?.fieldError("phone")');
+  });
 });

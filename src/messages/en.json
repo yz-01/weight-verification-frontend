@@ -9691,6 +9691,7 @@
       "disposal_anomaly_photos_required": "Each exception needs at least {minimum} photos.",
       "disposal_anomaly_reason_required": "Write the reason for the exception.",
       "field_one_project": "{name} is on another project now{project, select, none {} other { ({project})}}. A phone account can be on one project at a time: on the old project, first use \"Remove from project\" or \"Delete\", then link them here.",
+      "field_already_on_project": "This number is now the field staff account of \"{name}\", who is already on this project{project, select, none {} other { ({project})}}. No need to add them again: press their \"Link / QR code\" in the list to send a new link.",
       "material_price_category_not_found": "That material or specification was not found, or you cannot see it.",
       "material_price_needs_unit": "Choose a unit for \"{name}\" first: a unit price is per unit.",
       "material_price_typed_on_record": "\"Other\" is typed on each delivery, and so is its price.",

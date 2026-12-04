@@ -9691,6 +9691,7 @@
       "disposal_anomaly_photos_required": "Setiap pengecualian memerlukan sekurang-kurangnya {minimum} foto.",
       "disposal_anomaly_reason_required": "Tulis sebab pengecualian.",
       "field_one_project": "{name} kini berada di projek lain{project, select, none {} other { ({project})}}. Akaun telefon hanya boleh berada di satu projek pada satu masa: di projek lama, tekan \"Keluarkan dari projek\" atau \"Padam\" dahulu, kemudian ikat di sini.",
+      "field_already_on_project": "Nombor ini kini akaun kakitangan tapak \"{name}\", yang sudah berada di projek ini{project, select, none {} other { ({project})}}. Tidak perlu menambah lagi: tekan \"Pautan / kod QR\" mereka dalam senarai untuk menghantar pautan baharu.",
       "material_price_category_not_found": "Bahan atau spesifikasi itu tidak dijumpai, atau anda tidak boleh melihatnya.",
       "material_price_needs_unit": "Pilih unit untuk \"{name}\" dahulu: harga seunit adalah bagi setiap unit.",
       "material_price_typed_on_record": "\"Lain-lain\" ditaip pada setiap penghantaran, begitu juga harganya.",
