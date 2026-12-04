@@ -74,4 +74,15 @@ describe("walk list 1", () => {
     expect(zh.errors.api.field_all_signed_out).toBe("办公室已把你的账号全部登出。请向办公室拿新的登录资料。");
     expect(zh.errors.api.field_link_replaced).toBe("办公室重新发了登录资料。请输入你的手机号码和 PIN 登录。");
   });
+
+  it("5. 设备操作员工时 改结束时间 / 改设备: a refusal shows once, under the button - no toast as well", () => {
+    const service = src("services/equipment-hours.service.ts");
+    for (const path of ['"/api/equipment-hours/adjust_end/"', '"/api/equipment-hours/move_session/"']) {
+      const call = service.slice(service.indexOf(path), service.indexOf(");", service.indexOf(path)));
+      expect(call).toContain("{ silent: true }");
+    }
+    const hours = src("components/equipment-hours/equipment-operator-hours.tsx");
+    expect(hours).toContain("{error && (");
+    expect(hours).toContain("setMoveError(reason_ instanceof ApiError ? reason_.message");
+  });
 });
