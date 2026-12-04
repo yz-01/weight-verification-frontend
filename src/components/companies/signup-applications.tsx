@@ -387,7 +387,8 @@ function ApproveForm({
         plan: chosenPlan || null,
         trial_days: byDate ? null : Number(chosenDays),
         trial_ends_on: byDate ? endsOn : null,
-        disabled_modules: disabled,
+        // A module of a package chosen before is not this one's to switch off.
+        disabled_modules: disabled.filter((key) => choices.includes(key)),
         note: note.trim(),
       }),
     onSuccess: (answer) => {
@@ -407,7 +408,9 @@ function ApproveForm({
       : root.has(`nav.${key}`)
         ? root(`nav.${key}`)
         : key;
-  const choices = setting.data?.module_choices ?? [];
+  // Only the chosen package's modules (walk 12-04: a contractor trial listed
+  // and ticked recycling menus the package does not have).
+  const choices = setting.data?.plan_modules?.[chosenPlan] ?? setting.data?.module_choices ?? [];
   const off = new Set(disabled);
 
   return (

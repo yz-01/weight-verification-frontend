@@ -208,4 +208,11 @@ describe("walk list 3", () => {
     const zhNames = (zh as unknown as { jbfix: { editor: Record<string, string> } }).jbfix.editor;
     expect([zhNames.sizeMedium, zhNames.alignCenter]).toEqual(["字体：中", "居中"]);
   });
+
+  it("7. the signup 【通过】 window lists only the chosen package's modules", () => {
+    const form = src("components/companies/signup-applications.tsx");
+    expect(form).toContain("setting.data?.plan_modules?.[chosenPlan] ?? setting.data?.module_choices ?? []");
+    expect(form).toContain("disabled_modules: disabled.filter((key) => choices.includes(key))");
+    expect(src("services/signup.service.ts")).toContain("plan_modules?: Record<string, string[]>;");
+  });
 });

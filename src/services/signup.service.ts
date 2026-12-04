@@ -105,6 +105,8 @@ export interface SignupTrialSetting {
   trial_days: number;
   default_plan: string | null;
   module_choices: string[];
+  /** Each contractor package's own modules, as 业务模块配置 shows them (walk 12-04). */
+  plan_modules?: Record<string, string[]>;
   always_on: string[];
 }
 
