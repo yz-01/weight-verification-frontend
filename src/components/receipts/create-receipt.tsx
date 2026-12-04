@@ -641,7 +641,8 @@ export function EditReceipt({
         backHref={`/receipts/${data.id}`}
         backLabel={data.receipt_no}
         title={t("jb276.lockedTitle")}
-        body={t("jb276.lockedNote")}
+        // Walk 12-04: an archived 材料进场 is corrected with 【授权更正】.
+        body={t((data.movement_type ?? "ENTRY") === "ENTRY" ? "jbfix.archivedCorrectable" : "jb276.lockedNote")}
       />
     );
   }

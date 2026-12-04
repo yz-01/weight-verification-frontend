@@ -26969,6 +26969,7 @@
     }
   },
   "jbfix": {
-    "sharedFromSender": "{sender} 发给你的文件"
+    "sharedFromSender": "{sender} 发给你的文件",
+    "archivedCorrectable": "已确认归档：不能删除；需要更正时，有授权的人按【授权更正】，修改会留下记录。"
   }
 }

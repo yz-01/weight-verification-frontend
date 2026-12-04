@@ -667,9 +667,13 @@ export function ViewReceipt({
               )}
             </div>
             {/* JB276: why 归入分类 / 更正 / 修改材料明细 / 补拍照片 are gone. */}
+            {/* Walk 12-04: where 【授权更正】 applies (an archived 材料进场, JB341)
+                the note says so, not 「任何人都不能再修改」 beside the button. */}
             {archived && (
               <p className="rounded-md border px-2 py-1.5 text-xs text-muted-foreground" data-archived-final>
-                {t("jb276.lockedNote")}
+                {data.movement_type === "ENTRY" && !data.superseded_by
+                  ? t("jbfix.archivedCorrectable")
+                  : t("jb276.lockedNote")}
               </p>
             )}
             {/* JB341 (客户 12-03 事项 16): 「已归档的MI允许授权人员更正」 - the

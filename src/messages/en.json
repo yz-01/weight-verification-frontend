@@ -26969,6 +26969,7 @@
     }
   },
   "jbfix": {
-    "sharedFromSender": "A file {sender} sent you"
+    "sharedFromSender": "A file {sender} sent you",
+    "archivedCorrectable": "Confirmed and archived: it cannot be deleted. To correct it, someone with the right presses [Authorised correction]; every change is recorded."
   }
 }

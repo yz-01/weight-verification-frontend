@@ -157,4 +157,20 @@ describe("walk list 3", () => {
     expect((zh.errors.field as Record<string, string>).password_too_similar).toBe("密码和你的姓名或电子邮箱太像，请换一个。");
     expect(JSON.stringify(codes.map((code) => (zh.errors.field as Record<string, string>)[code]))).not.toContain("您");
   });
+
+  it("3. an archived 材料进场 says it is corrected with 【授权更正】, not that nobody can change it", () => {
+    const view = src("components/receipts/view-receipt.tsx");
+    expect(view).toContain('data.movement_type === "ENTRY" && !data.superseded_by');
+    expect(view).toContain('t("jbfix.archivedCorrectable")');
+    expect(src("components/receipts/create-receipt.tsx")).toContain('"jbfix.archivedCorrectable"');
+    for (const messages of [zh, zhTW, en, ms]) {
+      const fix = (messages as unknown as { jbfix: Record<string, string> }).jbfix;
+      const button = (messages as unknown as { jb337: { correct: { action: string } } }).jb337.correct.action;
+      expect(fix.archivedCorrectable).toContain(button);
+    }
+    const zhFix = (zh as unknown as { jbfix: Record<string, string> }).jbfix.archivedCorrectable;
+    expect(zhFix).toBe("已确认归档：不能删除；需要更正时，有授权的人按【授权更正】，修改会留下记录。");
+    // Where 授权更正 does not apply the plain sentence stays.
+    expect(zh.jb276.lockedNote).toContain("任何人都不能再修改");
+  });
 });
