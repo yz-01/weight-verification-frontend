@@ -2526,6 +2526,9 @@ export const getPackageToReview = (id: string, open = false) =>
   api.get<EvidencePackageDetail>(
     `/api/package-reviews/${id}/get_review_package/`,
     open ? { open: "1" } : undefined,
+    // Silent: the window says 「无法载入」 itself, and a package on another of
+    // his projects moves him there instead (walk 12-04).
+    { silent: true },
   );
 
 /** 待审阅的资料包 as a file: this consultant's own state and returns (H17 六 2). */

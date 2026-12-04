@@ -9929,6 +9929,7 @@
       "invite_needs_user_update": "邀请时会一起设定这个人的权限，所以要有「编辑用户」权限才能邀请。请公司管理员帮你打开。",
       "field_removed_from_project": "你已经被移出项目。请输入你的手机号码和 PIN 登录，等办公室把你加到新项目。",
       "field_all_signed_out": "办公室已把你的账号全部登出。请向办公室拿新的登录资料。",
+      "package_on_other_project": "这个资料包在你的另一个项目（{project}）。请在上方换到那个项目再打开。",
       "disposal_in_settlement": "这笔清运已经核对，进了结算 {settlement_no}，车次和金额不能再改",
       "disposal_fee_duplicate_date": "这个供应商在 {date} 已经设过费用。要改价请选另一个生效日期。",
       "disposal_settlement_mixed": "一次只能核对同一个项目、同一个供应商的清运记录",

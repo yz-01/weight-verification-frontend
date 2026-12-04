@@ -94,3 +94,24 @@ describe("walk list 1", () => {
     expect(page).toContain("getFieldStaff({ project: listProject || undefined");
   });
 });
+
+describe("walk list 2", () => {
+  it("3. a consultant's package link follows ?project=, or the project the server names", async () => {
+    const { packageProjectOf } = await import("@/components/contractor-ops/package-review");
+    const { ApiError } = await import("@/interfaces/api");
+    expect(packageProjectOf(new ApiError("x", 409, {}, "package_on_other_project", { project_id: "p-2", project: "PRJ-0003 A" }))).toBe("p-2");
+    expect(packageProjectOf(new ApiError("x", 404, {}, "record_not_found"))).toBeNull();
+    const review = src("components/contractor-ops/package-review.tsx");
+    expect(review).toContain('const [packageProject, setPackageProject] = useState<string | null>(params.get("project"));');
+    expect(review).toContain("useFollowLinkedProject(packageProject);");
+    expect(review).toContain("onOtherProject={setPackageProject}");
+    // One hook for both consultant pages that follow a link's project.
+    expect(src("components/site-access/field-chats-consultant.tsx")).toContain('useFollowLinkedProject(params.get("project"));');
+    const hook = src("hooks/use-follow-linked-project.ts");
+    expect(hook).toContain("setActiveProjectId(wanted);");
+    expect(hook).toContain("project.project_id === wanted && project.is_current");
+    for (const messages of [zh, zhTW, en, ms]) {
+      expect((messages.errors.api as Record<string, string>).package_on_other_project).toContain("{project}");
+    }
+  });
+});

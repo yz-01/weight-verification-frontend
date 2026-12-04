@@ -31,7 +31,10 @@ import {
   StatusBadge,
 } from "@/components/shared/page-primitives";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/components/providers/auth-provider";
+import { useFollowLinkedProject } from "@/hooks/use-follow-linked-project";
 import { useClearSearchParam } from "@/hooks/use-url-selection";
+import { ApiError } from "@/interfaces/api";
 import { useDateFormat } from "@/lib/dates";
 import { packageKindName } from "@/lib/package-items";
 import { packagePdfPending, type EvidencePackageRow } from "@/interfaces/contractor-ops";
@@ -64,8 +67,13 @@ const PAGE_SIZE = 20;
 export function PackageReviewWorkspace() {
   const t = useTranslations("multiEngine");
   const formatter = useDateFormat();
-  // A notice's 「打开」 (?package=) lands on that package.
-  const linked = useSearchParams().get("package");
+  // A notice's 「打开」 (?package=) lands on that package - on its project
+  // (walk 12-04): the address's `?project=`, or the one the server names when
+  // the package is on another of his projects.
+  const params = useSearchParams();
+  const linked = params.get("package");
+  const [packageProject, setPackageProject] = useState<string | null>(params.get("project"));
+  useFollowLinkedProject(packageProject);
   const clearLinked = useClearSearchParam("package");
   const [chosen, setOpenId] = useState<string | null>(null);
   const openId = chosen ?? linked;
@@ -176,6 +184,7 @@ export function PackageReviewWorkspace() {
       {openId && (
         <ReviewSheet
           id={openId}
+          onOtherProject={setPackageProject}
           onClose={() => {
             setOpenId(null);
             clearLinked();
@@ -186,7 +195,22 @@ export function PackageReviewWorkspace() {
   );
 }
 
-function ReviewSheet({ id, onClose }: { id: string; onClose: () => void }) {
+/** The project a package refusal names, when it is on another of his projects. */
+export function packageProjectOf(error: unknown): string | null {
+  if (!(error instanceof ApiError) || error.code !== "package_on_other_project") return null;
+  const project = error.values?.project_id;
+  return typeof project === "string" && project ? project : null;
+}
+
+function ReviewSheet({
+  id,
+  onClose,
+  onOtherProject,
+}: {
+  id: string;
+  onClose: () => void;
+  onOtherProject: (projectId: string) => void;
+}) {
   const t = useTranslations("multiEngine");
   const loop = useTranslations("jb252");
   const jb331 = useTranslations("jb331");
@@ -199,13 +223,25 @@ function ReviewSheet({ id, onClose }: { id: string; onClose: () => void }) {
   // JB189 「沟通」: this consultant's own thread with the office, below.
   const chat = useRef<HTMLElement | null>(null);
 
+  const { user } = useAuth();
   const detail = useQuery({
     queryKey: ["package-reviews", "detail", id],
-    queryFn: () => {
+    queryFn: async () => {
       const first = !opened.current;
       opened.current = true;
-      return getPackageToReview(id, first);
+      try {
+        return await getPackageToReview(id, first);
+      } catch (error) {
+        const elsewhere = packageProjectOf(error);
+        if (elsewhere) {
+          // Not opened yet: the open is counted on the project it is on.
+          opened.current = false;
+          onOtherProject(elsewhere);
+        }
+        throw error;
+      }
     },
+    retry: (count, error) => !packageProjectOf(error) && count < 3,
     // JB331-7: asked again while the package's PDF is made in the background.
     refetchInterval: (query) => (query.state.data?.pdf_state === "BUILDING" ? 4000 : false),
   });
@@ -216,6 +252,9 @@ function ReviewSheet({ id, onClose }: { id: string; onClose: () => void }) {
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["package-reviews"] });
 
   const data = detail.data;
+  // Moving to the package's project: its window waits rather than failing.
+  const elsewhere = packageProjectOf(detail.error);
+  const moving = Boolean(elsewhere) && elsewhere !== (user?.active_project?.project_id ?? "");
   const mine = data?.recipient;
   // 「PDF 生成中…」 / 「PDF 没有生成成功」 (JB331-7): the package's file waits.
   const pdfWaiting = data ? packagePdfPending(data) : false;
@@ -232,7 +271,7 @@ function ReviewSheet({ id, onClose }: { id: string; onClose: () => void }) {
   return (
     <Shell title={data ? `${data.package_no ? `${data.package_no} · ` : ""}${data.name}` : t("reviewTitle")} onClose={onClose}>
       <div className="flex-1 space-y-4 overflow-y-auto p-4">
-        {detail.isLoading ? (
+        {detail.isLoading || moving ? (
           <p className="text-sm text-muted-foreground">{t("loading")}</p>
         ) : detail.isLoadingError || !data ? (
           <LoadFailed what={t("what.package")} onRetry={() => void detail.refetch()} />
