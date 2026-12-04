@@ -26971,6 +26971,14 @@
   },
   "jbfix": {
     "sharedFromSender": "A file {sender} sent you",
-    "archivedCorrectable": "Confirmed and archived: it cannot be deleted. To correct it, someone with the right presses [Authorised correction]; every change is recorded."
+    "archivedCorrectable": "Confirmed and archived: it cannot be deleted. To correct it, someone with the right presses [Authorised correction]; every change is recorded.",
+    "editor": {
+      "sizeSmall": "Font: small",
+      "sizeMedium": "Font: medium",
+      "sizeLarge": "Font: large",
+      "alignLeft": "Align left",
+      "alignCenter": "Centre",
+      "alignRight": "Align right"
+    }
   }
 }

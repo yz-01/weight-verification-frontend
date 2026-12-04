@@ -26971,6 +26971,14 @@
   },
   "jbfix": {
     "sharedFromSender": "Fail yang dihantar oleh {sender} kepada anda",
-    "archivedCorrectable": "Disahkan dan diarkibkan: tidak boleh dipadam. Untuk membetulkannya, orang yang diberi kuasa menekan [Pembetulan dibenarkan]; setiap perubahan direkodkan."
+    "archivedCorrectable": "Disahkan dan diarkibkan: tidak boleh dipadam. Untuk membetulkannya, orang yang diberi kuasa menekan [Pembetulan dibenarkan]; setiap perubahan direkodkan.",
+    "editor": {
+      "sizeSmall": "Fon: kecil",
+      "sizeMedium": "Fon: sederhana",
+      "sizeLarge": "Fon: besar",
+      "alignLeft": "Jajar kiri",
+      "alignCenter": "Tengah",
+      "alignRight": "Jajar kanan"
+    }
   }
 }

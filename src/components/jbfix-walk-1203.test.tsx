@@ -194,4 +194,18 @@ describe("walk list 3", () => {
     }
     expect((zh.signOff.action as Record<string, string>).receipt_correct_archived).toBe("授权更正这笔进场单");
   });
+
+  it("6. the daily report toolbar's buttons each have their own name", () => {
+    const editor = src("components/progress/report-editor.tsx");
+    for (const key of ["sizeSmall", "sizeMedium", "sizeLarge", "alignLeft", "alignCenter", "alignRight"]) {
+      expect(editor).toContain(`aria-label={named("${key}")}`);
+    }
+    for (const messages of [zh, zhTW, en, ms]) {
+      const names = Object.values((messages as unknown as { jbfix: { editor: Record<string, string> } }).jbfix.editor);
+      expect(names).toHaveLength(6);
+      expect(new Set(names).size).toBe(6);
+    }
+    const zhNames = (zh as unknown as { jbfix: { editor: Record<string, string> } }).jbfix.editor;
+    expect([zhNames.sizeMedium, zhNames.alignCenter]).toEqual(["字体：中", "居中"]);
+  });
 });

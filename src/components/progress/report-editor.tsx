@@ -68,6 +68,9 @@ export function ReportEditor({
   };
   // A toolbar button keeps the selection in the box.
   const keep = (event: React.MouseEvent) => event.preventDefault();
+  // Each button's own name (walk 12-04: font size 「中」 and centre 「中」
+  // shared one accessible name).
+  const named = useTranslations("jbfix.editor");
   const tool = "h-9 min-w-9 px-2";
   return (
     <div className="space-y-1.5" data-slot="report-editor">
@@ -88,13 +91,37 @@ export function ReportEditor({
         </Button>
         <span className="mx-1 h-6 w-px bg-border" aria-hidden />
         <span className="px-1 text-xs text-muted-foreground">{t("size")}</span>
-        <Button type="button" variant="ghost" className={tool} onMouseDown={keep} onClick={() => act("fontSize", "2")}>
+        <Button
+          type="button"
+          variant="ghost"
+          className={tool}
+          title={named("sizeSmall")}
+          aria-label={named("sizeSmall")}
+          onMouseDown={keep}
+          onClick={() => act("fontSize", "2")}
+        >
           {t("sizeSmall")}
         </Button>
-        <Button type="button" variant="ghost" className={tool} onMouseDown={keep} onClick={() => act("fontSize", "3")}>
+        <Button
+          type="button"
+          variant="ghost"
+          className={tool}
+          title={named("sizeMedium")}
+          aria-label={named("sizeMedium")}
+          onMouseDown={keep}
+          onClick={() => act("fontSize", "3")}
+        >
           {t("sizeMedium")}
         </Button>
-        <Button type="button" variant="ghost" className={tool} onMouseDown={keep} onClick={() => act("fontSize", "5")}>
+        <Button
+          type="button"
+          variant="ghost"
+          className={tool}
+          title={named("sizeLarge")}
+          aria-label={named("sizeLarge")}
+          onMouseDown={keep}
+          onClick={() => act("fontSize", "5")}
+        >
           {t("sizeLarge")}
         </Button>
         <span className="mx-1 h-6 w-px bg-border" aria-hidden />
@@ -139,8 +166,8 @@ export function ReportEditor({
           type="button"
           variant="ghost"
           className={tool}
-          title={t("alignLeft")}
-          aria-label={t("alignLeft")}
+          title={named("alignLeft")}
+          aria-label={named("alignLeft")}
           onMouseDown={keep}
           onClick={() => act("justifyLeft")}
         >
@@ -150,8 +177,8 @@ export function ReportEditor({
           type="button"
           variant="ghost"
           className={tool}
-          title={t("alignCenter")}
-          aria-label={t("alignCenter")}
+          title={named("alignCenter")}
+          aria-label={named("alignCenter")}
           onMouseDown={keep}
           onClick={() => act("justifyCenter")}
         >
@@ -161,8 +188,8 @@ export function ReportEditor({
           type="button"
           variant="ghost"
           className={tool}
-          title={t("alignRight")}
-          aria-label={t("alignRight")}
+          title={named("alignRight")}
+          aria-label={named("alignRight")}
           onMouseDown={keep}
           onClick={() => act("justifyRight")}
         >
