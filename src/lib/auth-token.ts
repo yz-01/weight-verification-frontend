@@ -186,6 +186,8 @@ export const FIELD_OFFICE_SIGN_OUTS = [
   "field_office_signed_out",
   // JB245 (QA2): 移出项目 from his last project - said as such, not as a new link.
   FIELD_REMOVED_FROM_PROJECT,
+  // Walk 12-04: 全部登出 with nothing sent since - not 「办公室重新发了登录资料」.
+  "field_all_signed_out",
 ];
 
 /**

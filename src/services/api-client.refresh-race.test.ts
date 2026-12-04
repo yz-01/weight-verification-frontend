@@ -167,6 +167,13 @@ describe("the office signs a phone out (重新生成链接 / 停用 / 删除)", 
     expect(clearTokens).toHaveBeenCalled();
   });
 
+  it("全部登出 says so - never that new details were sent (walk 12-04)", async () => {
+    const { reason, code, assigned } = await refusedWith("field_all_signed_out");
+    expect(reason).toBe("办公室已把你的账号全部登出。请向办公室拿新的登录资料。");
+    expect(code).toBe("field_all_signed_out");
+    expect(assigned).toEqual(["/trace/field-login"]);
+  });
+
   it("a sign-out that kept the phone's place says to type the PIN, not that a link was sent (JB159)", async () => {
     // 停用 then 恢复, or 强制登出: 「办公室已重新发出链接」 was untrue there.
     const { reason, code, assigned } = await refusedWith("field_office_signed_out");

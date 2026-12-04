@@ -58,4 +58,20 @@ describe("walk list 1", () => {
     // The form prints the phone field's error, which now reads the refusal.
     expect(src("components/field-staff/field-access-management.tsx")).toContain('fieldErrors?.fieldError("phone")');
   });
+
+  it("4. 全部登出 has its own reason on the phone's sign-in screen, in 4 languages", async () => {
+    const { FIELD_SIGN_IN_REASONS, signInWaitsForOffice } = await import("@/lib/field-install");
+    const { FIELD_EXPLAINED_SIGN_OUTS } = await import("@/lib/auth-token");
+    expect(FIELD_SIGN_IN_REASONS).toContain("field_all_signed_out");
+    expect(FIELD_EXPLAINED_SIGN_OUTS).toContain("field_all_signed_out");
+    // The boxes stay: the office's new PIN signs this same icon in.
+    expect(signInWaitsForOffice("field_all_signed_out")).toBe(false);
+    for (const messages of [zh, zhTW, en, ms]) {
+      const api = messages.errors.api as Record<string, string>;
+      expect(api.field_all_signed_out).toBeTruthy();
+      expect(api.field_all_signed_out).not.toBe(api.field_link_replaced);
+    }
+    expect(zh.errors.api.field_all_signed_out).toBe("办公室已把你的账号全部登出。请向办公室拿新的登录资料。");
+    expect(zh.errors.api.field_link_replaced).toBe("办公室重新发了登录资料。请输入你的手机号码和 PIN 登录。");
+  });
 });

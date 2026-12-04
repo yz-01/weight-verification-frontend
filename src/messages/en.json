@@ -9928,6 +9928,7 @@
       "exit_release_shots_missing": "A material return is released with photos of the vehicle, its number plate and the goods leaving - at least one each. Take the missing ones, then press Confirm release.",
       "invite_needs_user_update": "Inviting also sets the person's permissions, so you need 'Edit users' to invite. Ask your company administrator to switch it on for you.",
       "field_removed_from_project": "You have been taken off the project. Enter your mobile number and PIN to sign in, and wait for the office to add you to a new project.",
+      "field_all_signed_out": "The office has signed your account out everywhere. Ask the office for new sign-in details.",
       "disposal_in_settlement": "This clearance is checked and in settlement {settlement_no}; its lorries and amount can no longer be changed",
       "disposal_fee_duplicate_date": "This supplier already has a fee set on {date}. Pick another effective date to change it.",
       "disposal_settlement_mixed": "Only clearance records of one project and one supplier can be checked together",

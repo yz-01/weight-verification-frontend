@@ -9928,6 +9928,7 @@
       "exit_release_shots_missing": "Pemulangan bahan dilepaskan dengan gambar kenderaan, nombor plat dan barang keluar - sekurang-kurangnya satu setiap satu. Ambil yang belum, kemudian tekan Sahkan lepas.",
       "invite_needs_user_update": "Menjemput juga menetapkan kebenaran orang itu, jadi anda perlu 'Sunting pengguna' untuk menjemput. Minta pentadbir syarikat anda menghidupkannya.",
       "field_removed_from_project": "Anda telah dikeluarkan daripada projek. Masukkan nombor telefon dan PIN anda untuk log masuk, dan tunggu pejabat menambah anda ke projek baharu.",
+      "field_all_signed_out": "Pejabat telah mengelog keluar akaun anda di semua tempat. Minta butiran log masuk baharu daripada pejabat.",
       "disposal_in_settlement": "Pembersihan ini sudah disemak dan dalam penyelesaian {settlement_no}; lori dan jumlahnya tidak boleh diubah lagi",
       "disposal_fee_duplicate_date": "Pembekal ini sudah ada yuran pada {date}. Pilih tarikh berkuat kuasa lain untuk mengubahnya.",
       "disposal_settlement_mixed": "Hanya rekod pembersihan satu projek dan satu pembekal boleh disemak bersama",
