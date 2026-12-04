@@ -26,6 +26,26 @@ export function packageKindKey(item: {
   return item.record_kind;
 }
 
+/**
+ * 「N 张照片 · N 张单据 · N 个文件」 of one package record: what its complete
+ * PDF carries, as the server counts it (walk 12-04 - a 施工准证's form files
+ * and a document's photographs read 0), else the parts it lists.
+ */
+export function packagePartCounts(item: {
+  counts?: { photos: number; documents: number; files: number } | null;
+  photos: readonly unknown[];
+  documents: readonly unknown[];
+  files?: readonly unknown[] | null;
+}): { photos: number; documents: number; files: number } {
+  return (
+    item.counts ?? {
+      photos: item.photos.length,
+      documents: item.documents.length,
+      files: (item.files ?? []).length,
+    }
+  );
+}
+
 /** A `multiEngine` translator: the words, and whether there are any. */
 export interface KindTranslator {
   (key: string): string;

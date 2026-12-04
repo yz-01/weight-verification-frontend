@@ -109,7 +109,7 @@ import { RemoveNextRoundFile } from "@/components/contractor-ops/package-sent-fi
 import { FileThumbs } from "@/components/shared/file-thumbs";
 import { useClearSearchParam } from "@/hooks/use-url-selection";
 import { useDateFormat } from "@/lib/dates";
-import { packageKindName, withFixedFiles } from "@/lib/package-items";
+import { packageKindName, packagePartCounts, withFixedFiles } from "@/lib/package-items";
 import {
   PACKAGE_PROGRESS,
   PACKAGE_TYPES,
@@ -1321,9 +1321,7 @@ function PackageWindowContent({
                             {packageKindName(t, item)} ·{" "}
                             {t("partsSummary", {
                               fields: item.fields.length,
-                              photos: item.photos.length,
-                              documents: item.documents.length,
-                              files: (item.files ?? []).length,
+                              ...packagePartCounts(item),
                             })}
                           </p>
                           <PackageItemPictures

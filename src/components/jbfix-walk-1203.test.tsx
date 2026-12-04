@@ -114,4 +114,21 @@ describe("walk list 2", () => {
       expect((messages.errors.api as Record<string, string>).package_on_other_project).toContain("{project}");
     }
   });
+
+  it("5. a package record's line counts what its complete PDF carries", async () => {
+    const { packagePartCounts } = await import("@/lib/package-items");
+    const counts = { photos: 5, documents: 0, files: 1 };
+    expect(packagePartCounts({ counts, photos: [], documents: [], files: [{}] })).toEqual(counts);
+    // An older snapshot without counts: the parts it lists.
+    expect(packagePartCounts({ counts: null, photos: [{}, {}], documents: [{}], files: undefined })).toEqual({
+      photos: 2,
+      documents: 1,
+      files: 0,
+    });
+    for (const path of ["components/contractor-ops/multi-engine.tsx", "components/contractor-ops/package-review.tsx"]) {
+      const screen = src(path);
+      expect(screen).toContain("...packagePartCounts(item),");
+      expect(screen).not.toContain("photos: item.photos.length,");
+    }
+  });
 });

@@ -2284,6 +2284,12 @@ export interface PackageSelection {
   files?: string[];
 }
 
+export interface PackagePartCounts {
+  photos: number;
+  documents: number;
+  files: number;
+}
+
 export interface PackageItem extends PackageRecordParts {
   /** The member's own id, not the record's - `record_id` is the record. */
   id: string;
@@ -2304,6 +2310,11 @@ export interface PackageItem extends PackageRecordParts {
   is_snapshot: boolean;
   /** The record this member points at can no longer be read from here. */
   source_missing?: boolean;
+  /**
+   * What the record's own complete PDF carries (walk 12-04: the package
+   * prints it whole since JB331); `null` from an older snapshot.
+   */
+  counts?: PackagePartCounts | null;
   /** Office only: each recipient's answer on this record (H17 六 3). */
   answers?: PackageAnswer[];
 }

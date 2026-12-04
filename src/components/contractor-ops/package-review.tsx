@@ -36,7 +36,7 @@ import { useFollowLinkedProject } from "@/hooks/use-follow-linked-project";
 import { useClearSearchParam } from "@/hooks/use-url-selection";
 import { ApiError } from "@/interfaces/api";
 import { useDateFormat } from "@/lib/dates";
-import { packageKindName } from "@/lib/package-items";
+import { packageKindName, packagePartCounts } from "@/lib/package-items";
 import { packagePdfPending, type EvidencePackageRow } from "@/interfaces/contractor-ops";
 import {
   exportPackagesToReview,
@@ -366,9 +366,7 @@ function ReviewSheet({
                           {packageKindName(t, item)} ·{" "}
                           {t("partsSummary", {
                             fields: item.fields.length,
-                            photos: item.photos.length,
-                            documents: item.documents.length,
-                            files: (item.files ?? []).length,
+                            ...packagePartCounts(item),
                           })}
                           {(item.round_no ?? 1) > 1 && <> · {t("exchange.newInRound", { n: item.round_no ?? 1 })}</>}
                         </p>
