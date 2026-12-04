@@ -89,9 +89,17 @@ export function siteCostReportHref(
     disposal: "/reports/contractor/recycling",
     labour: "/site-workers",
   }[source];
-  // 人工费用: the 已核对 人工月结单 - what the amount counts (JB295), in its tab on 人员名单.
-  if (source === "labour") return `${base}?tab=statements&state=checked`;
-  // 杂费报销: the claims the office approved - what the amount counts.
-  if (source === "sundry_claims") params.set("status", "CONFIRMED");
+  // 人工费用 (JB346): the days the amount counts - an 已核对 / 已结算 人工结算单's
+  // days inside the same dates - above the 人工月结单 tab on 人员名单, which
+  // adds up to the card (``counted_days``).
+  if (source === "labour") {
+    params.set("tab", "statements");
+    params.set("counted", "1");
+    return `${base}?${params.toString()}`;
+  }
+  // JB346 (事项 24): Progress Claim - the 已结算 claims by their 审核归档 day;
+  // 杂费报销 (Q2, Lucas 12-04 「只算已结算」) - the 已收款 claims by the day paid.
+  // Exactly the ones the card adds up (each report's own default is unchanged).
+  if (source === "progress_claim" || source === "sundry_claims") params.set("settled", "1");
   return `${base}?${params.toString()}`;
 }

@@ -107,7 +107,10 @@ import {
 } from "@/services/contractor-ops.service";
 import { LocationField } from "@/components/field-staff/location-field";
 import type { LocationValue } from "@/lib/field-location";
+import type { DeliverySampleDraft } from "@/interfaces/material-sample";
 import { getOrCreateFieldDeviceId } from "@/services/field-access.service";
+// JB334 (客户 12-03 事项 12): 进场时取样 and 后期取样.
+import { DeliverySampling, LaterSamplePanel, SamplingIcon, useSamplingTile } from "@/components/field-staff/material-sampling";
 import { getWasteOutgoingOptions } from "@/services/waste-outgoing.service";
 import { WASTE_UNITS } from "@/interfaces/waste-outgoing";
 
@@ -128,7 +131,9 @@ export type FieldRecordMode =
   | "sundry"
   | "request"
   | "visitor"
-  | "gate";
+  | "gate"
+  // JB334: 后期取样.
+  | "sampling";
 
 interface RecordOption {
   key: FieldRecordMode;
@@ -139,6 +144,8 @@ interface RecordOption {
 
 const RECORD_OPTIONS: RecordOption[] = [
   { key: "material", permission: "receipt.create", icon: ClipboardList, tone: "bg-info/10 text-info" },
+  // JB334 (客户 12-03 事项 12): 「后期取样」 - the delivery's people.
+  { key: "sampling", permission: "receipt.create", icon: SamplingIcon, tone: "bg-success/10 text-success" },
   { key: "equipment", permission: "equipment.capture", icon: HardHat, tone: "bg-warning/15 text-warning" },
   // 设备操作员工时 (2026-10 B15): the project's recent machine hours. Since
   // JB227 (客户 11-19 事项 7, 「现场人员不能代替设备司机打卡」) only to read:
@@ -191,7 +198,9 @@ export function FieldRecordsPanel({
   const { can, user } = useAuth();
   const locale = useLocale();
   // JB251 (QA2): a tile that is a renamed menu page shows the company's name.
+  const samplingTile = useSamplingTile();
   const tile = (key: FieldRecordMode) =>
+    (key === "sampling" ? samplingTile : null) ??
     phoneTileName(user?.company_preferences?.menu_names, locale, key) ?? t(`records.${key}`);
   const boundProject = user?.is_field_staff ? user.active_project?.project_id : undefined;
   const [localMode, setLocalMode] = useState<FieldRecordMode | null>(initialMode);
@@ -212,6 +221,9 @@ export function FieldRecordsPanel({
 
   if (mode === "material") {
     return <RecordFrame title={tile("material")} onBack={() => chooseMode(null)}><FieldSlots scope={`material:${task?.id ?? "new"}`} jobKinds={["MATERIAL_RECEIPT"]}><MaterialCapturePanel initialSupplierToken={initialSupplierToken} initialProject={task?.project ?? boundProject} fieldTaskId={task?.id} onSaved={() => chooseMode(null)} /></FieldSlots></RecordFrame>;
+  }
+  if (mode === "sampling") {
+    return <RecordFrame title={tile("sampling")} onBack={() => chooseMode(null)}><LaterSamplePanel initialProject={task?.project ?? boundProject} onSaved={() => chooseMode(null)} /></RecordFrame>;
   }
   if (mode === "equipment") {
     return <RecordFrame title={tile("equipment")} onBack={() => chooseMode(null)}><FieldSlots scope={`equipment:${task?.id ?? "new"}`} jobKinds={["EQUIPMENT_MOVEMENT"]}><SiteEquipmentWorkspace initialProject={task?.project ?? boundProject} fieldTaskId={task?.id} onRecordSaved={() => chooseMode(null)} /></FieldSlots></RecordFrame>;
@@ -406,7 +418,9 @@ export function MaterialCapturePanel({
   const [supplierSignature, setSupplierSignature] = useDraftState<File | undefined>("supplierSignature");
   // JB279 (客户 11-26 事项 20): the MR / 其他申请 this delivery is for.
   const tLink = useTranslations("jb279.link");
+  const tLink337 = useTranslations("jb337.link");
   const [linkedRequests, setLinkedRequests] = useDraftState<string[]>("materialRequests", []);
+  const [samples, setSamples] = useDraftState<DeliverySampleDraft[]>("materialSamples", []);
   const receiptEventId = useDraftEventId("material-receipt");
   const clearDraft = useClearDraft();
   const [scannedQr, setScannedQr] = useState<SupplierQRCode>();
@@ -537,6 +551,18 @@ export function MaterialCapturePanel({
   // The unit a locked specification or category decides is the one sent,
   // whatever a scanned line or an older draft put in `draft.unit`.
   const unit = specPick.unitLocked ? specPick.unit : fill.unitLocked && !specPick.typed ? fill.unit : draft.unit;
+  // JB337: what the MR list judges each MR by - the material, 规格 and unit
+  // this form will send (the same words as `save` below).
+  const fitName =
+    selectedColumn && !isOtherMaterial(selectedColumn) ? selectedColumn.name : draft.materialName.trim();
+  const fitSpec = specPick.typed
+    ? draft.materialSpecification.trim()
+    : (specPick.spec?.name ?? draft.materialSpecification.trim());
+  // A new array each render is fine: the picker keys its query by the words.
+  const fitMaterials =
+    draft.category || fitName
+      ? [{ category: draft.category, material_name: fitName, specification: fitSpec, unit }]
+      : [];
   const unitName = useUnitName();
   const units = useMaterialUnits();
   const supplierRows = (suppliers.data?.results ?? []).filter(
@@ -755,6 +781,7 @@ export function MaterialCapturePanel({
         deliveryNotePhoto: deliveryNote,
         sitePhotos,
         deviceId: getOrCreateFieldDeviceId(),
+        samples,
       });
     },
     // 提交 pressed while the DO is still being read: the worker typed the
@@ -883,6 +910,8 @@ export function MaterialCapturePanel({
         />
       </FieldWrapper>
       <DeliveryNoteReadStatus reader={ocr} />
+      {/* JB334: 「独立的取样拍照区域」 - optional, under the delivery's own photos. */}
+      <DeliverySampling value={samples} onChange={setSamples} unit={unit} />
       {/* Optional, no star (I23, ID57; Lucas 10-22 again: 「手机端的供应商不是
           必填项…需要补回去「未填供应商」」): a worker who does not know whose
           lorry it is leaves 「未填供应商」 - the first item and the default - and
@@ -1132,9 +1161,18 @@ export function MaterialCapturePanel({
       />
       <Textarea value={draft.notes} onChange={(event) => setDraft((old) => ({ ...old, notes: event.target.value }))} placeholder={t("material.notes")} />
       {/* JB279: 「必须能够选择并关联本项目对应的 MR／其他申请记录」 - optional here;
-          the office links it before 确认归档 when the site did not. */}
-      <FieldWrapper label={tLink("phoneLabel")} hint={tLink("phoneHelp")}>
-        <RequestLinkPicker project={draft.project} value={linkedRequests} onChange={setLinkedRequests} />
+          the office links it before 确认归档 when the site did not. JB337
+          (客户 12-03 事项 15 / 19): the MRs holding this material, 规格 and unit
+          are marked 「推荐」 and listed first - never ticked for the worker
+          (「由工作人员确认关联」), never required (「不得强制关联」); one holding
+          none of it is greyed. */}
+      <FieldWrapper label={tLink("phoneLabel")} hint={tLink337("phoneHelp")}>
+        <RequestLinkPicker
+          project={draft.project}
+          value={linkedRequests}
+          onChange={setLinkedRequests}
+          materials={fitMaterials}
+        />
       </FieldWrapper>
       {/* 当天货不对 (10-02 D08): the same delivery, turned away here with
           both signatures - no return application, no conversation first. It

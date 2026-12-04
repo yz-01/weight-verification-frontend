@@ -1,6 +1,8 @@
+import type { MaterialReceiptDetail } from "@/interfaces/contractor";
 import type {
   LinkableRequest,
   RecordRequestLinks,
+  RequestFitMaterial,
   RequestLinkedRecords,
   RequestLinkRecordKind,
   SpecMatchTarget,
@@ -14,8 +16,35 @@ import { api, toastSuccess } from "@/services/api-client";
  * newest first. A 材料进场 is not offered a 已完成 request (JB313); a 材料退场 /
  * 领用 is (audit A1).
  */
-export const getLinkableRequests = (project: string, kind: RequestLinkRecordKind = "MATERIAL_RECEIPT") =>
-  api.get<{ results: LinkableRequest[] }>("/api/material-request-links/get_options/", { project, kind });
+export const getLinkableRequests = (
+  project: string,
+  kind: RequestLinkRecordKind = "MATERIAL_RECEIPT",
+  /**
+   * JB337: the 材料进场 the list is for - its id (`record`, the office) or its
+   * materials (`materials`, the phone's form) - so each MR says how it fits
+   * (「推荐」 first).
+   */
+  fitFor: { record?: string; materials?: RequestFitMaterial[] } = {},
+) =>
+  api.get<{ results: LinkableRequest[] }>("/api/material-request-links/get_options/", {
+    ...{ project, kind },
+    ...(fitFor.record ? { record: fitFor.record } : {}),
+    ...(fitFor.materials && fitFor.materials.length ? { materials: JSON.stringify(fitFor.materials) } : {}),
+  });
+
+/**
+ * JB341 「授权更正」 of an archived 材料进场 (客户 12-03 事项 16): its materials
+ * (the whole list, as 「+ 增加材料」), its MR links, the reason; the PIN is
+ * asked by the client as for every signed action.
+ */
+export async function correctArchivedReceipt(
+  id: string,
+  payload: { lines?: unknown[]; requests?: string[]; reason: string; client_event_id?: string },
+): Promise<MaterialReceiptDetail> {
+  const receipt = await api.post<MaterialReceiptDetail>(`/api/receipts/${id}/correct_archived/`, payload);
+  toastSuccess("jb337.correct.saved");
+  return receipt;
+}
 
 /** A record's linked requests. */
 export const getRecordRequestLinks = (kind: RequestLinkRecordKind, record: string) =>

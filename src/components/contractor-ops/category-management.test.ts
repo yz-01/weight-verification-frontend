@@ -155,7 +155,8 @@ describe("the column form (D-265, D-266; X1 for equipment)", () => {
     expect(dialog).toMatch(/const isEquipment = form\.kind === "EQUIPMENT";/);
     expect(dialog).toMatch(/const equipmentParentField = \(\s*<FieldWrapper\s+label=\{modules\("equipment\.majorClassOf"\)\}/);
     expect(dialog).toMatch(/\{!simpleNew && isEquipment && equipmentParentField\}/);
-    expect(dialog).toMatch(/\{ \.\.\.form, parent: undefined \}/);
+    // JB323: the two names go with every kind's payload.
+    expect(dialog).toMatch(/\{ \.\.\.form, \.\.\.names, parent: undefined \}/);
   });
 
   it("numbers every new category on the server and shows the code read-only (J28, JB103)", () => {

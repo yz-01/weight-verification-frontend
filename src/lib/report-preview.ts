@@ -146,6 +146,11 @@ const STATUS_NAMESPACE: Partial<Record<ContractorReportType, string>> = {
 
 /** Columns that hold a code, wherever they appear. */
 const COLUMN_NAMESPACE: Record<string, string> = {
+  // 设备检验 (JB330): 合格 / 不合格, and 有效 / 30 天内到期 / 已过期 / 不合格.
+  result: "documents.inspection.result",
+  validity: "jb330.state",
+  // 材料取样 (JB334): 未检测 / 合格 / 不合格 / 部分.
+  test_state: "jb334.state",
   final_decision: "consultantWorkflow.status",
   // 清运与回收报表's 结算状态 (JB287): 未核对 / 准备结算 / 结算完毕 ...
   settlement_status: "jb287.state",
@@ -161,6 +166,9 @@ const COLUMN_NAMESPACE: Record<string, string> = {
   claim_kind: "claims.kind",
   payment_state: "claims.payment",
   submit_to: "sundryClaim.submitTo",
+  // 报表中心 › 施工准证 (JB329b, 客户 12-03 事项 7): 待审批 / 已批准 / 已退回, as the
+  // 施工准证 screens say them - never 整改's 已验收.
+  permit_status: "permits.status",
 };
 
 /** 记录类型 of the recycling report: the two tabs of 清运与回收. */

@@ -49,6 +49,7 @@ import { RecordNo } from "@/components/shared/record-no";
 import { clickOpensRow } from "@/components/shared/inside-row-control";
 import { useAuth } from "@/components/providers/auth-provider";
 import { ExportButton } from "@/components/shared/export-button";
+import { InPlaceRecord } from "@/components/shared/in-place-record";
 import { FileActionButtons } from "@/components/shared/file-actions";
 import { ProjectListFilter } from "@/components/shared/module-records-table";
 import { FieldWrapper, FilterBar, QueryFailedNote } from "@/components/shared/page-primitives";
@@ -97,7 +98,10 @@ import {
   turnTo,
 } from "@/lib/report-book";
 import { cn } from "@/lib/utils";
+import { plainToHtml, ReportHtml } from "@/lib/report-html";
 import { reportTakesWeather, weatherWordKey } from "@/lib/weather-words";
+import { ReportEditor } from "@/components/progress/report-editor";
+import { FieldSignaturePad } from "@/components/field-staff/field-signature-pad";
 import {
   collectDailyReportEntries,
   createDailyReport,
@@ -588,10 +592,25 @@ function EntryBlock({
   onOpen?: (photoId: string) => void;
 }) {
   const t = useTranslations("progressPage");
+  const tRoot = useTranslations();
   const df = useDateFormat();
   const percent = usePercentText();
+  // JB346 (客户 12-03 事项 24 「双向追溯」): the entry opens its 进度记录.
+  const [recordOpen, setRecordOpen] = useState(false);
   return (
     <li className="space-y-2 rounded-xl border border-panel-border p-3">
+      {!entry.is_deleted ? (
+        <Button
+          size="sm"
+          variant="outline"
+          className="float-right"
+          data-slot="daily-entry-open-record"
+          onClick={() => setRecordOpen(true)}
+        >
+          {entry.record_no ? `${tRoot("jb346.openRecord")} ${entry.record_no}` : tRoot("jb346.openRecord")}
+        </Button>
+      ) : null}
+      {recordOpen ? <InPlaceRecord kind="PROGRESS" id={entry.id} onClose={() => setRecordOpen(false)} /> : null}
       {entry.is_deleted ? (
         // D4: deleted after the report was saved; the report keeps it.
         <span className="inline-flex rounded-md bg-tone-rose/10 px-1.5 py-0.5 text-xs font-medium text-tone-rose">
@@ -729,7 +748,7 @@ export function DailyReportView({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         ref={contentRef}
-        className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl"
+        className="max-h-[90dvh] overflow-y-auto sm:max-w-4xl"
         {...swipe}
       >
         <DialogHeader>
@@ -769,9 +788,14 @@ export function DailyReportView({
             }}
           />
         </div>
-        <p className="whitespace-pre-wrap text-sm leading-relaxed">
-          {report.body || t("reports.noBody")}
-        </p>
+        {/* JB336: the 「内容」 as it was formatted; a report from before, as typed. */}
+        {report.body_html ? (
+          <ReportHtml html={report.body_html} className="space-y-1 text-sm leading-relaxed" />
+        ) : (
+          <p className="whitespace-pre-wrap text-sm leading-relaxed">
+            {report.body || t("reports.noBody")}
+          </p>
+        )}
         <section className="space-y-2">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             {t("reports.content")} · {t("reports.counts", { records: report.record_count, photos: report.photo_count })}
@@ -783,6 +807,8 @@ export function DailyReportView({
           </p>
           <EntryList entries={report.entries} />
         </section>
+        {/* JB336 「电子签名」, at the foot as on the PDF. */}
+        <ReportSignatureView report={report} />
         {/* 发送记录 (JB65): every send of this record, to whom and whether it went. */}
         <RecordSendLog recordKind="DAILY_REPORT" recordId={report.id} />
         </div>
@@ -889,6 +915,15 @@ export function DailyReportDialog({
   const [typedName, setName] = useState<string | null>(report?.name ?? null);
   const name = typedName ?? offeredName;
   const [body, setBody] = useState(report?.body ?? "");
+  // JB336 (客户 12-03 事项 14): the formatted 「内容」; an old plain report
+  // opens as its lines.
+  const [bodyHtml, setBodyHtml] = useState(report?.body_html || plainToHtml(report?.body ?? ""));
+  // An old plain report saved without touching its text stays plain, as typed.
+  const [formatted, setFormatted] = useState(Boolean(report?.body_html));
+  // JB336 「电子签名」 (optional): a new drawing replaces the one kept.
+  const [signature, setSignature] = useState<File | undefined>(undefined);
+  const [resigning, setResigning] = useState(!report?.signature_url);
+  const t336 = useTranslations("jb336");
   // A report being corrected shows what it froze until the reader asks for
   // the days again; a new one always shows what the days hold.
   const [recollect, setRecollect] = useState(!report);
@@ -911,15 +946,19 @@ export function DailyReportDialog({
     setNothingToBring(!notes);
     if (!notes || body.includes(notes)) return;
     setBody(body.trim() ? `${body.trimEnd()}\n\n${notes}` : notes);
+    setBodyHtml(`${bodyHtml}${plainToHtml(notes)}`);
+    setFormatted(true);
   };
   const save = useMutation({
-    mutationFn: () => {
+    mutationFn: async () => {
       const payload = {
         name: name.trim(),
         body,
+        ...(formatted ? { body_html: bodyHtml } : {}),
         report_date: from,
         end_date: lastDay === from ? null : lastDay,
         recollect: live,
+        ...(signature ? { signature: await fileAsDataUrl(signature) } : {}),
       };
       return report
         ? updateDailyReport(report.id, payload, signOff)
@@ -955,7 +994,8 @@ export function DailyReportDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl">
+      {/* JB336: wider, for the toolbar and a long report or meeting notes. */}
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-4xl">
         <DialogHeader>
           <DialogTitle>{report ? t("reports.editTitle") : t("reports.write")}</DialogTitle>
           <DialogDescription>{t("reports.help")}</DialogDescription>
@@ -998,7 +1038,17 @@ export function DailyReportDialog({
           ) : null}
         </FieldWrapper>
         <FieldWrapper label={t("reports.body")}>
-          <Textarea rows={8} value={body} onChange={(event) => setBody(event.target.value)} />
+          {/* JB336: a toolbar above the box, and a box of at least 16 lines. */}
+          <ReportEditor
+            label={t("reports.body")}
+            value={bodyHtml}
+            onChange={(html, text) => {
+              if (html === bodyHtml) return;
+              setBodyHtml(html);
+              setBody(text);
+              setFormatted(true);
+            }}
+          />
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
             <Button
               type="button"
@@ -1050,6 +1100,39 @@ export function DailyReportDialog({
             <Loader2 className="size-4 animate-spin text-muted-foreground" />
           ) : (
             <EntryList entries={entries} />
+          )}
+        </section>
+        {/* JB336 「在页面底部设置电子签名区域」 - optional; kept unless signed again. */}
+        <section className="space-y-2 rounded-xl border p-3" data-slot="report-signature">
+          {resigning ? (
+            <FieldSignaturePad
+              label={t336("signature")}
+              clearLabel={t336("signatureClear")}
+              hint={t336("signatureHint")}
+              value={signature}
+              onChange={setSignature}
+            />
+          ) : (
+            <>
+              <p className="text-sm font-medium">{t336("signature")}</p>
+              {report?.signature_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={report.signature_url}
+                  alt={t336("signature")}
+                  className="h-24 max-w-72 rounded border border-panel-border bg-paper object-contain p-1"
+                />
+              ) : null}
+              <p className="text-xs text-muted-foreground">
+                {t336("keepSignature", {
+                  name: report?.signed_name || "—",
+                  when: report?.signed_at ? df.dateTime(report.signed_at) : "—",
+                })}
+              </p>
+              <Button type="button" variant="outline" size="sm" onClick={() => setResigning(true)}>
+                {t336("resign")}
+              </Button>
+            </>
           )}
         </section>
         {report && (
@@ -1182,6 +1265,7 @@ function signerLine(
  */
 function ReportSigners({ report }: { report: DailyReport }) {
   const t = useTranslations("progressPage");
+  const t336 = useTranslations("jb336");
   const df = useDateFormat();
   const signatures = report.signatures ?? [];
   const written = signatures.find((row) => row.action === "CREATE");
@@ -1205,7 +1289,9 @@ function ReportSigners({ report }: { report: DailyReport }) {
           <ul className="mt-1.5 space-y-1 text-xs text-muted-foreground">
             {history.map((row) => (
               <li key={row.id}>
-                <span className="font-medium text-foreground">{t(`reports.signer.action.${row.action}`)}</span>
+                <span className="font-medium text-foreground">
+                  {row.action === "SIGN" ? t336("signerAction") : t(`reports.signer.action.${row.action}`)}
+                </span>
                 {" · "}
                 {signerLine(row, when, t("reports.signer.pinSigned"))}
               </li>
@@ -1215,6 +1301,45 @@ function ReportSigners({ report }: { report: DailyReport }) {
       )}
     </section>
   );
+}
+
+/**
+ * JB336 「电子签名」 on an opened report, at its foot as on the PDF: the drawing
+ * (white, JB172) with who signed and when, or 「未签名」.
+ */
+export function ReportSignatureView({ report }: { report: DailyReport }) {
+  const t336 = useTranslations("jb336");
+  const df = useDateFormat();
+  return (
+    <section className="space-y-1.5 rounded-lg border p-3 text-sm" data-slot="report-signature-view">
+      <p className="font-medium">{t336("signature")}</p>
+      {report.signature_url ? (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={report.signature_url}
+            alt={t336("signature")}
+            className="h-24 max-w-72 rounded border border-panel-border bg-paper object-contain p-1"
+          />
+          <p className="text-xs text-muted-foreground">
+            {[report.signed_name, report.signed_at ? df.dateTime(report.signed_at) : ""].filter(Boolean).join(" · ")}
+          </p>
+        </>
+      ) : (
+        <p className="text-xs text-muted-foreground">{t336("noSignature")}</p>
+      )}
+    </section>
+  );
+}
+
+/** A drawn signature as the JSON body carries it (`data:image/png;base64,…`). */
+export function fileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result ?? ""));
+    reader.onerror = () => reject(reader.error ?? new Error("read"));
+    reader.readAsDataURL(file);
+  });
 }
 
 /** In the editor: who is writing - the signed-in account, not a field. */

@@ -179,8 +179,9 @@ describe("realtime connection ownership", () => {
       .map((entry) => entry.replaceAll("\\", "/"))
       .sort();
 
+    // JB347: drivers no longer sign in - every old /driver page shows the
+    // retired notice, so its shell has no session and no stream.
     expect(hookOwners).toEqual([
-      "driver/driver-shell.tsx",
       "field-staff/field-staff-shell.tsx",
       "layout/dashboard-shell.tsx",
     ]);
@@ -190,5 +191,15 @@ describe("realtime connection ownership", () => {
       expect(source.match(/useOrderRealtime\(/g)).toHaveLength(1);
       expect(source).toContain("canUseRealtime(");
     }
+  });
+
+  it("the driver's trip link, with no session for a stream, keeps its order current by refreshing", () => {
+    const componentsRoot = path.join(process.cwd(), "src/components");
+    const link = readFileSync(path.join(componentsRoot, "driver/driver-task-link.tsx"), "utf8");
+    expect(link).not.toContain("useOrderRealtime(");
+    expect(link).toMatch(/refetchInterval: \d/);
+    expect(readFileSync(path.join(componentsRoot, "driver/driver-shell.tsx"), "utf8")).not.toContain(
+      "useOrderRealtime(",
+    );
   });
 });

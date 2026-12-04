@@ -27,6 +27,9 @@ export const createWasteCategory = async (payload: {
   /** Left out: the server numbers it (JB102, 「分类编号全部自动生成」). */
   code?: string;
   name: string;
+  /** 中文名称 / 英文名称 (JB323): at least one. */
+  name_zh?: string;
+  name_en?: string;
   dispatch_type: string;
   description?: string;
   sort_order?: number;
@@ -47,6 +50,8 @@ export const updateWasteCategory = async (
   id: string,
   payload: Partial<{
     name: string;
+    name_zh: string;
+    name_en: string;
     dispatch_type: string;
     description: string;
     sort_order: number;

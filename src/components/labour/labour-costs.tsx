@@ -104,6 +104,11 @@ const ALL = "__all";
 type View = "day" | "month";
 
 /** The 人工结算单 a 按月 row is in, opened on its page. */
+/** JB324: an export's 方式 column in the screen's words, never the code. */
+function methodWords(t: (key: `method.${"DAILY" | "HOURLY" | "IN_RENTAL"}`) => string): Record<string, string> {
+  return { DAILY: t("method.DAILY"), HOURLY: t("method.HOURLY"), IN_RENTAL: t("method.IN_RENTAL") };
+}
+
 export function statementHref(id: string): string {
   return labourStatementHref(id);
 }
@@ -172,7 +177,8 @@ export function LabourCostsPage() {
   const [group, setGroup] = useState<LabourSummaryGroup>("person");
   const [company, setCompany] = useState(ALL);
   const [trade, setTrade] = useState(ALL);
-  const [person, setPerson] = useState(ALL);
+  // JB346: a 人工结算单's line opens here on its person (`?person=`).
+  const [person, setPerson] = useState(address?.get("person") || ALL);
   const [flagged, setFlagged] = useState(false);
   const [dialog, setDialog] = useState<
     | { kind: "rates"; prefill?: LabourRatePrefill }
@@ -340,7 +346,7 @@ export function LabourCostsPage() {
                         { key: "worked", label: t("statement.worked") },
                         { key: "flags", label: t("col.toCheck") },
                         { key: "adjusted", label: t("col.adjusted") },
-                        { key: "method", label: t("col.method") },
+                        { key: "method", label: t("col.method"), values: methodWords(t) },
                         { key: "unit_price", label: t("col.unitPrice") },
                         { key: "overtime_rate", label: t("col.overtimeRate") },
                         { key: "normal_amount", label: t("col.normalAmount") },
@@ -374,13 +380,22 @@ export function LabourCostsPage() {
                           { key: "missing_exit_count", label: t("col.missingExit") },
                           { key: "system_exit_count", label: t("col.systemExit") },
                           { key: "adjusted_count", label: t("col.adjustedCount") },
-                          { key: "method", label: t("col.method") },
+                          { key: "method", label: t("col.method"), values: methodWords(t) },
                           { key: "unit_price", label: t("col.unitPrice") },
                           { key: "overtime_rate", label: t("col.overtimeRate") },
                           { key: "normal_amount", label: t("col.normalAmount") },
                           { key: "overtime_amount", label: t("col.overtimeAmount") },
                           { key: "labour_amount", label: t("col.labourAmount") },
-                          { key: "status", label: t("col.status") },
+                          {
+                            key: "status",
+                            label: t("col.status"),
+                            values: Object.fromEntries(
+                              (["PENDING", "CHECKED", "SETTLED", "CANCELLED"] as const).map((state) => [
+                                state,
+                                t(`state.${state}`),
+                              ]),
+                            ),
+                          },
                           { key: "statement_no", label: t("statement.col.number") },
                         ],
                       },

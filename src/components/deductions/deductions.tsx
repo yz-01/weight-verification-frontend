@@ -50,6 +50,7 @@ import {
   respondToDeduction,
 } from "@/services/recycler.service";
 import { PhotoStrip, rowPhotos } from "@/components/shared/photo-thumb";
+import { RecheckActions } from "@/components/deductions/deduction-recheck";
 
 const STATE_TONE: Record<
   DeductionState,
@@ -60,6 +61,7 @@ const STATE_TONE: Record<
   ACCEPTED: "positive",
   REJECTED: "danger",
   RECHECK: "info",
+  WITHDRAWN: "neutral",
 };
 
 /**
@@ -220,6 +222,10 @@ export function Deductions() {
                 <Camera className="size-3.5" />
                 {t("deductions.photo.add")}
               </Button>
+            )}
+            {/* JB346c: the recycler 修改 (after a 复检) or 撤回 its own claim. */}
+            {can("deduction.create") && row.original.is_open && (
+              <RecheckActions deduction={row.original} />
             )}
             {can("deduction.approve") && row.original.is_open && (
               <Button

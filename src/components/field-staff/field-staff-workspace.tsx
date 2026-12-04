@@ -212,6 +212,7 @@ function FieldStaffWorkspaceContent({
   supplierToken: string;
 }) {
   const t = useTranslations("fieldStaffPwa");
+  const tCommon = useTranslations("common");
   const roleOf = useRoleLabel();
   const { user } = useAuth();
   // JB104: which phone this is, and so which tabs a link or a tap may open.
@@ -495,9 +496,13 @@ function FieldStaffWorkspaceContent({
         ) : (
           <p className="mt-3 text-sm leading-5 text-muted-foreground">
             {t("identity.projects", {
+              // JB347: while the list is still coming, say so - not
+              // 「尚未分配项目」, which reads as "you have no project".
               projects: projectNames.length
                 ? projectNames.join(", ")
-                : t("identity.noProject"),
+                : projects.isPending
+                  ? tCommon("loading")
+                  : t("identity.noProject"),
             })}
           </p>
         )}

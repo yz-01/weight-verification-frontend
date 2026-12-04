@@ -46,6 +46,7 @@ import {
 } from "@/services/billing.service";
 import { captureDownload } from "@/services/api-client";
 import { getCompanies } from "@/services/companies.service";
+import { TraceLink } from "@/components/shared/trace-link";
 
 const STATES: InvoiceState[] = ["DRAFT", "ISSUED", "PARTIALLY_PAID", "OVERDUE", "PAID", "CANCELLED", "WRITTEN_OFF"];
 const TONES: Record<InvoiceState, "positive" | "info" | "warning" | "danger" | "neutral"> = {
@@ -58,8 +59,10 @@ export function InvoiceList({ fixedKind, embedded = false }: { fixedKind?: Invoi
   const df = useDateFormat();
   const format = useFormatter();
   const { can, user } = useAuth();
+  const isPlatform = user?.portal === "MSE_ADMIN";
   const queryClient = useQueryClient();
-  const list = useListQuery(["state", "kind", "company", "company_type", "date_from", "date_to", "unpaid"]);
+  // date_basis / issued_only: the MSE overview's money tiles open exactly the bills they count (JB346c).
+  const list = useListQuery(["state", "kind", "company", "company_type", "date_from", "date_to", "unpaid", "date_basis", "issued_only"]);
   const [viewing, setViewing] = useState<Invoice | null>(null);
   const [showGenerate, setShowGenerate] = useState(false);
   const [closing, setClosing] = useState<Invoice | null>(null);
@@ -103,7 +106,7 @@ export function InvoiceList({ fixedKind, embedded = false }: { fixedKind?: Invoi
 
   const columns = useMemo<ColumnDef<Invoice, unknown>[]>(() => [
     { accessorKey: "invoice_no", meta: { label: t("field.invoiceNumber") }, header: ({ column }) => <SortableHeader label={t("field.invoiceNumber")} isSorted={column.getIsSorted()} onToggle={() => column.toggleSorting(column.getIsSorted() === "asc")} />, cell: ({ row }) => <span className="font-medium tabular-nums">{row.original.invoice_no}</span> },
-    { accessorKey: "company_name", meta: { label: t("field.company") }, header: () => t("field.company"), cell: ({ row }) => <div><p className="max-w-52 truncate font-medium">{row.original.company_name}</p><p className="text-xs text-muted-foreground">{row.original.company_code}</p></div> },
+    { accessorKey: "company_name", meta: { label: t("field.company") }, header: () => t("field.company"), cell: ({ row }) => <div><p className="max-w-52 truncate font-medium">{/* JB346c: MSE opens the company from its bill. */}{isPlatform ? <TraceLink href={`/companies/${row.original.company}`}>{row.original.company_name}</TraceLink> : row.original.company_name}</p><p className="text-xs text-muted-foreground">{row.original.company_code}</p></div> },
     { accessorKey: "company_type", meta: { label: t("field.companyType") }, header: () => t("field.companyType"), cell: ({ row }) => <TypeBadge label={t(`companyType.${row.original.company_type}`)} /> },
     { accessorKey: "kind", meta: { label: t("field.kind") }, header: () => t("field.kind"), cell: ({ row }) => <TypeBadge label={t(`kind.${row.original.kind}`)} /> },
     { accessorKey: "period_start", meta: { label: t("field.period") }, header: ({ column }) => <SortableHeader label={t("field.period")} isSorted={column.getIsSorted()} onToggle={() => column.toggleSorting(column.getIsSorted() === "asc")} />, cell: ({ row }) => <span className="whitespace-nowrap tabular-nums text-muted-foreground">{df.date(row.original.period_start)} - {df.date(row.original.period_end)}</span> },
@@ -126,7 +129,7 @@ export function InvoiceList({ fixedKind, embedded = false }: { fixedKind?: Invoi
         </DropdownMenu>
       </div>
     ) },
-  ], [can, common, df, format, issue, t]);
+  ], [can, common, df, format, isPlatform, issue, t]);
 
   const totalCount = invoices.data?.count ?? 0;
   const companyRows = companies.data?.results ?? [];
@@ -192,7 +195,7 @@ function InvoiceDetailView({ invoice }: { invoice: Awaited<ReturnType<typeof get
   return <div className="space-y-5">{/* 开票方: who the bill is from (JB211, 11.2.1). */}<InvoiceIssuer /><div className="grid grid-cols-2 gap-x-6 gap-y-3 border-y py-4 text-sm md:grid-cols-4"><Value label={t("field.state")} value={t(`state.${invoice.state}`)} /><Value label={t("field.period")} value={`${df.date(invoice.period_start)} - ${df.date(invoice.period_end)}`} /><Value label={t("field.receivable")} value={format.number(Number(invoice.total_amount), { style: "currency", currency: invoice.currency })} /><Value label={t("field.outstanding")} value={format.number(Number(invoice.amount_outstanding), { style: "currency", currency: invoice.currency })} /></div>
     {invoice.kind === "COMMISSION" && <div className="grid grid-cols-3 gap-3 text-sm"><Value label={t("field.businessWeight")} value={`${invoice.basis_weight_kg} kg`} /><Value label={t("field.settlementAmount")} value={`${invoice.currency} ${invoice.basis_amount}`} /><Value label={t("field.commissionRate")} value={invoice.basis_rate ?? "-"} /></div>}
     <div><h3 className="mb-2 text-sm font-semibold">{t("detail.lines")}</h3>{invoice.lines.map((line) => <div key={line.id} className="flex justify-between gap-4 border-t py-2 text-sm"><span>{line.description}</span><span className="tabular-nums">{invoice.currency} {line.line_total}</span></div>)}</div>
-    {invoice.settlement_links.length > 0 && <div><h3 className="mb-2 text-sm font-semibold">{t("detail.settlements")}</h3>{invoice.settlement_links.map((link) => <div key={link.id} className="grid grid-cols-3 border-t py-2 text-xs"><span>{link.settlement_no}</span><span>{link.settled_weight_kg} kg</span><span>{invoice.currency} {link.settled_amount}</span></div>)}</div>}
+    {invoice.settlement_links.length > 0 && <div><h3 className="mb-2 text-sm font-semibold">{t("detail.settlements")}</h3>{invoice.settlement_links.map((link) => <div key={link.id} className="grid grid-cols-3 border-t py-2 text-xs"><span>{/* JB346c: each billed settlement opens its own page. */}<TraceLink href={`/settlements/${link.settlement}`}>{link.settlement_no}</TraceLink></span><span>{link.settled_weight_kg} kg</span><span>{invoice.currency} {link.settled_amount}</span></div>)}</div>}
     {invoice.payments.length > 0 && <div><h3 className="mb-2 text-sm font-semibold">{t("detail.payments")}</h3>{invoice.payments.map((payment) => <div key={payment.id} className="flex items-center justify-between gap-3 border-t py-2 text-sm"><span>{df.date(payment.paid_on)} / {payment.reference || "-"}</span><StatusBadge label={t(`paymentState.${payment.state}`)} tone={payment.state === "CONFIRMED" ? "positive" : payment.state === "REJECTED" ? "danger" : "warning"} /><span className="tabular-nums">{invoice.currency} {payment.amount}</span></div>)}</div>}
   </div>;
 }

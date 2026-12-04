@@ -73,7 +73,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError } from "@/interfaces/api";
-import type { Permit, PermitFile, PermitStatus } from "@/interfaces/permit";
+import type { Permit, PermitFile, PermitShownStatus } from "@/interfaces/permit";
 import { useDateFormat } from "@/lib/dates";
 import { printFile } from "@/lib/file-actions";
 import { photoMeta } from "@/lib/photo-meta";
@@ -88,6 +88,7 @@ import {
   permitFileObjectUrl,
   resubmitPermit,
   returnPermit,
+  withdrawPermit,
 } from "@/services/permit.service";
 import { signFileAction } from "@/services/file-action.service";
 
@@ -102,14 +103,22 @@ export const PERMIT_FILE_SUFFIXES = [
 ] as const;
 export const PERMIT_FILE_ACCEPT = PERMIT_FILE_SUFFIXES.join(",");
 
-export const PERMIT_TONE: Record<PermitStatus, "warning" | "danger" | "positive"> = {
+export const PERMIT_TONE: Record<PermitShownStatus, "warning" | "danger" | "positive" | "neutral"> = {
   RECTIFICATION_SUBMITTED: "warning",
   RETURNED: "danger",
   VERIFIED: "positive",
   RESOLVED: "positive",
+  // JB346: withdrawn with a reason; approved but past its 有效期至.
+  WITHDRAWN: "neutral",
+  EXPIRED: "warning",
 };
 
-export function PermitStatusBadge({ status }: { status: PermitStatus }) {
+/** JB346: the state a permit shows everywhere - 「已过期」 past its 有效期至. */
+export function shownPermitStatus(permit: Pick<Permit, "status" | "shown_status">): PermitShownStatus {
+  return permit.shown_status ?? permit.status;
+}
+
+export function PermitStatusBadge({ status }: { status: PermitShownStatus }) {
   const t = useTranslations("permits");
   return <StatusBadge label={t(`status.${status}`)} tone={PERMIT_TONE[status]} />;
 }
@@ -858,11 +867,62 @@ function ResubmitPanel({ permit }: { permit: Permit }) {
   );
 }
 
+/** 【撤回申请】 (JB346): a returned permit nobody will send again ends here. */
+function WithdrawPanel({ permit }: { permit: Permit }) {
+  const t = useTranslations("permits");
+  const tRoot = useTranslations();
+  const queryClient = useQueryClient();
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState("");
+  const withdraw = useMutation({
+    mutationFn: () => withdrawPermit(permit.id, reason.trim()),
+    onSuccess: () => {
+      setReason("");
+      setError("");
+      void queryClient.invalidateQueries({ queryKey: permitKeys() });
+      void queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    },
+    onError: (failed) => setError(failure(failed, t("failed"))),
+  });
+  return (
+    <div className="space-y-2 border-t pt-3" data-slot="permit-withdraw">
+      <p className="text-xs text-muted-foreground">{tRoot("jb346.withdrawHelp")}</p>
+      <FieldWrapper label={tRoot("jb346.withdrawReason")} required>
+        <Textarea rows={2} value={reason} onChange={(event) => setReason(event.target.value)} />
+      </FieldWrapper>
+      {error && (
+        <p role="alert" className="rounded-md bg-destructive/10 px-2 py-1.5 text-xs text-destructive">
+          {error}
+        </p>
+      )}
+      <Button
+        className="min-h-11 w-full"
+        variant="outline-destructive"
+        requires={[[reason.trim(), tRoot("jb346.withdrawReason")]]}
+        disabled={withdraw.isPending}
+        onClick={() => withdraw.mutate()}
+      >
+        {withdraw.isPending ? <Loader2 className="size-4 animate-spin" /> : <XCircle className="size-4" />}
+        {tRoot("jb346.withdraw")}
+      </Button>
+    </div>
+  );
+}
+
 /** What the reader can do on the permit now, or whose move it is. */
 function PermitActions({ permit }: { permit: Permit }) {
   const t = useTranslations("permits");
   const { user } = useAuth();
   const mine = permit.applicant === user?.id;
+  const tRoot = useTranslations();
+  if (permit.status === "WITHDRAWN") {
+    return (
+      <p className="flex items-start gap-2 rounded-md border px-2 py-1.5 text-xs" data-slot="permit-withdrawn">
+        <Lock className="mt-0.5 size-3.5 shrink-0" />
+        {tRoot("jb346.withdrawnNotice", { reason: permit.withdraw_reason || "—" })}
+      </p>
+    );
+  }
   if (permit.is_closed) {
     return (
       <p className="flex items-start gap-2 rounded-md border border-success/25 bg-success/5 px-2 py-1.5 text-xs">
@@ -902,6 +962,7 @@ function PermitActions({ permit }: { permit: Permit }) {
       ) : (
         <p className="text-xs text-muted-foreground">{t("waitingApplicant")}</p>
       )}
+      {permit.can_withdraw && <WithdrawPanel permit={permit} />}
     </div>
   );
 }
@@ -953,7 +1014,7 @@ export function PermitDetail({
     const named = (name: string | null | undefined, title: string | null | undefined) =>
       [name, titleLabel(title, tRoot)].filter(Boolean).join(" · ");
     const facts: ShellFact[] = [
-      { label: t("field.status"), value: <PermitStatusBadge status={permit.status} /> },
+      { label: t("field.status"), value: <PermitStatusBadge status={shownPermitStatus(permit)} /> },
       { label: t("field.project"), value: permit.project_name },
       ...nameFact,
       {
@@ -1036,7 +1097,7 @@ export function PermitDetail({
       title={permit?.incident_no ?? t("title")}
 
       description={permit ? `${permit.project_name} · ${permit.title}` : undefined}
-      status={permit ? <PermitStatusBadge status={permit.status} /> : undefined}
+      status={permit ? <PermitStatusBadge status={shownPermitStatus(permit)} /> : undefined}
       // 完整证据 PDF (2026-10-10, 审批证据完整性): the permit's details, its
       // form files' content, the safety manager's signed decision and its
       // conversation as one document - archived or not.

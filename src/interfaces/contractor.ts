@@ -431,6 +431,10 @@ export type UnitPriceSource = "PRICE_LIST" | "MANUAL" | "";
 export interface MaterialReceipt {
   /** 「待补规格」 (J39): sent without its specification; the office fills it. */
   needs_spec?: boolean;
+  /** JB337: archived on its own with no MR - the list's 「无 MR」. */
+  standalone_archived?: boolean;
+  /** JB337: 「无 MR 独立归档 · who · when · reason」. */
+  standalone?: { at: string; by_name: string; reason: string } | null;
   /** The number before I6 renumbered it (「旧编号」); empty on a newer record. */
   legacy_no?: string;
   /** 待验收 for this reader - the sidebar counts it (2026-10-09). */
@@ -917,6 +921,8 @@ export interface ReceiptSummary {
   total_cost: string | null;
   priced_receipts: number;
   unpriced_receipts: number;
+  /** JB346 Q1: the 待验收 deliveries of the selection - shown apart, never counted. */
+  pending?: { count: number; total_cost: string | null };
   /**
    * 「按材料统计数量」: per material, specification and unit (E5) - the only
    * quantity figures (JB232: the per-unit ones added different materials).
@@ -1041,6 +1047,9 @@ export interface WasteDispatchEvent {
 
 export interface WasteDispatch {
   id: string;
+  /** JB346c 「无须结算，结束订单」: SETTLED with no settlement - when and why. */
+  settlement_waived_at?: string | null;
+  settlement_waived_reason?: string;
   dispatch_no: string;
   contractor_name: string;
   project: string;

@@ -16,17 +16,19 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { createContext, useContext } from "react";
+import { Link2Off } from "lucide-react";
+import { createContext, useContext, useState } from "react";
 import { toast } from "sonner";
 
 import { PlatformClosedNote } from "@/components/platform-access/closed";
 import { QueryFailedNote } from "@/components/shared/page-primitives";
 import { FILE_SHARES_KEY } from "@/components/shared/send-recipient";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { SendStates } from "@/components/shared/send-states";
 import { Button } from "@/components/ui/button";
 import type { FileShare } from "@/interfaces/file-action";
 import { cn } from "@/lib/utils";
-import { confirmFileShare, getRecordShares, signsFileActions } from "@/services/file-action.service";
+import { confirmFileShare, getRecordShares, signsFileActions, stopShareLink } from "@/services/file-action.service";
 
 /**
  * The record a detail is showing, for a send made inside it that does not
@@ -58,14 +60,18 @@ export function ShareLine({
   onMark,
   marking,
   extra,
+  onStopped,
 }: {
   share: FileShare;
   onMark?: (id: string) => void;
   marking?: boolean;
   /** What else the caller says of it (a package's round). */
   extra?: React.ReactNode;
+  /** The caller's own reload after 「停用链接」 (a package's 发送记录 comes with the package). */
+  onStopped?: () => void;
 }) {
   const t = useTranslations("fileActions.send");
+  const tStop = useTranslations("jb346c.stopLink");
   const common = useTranslations("common");
   const confirmed = share.status === "CONFIRMED";
   return (
@@ -84,6 +90,14 @@ export function ShareLine({
       <p className="text-xs text-muted-foreground">{t("states.sender", { name: share.sent_by_name || "—" })}</p>
       {/* JB178: 分享链接已生成 · 已打开 WhatsApp · 实际发送, each with its time. */}
       <SendStates share={share} />
+      {/* JB346c 「停用链接」: stopped, or the sender / head office may stop it. */}
+      {share.link_stopped_at ? (
+        <p className="text-xs font-medium text-destructive" data-link-stopped>
+          {tStop("stopped")}
+        </p>
+      ) : share.may_stop_link ? (
+        <StopLinkButton share={share} onStopped={onStopped} />
+      ) : null}
       {confirmed ? null : onMark ? (
         <Button
           size="sm"
@@ -98,6 +112,45 @@ export function ShareLine({
         </Button>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * 「停用链接」 (JB346c, 客户 12-03 事项 24 「业务闭环」): a link sent to the
+ * wrong number, or no longer meant to be read, stops opening at once - it
+ * then answers as an expired link. The sender and head office are offered it.
+ */
+function StopLinkButton({ share, onStopped }: { share: FileShare; onStopped?: () => void }) {
+  const t = useTranslations("jb346c.stopLink");
+  const queryClient = useQueryClient();
+  const [asking, setAsking] = useState(false);
+  const stop = useMutation({
+    mutationFn: () => stopShareLink(share.id),
+    onSuccess: () => {
+      toast.success(t("done"));
+      setAsking(false);
+      void queryClient.invalidateQueries({ queryKey: FILE_SHARES_KEY });
+      void queryClient.invalidateQueries({ queryKey: ["file-actions"] });
+      onStopped?.();
+    },
+  });
+  return (
+    <>
+      <Button size="sm" variant="outline-destructive" className="mt-1" data-stop-link onClick={() => setAsking(true)}>
+        <Link2Off />
+        {t("action")}
+      </Button>
+      <ConfirmDialog
+        open={asking}
+        onOpenChange={setAsking}
+        title={t("title")}
+        description={t("description")}
+        confirmLabel={t("action")}
+        confirmIcon={Link2Off}
+        isPending={stop.isPending}
+        onConfirm={() => stop.mutate()}
+      />
+    </>
   );
 }
 

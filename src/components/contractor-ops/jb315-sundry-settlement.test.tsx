@@ -140,7 +140,8 @@ describe("JB315 Sundry Claim tabs and lists", () => {
     );
     expect(html).toContain("PKG-PRJ-0003-006");
     expect(html).toContain("已结算（在杂费报销付款）");
-    expect(html).toContain("报销人（收款对象）");
+    // JB340 (客户 12-03 事项 18): the column is the client's 「付款对象（Payee）」 now.
+    expect(html).toContain("付款对象（Payee）");
     expect(html).not.toContain("期数");
   });
 

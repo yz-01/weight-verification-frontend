@@ -154,9 +154,12 @@ export function getEquipmentHoursMonth(
 export async function adjustEquipmentDayEnd(
   payload: EquipmentDayAdjustmentPayload,
 ): Promise<EquipmentHoursSession> {
+  // Silent: the dialog prints a refusal under its own 保存 (walk 12-04 - a
+  // confirmed month's refusal showed there and again as a toast).
   const session = await api.post<EquipmentHoursSession>(
     "/api/equipment-hours/adjust_end/",
     payload,
+    { silent: true },
   );
   toastSuccess(
     payload.start_at ? "equipmentHours.toast.startSaved" : "equipmentHours.toast.endSaved",
@@ -188,9 +191,11 @@ export async function moveEquipmentSession(payload: {
   equipment: string;
   reason: string;
 }): Promise<EquipmentHoursSession> {
+  // Silent: its refusal is printed under 改设备 (`moveError`), once.
   const session = await api.post<EquipmentHoursSession>(
     "/api/equipment-hours/move_session/",
     payload,
+    { silent: true },
   );
   toastSuccess("equipmentHours.toast.moved");
   return session;

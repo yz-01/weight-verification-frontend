@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Info, Link2, MapPin, Pencil, XCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, Info, Link2, MapPin, Pencil, XCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
@@ -44,6 +44,9 @@ import {
  * so the screen can only ever offer a step the backend will accept. The
  * backend still checks — this decides what to show, never what is allowed.
  */
+/** A trip the driver started and stopped updating (JB346c). */
+const MIDWAY_STATES: readonly string[] = ["EN_ROUTE", "ARRIVED", "LOADED", "RETURNING"];
+
 export function ViewTask({
   id,
   presentation = "page",
@@ -206,6 +209,20 @@ export function ViewTask({
                 <XCircle />
                 {t("tasks.close.action")}
               </Button>
+            ) : MIDWAY_STATES.includes(data.state) ? (
+              // JB346c: the driver stopped pressing buttons midway; once the
+              // load has a confirmed weigh ticket the office ends the trip.
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={!data.weighing}
+                disabledReason={t("jb346c.tripClose.needsTicket")}
+                showReason
+                onClick={() => setClosing(true)}
+              >
+                <CheckCircle2 />
+                {t("jb346c.tripClose.action")}
+              </Button>
             ) : data.state === "ASSIGNED" || data.state === "ACCEPTED" ? (
               <Button
                 size="sm"
@@ -331,11 +348,11 @@ export function ViewTask({
             setClosing(false);
             setReason("");
           }}
-          title={t("tasks.close.title")}
-          description={t("tasks.close.description")}
-          confirmLabel={t("tasks.close.confirm")}
-          confirmIcon={XCircle}
-          variant="destructive"
+          title={data.state === "DELIVERED" ? t("tasks.close.title") : t("jb346c.tripClose.title")}
+          description={data.state === "DELIVERED" ? t("tasks.close.description") : t("jb346c.tripClose.description")}
+          confirmLabel={data.state === "DELIVERED" ? t("tasks.close.confirm") : t("jb346c.tripClose.confirm")}
+          confirmIcon={data.state === "DELIVERED" ? XCircle : CheckCircle2}
+          variant={data.state === "DELIVERED" ? "destructive" : "default"}
           isPending={close.isPending}
           reason={reason}
           onReasonChange={setReason}

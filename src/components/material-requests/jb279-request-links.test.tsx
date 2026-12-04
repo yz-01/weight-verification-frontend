@@ -131,7 +131,7 @@ describe("第 1 点: the phone and the office choose this project's MR / 其他�
     const outgoing = source("src/components/contractor-ops/operations-workspaces.tsx");
     const issue = source("src/components/contractor-ops/material-issue.tsx");
     for (const form of [receipt, outgoing, issue]) {
-      expect(form).toContain("<RequestLinkPicker project=");
+      expect(form).toMatch(/<RequestLinkPicker\s+project=/);
       expect(form).toContain('material_requests: linkedRequests.length ? linkedRequests.join(",") : undefined');
       expect(form).toContain("setLinkedRequests([])");
     }
@@ -155,12 +155,19 @@ describe("the office links a record on its page", () => {
   });
 
   it("says plainly when none is linked and offers 关联申请", () => {
-    const html = render(<RecordRequestLinksPanel kind="MATERIAL_RECEIPT" recordId="r-1" />, (client) =>
-      client.setQueryData(recordRequestLinksKey("MATERIAL_RECEIPT", "r-1"), links({ missing: true })),
+    const html = render(<RecordRequestLinksPanel kind="MATERIAL_OUTGOING" recordId="r-1" />, (client) =>
+      client.setQueryData(recordRequestLinksKey("MATERIAL_OUTGOING", "r-1"), links({ kind: "MATERIAL_OUTGOING", missing: true })),
     );
     expect(html).toContain(words.link.title);
     expect(html).toContain(words.link.missing);
     buttonWith(html, words.link.edit);
+    // JB337 (客户 12-03 事项 15 「没有MR的实际收货，应允许通过授权确认后独立归档」):
+    // a 材料进场 with no MR is no longer told it cannot be archived.
+    const receipt = render(<RecordRequestLinksPanel kind="MATERIAL_RECEIPT" recordId="r-1" />, (client) =>
+      client.setQueryData(recordRequestLinksKey("MATERIAL_RECEIPT", "r-1"), links({ missing: true })),
+    );
+    expect(receipt).toContain(zh.jb337.link.missingReceipt);
+    expect(receipt).not.toContain(words.link.missing);
   });
 
   it("lists the linked requests, each opening its request, with who linked it", () => {

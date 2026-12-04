@@ -963,7 +963,12 @@ function withPresence(
  * printed under the phone box - while the top-level code, with its values,
  * says who holds the number and where in the reader's language.
  */
-const FIELD_TAKES_REFUSAL = new Set(["phone_identity_in_use"]);
+const FIELD_TAKES_REFUSAL = new Set([
+  "phone_identity_in_use",
+  // Walk 12-04: 新增现场人员 with the number of somebody already on the
+  // chosen project names him under the phone box, not 「已经有现场人员账号在用」.
+  "field_already_on_project",
+]);
 
 /**
  * DRF codes whose catalogue wording replaces the server's sentence.
@@ -1019,6 +1024,12 @@ const CATALOGUE_WINS = new Set([
   // A phone role given to an office account (walk 11-18): 「Create field staff
   // from the field login link screen instead.」 reached 编辑用户 in English.
   "phone_role_office_account",
+  // Django's password checks (walk 12-04): 「The password is too similar to
+  // the email.」 reached the Chinese 注册 page - 注册, 重设密码 and 修改密码.
+  "password_too_similar",
+  "password_too_short",
+  "password_too_common",
+  "password_entirely_numeric",
 ]);
 
 /**

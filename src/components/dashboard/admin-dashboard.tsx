@@ -50,6 +50,7 @@ import type {
 } from "@/interfaces/platform-ops";
 import type { AdminDashboardSection } from "@/lib/admin-dashboard";
 import { useDateFormat } from "@/lib/dates";
+import { localToday } from "@/lib/local-date";
 import {
   getAdminDashboard,
   getMonitoringOverview,
@@ -306,6 +307,13 @@ export function AdminDashboard({
       icon: CheckCircle2,
     },
   ];
+  // JB346c (客户 12-03 事项 24 「数据准确」): a money tile opens the bills it
+  // counts - this month's (or today's) of that kind - so the list's total is
+  // the tile's figure.
+  const today = localToday();
+  const monthBills = (kind: "SAAS" | "COMMISSION") =>
+    `/billing/search?kind=${kind}&date_basis=issued&issued_only=true&date_from=${today.slice(0, 8)}01&date_to=${today}`;
+  const todayBills = `/billing/search?kind=COMMISSION&date_basis=issued&issued_only=true&date_from=${today}&date_to=${today}`;
   const businessMetrics: Metric[] = [
     {
       key: "orders",
@@ -332,7 +340,7 @@ export function AdminDashboard({
     {
       key: "settlementAmount",
       value: data.business_today.settlement_amount,
-      href: "/billing/search?kind=COMMISSION",
+      href: `/settlements?date_from=${today}&date_to=${today}`,
       feature: "billing_commission",
       icon: CircleDollarSign,
       format: "currency",
@@ -340,7 +348,7 @@ export function AdminDashboard({
     {
       key: "serviceCommission",
       value: data.business_today.service_commission,
-      href: "/billing/search?kind=COMMISSION",
+      href: todayBills,
       feature: "billing_commission",
       icon: CreditCard,
       format: "currency",
@@ -380,7 +388,7 @@ export function AdminDashboard({
     {
       key: "monthlySaasRevenue",
       value: data.subscriptions.monthly_revenue,
-      href: "/billing/search?kind=SAAS",
+      href: monthBills("SAAS"),
       feature: "billing_commission",
       icon: CircleDollarSign,
       format: "currency",
@@ -390,7 +398,7 @@ export function AdminDashboard({
     {
       key: "commissionWeight",
       value: data.commission.business_weight_kg,
-      href: "/billing/search?kind=COMMISSION",
+      href: monthBills("COMMISSION"),
       feature: "billing_commission",
       icon: Weight,
       format: "weight",
@@ -398,7 +406,7 @@ export function AdminDashboard({
     {
       key: "commissionSettlement",
       value: data.commission.settlement_amount,
-      href: "/billing/search?kind=COMMISSION",
+      href: monthBills("COMMISSION"),
       feature: "billing_commission",
       icon: Receipt,
       format: "currency",
@@ -406,7 +414,7 @@ export function AdminDashboard({
     {
       key: "commissionReceivable",
       value: data.commission.receivable,
-      href: "/billing/search?kind=COMMISSION",
+      href: monthBills("COMMISSION"),
       feature: "billing_commission",
       icon: CreditCard,
       format: "currency",
@@ -414,7 +422,7 @@ export function AdminDashboard({
     {
       key: "commissionReceived",
       value: data.commission.received,
-      href: "/billing/search?kind=COMMISSION",
+      href: monthBills("COMMISSION"),
       feature: "billing_commission",
       icon: CheckCircle2,
       format: "currency",
@@ -422,7 +430,7 @@ export function AdminDashboard({
     {
       key: "commissionOutstanding",
       value: data.commission.outstanding,
-      href: "/billing/search?kind=COMMISSION",
+      href: monthBills("COMMISSION"),
       feature: "billing_commission",
       icon: AlertTriangle,
       format: "currency",

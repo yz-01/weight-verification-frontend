@@ -51,6 +51,20 @@ export interface NotificationRow {
   resolved_at: string | null;
   is_outstanding: boolean;
   created_at: string;
+  /** JB326 (事项 4): its category code and words, in the reader's language. */
+  group?: string;
+  group_label?: string;
+  /** JB326: removed from the inbox by the reader - still kept in the history. */
+  is_removed?: boolean;
+  /** JB326: PENDING / DONE / CLOSED, or REMOVED. */
+  history_state?: NotificationState | "REMOVED";
+}
+
+/** JB326: a category of the reader's notification history, and how many. */
+export interface NotificationHistoryGroup {
+  code: string;
+  label: string;
+  count: number;
 }
 
 export interface NotificationSummary {

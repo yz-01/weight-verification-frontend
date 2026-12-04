@@ -60,6 +60,7 @@ import { getSites, YARD_LIST_PERMISSIONS } from "@/services/weighing.service";
 import { useAuth } from "@/components/providers/auth-provider";
 import { getDriverLivePositions, getDriverLiveRoutes } from "@/services/driver-gps.service";
 import { trackPaths } from "@/lib/track-paths";
+import { localToday } from "@/lib/local-date";
 
 interface MetricCardProps {
   label: string;
@@ -279,8 +280,9 @@ export function RecyclerDashboard({ features }: { features: string[] }) {
               value={number(data.business_today.pending_dispatch)}
               icon={Truck}
               // The same 待派车 count as the row below: its orders are on
-              // 废料订单, not 司机任务 (JB207-8).
-              href="/waste-orders?state=ACCEPTED"
+              // 废料订单, not 司机任务 (JB207-8). JB346c: today's orders that
+              // need a driver - the list's filter is the count's own rule.
+              href={`/waste-orders?needs_driver=true&date_from=${localToday()}&date_to=${localToday()}`}
               tone="warning"
             />
             <MetricCard
@@ -772,8 +774,9 @@ function PendingActions({
           label: t("dispatches.state.ACCEPTED"),
           value: data.pending.pending_dispatch,
           // Orders with no driver yet have no trip, so 司机任务 cannot list
-          // them; 废料订单 on 已接单 does, with 派车 (JB207-8).
-          href: "/waste-orders?state=ACCEPTED",
+          // them; 废料订单 does, with 派车 (JB207-8) - filtered by the same
+          // rule as this count (JB346c).
+          href: "/waste-orders?needs_driver=true",
         },
     data.pending.pending_deduction_confirmation === undefined
       ? null

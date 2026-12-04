@@ -877,7 +877,8 @@ function CostReport({
 
   // Purchases only (JB171, 客户 11-11 晚上: 「请移除「累计领用数量」「领用金额」等
   // 栏目，保持原有采购成本统计方式」).
-  if (!data || data.total_receipts === 0) return <EmptyReport />;
+  // JB346 Q1: deliveries all 待验收 still say so - nothing counted, not nothing there.
+  if (!data || (data.total_receipts === 0 && !data.pending?.count)) return <EmptyReport />;
 
   const money = (value: string | null | undefined) =>
     value === null || value === undefined
@@ -896,6 +897,14 @@ function CostReport({
           icon={Calculator}
           label={t("materialReports.cost.purchaseCost")}
           value={money(data.total_cost)}
+          // JB346 Q1 (Lucas 12-04 「也只算已验收」): 待验收 apart, not in the cost.
+          detail={
+            data.pending && data.pending.count > 0
+              ? moneyHidden || data.pending.total_cost == null
+                ? t("jb346.materialPendingCount", { count: data.pending.count })
+                : t("jb346.materialPending", { count: data.pending.count, amount: money(data.pending.total_cost) })
+              : undefined
+          }
         />
         <Metric
           icon={ReceiptText}

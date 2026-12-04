@@ -106,7 +106,8 @@ describe("the recycler 仪表板 on a narrowed package (walk 11-17)", () => {
     expect(html).not.toContain('href="/weighing"');
     expect(html).not.toContain('href="/deductions"');
     expect(html).toContain(zh.dashboard.admin.pending.title);
-    expect(html).toContain('href="/waste-orders?state=ACCEPTED"');
+    // JB346c: 待派车 opens the orders that need a driver (the count's rule).
+    expect(html).toContain('href="/waste-orders?needs_driver=true"');
     expect(html).toContain(zh.billing.kind.SAAS);
   });
 

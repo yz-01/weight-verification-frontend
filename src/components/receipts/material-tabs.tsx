@@ -28,7 +28,8 @@ import {
 
 const EMPTY_KEYS: ReadonlySet<string> = new Set();
 
-export type MaterialTab = "in" | "out" | "reject" | "totals" | "targets";
+// JB334 (客户 12-03 事项 12): 材料取样（Material Sampling）.
+export type MaterialTab = "in" | "out" | "reject" | "totals" | "targets" | "samples";
 
 /**
  * Whether a consultant's ticks close this view (JB225, 客户 11-19 事项 5):
@@ -39,6 +40,8 @@ export function materialTabClosed(tab: MaterialTab, features: readonly string[] 
   if (tab === "in" || tab === "reject") return consultantLacks(features, "materials.in");
   if (tab === "totals") return consultantLacks(features, "materials.supplier_totals");
   if (tab === "targets") return consultantLacks(features, "materials.targets");
+  // JB334: samples are the deliveries' (材料进场).
+  if (tab === "samples") return consultantLacks(features, "materials.in");
   return consultantLacks(features, "materials.returns") && consultantLacks(features, "materials.issues");
 }
 
@@ -52,6 +55,7 @@ export function materialTabHref(tab: MaterialTab, features: readonly string[] | 
     reject: "/receipts?acceptance=REJECTED",
     totals: "/receipts?view=totals",
     targets: "/material-targets",
+    samples: "/material-samples",
   }[tab];
 }
 
@@ -112,6 +116,7 @@ export function useMaterialTab(): MaterialTab {
   if (pathname.startsWith("/material-outgoing")) return "out";
   // 材料目标 (I18): its own address, so the sidebar can open it too.
   if (pathname.startsWith("/material-targets")) return "targets";
+  if (pathname.startsWith("/material-samples")) return "samples";
   if (params.get("view") === "totals") return "totals";
   if (params.get("acceptance") === "REJECTED") return "reject";
   if (params.get("direction") === "OUT") return "out";
@@ -131,6 +136,7 @@ export function useMaterialTab(): MaterialTab {
  */
 export function MaterialTabs({ children }: { children?: React.ReactNode }) {
   const t = useTranslations("receipts.tabs");
+  const tSamples = useTranslations("jb334");
   const active = useMaterialTab();
   const params = useSearchParams();
   const router = useRouter();
@@ -147,7 +153,7 @@ export function MaterialTabs({ children }: { children?: React.ReactNode }) {
       href,
     );
   // JB225: a consultant's dropdown lists the views of his ticked items only.
-  const tabs: Array<[MaterialTab, string]> = (["in", "out", "reject", "totals", "targets"] as const)
+  const tabs: Array<[MaterialTab, string]> = (["in", "out", "reject", "totals", "targets", "samples"] as const)
     .filter((key) => !materialTabClosed(key, user?.features))
     .map((key) => [key, materialTabHref(key, user?.features)]);
   const hrefs = Object.fromEntries(tabs) as Record<MaterialTab, string>;
@@ -163,7 +169,7 @@ export function MaterialTabs({ children }: { children?: React.ReactNode }) {
         <SelectContent>
           {tabs.map(([key]) => (
             <SelectItem key={key} value={key}>
-              {t(key)}
+              {key === "samples" ? tSamples("tab") : t(key)}
             </SelectItem>
           ))}
         </SelectContent>

@@ -201,6 +201,8 @@ export function MaterialLookupButton({ project }: { project?: string }) {
 /** 材料统计: one row per material of the project, every figure side by side. */
 export function MaterialOverview({ project }: { project?: string }) {
   const t = useTranslations("jb262");
+  // JB346 Q1: 「另有 x 吨待验收」, P3's words on 申请累计.
+  const tPending = useTranslations("jb337.totals");
   const { can, user } = useAuth();
   const unitName = useUnitName();
   // Open on every visit (the client looks here first); 收起 for this visit.
@@ -336,6 +338,14 @@ export function MaterialOverview({ project }: { project?: string }) {
                                 label={goal.percent === null ? "—" : `${goal.percent}%`}
                                 tone={targetTone(goal.status)}
                               />
+                              {Number(goal.pending ?? 0) > 0 ? (
+                                <span className="text-muted-foreground" data-slot="target-pending">
+                                  {tPending("pending", {
+                                    quantity: goal.pending ?? "",
+                                    unit: unitName(goal.unit, goal.unit_label),
+                                  })}
+                                </span>
+                              ) : null}
                             </span>
                           ))
                         )}

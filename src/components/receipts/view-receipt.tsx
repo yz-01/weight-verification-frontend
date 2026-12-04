@@ -46,7 +46,9 @@ import { useRecordShownInPlace } from "@/components/shared/dialog-navigation";
 import { useRecordArchived } from "@/components/shared/record-closure";
 import { RecordCorrectionHistory } from "@/components/shared/record-correction";
 import { InspectionBadge } from "@/components/document-workflow/inspection";
+import { ReceiptSamples } from "@/components/receipts/receipt-samples";
 import { ReceiptLinesDialog } from "@/components/receipts/receipt-lines-dialog";
+import { ArchivedCorrectionDialog } from "@/components/receipts/archived-correction-dialog";
 import { ConsultantApprovalsPanel } from "@/components/receipts/consultant-approvals-panel";
 import { MaterialLinesTable } from "@/components/shared/material-lines";
 import { receiptShownLines } from "@/lib/material-lines";
@@ -428,6 +430,8 @@ export function ViewReceipt({
   const [filing, setFiling] = useState(false);
   // 「+ 增加材料」 (J35): "add" opens with a new line waiting, "edit" without.
   const [editingLines, setEditingLines] = useState<"add" | "edit" | null>(null);
+  // JB341 「授权更正」 of an archived delivery (客户 12-03 事项 16).
+  const [correctingArchived, setCorrectingArchived] = useState(false);
 
   const { data, isLoading, isLoadingError, refetch } = useQuery({
     queryKey: ["receipts", "detail", id],
@@ -599,6 +603,8 @@ export function ViewReceipt({
               canEdit={can("receipt.update") && !data.superseded_by && !archived}
               onEdit={setEditingLines}
             />
+            {/* JB334 (客户 12-03 事项 12): this delivery's own samples and their test reports. */}
+            <ReceiptSamples receiptId={data.id} />
             {/* JB279 (客户 11-26 事项 20): the MR / 其他申请 it belongs to -
                 linked before 确认归档. */}
             {!data.superseded_by && <RecordRequestLinksPanel kind="MATERIAL_RECEIPT" recordId={data.id} />}
@@ -661,10 +667,22 @@ export function ViewReceipt({
               )}
             </div>
             {/* JB276: why 归入分类 / 更正 / 修改材料明细 / 补拍照片 are gone. */}
+            {/* Walk 12-04: where 【授权更正】 applies (an archived 材料进场, JB341)
+                the note says so, not 「任何人都不能再修改」 beside the button. */}
             {archived && (
               <p className="rounded-md border px-2 py-1.5 text-xs text-muted-foreground" data-archived-final>
-                {t("jb276.lockedNote")}
+                {data.movement_type === "ENTRY" && !data.superseded_by
+                  ? t("jbfix.archivedCorrectable")
+                  : t("jb276.lockedNote")}
               </p>
+            )}
+            {/* JB341 (客户 12-03 事项 16): 「已归档的MI允许授权人员更正」 - the
+                one change an archived 材料进场 takes, signed with the PIN. */}
+            {archived && can("receipt.update") && !data.superseded_by && data.movement_type === "ENTRY" && (
+              <Button size="sm" variant="outline" onClick={() => setCorrectingArchived(true)} data-archived-correct>
+                <Pencil />
+                {t("jb337.correct.action")}
+              </Button>
             )}
           </>
         }
@@ -679,6 +697,9 @@ export function ViewReceipt({
             : null
         }
       />
+      {correctingArchived && (
+        <ArchivedCorrectionDialog receipt={data} onClose={() => setCorrectingArchived(false)} />
+      )}
       {editingLines && (
         <ReceiptLinesDialog
           receipt={data}

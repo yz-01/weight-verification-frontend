@@ -20,6 +20,7 @@ import {
   PermitApplyForm,
   PermitDetail,
   PermitStatusBadge,
+  shownPermitStatus,
 } from "@/components/permits/permit-parts";
 import { useAuth } from "@/components/providers/auth-provider";
 import { FileThumbs } from "@/components/shared/file-thumbs";
@@ -112,7 +113,7 @@ export function FieldPermits({ initialProject }: { initialProject?: string }) {
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center gap-2">
                   <span className="font-semibold">{permit.incident_no}</span>
-                  <PermitStatusBadge status={permit.status} />
+                  <PermitStatusBadge status={shownPermitStatus(permit)} />
                   {permit.needs_action && (
                     <span className="rounded-full bg-warning/15 px-2 py-0.5 text-2xs font-medium text-warning">
                       {t("yourApproval")}

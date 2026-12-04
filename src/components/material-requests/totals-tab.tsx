@@ -128,6 +128,11 @@ export function TotalsTab({ onOpenGroup }: { onOpenGroup: (filters: Record<strin
       <div>
         <h2 className="text-lg font-semibold">{t("totals.title")}</h2>
         <p className="text-sm text-muted-foreground">{t("jb243.basis")}</p>
+        {/* JB337 (客户 12-03 事项 15): this page counts by project; an MR's own
+            page counts only the deliveries linked to it (「只算已关联的记录」). */}
+        <p className="text-xs text-muted-foreground" data-slot="mr-totals-by-project">
+          {tRoot("jb337.totals.byProject")}
+        </p>
       </div>
       <FilterBar>
         <ProjectListFilter list={list} />
@@ -231,6 +236,20 @@ export function TotalsTab({ onOpenGroup }: { onOpenGroup: (filters: Record<strin
                     <>
                       <TableCell className="text-right">
                         {figure(row, "mi", row.mi_quantity ?? "0.000", row.mi_count, "text-info")}
+                        {/* JB338 (客户 12-03 事项 19): 「尚未确认验收的数量，不得计入」 -
+                            shown apart, never counted. */}
+                        {positive(row.mi_pending_quantity ?? null) && (
+                          <span
+                            className="block text-2xs text-muted-foreground"
+                            title={tRoot("jb337.totals.pendingHint")}
+                            data-slot="mr-total-mi-pending"
+                          >
+                            {tRoot("jb337.totals.pending", {
+                              quantity: row.mi_pending_quantity ?? "",
+                              unit: unitLabel(row.unit),
+                            })}
+                          </span>
+                        )}
                       </TableCell>
                       <TableCell className="text-right">
                         {figure(row, "rn", row.rn_quantity ?? "0.000", row.rn_count, "text-destructive")}
@@ -300,6 +319,8 @@ export function TotalRecordsDialog({
   const items: MaterialRequestTotalRecord[] = records.data ?? [];
   const statusWord = (item: MaterialRequestTotalRecord) => {
     if (item.kind === "MR") return t(`status.${item.status}`);
+    // JB338: listed so it can be found, not counted until 已验收.
+    if (item.kind === "MI" && item.counted === false) return tRoot("jb337.totals.notCounted");
     return "";
   };
   return (

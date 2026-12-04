@@ -16,6 +16,10 @@ const TYPES = new Set<ContractorReportType>([
   "field_tasks", "material_outgoing", "claims", "sundry_claims",
   // 材料退货记录（RN）and 材料不合格记录 (J29).
   "material_returns", "material_rejections",
+  // 设备检验 (JB330).
+  "equipment_inspections",
+  // 材料取样 / 检测 (JB334).
+  "material_samples",
 ]);
 
 export default async function ContractorReportPage({

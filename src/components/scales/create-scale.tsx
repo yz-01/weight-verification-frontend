@@ -40,14 +40,14 @@ import {
 } from "@/services/weighing.service";
 
 /**
- * Protocols offered when configuring a weighbridge.
+ * Protocols a weighbridge can be configured with.
  *
- * The unimplemented ones are listed but not selectable. Hiding them would
- * leave an installer wondering whether their indicator is supported at all;
- * showing them greyed says the platform knows the protocol and has not built
- * the parser yet, which is a different and more useful answer.
+ * JB347 (Lucas 12-04 「不能有空壳功能和不能用的功能」): the four the platform has
+ * no parser for are no longer offered - they were greyed 「（未实现）」 rows
+ * nobody could pick. They stay in this list so a scale that already stores
+ * one still shows its value in the edit form (`protocolOptions`).
  */
-const PROTOCOLS: Array<{ value: ScaleProtocol; implemented: boolean }> = [
+export const PROTOCOLS: Array<{ value: ScaleProtocol; implemented: boolean }> = [
   { value: "mt_continuous_short", implemented: true },
   { value: "generic_json", implemented: true },
   { value: "bdi_2001b", implemented: true },
@@ -56,6 +56,13 @@ const PROTOCOLS: Array<{ value: ScaleProtocol; implemented: boolean }> = [
   { value: "mt_8530", implemented: false },
   { value: "pt6s3", implemented: false },
 ];
+
+/** What the protocol dropdown offers: the working ones, plus the scale's own stored value. */
+export function protocolOptions(current?: string | null): ScaleProtocol[] {
+  return PROTOCOLS.filter((entry) => entry.implemented || entry.value === current).map(
+    (entry) => entry.value,
+  );
+}
 
 /** The weighbridge form, shared by create and edit. */
 export function CreateScale({ scale }: { scale?: Scale }) {
@@ -240,10 +247,9 @@ export function CreateScale({ scale }: { scale?: Scale }) {
               field={field as unknown as BoundField}
               label={t("scales.field.protocol")}
               required
-              options={PROTOCOLS.map((entry) => ({
-                value: entry.value,
-                label: t(`scales.protocolLabel.${entry.value}`),
-                disabled: !entry.implemented,
+              options={protocolOptions(scale?.protocol).map((value) => ({
+                value,
+                label: t(`scales.protocolLabel.${value}`),
               }))}
               className="md:col-span-2"
             />

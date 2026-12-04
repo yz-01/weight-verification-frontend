@@ -8,6 +8,7 @@ import { useState } from "react";
 
 import { useAuth } from "@/components/providers/auth-provider";
 import { CompanyMaterialForm } from "@/components/contractor-ops/company-material-form";
+import { CategoryNameFields, hasAName, namesOf, namesPayload } from "@/components/contractor-ops/category-name-fields";
 import { PermitWorkTypesPanel } from "@/components/contractor-ops/permit-work-types";
 import { CompanyMaterialList, toggled } from "@/components/contractor-ops/company-material-list";
 import { WasteCategoryDialog } from "@/components/contractor-ops/waste-category-dialog";
@@ -469,12 +470,15 @@ function CompanyCategoryDialog({
   onSaved: () => void;
 }) {
   const t = useTranslations("categoryManagement");
+  const tRoot = useTranslations();
   const types = useTranslations("materialRequest.types");
   const ops = useTranslations("contractorOps");
   const unitName = useUnitName();
   // query-failure: the unit list stays at 「不设单位」 and the unit already set; the name still saves
   const units = useMaterialUnits({ enabled: kind === "MATERIAL" });
-  const [name, setName] = useState(row?.name ?? "");
+  // 中文名称 / 英文名称 (JB323): every row of the company's list.
+  const [nameZh, setNameZh] = useState(namesOf(row).zh);
+  const [nameEn, setNameEn] = useState(namesOf(row).en);
   const [description, setDescription] = useState(row?.description ?? "");
   const [unit, setUnit] = useState(row?.default_unit ?? "");
   const [formStyle, setFormStyle] = useState<CompanyCategory["form_style"]>(row?.form_style || "GENERAL");
@@ -485,7 +489,7 @@ function CompanyCategoryDialog({
     mutationFn: () =>
       row
         ? updateCompanyCategory(row.id, {
-            name: name.trim(),
+            ...namesPayload(nameZh, nameEn),
             description: description.trim(),
             ...(kind === "MATERIAL" ? { default_unit: unit } : {}),
             ...(kind === "REQUEST_TYPE" && !row.is_fixed ? { form_style: formStyle } : {}),
@@ -493,7 +497,7 @@ function CompanyCategoryDialog({
           })
         : createCompanyCategory({
             kind,
-            name: name.trim(),
+            ...namesPayload(nameZh, nameEn),
             description: description.trim(),
             ...(kind === "MATERIAL" ? { default_unit: unit } : {}),
             ...(kind === "REQUEST_TYPE" ? { form_style: formStyle } : {}),
@@ -521,9 +525,13 @@ function CompanyCategoryDialog({
           <DialogDescription>{t(row?.is_fixed ? "company.fixedHelp" : "company.codeAuto")}</DialogDescription>
         </DialogHeader>
         <div className="grid gap-4">
-          <FieldWrapper label={t("company.name")} required>
-            <Input value={name} maxLength={150} onChange={(event) => setName(event.target.value)} />
-          </FieldWrapper>
+          <CategoryNameFields
+            zh={nameZh}
+            en={nameEn}
+            onZhChange={setNameZh}
+            onEnChange={setNameEn}
+            material={kind === "MATERIAL" && !parent && !row?.parent}
+          />
           <FieldWrapper label={t("company.description")} hint={t("company.descriptionHint")}>
             <Input value={description} onChange={(event) => setDescription(event.target.value)} />
           </FieldWrapper>
@@ -605,7 +613,7 @@ function CompanyCategoryDialog({
               {ops("action.cancel")}
             </Button>
             <Button
-              requires={[[name.trim(), t("company.name")]]}
+              requires={[[hasAName(nameZh, nameEn), tRoot("jb293.anyName")]]}
               disabled={save.isPending}
               onClick={() => save.mutate()}
             >

@@ -31,6 +31,25 @@ export interface LinkableRequest {
   execution_lines?: LinkableExecutionLine[] | null;
   created_at: string | null;
   project: string;
+  /**
+   * JB337 (客户 12-03 事项 15), for a 材料进场 whose materials are known:
+   * `recommended` (「推荐」 - a line has its material, 规格 and unit),
+   * `material` (the material only, under another 规格 / unit), `none` (none
+   * of its materials - refused, `material_request_no_match`); null otherwise.
+   */
+  fit?: RequestFit | null;
+  /** The MR's lines that are the delivery's (with `recommended`). */
+  matched_lines?: { material_name: string; specification: string; unit: string; quantity: string | null }[];
+}
+
+export type RequestFit = "recommended" | "material" | "none";
+
+/** What a phone form sends to have the requests judged before the record exists. */
+export interface RequestFitMaterial {
+  category: string;
+  material_name: string;
+  specification: string;
+  unit: string;
 }
 
 export interface LinkableExecutionLine {

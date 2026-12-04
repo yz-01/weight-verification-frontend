@@ -14,7 +14,8 @@ describe("JB207-8: the dashboard's 待派车 row", () => {
 
   it("opens 废料订单 on 已接单, where those orders and their 派车 are", () => {
     const row = dashboard.slice(dashboard.indexOf('key: "dispatch"'), dashboard.indexOf('key: "deduction"'));
-    expect(row).toContain('href: "/waste-orders?state=ACCEPTED"');
+    // JB346c: filtered by the count's own rule (needs a driver).
+    expect(row).toContain('href: "/waste-orders?needs_driver=true"');
     expect(row).not.toContain('href: "/tasks"');
     expect(isRouteAllowed("MSE_SCRAP", ["waste_orders"], "/waste-orders")).toBe(true);
   });
@@ -23,7 +24,7 @@ describe("JB207-8: the dashboard's 待派车 row", () => {
     const at = dashboard.indexOf("value={number(data.business_today.pending_dispatch)}");
     expect(at).toBeGreaterThan(-1);
     const card = dashboard.slice(dashboard.lastIndexOf("<MetricCard", at), dashboard.indexOf("/>", at));
-    expect(card).toContain('href="/waste-orders?state=ACCEPTED"');
+    expect(card).toContain("/waste-orders?needs_driver=true&date_from=");
     expect(card).not.toContain('href="/tasks"');
   });
 });

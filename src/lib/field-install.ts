@@ -224,6 +224,8 @@ export const FIELD_SIGN_IN_REASONS: readonly string[] = [
   "field_pin_expired",
   "field_device_invalid",
   "field_removed_from_project",
+  // Walk 12-04: 全部登出 - its own reason, not 「重新发了登录资料」.
+  "field_all_signed_out",
   "field_account_stopped",
   "account_inactive",
 ];

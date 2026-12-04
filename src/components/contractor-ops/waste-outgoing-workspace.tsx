@@ -45,8 +45,10 @@ import {
 import { photoColumn, rowPhotos } from "@/components/shared/photo-thumb";
 import { RecordNo } from "@/components/shared/record-no";
 import { useListQuery } from "@/hooks/use-list-query";
+import { useUnitExportValues } from "@/hooks/use-material-units";
 import { useUrlSelection } from "@/hooks/use-url-selection";
 import { PrintTicketButton } from "@/components/weighing/print-ticket-button";
+import { CategoryNameFields, hasAName, namesPayload } from "@/components/contractor-ops/category-name-fields";
 import { ExportButton } from "@/components/shared/export-button";
 import {
   FieldWrapper,
@@ -146,6 +148,8 @@ const STATUS_TONE: Record<
 
 export function WasteOutgoingWorkspace() {
   const t = useTranslations("wasteOutgoing");
+  // JB324: the PDF prints the unit's name, never its code.
+  const unitValues = useUnitExportValues();
   // The cumulative-totals labels are shared across every module that has a
   // quantity, so they live at the root rather than in one module's namespace.
   const tRoot = useTranslations();
@@ -213,7 +217,7 @@ export function WasteOutgoingWorkspace() {
         { key: "project_name", label: t("field.project") },
         { key: "category_name", label: t("field.category") },
         { key: "quantity", label: t("field.quantity") },
-        { key: "unit", label: t("field.unit") },
+        { key: "unit", label: t("field.unit"), values: unitValues },
         {
           key: "status",
           label: t("export.status"),
@@ -1590,6 +1594,8 @@ function TrackingDialog({
   onClose: () => void;
 }) {
   const t = useTranslations("wasteOutgoing");
+  // JB346: the settlement's state in words, never its code.
+  const tRoot = useTranslations();
   const df = useDateFormat();
   // This dialog is the contractor's half of "all three parties see the same
   // order". The recycler and driver portals already subscribe; without this the
@@ -1804,7 +1810,11 @@ function TrackingDialog({
                 <p className="text-sm font-semibold">{t("settlement.title")}</p>
                 <dl className="mt-2 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
                   <div><dt className="text-muted-foreground">{t("settlement.number")}</dt><dd className="font-medium">{data.settlement.settlement_no}</dd></div>
-                  <div><dt className="text-muted-foreground">{t("settlement.state")}</dt><dd className="font-medium">{data.settlement.state}</dd></div>
+                  <div><dt className="text-muted-foreground">{t("settlement.state")}</dt><dd className="font-medium">{data.settlement.state
+                    ? tRoot.has(`settlements.state.${data.settlement.state}`)
+                      ? tRoot(`settlements.state.${data.settlement.state}`)
+                      : data.settlement.state
+                    : "-"}</dd></div>
                   <div><dt className="text-muted-foreground">{t("settlement.weight")}</dt><dd className="font-medium tabular-nums">{data.settlement.settled_weight_kg} kg</dd></div>
                   <div><dt className="text-muted-foreground">{t("settlement.amount")}</dt><dd className="font-medium tabular-nums">{data.settlement.total_amount ? `${data.settlement.currency} ${data.settlement.total_amount}` : "-"}</dd></div>
                 </dl>
@@ -1856,18 +1866,22 @@ function WasteCategoryDialog({
   onChanged: () => void;
 }) {
   const t = useTranslations("wasteOutgoing");
-  const [name, setName] = useState("");
+  const tRoot = useTranslations();
+  // 中文名称 / 英文名称 (JB323, 客户 12-03 事项 1).
+  const [nameZh, setNameZh] = useState("");
+  const [nameEn, setNameEn] = useState("");
   const [dispatchType, setDispatchType] = useState(dispatchTypes[0] ?? "");
 
   const create = useMutation({
     mutationFn: () =>
       // The server numbers it (JB102, 客户 11-05 「分类编号全部自动生成」).
       createWasteCategory({
-        name: name.trim(),
+        ...namesPayload(nameZh, nameEn),
         dispatch_type: dispatchType,
       }),
     onSuccess: () => {
-      setName("");
+      setNameZh("");
+      setNameEn("");
       onChanged();
     },
   });
@@ -1939,12 +1953,13 @@ function WasteCategoryDialog({
         </ul>
 
         <div className="grid gap-4 sm:grid-cols-3">
-          <FieldWrapper label={t("category.name")} required className="sm:col-span-2">
-            <Input
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-            />
-          </FieldWrapper>
+          <CategoryNameFields
+            zh={nameZh}
+            en={nameEn}
+            onZhChange={setNameZh}
+            onEnChange={setNameEn}
+            className="sm:col-span-2"
+          />
           <FieldWrapper label={t("category.dispatchType")}>
             <select
               className="native-control"
@@ -1965,7 +1980,7 @@ function WasteCategoryDialog({
             {t("action.close")}
           </Button>
           <Button
-            requires={[[name, t("category.name")]]}
+            requires={[[hasAName(nameZh, nameEn), tRoot("jb293.anyName")]]}
             disabled={create.isPending}
             onClick={() => create.mutate()}
           >

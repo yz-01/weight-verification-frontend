@@ -29,7 +29,9 @@ describe("ticking parts of a packaged record", () => {
     expect(dialog).not.toMatch(/toggle\("messages"/);
     expect(dialog).not.toMatch(/all\.messages/);
     expect(source).not.toMatch(/\["photos", "documents", "files", "messages"\]/);
-    expect(source).toMatch(/\["photos", "documents", "files"\] as const/);
+    // JB331 (客户 12-03 事项 9-11): the add dialog offers no part boxes at all
+    // now - each record goes in as its own complete PDF.
+    expect(source).not.toMatch(/\["photos", "documents", "files"\] as const/);
   });
 
   it("can preview a confirmed package without downloading it", () => {

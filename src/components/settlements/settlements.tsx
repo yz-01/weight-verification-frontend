@@ -31,8 +31,10 @@ export function Settlements() {
   const router = useRouter();
   const t = useTranslations();
   const df = useDateFormat();
-  const { can } = useAuth();
-  const list = useListQuery(["state"]);
+  const { can, user } = useAuth();
+  // date_from / date_to: the MSE overview's 今日结算金额 opens the
+  // settlements it adds up (JB346c).
+  const list = useListQuery(["state", "date_from", "date_to"]);
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ["settlements", list.query],
@@ -207,7 +209,7 @@ export function Settlements() {
           isLoading ? "—" : t("settlements.count", { count: totalCount })
         }
         action={
-          can("settlement.create") ? (
+          can("settlement.create") && user?.portal !== "MSE_ADMIN" ? (
             <Button asChild>
               <Link href="/settlements/create">
                 <Plus className="size-4" />

@@ -819,6 +819,7 @@ export function SendLog({ pkg, onChanged }: { pkg: EvidencePackageDetail; onChan
             share={row}
             onMark={(share) => mark.mutate(share)}
             marking={mark.isPending}
+            onStopped={onChanged}
             extra={
               row.part === "TRANSCRIPT"
                 ? t("exchange.report")

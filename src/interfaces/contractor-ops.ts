@@ -877,6 +877,20 @@ export interface ConstructionPhase {
 export interface SiteProgressRecord extends RecordedBy {
   /** Record No. (I6): `FT-<project>-001`, running on per project. */
   record_no?: string;
+  /**
+   * JB346: the 施工计划 activities whose 「确认实际进度」 used this record -
+   * the way back to the plan (客户 11-26 / 11-27c).
+   */
+  /** JB346: the 日报告 that hold this record - the way back to them. */
+  daily_reports?: { id: string; record_no: string; name: string; report_date: string | null }[];
+  schedule_tasks?: {
+    id: string;
+    wbs_code: string;
+    name: string;
+    revision_id: string;
+    plan_id: string;
+    plan_name: string;
+  }[];
   /** The first photograph's watermarked thumbnail, or null (E3). */
   cover_photo_url?: string | null;
   /** How many photographs the record has (E3). */
@@ -1799,6 +1813,9 @@ export interface ColumnQuantity {
   received: string;
   returned: string;
   deliveries: number;
+  /** JB346 Q1: 待验收 - shown apart, never in ``received``. */
+  pending?: string;
+  pending_count?: number;
 }
 
 /** One material inside a material category, with its own total (D-281). */
@@ -2246,6 +2263,8 @@ export interface PackageRecordParts {
   files?: Array<{ id: string; name: string; uploaded_by_name: string; uploaded_at: string; fixed?: boolean }>;
   /** A material outgoing's own kind (JB193): `ISSUE` is named 「材料领用」. */
   outgoing_kind?: ArchiveOutgoingKind | null;
+  /** A 整改 / EHS record's own type (JB327): `PERMIT` is named 「施工准证」. */
+  hazard_kind?: "HAZARD" | "PERMIT" | null;
 }
 
 /**
@@ -2263,6 +2282,12 @@ export interface PackageSelection {
   photos?: string[];
   documents?: string[];
   files?: string[];
+}
+
+export interface PackagePartCounts {
+  photos: number;
+  documents: number;
+  files: number;
 }
 
 export interface PackageItem extends PackageRecordParts {
@@ -2285,6 +2310,11 @@ export interface PackageItem extends PackageRecordParts {
   is_snapshot: boolean;
   /** The record this member points at can no longer be read from here. */
   source_missing?: boolean;
+  /**
+   * What the record's own complete PDF carries (walk 12-04: the package
+   * prints it whole since JB331); `null` from an older snapshot.
+   */
+  counts?: PackagePartCounts | null;
   /** Office only: each recipient's answer on this record (H17 六 3). */
   answers?: PackageAnswer[];
 }
@@ -2399,6 +2429,8 @@ export interface EvidencePackageRow {
   claim_work_from?: string | null;
   claim_work_to?: string | null;
   claim_ref_no?: string;
+  /** JB317 收款对象 (Progress Claim); JB340 付款对象（Payee） (Sundry Claim). */
+  claim_payee?: string;
   claim_info?: PackageClaimInfo | null;
   send_status?: PackageSendStatus;
   /** 资料包编号, `PKG-<project>-<YYMMDD>-<NNN>` (2026-10-10). */
@@ -2420,6 +2452,14 @@ export interface EvidencePackageRow {
   pdf_sha256: string;
   pdf_bytes: number;
   merge_report: PackageMergeNote[];
+  /**
+   * JB331-7 (Lucas 12-04): the PDF is made in the background after 确认 /
+   * 重新签名提交 / 重新发送 - `BUILDING` (「PDF 生成中…好了会通知你」),
+   * `READY`, or `FAILED` (【重新生成】). Empty for a package made before.
+   */
+  pdf_state?: PackagePdfState;
+  /** The round being made (or that failed). */
+  pdf_round?: number;
   review_state: PackageReviewState;
   sent_at: string | null;
   sent_to: string | null;
@@ -2478,7 +2518,9 @@ export type ClaimSettleState =
   | "NOT_NEEDED"
   | "PAID_IN_SUNDRY"
   /** A Sundry Claim package another package's duplicate CLM blocks (never 待核对). */
-  | "ANOMALY";
+  | "ANOMALY"
+  /** JB340: a Sundry Claim package archived with no amount at all - 【填写批准金额】. */
+  | "AMOUNT_MISSING";
 
 /** JB315: a 杂费报销 paid in 杂费报销 itself, in its Sundry Claim package. */
 export interface SundryPaidRow {
@@ -2502,7 +2544,7 @@ export interface ClaimSettlementInfo {
   /** JB315 (Sundry Claim): who is paid - the 报销人; JB317 (Progress Claim): the 分包商 or 收款对象. */
   payee_name?: string;
   /** JB317: why a claim is 不需要结算 - no 分包商 nor 收款对象, or no 批准金额. */
-  not_needed_reason?: "NO_PARTY" | "NO_AMOUNT" | "";
+  not_needed_reason?: "NO_PARTY" | "NO_AMOUNT" | "NO_CLAIM" | "";
   /** JB317: whether the reader may fill in its 收款对象 now (【填写收款对象】). */
   can_fill_payee?: boolean;
   /** Audit B16: the 收款对象 as typed, beside a 分包商 too. */
@@ -2510,6 +2552,11 @@ export interface ClaimSettlementInfo {
   /** Audit B8: the window may change the 收款对象 (no 分包商) / fill the 批准金额 (none yet). */
   payee_editable?: boolean;
   amount_missing?: boolean;
+  /** JB340 (Sundry Claim): the 报销人 the 付款对象 defaults to. */
+  payee_default?: string;
+  /** JB340 (Sundry Claim): the amount settled by - the 批准金额, else its 杂费报销's own amounts. */
+  settle_amount?: string | null;
+  amount_source?: "PACKAGE" | "CLAIMS" | "";
   /** JB315: what is still to pay (待核对 / 待归档), RM. */
   due_amount?: string | null;
   /** JB315: its 杂费报销 already paid in 杂费报销 itself. */
@@ -2608,7 +2655,14 @@ export interface PackageThreadRow {
   /** JB191: the messages sent to this reader they have not read yet (the red number). */
   unread?: number;
   /** The package's records, on the one row asked for by `recipient` only (「关于哪一笔记录」). */
-  items?: { id: string; record_kind: ArchiveRecordKind; reference: string; outgoing_kind?: ArchiveOutgoingKind | null }[];
+  items?: {
+    id: string;
+    record_kind: ArchiveRecordKind;
+    reference: string;
+    outgoing_kind?: ArchiveOutgoingKind | null;
+    /** JB327: `PERMIT` is named 「施工准证」. */
+    hazard_kind?: "HAZARD" | "PERMIT" | null;
+  }[];
 }
 
 /** What the package link's page shows (H17 八 3): no money, one thread. */
@@ -2649,6 +2703,8 @@ export interface PackageLinkItem {
   record_kind: ArchiveRecordKind;
   /** A material outgoing's own kind (JB193): `ISSUE` is named 「材料领用」. */
   outgoing_kind?: ArchiveOutgoingKind | null;
+  /** A 整改 / EHS record's own type (JB327): `PERMIT` is named 「施工准证」. */
+  hazard_kind?: "HAZARD" | "PERMIT" | null;
   reference: string;
   fields: import("@/interfaces/contractor").MySubmissionField[];
   photo_count: number;
@@ -2739,6 +2795,14 @@ export interface RecordPackageRow {
 }
 
 /** One line of "what did not make it into the PDF, and why" (D-141). */
+/** JB331-7: where the package's PDF is (`""` for a package made before). */
+export type PackagePdfState = "" | "BUILDING" | "READY" | "FAILED";
+
+/** The PDF cannot be opened yet: 「PDF 生成中…」 or 「PDF 没有生成成功」. */
+export function packagePdfPending(pkg: { pdf_state?: PackagePdfState }): boolean {
+  return pkg.pdf_state === "BUILDING" || pkg.pdf_state === "FAILED";
+}
+
 export interface PackageMergeNote {
   item_id: string;
   reference: string;

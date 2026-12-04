@@ -13,9 +13,11 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 
 import { ClosedOr, closedValue, PlatformClosedNote } from "@/components/platform-access/closed";
+import { TraceLink } from "@/components/shared/trace-link";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { clickOpensRow } from "@/components/shared/inside-row-control";
 import {
@@ -165,6 +167,8 @@ function AdminNotificationList({
   // JB205-9: the list stopped at its first 100 rows with no way further.
   const [page, setPage] = useState(1);
   const [search, setSearchValue] = useState("");
+  // JB346c: a delivery record opens this list narrowed to its notice.
+  const notificationFilter = useSearchParams().get("notification") ?? "";
   const [categoryFilter, setCategoryFilterValue] = useState("");
   const [company, setCompanyValue] = useState("");
   const [status, setStatusValue] = useState("");
@@ -194,12 +198,13 @@ function AdminNotificationList({
       page_size: 100,
       category: (category ?? categoryFilter) || undefined,
       search: search || undefined,
+      notification: notificationFilter || undefined,
       company: company || undefined,
       status: status || undefined,
       date_from: dateFrom || undefined,
       date_to: dateTo || undefined,
     }),
-    [category, categoryFilter, company, dateFrom, dateTo, page, search, status],
+    [category, categoryFilter, company, dateFrom, dateTo, notificationFilter, page, search, status],
   );
   const notifications = useQuery({
     queryKey: ["admin-notifications", params],
@@ -755,8 +760,8 @@ function NotificationRecords() {
             {recordType === "DELIVERY"
               ? (delivery.data?.results ?? []).map((row) => (
                   <TableRow key={row.id}>
-                    <TableCell><ClosedOr row={row} value={row.notification_title} /></TableCell>
-                    <TableCell>{row.recipient_email}</TableCell>
+                    <TableCell><RecordNotice row={row} /></TableCell>
+                    <TableCell><RecordPerson row={row} /></TableCell>
                     <TableCell>
                       <span className="inline-flex flex-wrap gap-2">
                         <StatusBadge label={t(`channel.${row.channel}`)} />
@@ -776,8 +781,8 @@ function NotificationRecords() {
                 ))
               : (statuses.data?.results ?? []).map((row) => (
                   <TableRow key={row.id}>
-                    <TableCell><ClosedOr row={row} value={row.notification_title} /></TableCell>
-                    <TableCell>{row.recipient_email}</TableCell>
+                    <TableCell><RecordNotice row={row} /></TableCell>
+                    <TableCell><RecordPerson row={row} /></TableCell>
                     <TableCell><StatusBadge label={t(`status.${row.status}`)} /></TableCell>
                     <TableCell>{df.dateTime(row.changed_at)}</TableCell>
                   </TableRow>
@@ -798,6 +803,26 @@ function NotificationRecords() {
  * 上一页 / 下一页 under a list, as the QR and CWE registers have (JB205-9).
  * Hidden while the list fits on one page, so nothing changes for a short one.
  */
+/**
+ * JB346c (客户 12-03 事项 24 「双向追溯」): a delivery / status record opens
+ * its notice (the notice list, narrowed to it) and its person.
+ */
+function RecordNotice({ row }: { row: { notification: string; notification_title: string } }) {
+  return (
+    <TraceLink href={`/notifications/manage?notification=${row.notification}`}>
+      <ClosedOr row={row} value={row.notification_title} />
+    </TraceLink>
+  );
+}
+
+function RecordPerson({ row }: { row: { recipient?: string; recipient_email: string } }) {
+  return row.recipient ? (
+    <TraceLink href={`/users/${row.recipient}`}>{row.recipient_email}</TraceLink>
+  ) : (
+    <>{row.recipient_email}</>
+  );
+}
+
 function Pager({
   page,
   data,

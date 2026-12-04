@@ -209,11 +209,14 @@ const SELF_LABELLED = new Map([
   // 凭证编号 and 上传凭证 of 核对 / 结算 (JB277 / JB278 / JB280): both starred.
   // (Several keys: an array, as the buttons write them - tj("voucherNo").)
   ["VoucherFields", ["voucherNo", "vouchersRequired"]],
+  // 中文名称 / 英文名称 of any category (JB323): one quiet wrapper, either name.
+  ["CategoryNameFields", "jb293.anyName"],
 ]);
 const SELF_LABELLED_SOURCES = {
   ProjectColumnPicker: "site-operations/project-column-picker.tsx",
   OutgoingSupplierField: "contractor-ops/outgoing-supplier-field.tsx",
   VoucherFields: "contractor-ops/return-checks.tsx",
+  CategoryNameFields: "contractor-ops/category-name-fields.tsx",
 };
 /** The keys a self-labelled component carries (one, or an array). */
 const keysOf = (keys) => (Array.isArray(keys) ? keys : [keys]);

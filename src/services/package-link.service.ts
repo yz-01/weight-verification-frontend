@@ -114,7 +114,16 @@ async function linkFile(url: string, fallbackName: string): Promise<File> {
     throw new ApiError("network", 0, {}, "network_error");
   }
   if (!response.ok) {
-    throw new ApiError("package_link_failed", response.status, {}, "package_link_not_found");
+    // JB331-7: the link's copy is made in the background the first time -
+    // 「PDF 正在生成，请过一会儿再打开」 rather than 「找不到」.
+    let code = "package_link_not_found";
+    try {
+      const body = (await response.json()) as { code?: unknown };
+      if (typeof body?.code === "string" && body.code.startsWith("package_pdf_")) code = body.code;
+    } catch {
+      // Not JSON: the link is gone.
+    }
+    throw new ApiError("package_link_failed", response.status, {}, code);
   }
   const blob = await response.blob();
   const disposition = response.headers.get("Content-Disposition") ?? "";

@@ -1169,6 +1169,7 @@ export function DayDialog({
   onRegister?: (prefill: RegisterPrefill) => void;
 }) {
   const t = useTranslations("equipmentHours");
+  const tRoot = useTranslations();
   const tStatement = useTranslations("jb280");
   const df = useDateFormat();
   const queryClient = useQueryClient();
@@ -1258,7 +1259,22 @@ export function DayDialog({
       <RecordDetailShell
         reference={`${day.equipment_code || day.equipment_name}-${day.work_date}`}
         facts={[
-          { label: t("field.machineNo"), value: day.site_no || "-" },
+          {
+            label: t("field.machineNo"),
+            // JB346 (客户 12-03 事项 24 「双向追溯」): back to the machine's own record.
+            value: (
+              <span className="flex flex-wrap items-center gap-2">
+                <span>{day.site_no || "-"}</span>
+                <Link
+                  href={`/site-equipment?view=register&machine=${day.equipment}&project=${day.project}`}
+                  className="text-sm text-primary underline-offset-2 hover:underline"
+                  data-slot="hours-machine-link"
+                >
+                  {tRoot("jb346.openMachine")}
+                </Link>
+              </span>
+            ),
+          },
           { label: t("field.code"), value: day.equipment_code || "-" },
           // 改设备归属 (J1-13): the machine the photos were taken of stays known.
           ...(day.taken_on_name ? [{ label: t("field.takenOn"), value: day.taken_on_name }] : []),

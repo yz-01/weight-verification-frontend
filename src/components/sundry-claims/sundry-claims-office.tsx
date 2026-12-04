@@ -30,6 +30,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
+import { RecordPackBadge } from "@/components/contractor-ops/pack-collect";
 import { ReconciliationVouchers } from "@/components/contractor-ops/reconciliation-vouchers";
 import { useAuth } from "@/components/providers/auth-provider";
 import { PhotoLink } from "@/components/shared/photo-link";
@@ -212,13 +213,16 @@ export function SundryClaimsOffice() {
           values: { PROJECT: t("submitTo.PROJECT"), HQ: t("submitTo.HQ"), "": t("submitTo.NONE") },
         },
         {
-          key: "state",
+          // Walk 12-04: the status the list shows - 已付款 once paid, never
+          // 「已确认，待付款」 beside 「已付款」 (`shown_status`, `sundryStatus`).
+          key: "shown_status",
           label: t("field.status"),
           values: {
             SUBMITTED: t("status.SUBMITTED"),
             CONFIRMED: t("status.CONFIRMED"),
             REJECTED: t("status.REJECTED"),
             CANCELLED: t("status.CANCELLED"),
+            PAID: t("status.PAID"),
           },
         },
         {
@@ -259,7 +263,7 @@ export function SundryClaimsOffice() {
               list={list}
               param="state"
               allLabel={tRoot("moduleTable.allStatuses")}
-              options={(["SUBMITTED", "CONFIRMED", "REJECTED", "CANCELLED"] as const).map((state) => ({
+              options={(["SUBMITTED", "CONFIRMED", "PAID", "REJECTED", "CANCELLED"] as const).map((state) => ({
                 value: state,
                 label: t(`status.${state}`),
               }))}
@@ -413,6 +417,9 @@ export function SundryClaimDetail({ id, onClose }: { id: string; onClose: () => 
         }))}
         panel={
           <>
+          {/* JB346 (事项 24, 双向追溯): 「已打包 X 次」 from the moment the CLM is
+              put in a package - before its 核对 too - each PKG opening. */}
+          {claim.reconciliation ? null : <RecordPackBadge kind="SUNDRY_CLAIM" recordId={claim.id} />}
           {/* JB315 「状态同步」: paid through a Multi Engine Sundry Claim package -
               its 核对 / 结算, amounts and vouchers, and the package. */}
           {claim.reconciliation ? (

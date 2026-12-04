@@ -13,8 +13,10 @@ import type {
   DocumentDetail,
   DocumentPayload,
   DocumentRecord,
+  InspectionFiled,
   InspectionInfo,
   InspectionPayload,
+  InspectionWithFiles,
   LinkableRecord,
   DocumentSubcategory,
   DocumentSubcategoryPayload,
@@ -475,7 +477,36 @@ export async function addInspection(documentId: string, payload: InspectionPaylo
   return rows;
 }
 
+/**
+ * 设备检验 / 材料检测 filed and archived in one step (JB330, JB334). The server
+ * asks for the archive PIN (the root PIN dialog opens and sends this again).
+ */
+export async function fileInspection(form: FormData, toastKey = "jb330.toast.filed"): Promise<InspectionFiled> {
+  const filed = await api.post<InspectionFiled>("/api/documents/file_inspection/", form);
+  toastSuccess(toastKey);
+  return filed;
+}
+
+/** JB330: one machine's inspections, newest first, each with its files. */
+export function getEquipmentInspections(equipment: string): Promise<InspectionWithFiles[]> {
+  return api.get<InspectionWithFiles[]>("/api/documents/equipment_inspections/", { equipment });
+}
+
 /** Inspection reports running out within 30 days, or out (Q11-3). */
 export function getExpiringInspections(project?: string): Promise<InspectionInfo[]> {
   return api.get<InspectionInfo[]>("/api/documents/expiring_inspections/", project ? { project } : undefined);
+}
+
+/** JB346: the 文件档案 documents one record (archive-queue ``kind``) was filed in. */
+export interface FiledInDocument {
+  id: string;
+  document_no: string;
+  title: string;
+  status: string;
+  category_name: string;
+}
+
+export async function getFiledIn(kind: string, record: string): Promise<FiledInDocument[]> {
+  const data = await api.get<{ results: FiledInDocument[] }>("/api/documents/filed_in/", { kind, record });
+  return data.results;
 }

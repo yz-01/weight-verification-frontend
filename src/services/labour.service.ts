@@ -420,3 +420,37 @@ export function exportLabourSummary(request: ExportRequest, totalLabel?: string)
     fallbackFilename: `labour-summary.${request.format}`,
   });
 }
+
+/** JB346: one day 项目现场费用总览's 人工费用 counts (an 已核对 / 已结算 人工结算单's). */
+export interface CountedLabourDay {
+  statement: string;
+  statement_no: string;
+  state: "CHECKED" | "SETTLED";
+  project: string;
+  project_name: string;
+  company_name: string;
+  person_key: string;
+  person_name: string;
+  date: string;
+  normal_hours: string | null;
+  overtime_hours: string | null;
+  day_amount: string | null;
+}
+
+export interface CountedLabourDays {
+  date_from: string;
+  date_to: string;
+  rows: CountedLabourDay[];
+  count: number;
+  /** The card's own number; null with 金额查看 off. */
+  total: string | null;
+  amounts_hidden: boolean;
+}
+
+/** JB346: what the 人工费用 card counts in these dates - its 【查看明细】. */
+export const getCountedLabourDays = (query: { project: string | null; date_from: string; date_to: string }) =>
+  api.get<CountedLabourDays>(`${BASE}counted_days/`, {
+    ...(query.project ? { project: query.project } : {}),
+    date_from: query.date_from,
+    date_to: query.date_to,
+  });

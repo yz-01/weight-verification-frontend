@@ -33,6 +33,7 @@ import {
   SundryAnomalyBanner,
   SundryAnomalyTag,
   SundryPaidBlock,
+  SundryPayeeBlock,
   type SettleKind,
   claimSettleTabOf,
   useClaimWindows,
@@ -108,10 +109,11 @@ import { RemoveNextRoundFile } from "@/components/contractor-ops/package-sent-fi
 import { FileThumbs } from "@/components/shared/file-thumbs";
 import { useClearSearchParam } from "@/hooks/use-url-selection";
 import { useDateFormat } from "@/lib/dates";
-import { packageKindName, withFixedFiles } from "@/lib/package-items";
+import { packageKindName, packagePartCounts, withFixedFiles } from "@/lib/package-items";
 import {
   PACKAGE_PROGRESS,
   PACKAGE_TYPES,
+  packagePdfPending,
   type ArchiveRecordKind,
   type EvidencePackageDetail,
   type EvidencePackageRow,
@@ -131,6 +133,7 @@ import {
   exportEvidencePackages,
   previewDraftPackage,
   previewEvidencePackage,
+  rebuildPackagePdf,
   downloadPackageItem,
   getEvidencePackage,
   getEvidencePackages,
@@ -729,6 +732,10 @@ function NewPackageDialog({
   // JB254: 申请金额（Claim Amount RM）on the two money types; the PIN is asked when filled.
   const [claimAmount, setClaimAmount] = useState("");
   const money = isMoneyType({ package_type: packageType });
+  // JB340: a Sundry Claim's 付款对象（Payee）, optional (empty = the 报销人).
+  const [sundryPayee, setSundryPayeeText] = useState("");
+  const isSundry = packageType === "SUNDRY_CLAIM";
+  const t340 = useTranslations("jb340");
   // JB309-1: a subcontractor's claim also names 施工分类 / 日期范围 / 期数 /
   // Claim No. and must carry its 申请金额.
   const application = useClaimIsApplication(project, claimInfo);
@@ -741,6 +748,7 @@ function NewPackageDialog({
         name,
         package_type: packageType,
         ...(isClaim ? claimInfoPayload(claimInfo, application) : {}),
+        ...(isSundry && sundryPayee.trim() ? { claim_payee: sundryPayee.trim() } : {}),
         ...(money && claimAmount.trim() ? { claim_amount: claimAmount.trim() } : {}),
       }),
     onSuccess: (row) => {
@@ -780,6 +788,17 @@ function NewPackageDialog({
           />
         </FieldWrapper>
         {isClaim && <ClaimInfoFields project={project} value={claimInfo} onChange={setClaimInfo} />}
+        {isSundry && (
+          <FieldWrapper label={t340("payee")} hint={t340("payeeHint")}>
+            <Input
+              value={sundryPayee}
+              maxLength={120}
+              placeholder={t340("payeePlaceholder")}
+              onChange={(event) => setSundryPayeeText(event.target.value)}
+              data-slot="new-sundry-payee"
+            />
+          </FieldWrapper>
+        )}
         {money && (
           <FieldWrapper label={loop("money.claim")} required={isClaim && application} hint={loop("money.pinHint")}>
             <Input
@@ -822,23 +841,32 @@ function TypePicker({
   onChange: (next: PackageType) => void;
 }) {
   const t = useTranslations("multiEngine");
+  const words = useTranslations("jb331");
   return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-      {PACKAGE_TYPES.map((option) => (
-        <button
-          key={option}
-          type="button"
-          aria-pressed={value === option}
-          onClick={() => onChange(option)}
-          className={`min-h-10 rounded-lg border px-3 py-1.5 text-left text-sm font-medium transition-colors ${
-            value === option
-              ? "border-primary/40 bg-primary/12 text-primary"
-              : "border-border bg-card text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          {t(`type.${option}`)}
-        </button>
-      ))}
+    <div className="space-y-1.5">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {PACKAGE_TYPES.map((option) => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={value === option}
+            onClick={() => onChange(option)}
+            className={`min-h-10 rounded-lg border px-3 py-1.5 text-left text-sm font-medium transition-colors ${
+              value === option
+                ? "border-primary/40 bg-primary/12 text-primary"
+                : "border-border bg-card text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {t(`type.${option}`)}
+          </button>
+        ))}
+      </div>
+      {/* JB327 (客户 12-03 事项 5): 「安全管理资料」 covers these three. */}
+      {value === "SAFETY_INCIDENT" && (
+        <p className="text-xs text-muted-foreground" data-safety-type-hint>
+          {words("safetyTypeHint")}
+        </p>
+      )}
     </div>
   );
 }
@@ -878,6 +906,7 @@ function PackageWindowContent({
 }) {
   const t = useTranslations("multiEngine");
   const loop = useTranslations("jb252");
+  const jb331 = useTranslations("jb331");
   const common = useTranslations("common");
   const queryClient = useQueryClient();
   const formatter = useDateFormat();
@@ -902,12 +931,23 @@ function PackageWindowContent({
   const detail = useQuery({
     queryKey: ["evidence-packages", "detail", id],
     queryFn: () => getEvidencePackage(id),
+    // JB331-7: while its PDF is made in the background the page asks again,
+    // so it updates by itself when the PDF is ready (the bell says so too).
+    refetchInterval: (query) => (query.state.data?.pdf_state === "BUILDING" ? 4000 : false),
   });
   const data = detail.data;
 
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: ["evidence-packages"] });
   };
+  // 【重新生成】 (JB331-7): the PDF that failed, made again.
+  const rebuild = useMutation({
+    mutationFn: () => rebuildPackagePdf(id),
+    onSuccess: refresh,
+  });
+  // 「PDF 生成中…好了会通知你」 / 「PDF 没有生成成功」: 预览 / 导出 / 发送 / 打印 wait.
+  const pdfWaiting = data ? packagePdfPending(data) : false;
+  const pdfReason = data?.pdf_state === "FAILED" ? jb331("pdfFailed") : jb331("pdfBuilding");
   // 「对外分享」 (JB51), the system's one 发送 since JB64: 「发给谁？」, the
   // PIN, the share window, 「发出去了吗？」.
   const packageSend = usePackageSend(data, refresh);
@@ -1119,6 +1159,10 @@ function PackageWindowContent({
             )}
             {/* JB315 第 3 点: 「异常」 on top of the window too. */}
             {data.package_type === "SUNDRY_CLAIM" && <SundryAnomalyBanner anomaly={data.sundry_anomaly} />}
+            {/* JB340 (客户 12-03 事项 18): 付款对象（Payee） - who is paid. */}
+            {data.package_type === "SUNDRY_CLAIM" && (
+              <SundryPayeeBlock pkg={data} canEdit={isDraft && can("package.manage")} onChanged={refresh} />
+            )}
             {data.claim && data.package_type === "SUNDRY_CLAIM" && (
               <ClaimFacetBlock facet={data.claim} onChanged={refresh} />
             )}
@@ -1161,6 +1205,30 @@ function PackageWindowContent({
               <SundryPaidBlock rows={data.claim_settlement?.paid_in_sundry} projectId={data.project} />
             ) : null}
 
+            {data.pdf_state === "BUILDING" && (
+              <p
+                className="flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm"
+                data-package-pdf-state="BUILDING"
+              >
+                <Loader2 className="size-4 animate-spin" />
+                {jb331("pdfBuilding")}
+              </p>
+            )}
+            {data.pdf_state === "FAILED" && (
+              <div
+                role="alert"
+                className="flex flex-wrap items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
+                data-package-pdf-state="FAILED"
+              >
+                <span className="flex-1">{jb331("pdfFailed")}</span>
+                {can("package.manage") && (
+                  <Button size="sm" variant="outline" disabled={rebuild.isPending} onClick={() => rebuild.mutate()}>
+                    {rebuild.isPending ? <Loader2 className="animate-spin" /> : null}
+                    {jb331("rebuild")}
+                  </Button>
+                )}
+              </div>
+            )}
             {data.merge_report.length > 0 && (
               /* Named, not counted. A package that quietly lost two pages is
                  handed on as complete (D-141). */
@@ -1172,7 +1240,8 @@ function PackageWindowContent({
                 <ul className="list-inside list-disc text-xs">
                   {data.merge_report.map((note) => (
                     <li key={`${note.item_id}:${note.reason}`}>
-                      {note.reference} — {t(`mergeReason.${note.reason}`)}
+                      {note.reference} —{" "}
+                      {note.reason === "build_failed" ? jb331("buildFailed") : t(`mergeReason.${note.reason}`)}
                     </li>
                   ))}
                 </ul>
@@ -1184,6 +1253,12 @@ function PackageWindowContent({
               required={isDraft}
               hint={isDraft && can("package.manage") ? t("orderHint") : undefined}
             >
+              {/* JB331 (客户 12-03 事项 9-11): 「直接调用各业务模块原有的完整 PDF 进行合并」. */}
+              {isDraft && (
+                <p className="mb-2 text-xs text-muted-foreground" data-whole-pdf-note>
+                  {jb331("wholePdf")}
+                </p>
+              )}
               {layout.length === 0 ? (
                 <p className="rounded-lg border border-dashed bg-muted/20 p-4 text-sm text-muted-foreground">
                   {t("noItems")}
@@ -1246,9 +1321,7 @@ function PackageWindowContent({
                             {packageKindName(t, item)} ·{" "}
                             {t("partsSummary", {
                               fields: item.fields.length,
-                              photos: item.photos.length,
-                              documents: item.documents.length,
-                              files: (item.files ?? []).length,
+                              ...packagePartCounts(item),
                             })}
                           </p>
                           <PackageItemPictures
@@ -1289,13 +1362,9 @@ function PackageWindowContent({
                         {isDraft && can("package.manage") && (
                           <div className="flex flex-wrap items-center gap-2">
                             {moveButtons(index)}
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => setTicking(item)}
-                            >
-                              {t("choose")}
-                            </Button>
+                            {/* JB331 (客户 12-03 事项 9-11): each record goes in as its own
+                                complete PDF, so there are no parts to tick any more -
+                                no 「选择」 here (the line above the list says so). */}
                             {/* One record on its own (T-348). 客户举例「DO 可以
                                 直接 export」 - the whole bundle download below is
                                 untouched; this is for the case where sending
@@ -1554,6 +1623,8 @@ function PackageWindowContent({
                 发送 do, as the download always has (D-148). */}
             <FileActionButtons
               omit={["share"]}
+              disabled={pdfWaiting}
+              disabledReason={pdfWaiting ? pdfReason : undefined}
               source={{
                 load: () => previewEvidencePackage(data.id, data.name),
                 loadToSend: () => evidencePackageFile(data.id, data.name),
@@ -1565,7 +1636,8 @@ function PackageWindowContent({
                 system and is written down in 发送记录. */}
             <Button
               size="sm"
-              disabled={Boolean(packageSend.busy)}
+              disabled={Boolean(packageSend.busy) || pdfWaiting}
+              disabledReason={pdfWaiting ? pdfReason : undefined}
               onClick={() => packageSend.send()}
               data-package-share-button
             >
@@ -1677,6 +1749,7 @@ function AddRecordsDialog({
   onAdded: () => void;
 }) {
   const t = useTranslations("multiEngine");
+  const jb331 = useTranslations("jb331");
   const common = useTranslations("common");
   const formatter = useDateFormat();
   const [kind, setKind] = useState<ArchiveRecordKind>(
@@ -1690,10 +1763,10 @@ function AddRecordsDialog({
   // JB49 第 3 点: each record opens in full before it is ticked.
   const opener = usePackageRecordOpener();
   const [picked, setPicked] = useState<string[]>([]);
-  // D12: 「打包人自行勾选照片、DO、文件、沟通…不默认把所有非照片全加」 - the
-  // packer says what the records carry; photographs start ticked, the rest
-  // do not. Each record can still be opened and re-ticked afterwards.
-  const [include, setInclude] = useState<PackagePart[]>(["photos"]);
+  // JB331 (客户 12-03 事项 9-11): a record goes into the PDF as its own complete
+  // PDF, so the parts are no longer ticked here (D12's boxes are gone). The
+  // record's photographs still show on the package's screens.
+  const include: PackagePart[] = ["photos"];
 
   // Page by page, so an older record is one 【Load more】 away rather than
   // cut off at the newest fifty.
@@ -1843,26 +1916,11 @@ function AddRecordsDialog({
           )}
         </FieldWrapper>
 
-        <FieldWrapper label={t("include.title")} hint={t("include.hint")}>
-          <div className="flex flex-wrap gap-x-4 gap-y-2 rounded-lg border bg-muted/30 p-3">
-            {/* No chat box (E7, Q25): 「全部的 PDF…都不需要聊天记录」. The chat
-                stays on the record in the system; no package prints it. */}
-            {(["photos", "documents", "files"] as const).map((part) => (
-              <label key={part} className="flex items-center gap-2 text-sm">
-                <Checkbox
-                  checked={include.includes(part)}
-                  aria-label={t(`group.${part}`)}
-                  onCheckedChange={(next) =>
-                    setInclude((current) =>
-                      next ? [...current, part] : current.filter((value) => value !== part),
-                    )
-                  }
-                />
-                {t(`group.${part}`)}
-              </label>
-            ))}
-          </div>
-        </FieldWrapper>
+        {/* JB331 (客户 12-03 事项 9-11): no part boxes - 「每笔记录会放进它原有的完整 PDF」.
+            No chat either (E7, Q25): it stays on the record in the system. */}
+        <p className="rounded-lg border bg-muted/30 p-3 text-sm text-muted-foreground" data-whole-pdf-note>
+          {jb331("wholePdf")}
+        </p>
       </div>
       <footer className="flex flex-col-reverse gap-2 border-t border-panel-border bg-muted p-4 sm:flex-row sm:items-center sm:justify-end">
         <Button variant="outline" onClick={onClose}>

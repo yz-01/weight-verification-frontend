@@ -19,12 +19,12 @@
  * box there first.
  */
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, MessageSquarePlus, MessagesSquare } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 import { useAuth } from "@/components/providers/auth-provider";
 import { ListHeader, QueryFailedNote, StatusBadge } from "@/components/shared/page-primitives";
@@ -38,7 +38,7 @@ import {
 } from "@/components/site-access/field-chats-find";
 import { Button } from "@/components/ui/button";
 import { useDateFormat } from "@/lib/dates";
-import { setActiveProjectId } from "@/lib/project-context";
+import { useFollowLinkedProject } from "@/hooks/use-follow-linked-project";
 import { cn } from "@/lib/utils";
 import { getOfficeFieldChats, type OfficeFieldChat } from "@/services/field-conversations.service";
 
@@ -58,31 +58,6 @@ export function consultantChatHref(row: Pick<OfficeFieldChat, "id" | "kind">): s
 }
 
 type Picked = { kind: HereKind; id: string };
-
-/**
- * A notice's link names its project (`?project=`, JB224): when it is another
- * of his current projects, the project box moves there - as choosing it at
- * the top would - so the conversation it names can open. Once per link.
- */
-function useFollowLinkedProject(wanted: string | null) {
-  const { user, refresh } = useAuth();
-  const queryClient = useQueryClient();
-  const tried = useRef<string | null>(null);
-  const active = user?.active_project?.project_id ?? "";
-  const his = (user?.consultant_projects ?? []).some(
-    (project) => project.project_id === wanted && project.is_current,
-  );
-  useEffect(() => {
-    if (!wanted || wanted === active || !his || tried.current === wanted) return;
-    tried.current = wanted;
-    setActiveProjectId(wanted);
-    void (async () => {
-      await queryClient.cancelQueries();
-      queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== "auth" });
-      await refresh();
-    })();
-  }, [wanted, active, his, queryClient, refresh]);
-}
 
 export function ConsultantFieldChats() {
   const t = useTranslations("fieldChats");

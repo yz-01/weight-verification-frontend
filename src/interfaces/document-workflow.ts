@@ -21,7 +21,12 @@ export interface DocumentTaxonomyScope {
 export interface DocumentCategory extends DocumentTaxonomyScope {
   id: string;
   code: string;
+  /** In the reader's language (JB323): the same as `display_name`. */
   name: string;
+  /** 中文名称 / 英文名称 (JB323); blank on a row with its one name. */
+  name_zh?: string;
+  name_en?: string;
+  display_name?: string;
   description: string;
   is_active: boolean;
   /** Documents filed under this category that the reader can see (D-125). */
@@ -35,7 +40,12 @@ export interface DocumentSubcategory extends DocumentTaxonomyScope {
   category: string;
   category_name: string;
   code: string;
+  /** In the reader's language (JB323): the same as `display_name`. */
   name: string;
+  /** 中文名称 / 英文名称 (JB323); blank on a row with its one name. */
+  name_zh?: string;
+  name_en?: string;
+  display_name?: string;
   description: string;
   is_active: boolean;
   /** 「需要检验栏位」 (J12-6): documents here take inspection results. */
@@ -232,6 +242,9 @@ export interface DocumentTaxonomyScopePayload {
 export interface DocumentCategoryPayload extends DocumentTaxonomyScopePayload {
   code: string;
   name: string;
+  /** 中文名称 / 英文名称 (JB323): at least one. */
+  name_zh?: string;
+  name_en?: string;
   description?: string;
   is_active?: boolean;
 }
@@ -240,6 +253,9 @@ export interface DocumentSubcategoryPayload extends DocumentTaxonomyScopePayload
   category: string;
   code: string;
   name: string;
+  /** 中文名称 / 英文名称 (JB323): at least one. */
+  name_zh?: string;
+  name_en?: string;
   description?: string;
   is_active?: boolean;
   needs_inspection?: boolean;
@@ -271,6 +287,31 @@ export interface InspectionInfo {
   expiry: "EXPIRING" | "EXPIRED" | null;
   created_by_name: string;
   created_at: string;
+  /** JB330: 备注 typed with the 设备检验 ("" for older ones). */
+  note?: string;
+  /** JB330: 有效 / 30 天内到期 / 已过期 / 不合格. */
+  validity?: InspectionValidity;
+  /** JB330: 「系统自动记录确认人及确认时间」 - who archived its document, when. */
+  confirmed_by_name?: string;
+  confirmed_at?: string | null;
+  document_status?: string;
+  /** JB334: the material sample this test report is for. */
+  sample?: string | null;
+  sample_no?: string;
+  receipt_no?: string;
+}
+
+export type InspectionValidity = "VALID" | "EXPIRING" | "EXPIRED" | "FAIL";
+
+/** JB330: one inspection with its document's files (设备档案's history). */
+export interface InspectionWithFiles extends InspectionInfo {
+  files: DocumentVersion[];
+}
+
+/** JB330 / JB334: what 【确认归档】 of a 设备检验 / 材料检测 answers. */
+export interface InspectionFiled {
+  document: DocumentDetail;
+  inspections: InspectionWithFiles[];
 }
 
 export interface InspectionPayload {

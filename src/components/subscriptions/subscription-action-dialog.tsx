@@ -28,7 +28,9 @@ import { cycleMonths, paidTermStart } from "@/lib/plan-terms";
 import { saveRefusalLine } from "@/lib/save-refusal";
 import {
   changePlan,
+  convertTrial,
   extendSubscription,
+  extendTrial,
   setSeats,
   setSubscriptionPause,
   terminateSubscription,
@@ -40,7 +42,17 @@ export type SubscriptionActionMode =
   | "seats"
   | "pause"
   | "resume"
-  | "terminate";
+  | "terminate"
+  // JB339 试用管理: 延长试用, 转正式.
+  | "extendTrial"
+  | "convert";
+
+/** The window's words: the JB339 modes live in their own group. */
+function titleKey(mode: SubscriptionActionMode, part: "title" | "description" | "confirm"): string {
+  return mode === "extendTrial" || mode === "convert"
+    ? `jb339.trial.action.${mode}.${part}`
+    : `subscriptions.action.${mode}.${part}`;
+}
 
 export function SubscriptionActionDialog({
   open,
@@ -59,6 +71,8 @@ export function SubscriptionActionDialog({
   plansFailed?: React.ReactNode;
 }) {
   const t = useTranslations("subscriptions");
+  const root = useTranslations();
+  const trialWords = useTranslations("jb339.trial");
   const common = useTranslations("common");
   const words = useTranslations("jb319");
   const queryClient = useQueryClient();
@@ -103,6 +117,20 @@ export function SubscriptionActionDialog({
       : String(subscription.user_limit),
   );
   const [reason, setReason] = useState("");
+  // JB339: 延长试用 by days or to a date; 转正式 onto the package chosen
+  // (the company's own by default).
+  const [trialDays, setTrialDays] = useState("7");
+  const [convertPlan, setConvertPlan] = useState(subscription?.plan ?? "");
+  const convertPlans = useMemo(
+    () =>
+      plans.filter(
+        (candidate) =>
+          candidate.is_active &&
+          (candidate.is_public || candidate.id === subscription?.plan) &&
+          candidate.audience === subscription?.company_type,
+      ),
+    [plans, subscription],
+  );
 
   // Below the minimum is a wrong answer, not an absent one, so it shows
   // as an error on the field rather than as "still needs" on the button.
@@ -120,6 +148,21 @@ export function SubscriptionActionDialog({
       }
       if (mode === "extend") {
         return extendSubscription(subscription.id, {
+          months: expiryMode === "months" ? Number(months) : undefined,
+          expires_on: expiryMode === "date" ? expiresOn : undefined,
+          reason: reason.trim(),
+        });
+      }
+      if (mode === "extendTrial") {
+        return extendTrial(subscription.id, {
+          days: expiryMode === "months" ? Number(trialDays) : undefined,
+          ends_on: expiryMode === "date" ? expiresOn : undefined,
+          reason: reason.trim(),
+        });
+      }
+      if (mode === "convert") {
+        return convertTrial(subscription.id, {
+          plan: convertPlan || undefined,
           months: expiryMode === "months" ? Number(months) : undefined,
           expires_on: expiryMode === "date" ? expiresOn : undefined,
           reason: reason.trim(),
@@ -166,9 +209,9 @@ export function SubscriptionActionDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{t(`action.${mode}.title`)}</DialogTitle>
+          <DialogTitle>{root(titleKey(mode, "title"))}</DialogTitle>
           <DialogDescription>
-            {t(`action.${mode}.description`, { company: subscription.company_name })}
+            {root(titleKey(mode, "description"), { company: subscription.company_name })}
           </DialogDescription>
         </DialogHeader>
 
@@ -287,6 +330,111 @@ export function SubscriptionActionDialog({
             </>
           )}
 
+          {mode === "extendTrial" && (
+            <>
+              <p className="rounded-lg border bg-muted/30 p-3 text-sm" data-trial-now>
+                {trialWords("action.extendTrial.now", {
+                  date: subscription.trial_ends_on ?? "",
+                })}
+              </p>
+              <div className="grid grid-cols-2 gap-1 rounded-lg border p-1">
+                {(["months", "date"] as const).map((value) => (
+                  <Button
+                    key={value}
+                    type="button"
+                    size="sm"
+                    variant={expiryMode === value ? "secondary" : "ghost"}
+                    onClick={() => setExpiryMode(value)}
+                  >
+                    {trialWords(`action.extendTrial.by.${value}`)}
+                  </Button>
+                ))}
+              </div>
+              {expiryMode === "months" ? (
+                <FieldWrapper label={trialWords("action.extendTrial.days")} required>
+                  <Input
+                    type="number"
+                    min={1}
+                    max={365}
+                    value={trialDays}
+                    onChange={(event) => setTrialDays(event.target.value)}
+                  />
+                </FieldWrapper>
+              ) : (
+                <FieldWrapper label={trialWords("action.extendTrial.endsOn")} required>
+                  <Input
+                    type="date"
+                    min={localToday()}
+                    value={expiresOn}
+                    onChange={(event) => setExpiresOn(event.target.value)}
+                  />
+                </FieldWrapper>
+              )}
+              <p className="text-xs text-muted-foreground">{trialWords("action.extendTrial.restores")}</p>
+            </>
+          )}
+
+          {mode === "convert" && (
+            <>
+              <FieldWrapper label={t("field.plan")} required>
+                <select
+                  className="native-control"
+                  value={convertPlan}
+                  onChange={(event) => {
+                    setConvertPlan(event.target.value);
+                    const chosen = convertPlans.find((candidate) => candidate.id === event.target.value);
+                    setMonths(String(cycleMonths(chosen?.billing_cycle)));
+                  }}
+                >
+                  {convertPlans.map((candidate) => (
+                    <option key={candidate.id} value={candidate.id}>
+                      {candidate.name} ({candidate.code})
+                    </option>
+                  ))}
+                </select>
+                {plansFailed}
+              </FieldWrapper>
+              <p className="rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
+                {t("hint.trialRenew", {
+                  date: subscription.trial_ends_on ?? "",
+                  start: paidTermStart(subscription.trial_ends_on ?? localToday(), localToday()),
+                })}
+              </p>
+              <div className="grid grid-cols-2 gap-1 rounded-lg border p-1">
+                {(["months", "date"] as const).map((value) => (
+                  <Button
+                    key={value}
+                    type="button"
+                    size="sm"
+                    variant={expiryMode === value ? "secondary" : "ghost"}
+                    onClick={() => setExpiryMode(value)}
+                  >
+                    {t(`extensionMode.${value}`)}
+                  </Button>
+                ))}
+              </div>
+              {expiryMode === "months" ? (
+                <FieldWrapper label={t("field.termMonths")} required>
+                  <Input
+                    type="number"
+                    min={1}
+                    max={60}
+                    value={months}
+                    onChange={(event) => setMonths(event.target.value)}
+                  />
+                </FieldWrapper>
+              ) : (
+                <FieldWrapper label={t("field.expiresOn")} required>
+                  <Input
+                    type="date"
+                    value={expiresOn}
+                    onChange={(event) => setExpiresOn(event.target.value)}
+                  />
+                </FieldWrapper>
+              )}
+            </>
+          )}
+
           {mode === "seats" && (
             <FieldWrapper
               label={t("field.userLimit")}
@@ -311,7 +459,12 @@ export function SubscriptionActionDialog({
             </div>
           )}
 
-          <FieldWrapper label={t("field.reason")} required error={fieldError("reason")}>
+          <FieldWrapper
+            label={t("field.reason")}
+            required={mode !== "extendTrial"}
+            optional={mode === "extendTrial" ? common("optional") : undefined}
+            error={fieldError("reason")}
+          >
             <Textarea
               value={reason}
               rows={3}
@@ -332,7 +485,7 @@ export function SubscriptionActionDialog({
           </Button>
           <Button
             variant={mode === "terminate" ? "destructive" : "default"}
-            requires={[[reason, t("field.reason")], [mode !== "plan" || plan, t("field.plan")], [mode !== "extend" || expiryMode !== "months" || Number(months) >= 1, t("field.extensionMonths")], [mode !== "extend" || expiryMode !== "date" || expiresOn !== "", t("field.expiresOn")]]}
+            requires={[[mode === "extendTrial" || reason, t("field.reason")], [mode !== "plan" || plan, t("field.plan")], [mode !== "convert" || convertPlan, t("field.plan")], [mode !== "extend" || expiryMode !== "months" || Number(months) >= 1, t("field.extensionMonths")], [mode !== "convert" || expiryMode !== "months" || Number(months) >= 1, t("field.termMonths")], [(mode !== "extend" && mode !== "convert") || expiryMode !== "date" || expiresOn !== "", t("field.expiresOn")], [mode !== "extendTrial" || expiryMode !== "months" || Number(trialDays) >= 1, trialWords("action.extendTrial.days")], [mode !== "extendTrial" || expiryMode !== "date" || expiresOn !== "", trialWords("action.extendTrial.endsOn")]]}
             disabledReason={
               mode === "seats" && seatLimitTooLow
                 ? t("field.userLimitMin")
@@ -341,7 +494,7 @@ export function SubscriptionActionDialog({
             disabled={mutation.isPending || (mode === "seats" && seatLimitTooLow)}
             onClick={() => mutation.mutate()}
           >
-            {t(`action.${mode}.confirm`)}
+            {root(titleKey(mode, "confirm"))}
           </Button>
         </DialogFooter>
       </DialogContent>

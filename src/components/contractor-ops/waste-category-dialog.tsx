@@ -5,6 +5,7 @@ import { Loader2, Save } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { CategoryNameFields, hasAName, namesOf, namesPayload } from "@/components/contractor-ops/category-name-fields";
 import { FieldWrapper } from "@/components/shared/page-primitives";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -56,10 +57,13 @@ export function WasteCategoryDialog({
   onSaved: () => void;
 }) {
   const t = useTranslations("categoryManagement");
+  const tRoot = useTranslations();
   const w = useTranslations("wasteOutgoing");
   const ops = useTranslations("contractorOps");
   const types = useTranslations("dispatches");
-  const [name, setName] = useState(category?.name ?? "");
+  // 中文名称 / 英文名称 (JB323, 客户 12-03 事项 1).
+  const [nameZh, setNameZh] = useState(namesOf(category).zh);
+  const [nameEn, setNameEn] = useState(namesOf(category).en);
   const [description, setDescription] = useState(category?.description ?? "");
   const [dispatchType, setDispatchType] = useState(
     category?.dispatch_type ?? "",
@@ -70,13 +74,13 @@ export function WasteCategoryDialog({
     mutationFn: () =>
       category
         ? updateWasteCategory(category.id, {
-            name: name.trim(),
+            ...namesPayload(nameZh, nameEn),
             description: description.trim(),
             dispatch_type: dispatchType,
             is_active: isActive,
           })
         : createWasteCategory({
-            name: name.trim(),
+            ...namesPayload(nameZh, nameEn),
             dispatch_type: dispatchType,
             description: description.trim(),
             ...(group ? { group } : {}),
@@ -106,9 +110,7 @@ export function WasteCategoryDialog({
               <Input value={category.code} disabled />
             </FieldWrapper>
           )}
-          <FieldWrapper label={w("category.name")} required>
-            <Input value={name} onChange={(event) => setName(event.target.value)} />
-          </FieldWrapper>
+          <CategoryNameFields zh={nameZh} en={nameEn} onZhChange={setNameZh} onEnChange={setNameEn} />
           <FieldWrapper label={w("category.dispatchType")} required>
             <Select value={dispatchType || undefined} onValueChange={setDispatchType}>
               <SelectTrigger className="w-full">
@@ -157,7 +159,7 @@ export function WasteCategoryDialog({
           </Button>
           <Button
             requires={[
-              [name, w("category.name")],
+              [hasAName(nameZh, nameEn), tRoot("jb293.anyName")],
               [dispatchType, w("category.dispatchType")],
             ]}
             disabled={save.isPending}

@@ -25,6 +25,7 @@ import { getSharedFileInfo, sharedFileDownloadUrl } from "@/services/file-action
 
 export function SharedFileView({ token }: { token: string }) {
   const t = useTranslations("sharedFile");
+  const tFix = useTranslations("jbfix");
   const formatter = useDateFormat();
   // query-failure: the page itself says 「找不到」 or 「网络连不上」 with a retry
   const info = useQuery({
@@ -75,9 +76,12 @@ export function SharedFileView({ token }: { token: string }) {
     <Frame>
       <div className="space-y-5 p-6" data-shared-file>
         <p className="text-center text-sm text-muted-foreground">
-          {data.sender_name
+          {/* A consultant with no firm is named alone (walk 12-04). */}
+          {data.sender_name && data.company_name
             ? t("from", { company: data.company_name, sender: data.sender_name })
-            : t("fromCompany", { company: data.company_name })}
+            : data.sender_name
+              ? tFix("sharedFromSender", { sender: data.sender_name })
+              : t("fromCompany", { company: data.company_name })}
         </p>
         <h1 className="break-all text-center text-lg font-semibold" data-shared-file-name>
           {data.file_name}

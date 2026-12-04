@@ -149,6 +149,9 @@ export const getCompanyCategories = (kind: CompanyCategoryKind) =>
 export const createCompanyCategory = async (payload: {
   kind: CompanyCategoryKind;
   name: string;
+  /** 中文名称 / 英文名称 (JB323): at least one. */
+  name_zh?: string;
+  name_en?: string;
   description?: string;
   default_unit?: string;
   form_style?: CompanyCategory["form_style"];
@@ -162,7 +165,10 @@ export const createCompanyCategory = async (payload: {
 export const updateCompanyCategory = async (
   id: string,
   payload: Partial<
-    Pick<CompanyCategory, "name" | "description" | "default_unit" | "form_style" | "is_active" | "sort_order">
+    Pick<
+      CompanyCategory,
+      "name" | "name_zh" | "name_en" | "description" | "default_unit" | "form_style" | "is_active" | "sort_order"
+    >
   >,
   { quiet = false }: { quiet?: boolean } = {},
 ) => {
@@ -2065,6 +2071,13 @@ export async function confirmEvidencePackage(id: string, remarks: string, signat
   return row;
 }
 
+/** 【重新生成】 (JB331-7): the package's PDF that failed, made again in the background. */
+export async function rebuildPackagePdf(id: string) {
+  const row = await api.post<EvidencePackageDetail>(`/api/evidence-packages/${id}/rebuild_pdf/`, {});
+  toastSuccess("jb331.rebuilding");
+  return row;
+}
+
 /**
  * The merged PDF, to preview or print in the page without downloading it
  * (T-364, D-235: 「不需要先下载」). Not counted as the package having left.
@@ -2513,6 +2526,9 @@ export const getPackageToReview = (id: string, open = false) =>
   api.get<EvidencePackageDetail>(
     `/api/package-reviews/${id}/get_review_package/`,
     open ? { open: "1" } : undefined,
+    // Silent: the window says 「无法载入」 itself, and a package on another of
+    // his projects moves him there instead (walk 12-04).
+    { silent: true },
   );
 
 /** 待审阅的资料包 as a file: this consultant's own state and returns (H17 六 2). */
@@ -2846,6 +2862,18 @@ export interface RecordClosureState {
    * the 「关联申请」 card. On a 进场 / 退场 it is the checklist's `mr_spec`.
    */
   mr_spec_unmatched?: boolean;
+  /**
+   * JB337 (客户 12-03 事项 15 「完全不匹配的MR，禁止关联及归档」): linked to an MR
+   * that holds none of this delivery's materials. On the checklist: `mr_no_match`.
+   */
+  mr_no_match?: boolean;
+  /**
+   * JB337 (「没有MR的实际收货，应允许通过授权确认后独立归档」): a 材料进场 with no MR
+   * may be archived on its own - 「没有对应的 MR，确认独立归档」 with a reason.
+   */
+  standalone_allowed?: boolean;
+  /** 「无 MR 独立归档 · who · when · reason」, once it was. */
+  standalone?: { at: string; by_name: string; reason: string } | null;
   closure: {
     confirmed_by: string;
     confirmed_by_name: string;
@@ -2900,6 +2928,8 @@ export function confirmRecordClosure(
   record: string,
   note?: string,
   checked?: boolean,
+  /** JB337: 「没有对应的 MR，确认独立归档」 and its reason (a 材料进场 with no MR). */
+  standalone?: { reason: string } | null,
 ): Promise<RecordClosureState> {
   return api.post<RecordClosureState>("/api/record-closure/confirm_record/", {
     kind,
@@ -2907,6 +2937,7 @@ export function confirmRecordClosure(
     note: note ?? "",
     // JB276: 「我已核对所有资料，确认无误。」 - the server refuses without it.
     ...(checked ? { checked: true } : {}),
+    ...(standalone ? { without_request: true, without_request_reason: standalone.reason } : {}),
   });
 }
 

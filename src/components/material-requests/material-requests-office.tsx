@@ -47,6 +47,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { FieldDraft } from "@/components/field-staff/field-draft";
 import { RequestTypesDialog } from "@/components/material-requests/request-types-dialog";
 import { RequestLinkedRecordsPanel } from "@/components/material-requests/request-links";
+import { RecordPackBadge } from "@/components/contractor-ops/pack-collect";
 import { TotalsTab } from "@/components/material-requests/totals-tab";
 import { requestTypeNameOptions } from "@/lib/request-types";
 import {
@@ -105,6 +106,7 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useListQuery } from "@/hooks/use-list-query";
+import { useUnitExportValues } from "@/hooks/use-material-units";
 import { useUrlSelection } from "@/hooks/use-url-selection";
 import { ApiError } from "@/interfaces/api";
 import {
@@ -207,6 +209,8 @@ export function MaterialRequestsOffice() {
 function RequestsTab() {
   const locale = useLocale();
   const t = useTranslations("materialRequest");
+  // JB324: the PDF prints the unit's name, never its code.
+  const unitValues = useUnitExportValues();
   const tRoot = useTranslations();
   const df = useDateFormat();
   const unitLabel = useUnitLabel();
@@ -414,7 +418,7 @@ function RequestsTab() {
         { key: "material_name", label: t("field.material") },
         { key: "specification", label: t("field.specification") },
         { key: "quantity", label: t("field.quantity") },
-        { key: "unit", label: t("field.unit") },
+        { key: "unit", label: t("field.unit"), values: unitValues },
         { key: "manufacturer_name", label: t("field.manufacturer") },
         { key: "supplier_name", label: t("field.supplier") },
         { key: "submitted_by_name", label: t("field.submittedBy") },
@@ -976,6 +980,8 @@ export function MaterialRequestDetail({
             <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{tLinked("title")}</h3>
             <RequestLinkedRecordsPanel requestId={row.id} />
           </section>
+          {/* JB346 (事项 24, 双向追溯): the packages this MR was put in, each opening. */}
+          <RecordPackBadge kind="MATERIAL_REQUEST" recordId={row.id} />
           </div>
         }
         actions={

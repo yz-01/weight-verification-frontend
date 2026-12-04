@@ -2205,7 +2205,12 @@ export function abnormalExportColumns(
     { key: "project_name", label: t("field.project") },
     { key: "anomaly_supplier", label: t("anomaly.supplier") },
     { key: "anomaly_plate", label: t("anomaly.plate") },
-    { key: "anomaly_kind", label: t("anomaly.kind") },
+    {
+      key: "anomaly_kind",
+      label: t("anomaly.kind"),
+      // JB324: the screen's words, never the code.
+      values: { VEHICLE: t("anomaly.kindVEHICLE"), OTHER: t("anomaly.kindOTHER"), OVERDUE: t("anomaly.kindOVERDUE") },
+    },
     { key: "anomaly_trip", label: t("anomaly.trip") },
     { key: "anomaly_reason", label: t("anomaly.reason") },
     { key: "anomaly_reporter", label: t("anomaly.reporter") },

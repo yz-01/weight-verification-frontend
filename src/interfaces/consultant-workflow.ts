@@ -175,7 +175,9 @@ export type ConsultantApplicationStatus =
   | "REVISE_RESUBMIT"
   | "ARCHIVED"
   /** JB236: the consultant accepted every remedial item - 「整改验收通过」. */
-  | "REMEDIAL_ACCEPTED";
+  | "REMEDIAL_ACCEPTED"
+  /** JB346c: taken back by the office - its consultant lost access. */
+  | "WITHDRAWN";
 
 export interface ApplicationAttachment {
   id: string;
@@ -363,6 +365,11 @@ export interface RemedialEvidenceFile {
 }
 
 export interface ConsultantApplication extends RecordedBy {
+  /** JB346c: false while the consultant it names has no access to the project. */
+  consultant_has_access?: boolean;
+  /** JB346c 「撤回申请」. */
+  withdrawn_at?: string | null;
+  withdrawn_reason?: string;
   /** Waits for this reader's review - the sidebar counts it (2026-10-09). */
   needs_action?: boolean;
   /** The first photograph's watermarked thumbnail, or null (E3). */
@@ -530,7 +537,13 @@ export interface ConsultantDashboardData {
 export interface EvidenceFilterOptions {
   modules: { value: string; count: number }[];
   kinds: { value: string; count: number }[];
-  categories: { value: string; count: number; subcategories: { value: string; count: number }[] }[];
+  /** `label`: the name in the reader's language (JB323); `value` is what the filter sends. */
+  categories: {
+    value: string;
+    label?: string;
+    count: number;
+    subcategories: { value: string; label?: string; count: number }[];
+  }[];
   uploaders: { value: string; label: string; count: number }[];
 }
 

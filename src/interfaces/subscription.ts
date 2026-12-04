@@ -69,7 +69,14 @@ export interface CompanySubscription {
   trial_ends_on: string | null;
   /** The package's 付款周期, the default term for 续期 / 换套餐 (JB213). */
   plan_billing_cycle: BillingCycle | null;
+  /** JB339: 「试用中 (剩 N 天) / 试用已结束 / 正式 / 已停用」. Absent before JB339. */
+  trial_state?: TrialState;
+  /** JB339: days the trial still runs, today included; `null` off a trial. */
+  trial_days_left?: number | null;
 }
+
+/** JB339 (客户 12-03 事项 17): where a company stands with its free trial. */
+export type TrialState = "TRIAL" | "TRIAL_ENDED" | "PAID" | "STOPPED";
 
 export interface SubscriptionSummary {
   active: number;

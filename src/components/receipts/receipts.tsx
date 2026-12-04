@@ -136,7 +136,19 @@ export function Receipts() {
         // The short number big, the project small (2026-10 D4); the whole
         // number on hover, long press, or copied.
         cell: ({ row }) => (
-          <RecordNo value={row.original.receipt_no} projectCode={row.original.project_code} />
+          <span className="inline-flex flex-col items-start gap-0.5">
+            <RecordNo value={row.original.receipt_no} projectCode={row.original.project_code} />
+            {/* JB337 (客户 12-03 事项 15): archived on its own, with no MR. */}
+            {row.original.standalone_archived ? (
+              <span
+                className="rounded-full border px-1.5 py-0 text-2xs font-medium leading-5 text-muted-foreground"
+                title={t("jb337.list.noMrHint")}
+                data-slot="receipt-no-mr"
+              >
+                {t("jb337.list.noMr")}
+              </span>
+            ) : null}
+          </span>
         ),
       },
       // The delivery's day and time back on the list (Lucas, 2026-10-09:

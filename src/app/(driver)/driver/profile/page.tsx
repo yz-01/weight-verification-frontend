@@ -1,5 +1,6 @@
-import { DriverProfile } from "@/components/driver/driver-profile";
+import { DriverRetired } from "@/components/driver/driver-retired";
 
-export default function DriverProfilePage() {
-  return <DriverProfile />;
+/** JB347: the old driver app is retired; drivers open their task link. */
+export default function DriverRetiredPage() {
+  return <DriverRetired />;
 }

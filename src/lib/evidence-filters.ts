@@ -8,6 +8,8 @@
 
 export interface CountedOption {
   value: string;
+  /** A category's name in the reader's language (JB323); `value` is what is sent. */
+  label?: string;
   count: number;
 }
 

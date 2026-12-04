@@ -141,6 +141,7 @@ export function SiteCostOverview() {
   const offWord = tOff("cardOff");
   const tFee = useTranslations("jb287");
   const t298 = useTranslations("jb298");
+  const tJb346 = useTranslations("jb346");
   const t299 = useTranslations("jb299");
   const t305 = useTranslations("jb305");
 
@@ -231,9 +232,12 @@ export function SiteCostOverview() {
                   // JB298: Progress Claim - 「还有 RM x 未结算，不算在内」.
                   <p className="text-xs text-muted-foreground" data-slot="cost-not-counted">
                     {/* JB305 (客户 11-28h): 设备租赁 counts only 已结算 月结单, as Progress Claim. */}
-                    {key === "progress_claim" || key === "equipment_rental"
+                    {/* JB346 Q2: 杂费报销 counts only 已结算 too; Q1: 材料成本 only 已验收. */}
+                    {key === "progress_claim" || key === "equipment_rental" || key === "sundry_claims"
                       ? t298("cost.notCounted", { amount: rm(row.not_counted_amount) })
-                      : t295("cost.notCounted", { amount: rm(row.not_counted_amount) })}
+                      : key === "material_cost"
+                        ? tJb346("materialNotCounted", { amount: rm(row.not_counted_amount) })
+                        : t295("cost.notCounted", { amount: rm(row.not_counted_amount) })}
                   </p>
                 ) : key === "equipment_rental" && row && row.available && !row.switched_off ? (
                   // JB305: what the card counts - only 已结算 设备租赁月结单.

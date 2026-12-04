@@ -52,6 +52,7 @@ import type {
   LinkableRequest,
   LinkedRecord,
   RecordRequestLinks,
+  RequestFitMaterial,
   RequestLinkRecordKind,
   SpecMatch,
   SpecMatchOption,
@@ -68,6 +69,7 @@ import {
 } from "@/services/material-request-link.service";
 
 const NO_PINNED: LinkableRequest[] = [];
+const NO_MATERIALS: RequestFitMaterial[] = [];
 
 const STATUS_TONE = { SUBMITTED: "warning", APPROVED: "positive", RETURNED: "neutral" } as const;
 
@@ -167,6 +169,8 @@ export function RequestLinkPicker({
   disabled = false,
   pinned = NO_PINNED,
   kind = "MATERIAL_RECEIPT",
+  record,
+  materials = NO_MATERIALS,
 }: {
   project: string;
   value: string[];
@@ -182,24 +186,46 @@ export function RequestLinkPicker({
    * (JB313); a 材料退场 / 领用 is, marked 已完成 (audit A1).
    */
   kind?: RequestLinkRecordKind;
+  /**
+   * JB337 (客户 12-03 事项 15 「根据项目、材料名称、规格及单位，自动推荐符合条件的
+   * MR，由工作人员确认关联」): the 材料进场 the list is for - its id on the
+   * office's page, or the materials on the phone's form. The server marks
+   * each MR 「推荐」 (listed first) or holding none of them (greyed, refused).
+   * Nothing is ticked for the person: they confirm.
+   */
+  record?: string;
+  materials?: RequestFitMaterial[];
 }) {
   const t = useTranslations("jb279.link");
+  const tFit = useTranslations("jb337.fit");
   const unitLabel = useUnitLabel();
   const [search, setSearch] = useState("");
+  // What the list is judged against: nothing known yet keeps the plain key.
+  const fitKey =
+    kind === "MATERIAL_RECEIPT" ? (record ?? (materials.length ? JSON.stringify(materials) : "")) : "";
   const options = useQuery({
+    // The 材料进场 lists keep their old key first, so a refusal's refresh
+    // (`refreshLinkOptionsAfter`) still reaches every one of them.
     queryKey:
       kind === "MATERIAL_RECEIPT"
-        ? ["material-request-links", "options", project]
+        ? fitKey
+          ? ["material-request-links", "options", project, fitKey]
+          : ["material-request-links", "options", project]
         : ["material-request-links", "options", project, kind],
-    queryFn: () => getLinkableRequests(project, kind),
+    queryFn: () => getLinkableRequests(project, kind, kind === "MATERIAL_RECEIPT" ? { record, materials } : {}),
     enabled: Boolean(project),
     staleTime: 30_000,
   });
   const rows = useMemo(() => {
     const offered = options.data?.results ?? [];
     const known = new Set(offered.map((row) => row.id));
-    return [...pinned.filter((row) => !known.has(row.id)), ...offered];
+    // 「推荐」 first (the server's order); an MR holding none of the
+    // delivery's materials last, greyed.
+    return [...pinned.filter((row) => !known.has(row.id)), ...offered].sort(
+      (a, b) => Number(a.fit === "none") - Number(b.fit === "none"),
+    );
   }, [options.data, pinned]);
+  const anyRecommended = rows.some((row) => row.fit === "recommended");
   // JB313: a request ticked on a form left open (a draft kept) that is
   // 已完成 now is no longer offered - said so, with one press to untick it;
   // sent anyway, the server refuses it by name.
@@ -238,20 +264,61 @@ export function RequestLinkPicker({
           />
         </div>
       ) : null}
+      {anyRecommended ? (
+        <p className="text-xs text-muted-foreground" data-slot="request-link-recommended-help">
+          {tFit("recommendedHelp")}
+        </p>
+      ) : null}
       <ul className="max-h-72 divide-y overflow-y-auto rounded-lg border">
         {shown.map((row) => {
           const checked = value.includes(row.id);
+          // JB337: 「完全不匹配的MR，禁止关联」 - greyed with the reason; one
+          // already ticked can still be unticked.
+          const refused = row.fit === "none";
           return (
-            <li key={row.id}>
-              <label className="flex min-h-12 cursor-pointer items-start gap-3 px-3 py-2.5 hover:bg-muted/40">
+            <li key={row.id} data-request-fit={row.fit ?? ""}>
+              <label
+                className={`flex min-h-12 items-start gap-3 px-3 py-2.5 ${
+                  refused && !checked ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:bg-muted/40"
+                }`}
+              >
                 <Checkbox
                   className="mt-1"
                   checked={checked}
-                  disabled={disabled}
+                  disabled={disabled || (refused && !checked)}
                   onCheckedChange={(next) => toggle(row.id, next === true)}
                   aria-label={row.request_no}
                 />
-                <RequestLine row={row} />
+                <span className="min-w-0 flex-1 space-y-1">
+                  {row.fit === "recommended" ? (
+                    <span className="flex flex-wrap items-center gap-2" data-slot="request-link-recommended">
+                      <StatusBadge label={tFit("recommended")} tone="positive" />
+                      {row.matched_lines && row.matched_lines.length > 0 ? (
+                        <span className="text-xs text-muted-foreground">
+                          {tFit("matched", {
+                            lines: row.matched_lines
+                              .map((line) =>
+                                [
+                                  line.material_name,
+                                  line.specification,
+                                  line.quantity ? `${line.quantity} ${unitLabel(line.unit)}` : "",
+                                ]
+                                  .filter(Boolean)
+                                  .join(" "),
+                              )
+                              .join("、"),
+                          })}
+                        </span>
+                      ) : null}
+                    </span>
+                  ) : null}
+                  <RequestLine row={row} />
+                  {refused ? (
+                    <span className="block text-xs font-medium text-destructive" data-slot="request-link-refused">
+                      {tFit("none")}
+                    </span>
+                  ) : null}
+                </span>
               </label>
             </li>
           );
@@ -282,6 +349,7 @@ export function RequestLinkPicker({
  */
 export function RecordRequestLinksPanel({ kind, recordId }: { kind: RequestLinkRecordKind; recordId: string }) {
   const t = useTranslations("jb279.link");
+  const tLink337 = useTranslations("jb337.link");
   const df = useDateFormat();
   const qc = useQueryClient();
   const [editing, setEditing] = useState(false);
@@ -336,7 +404,8 @@ export function RecordRequestLinksPanel({ kind, recordId }: { kind: RequestLinkR
         <div className="space-y-2">
           {data.missing && !data.archived ? (
             <p role="status" className="rounded-md bg-warning/10 px-2 py-1.5 text-sm font-medium text-warning">
-              {t("missing")}
+              {/* JB337: a 材料进场 with no MR may be archived on its own. */}
+              {kind === "MATERIAL_RECEIPT" ? tLink337("missingReceipt") : t("missing")}
             </p>
           ) : null}
           {data.links.length === 0 ? (
@@ -380,6 +449,7 @@ export function RecordRequestLinksPanel({ kind, recordId }: { kind: RequestLinkR
               disabled={save.isPending}
               pinned={data.links}
               kind={kind}
+              record={kind === "MATERIAL_RECEIPT" ? recordId : undefined}
             />
             {error ? <p className="text-sm text-destructive">{error}</p> : null}
             <DialogFooter>
@@ -706,7 +776,15 @@ export function RequestLinkedRecordsPanel({ requestId }: { requestId: string }) 
                         ))}
                       </ul>
                     </TableCell>
-                    <TableCell>{status(row)}</TableCell>
+                    <TableCell>
+                      {status(row)}
+                      {/* JB338 (客户 12-03 事项 19): not yet accepted - not counted above. */}
+                      {row.kind === "RECEIPT" && row.status === "PENDING" ? (
+                        <span className="block text-xs text-muted-foreground" data-slot="linked-record-not-counted">
+                          {tRoot("jb337.totals.notCounted")}
+                        </span>
+                      ) : null}
+                    </TableCell>
                   </TableRow>
                 );
               })}
