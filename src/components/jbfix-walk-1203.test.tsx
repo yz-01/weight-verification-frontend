@@ -142,3 +142,19 @@ describe("walk list 2", () => {
     expect((zh as unknown as { jbfix: Record<string, string> }).jbfix.sharedFromSender).toBe("{sender} 发给你的文件");
   });
 });
+
+describe("walk list 3", () => {
+  it("1. Django's password checks are worded in the reader's language", () => {
+    const codes = ["password_too_similar", "password_too_short", "password_too_common", "password_entirely_numeric"];
+    const client = src("services/api-client.ts");
+    const wins = client.slice(client.indexOf("const CATALOGUE_WINS"), client.indexOf("]);", client.indexOf("const CATALOGUE_WINS")));
+    for (const code of codes) {
+      expect(wins).toContain(`"${code}"`);
+      for (const messages of [zh, zhTW, en, ms]) {
+        expect((messages.errors.field as Record<string, string>)[code]).toBeTruthy();
+      }
+    }
+    expect((zh.errors.field as Record<string, string>).password_too_similar).toBe("密码和你的姓名或电子邮箱太像，请换一个。");
+    expect(JSON.stringify(codes.map((code) => (zh.errors.field as Record<string, string>)[code]))).not.toContain("您");
+  });
+});

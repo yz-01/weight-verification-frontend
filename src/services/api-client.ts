@@ -1024,6 +1024,12 @@ const CATALOGUE_WINS = new Set([
   // A phone role given to an office account (walk 11-18): 「Create field staff
   // from the field login link screen instead.」 reached 编辑用户 in English.
   "phone_role_office_account",
+  // Django's password checks (walk 12-04): 「The password is too similar to
+  // the email.」 reached the Chinese 注册 page - 注册, 重设密码 and 修改密码.
+  "password_too_similar",
+  "password_too_short",
+  "password_too_common",
+  "password_entirely_numeric",
 ]);
 
 /**
