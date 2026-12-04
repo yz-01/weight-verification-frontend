@@ -19,6 +19,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { FieldAccessManagementDialog } from "@/components/field-staff/field-access-management";
+import { useCurrentProject } from "@/components/providers/current-project-provider";
 import { OtherIdentitiesNote } from "@/components/field-staff/other-identities-note";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import {
@@ -45,6 +46,11 @@ export function FieldStaffManagementPage() {
   const format = useFormatter();
   const queryClient = useQueryClient();
   const [project, setProject] = useState("");
+  // The top bar's project is this list's filter (B13); the page's own picker
+  // only when there is no top bar. Read here, since the picker - and the
+  // effect in it that used to copy the top bar - is not drawn then.
+  const topBar = useCurrentProject();
+  const listProject = topBar.active ? topBar.projectId || "all" : project;
   const [search, setSearch] = useState("");
   const [dialogFor, setDialogFor] = useState<FieldStaffRow | "new" | null>(null);
   const [removing, setRemoving] = useState<FieldStaffRow | null>(null);
@@ -54,8 +60,8 @@ export function FieldStaffManagementPage() {
     queryFn: () => getProjects({ page_size: 500, sort_by: "name", sort_order: "asc" }),
   });
   const staff = useQuery({
-    queryKey: ["field-access", "staff", project, search.trim()],
-    queryFn: () => getFieldStaff({ project: project || undefined, search: search.trim() || undefined }),
+    queryKey: ["field-access", "staff", listProject, search.trim()],
+    queryFn: () => getFieldStaff({ project: listProject || undefined, search: search.trim() || undefined }),
   });
   const removal = useMutation({
     mutationFn: (person: FieldStaffRow) => removeFieldStaff(person.id),
@@ -90,6 +96,10 @@ export function FieldStaffManagementPage() {
       </div>
 
       <FilterBar>
+        {/* With the top bar on a project or 全部项目 the picker is not drawn
+            (the top bar is this list's filter), so neither is its label
+            (walk 12-04: an orphan 「项目」). */}
+        {!topBar.active && (
         <FieldWrapper label={t("project")}>
           <ProjectPicker
             value={project}
@@ -103,6 +113,7 @@ export function FieldStaffManagementPage() {
             className="w-full sm:w-70"
           />
         </FieldWrapper>
+        )}
         <FieldWrapper label={t("search")}>
           <Input
             value={search}

@@ -85,4 +85,12 @@ describe("walk list 1", () => {
     expect(hours).toContain("{error && (");
     expect(hours).toContain("setMoveError(reason_ instanceof ApiError ? reason_.message");
   });
+
+  it("6. 现场人员管理: no 「项目」 label without its box when the top bar chooses the project", () => {
+    const page = src("components/field-staff/field-staff-management.tsx");
+    expect(page).toMatch(/\{!topBar\.active && \(\s*<FieldWrapper label=\{t\("project"\)\}>\s*<ProjectPicker/);
+    // The list still follows the top bar with the picker not drawn.
+    expect(page).toContain('const listProject = topBar.active ? topBar.projectId || "all" : project;');
+    expect(page).toContain("getFieldStaff({ project: listProject || undefined");
+  });
 });
