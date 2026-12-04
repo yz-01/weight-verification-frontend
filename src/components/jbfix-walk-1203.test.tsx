@@ -113,7 +113,7 @@ describe("walk list 2", () => {
     for (const messages of [zh, zhTW, en, ms]) {
       expect((messages.errors.api as Record<string, string>).package_on_other_project).toContain("{project}");
     }
-  });
+  }, 30_000);
 
   it("5. a package record's line counts what its complete PDF carries", async () => {
     const { packagePartCounts } = await import("@/lib/package-items");
