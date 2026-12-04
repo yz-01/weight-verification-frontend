@@ -60,12 +60,15 @@ export function ShareLine({
   onMark,
   marking,
   extra,
+  onStopped,
 }: {
   share: FileShare;
   onMark?: (id: string) => void;
   marking?: boolean;
   /** What else the caller says of it (a package's round). */
   extra?: React.ReactNode;
+  /** The caller's own reload after 「停用链接」 (a package's 发送记录 comes with the package). */
+  onStopped?: () => void;
 }) {
   const t = useTranslations("fileActions.send");
   const tStop = useTranslations("jb346c.stopLink");
@@ -93,7 +96,7 @@ export function ShareLine({
           {tStop("stopped")}
         </p>
       ) : share.may_stop_link ? (
-        <StopLinkButton share={share} />
+        <StopLinkButton share={share} onStopped={onStopped} />
       ) : null}
       {confirmed ? null : onMark ? (
         <Button
@@ -117,7 +120,7 @@ export function ShareLine({
  * wrong number, or no longer meant to be read, stops opening at once - it
  * then answers as an expired link. The sender and head office are offered it.
  */
-function StopLinkButton({ share }: { share: FileShare }) {
+function StopLinkButton({ share, onStopped }: { share: FileShare; onStopped?: () => void }) {
   const t = useTranslations("jb346c.stopLink");
   const queryClient = useQueryClient();
   const [asking, setAsking] = useState(false);
@@ -128,6 +131,7 @@ function StopLinkButton({ share }: { share: FileShare }) {
       setAsking(false);
       void queryClient.invalidateQueries({ queryKey: FILE_SHARES_KEY });
       void queryClient.invalidateQueries({ queryKey: ["file-actions"] });
+      onStopped?.();
     },
   });
   return (

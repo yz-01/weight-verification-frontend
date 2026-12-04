@@ -216,3 +216,18 @@ describe("walk list 3", () => {
     expect(src("services/signup.service.ts")).toContain("plan_modules?: Record<string, string[]>;");
   });
 });
+
+// Walk 3.5 follow-up: after 「停用链接」 a package's 发送记录 (which comes with the
+// package, not the shares query) reloads at once, so the row reads 「链接已停用」.
+describe("package send log reloads after 停用链接", () => {
+  it("passes the package's own reload to the share line and calls it on success", async () => {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const root = path.resolve(__dirname);
+    const log = fs.readFileSync(path.join(root, "shared/record-send-log.tsx"), "utf8");
+    const parts = fs.readFileSync(path.join(root, "contractor-ops/package-claim-parts.tsx"), "utf8");
+    expect(log).toMatch(/onStopped\?\.\(\)/);
+    expect(log).toMatch(/<StopLinkButton share=\{share\} onStopped=\{onStopped\} \/>/);
+    expect(parts).toMatch(/onStopped=\{onChanged\}/);
+  });
+});
