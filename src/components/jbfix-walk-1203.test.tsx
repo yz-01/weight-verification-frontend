@@ -187,4 +187,11 @@ describe("walk list 3", () => {
     // 报销人 stays where it is the claimant (P5's hints).
     expect(zh.jb340.payeeHint).toContain("报销人");
   });
+
+  it("5. 授权更正's PIN box has a title for every change it saves", () => {
+    for (const messages of [zh, zhTW, en, ms]) {
+      expect((messages.signOff.action as Record<string, string>).receipt_correct_archived).toBeTruthy();
+    }
+    expect((zh.signOff.action as Record<string, string>).receipt_correct_archived).toBe("授权更正这笔进场单");
+  });
 });
