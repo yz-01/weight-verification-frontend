@@ -213,13 +213,16 @@ export function SundryClaimsOffice() {
           values: { PROJECT: t("submitTo.PROJECT"), HQ: t("submitTo.HQ"), "": t("submitTo.NONE") },
         },
         {
-          key: "state",
+          // Walk 12-04: the status the list shows - 已付款 once paid, never
+          // 「已确认，待付款」 beside 「已付款」 (`shown_status`, `sundryStatus`).
+          key: "shown_status",
           label: t("field.status"),
           values: {
             SUBMITTED: t("status.SUBMITTED"),
             CONFIRMED: t("status.CONFIRMED"),
             REJECTED: t("status.REJECTED"),
             CANCELLED: t("status.CANCELLED"),
+            PAID: t("status.PAID"),
           },
         },
         {
@@ -260,7 +263,7 @@ export function SundryClaimsOffice() {
               list={list}
               param="state"
               allLabel={tRoot("moduleTable.allStatuses")}
-              options={(["SUBMITTED", "CONFIRMED", "REJECTED", "CANCELLED"] as const).map((state) => ({
+              options={(["SUBMITTED", "CONFIRMED", "PAID", "REJECTED", "CANCELLED"] as const).map((state) => ({
                 value: state,
                 label: t(`status.${state}`),
               }))}

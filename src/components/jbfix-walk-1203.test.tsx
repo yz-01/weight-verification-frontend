@@ -9,6 +9,11 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import en from "@/messages/en.json";
+import ms from "@/messages/ms.json";
+import zhTW from "@/messages/zh-TW.json";
+import zh from "@/messages/zh.json";
+
 const src = (path: string) => readFileSync(join(process.cwd(), "src", path), "utf8");
 
 describe("walk list 1", () => {
@@ -22,5 +27,20 @@ describe("walk list 1", () => {
         expect(badge).toContain("shownPermitStatus(");
       }
     }
+  });
+
+  it("2. 杂费报销's list exports and filters 已付款 as it shows it", () => {
+    const office = src("components/sundry-claims/sundry-claims-office.tsx");
+    const exported = office.slice(office.indexOf("const runExport ="), office.indexOf("return (", office.indexOf("const runExport =")));
+    expect(exported).toContain('key: "shown_status"');
+    expect(exported).toContain('PAID: t("status.PAID")');
+    expect(exported).not.toContain('key: "state"');
+    expect(office).toContain('options={(["SUBMITTED", "CONFIRMED", "PAID", "REJECTED", "CANCELLED"] as const)');
+    // The report words the server's PAID in the module's own words.
+    expect(src("lib/report-preview.ts")).toContain('sundry_claims: "sundryClaim.status"');
+    for (const messages of [zh, zhTW, en, ms]) {
+      expect((messages.sundryClaim.status as Record<string, string>).PAID).toBeTruthy();
+    }
+    expect(zh.sundryClaim.status.PAID).toBe("已付款");
   });
 });

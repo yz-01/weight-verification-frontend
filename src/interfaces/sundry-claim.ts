@@ -57,6 +57,8 @@ export interface SundryClaim extends RecordedBy {
   /** RECEIVED means 已付款 for a sundry claim (the applicant received it). */
   payment_state: "NOT_RECEIVED" | "PARTIAL" | "RECEIVED";
   is_paid: boolean;
+  /** `sundryStatus` as the server words it (walk 12-04): the list's exported 状态. */
+  shown_status?: SundryClaimStatus;
   captured_at: string | null;
   latitude: string | null;
   longitude: string | null;
