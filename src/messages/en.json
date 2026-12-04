@@ -9961,7 +9961,7 @@
       "sundry_check_amount_over_due": "The checked amount of {reference} cannot be more than the RM {due} still to pay: {records} was already paid in Sundry Claims and is not paid again.",
       "claim_payee_not_fillable": "{reference} cannot be changed here: only an archived Progress Claim not checked yet, with no subcontractor or no approved amount, can - never the payee of a subcontractor's claim, never an approved amount already there.",
       "sundry_not_settleable": "{reference} cannot be checked yet: it must be approved and archived, with an approved amount and a sundry claim still unpaid (one already paid in Sundry Claims is never settled again).",
-      "sundry_check_other_payee": "{reference} is paid to another claimant; one check holds one claimant's packages.",
+      "sundry_check_other_payee": "{reference} is paid to another payee; one check holds one payee's packages.",
       "sundry_claim_settled_in_package": "{reference} is checked and settled in Multi Engine package {package_no}; it cannot be paid here as well.",
       "package_sundry_duplicate": "{records} is already in {packages}. One sundry claim is submitted, approved and settled in one package only. Take it out of this package first; once sent, the reviewer can only return it. The people responsible have been told.",
       "package_sundry_paid": "{records} was already paid in Sundry Claims and cannot be sent for approval again. Take it out of this package first. The people responsible have been told.",
@@ -25841,13 +25841,13 @@
       "settled": "No sundry claim package has been settled yet."
     },
     "col": {
-      "payee": "Claimant (payee)",
+      "payee": "Payee",
       "claims": "Sundry claims",
       "approved": "Approved / still to pay (RM)"
     },
     "checkTitle": "Sundry Claim · Check and settle",
-    "checkHelp": "Choose the claimant first, then tick the packages waiting to be paid to them. The checked amount starts at what is still to pay (the approved amount less what was already paid in Sundry Claims); you can change it, with a reason.",
-    "checkChoosePayee": "Choose the claimant",
+    "checkHelp": "Choose the payee first, then tick the packages waiting to be paid to them. The checked amount starts at what is still to pay (the approved amount less what was already paid in Sundry Claims); you can change it, with a reason.",
+    "checkChoosePayee": "Choose the payee",
     "checkNoPending": "No sundry claim package is waiting to be checked. A package appears here once it is approved and archived; a package marked Anomaly does not.",
     "checkPickTitle": "Packages to check for {name}",
     "checkWindowTitle": "Sundry claim check {number}",
@@ -25861,7 +25861,7 @@
     "anomalyTitle": "Duplicate claim blocked",
     "anomalyDuplicate": "{records} is already in {packages}. This package cannot be approved, archived, checked or settled; take the duplicate out (while a draft or returned for more material) or withdraw this package. The people responsible have been told.",
     "anomalyArchived": "{records} is already in {packages}. This package is archived and kept as a record; it cannot be changed, and it is never checked or settled, so the claim is not paid twice.",
-    "payee": "Claimant: {name}",
+    "payee": "Payee: {name}",
     "claimInPackageTitle": "Multi Engine check and settlement",
     "claimInPackage": "This sundry claim is in package {package}, already checked in Multi Engine. Its payment is recorded there, so no payment voucher or payment confirmation is added here.",
     "openPackage": "Open the package"

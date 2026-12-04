@@ -173,4 +173,18 @@ describe("walk list 3", () => {
     // Where 授权更正 does not apply the plain sentence stays.
     expect(zh.jb276.lockedNote).toContain("任何人都不能再修改");
   });
+
+  it("4. Sundry Claim 核对 names its choice the payee (付款对象), as P5 does", () => {
+    const j = zh.jb315 as unknown as Record<string, unknown> & { col: Record<string, string> };
+    expect(j.checkChoosePayee).toBe("选择付款对象");
+    expect(String(j.checkHelp)).toContain("先选付款对象");
+    expect(j.col.payee).toBe("付款对象");
+    expect(zh.errors.api.sundry_check_other_payee).not.toContain("报销人");
+    for (const messages of [zh, zhTW, en, ms]) {
+      const words = JSON.stringify([messages.jb315, messages.errors.api.sundry_check_other_payee]);
+      expect(words).not.toMatch(/报销人|報銷人|[Cc]laimant|[Pp]enuntut/);
+    }
+    // 报销人 stays where it is the claimant (P5's hints).
+    expect(zh.jb340.payeeHint).toContain("报销人");
+  });
 });

@@ -9961,7 +9961,7 @@
       "sundry_check_amount_over_due": "{reference} 的核对金额不能多于还要付的 RM {due}：{records} 已经在杂费报销付款，不能再付一次。",
       "claim_payee_not_fillable": "{reference} 不能在这里改：只有已归档、还没核对、没有分包商或没有批准金额的 Progress Claim 可以；有分包商的不改收款对象，已有批准金额的不改金额。",
       "sundry_not_settleable": "{reference} 现在不能核对：要审批完成并归档、有批准金额，而且还有没付款的杂费报销（已经在杂费报销付款的不能再结算）。",
-      "sundry_check_other_payee": "{reference} 是付给另一个报销人的；一次核对只核对同一个报销人的资料包。",
+      "sundry_check_other_payee": "{reference} 是付给另一个付款对象的；一次核对只核对同一个付款对象的资料包。",
       "sundry_claim_settled_in_package": "{reference} 已经在 Multi Engine 资料包 {package_no} 核对与结算，不能在这里再付款一次。",
       "package_sundry_duplicate": "{records} 已经在 {packages} 里。同一张杂费报销只能在一个资料包里提交、审批和结算。请先把它移出这个资料包；已经送审的，审批人只能退回这一笔。已经通知相关负责人。",
       "package_sundry_paid": "{records} 已经在杂费报销付款，不能再提交审批。请先把它移出这个资料包。已经通知相关负责人。",
@@ -25841,13 +25841,13 @@
       "settled": "还没有已结算的杂费报销资料包。"
     },
     "col": {
-      "payee": "报销人（收款对象）",
+      "payee": "付款对象",
       "claims": "杂费报销",
       "approved": "批准金额 / 还要付（RM）"
     },
     "checkTitle": "Sundry Claim · 核对与结算",
-    "checkHelp": "先选报销人，再勾选付给这个人的待核对资料包。核对金额先填好还要付的金额（批准金额减去已经在杂费报销付款的），可以改；改了要写原因。",
-    "checkChoosePayee": "选择报销人",
+    "checkHelp": "先选付款对象，再勾选付给他的待核对资料包。核对金额先填好还要付的金额（批准金额减去已经在杂费报销付款的），可以改；改了要写原因。",
+    "checkChoosePayee": "选择付款对象",
     "checkNoPending": "现在没有待核对的杂费报销资料包。资料包审批完成并归档后，会自动出现在这里；有「异常」的资料包不会出现。",
     "checkPickTitle": "付给 {name} 的待核对资料包",
     "checkWindowTitle": "杂费报销核对 {number}",
@@ -25861,7 +25861,7 @@
     "anomalyTitle": "重复报销，已拦截",
     "anomalyDuplicate": "{records} 已经在 {packages} 里。这个资料包不能再审批、归档、核对或结算；请把重复的那张移出（草稿或退回补充时），或撤回这个资料包。已经通知相关负责人。",
     "anomalyArchived": "{records} 已经在 {packages} 里。这个资料包已经归档，作为记录保留，不能再改；它不会再核对或结算，这张报销不会付两次。",
-    "payee": "报销人：{name}",
+    "payee": "付款对象：{name}",
     "claimInPackageTitle": "Multi Engine 核对与结算",
     "claimInPackage": "这张杂费报销放在资料包 {package} 里，已经在 Multi Engine 核对，付款在那里记录，这里不能再上传付款凭证或确认已付款。",
     "openPackage": "打开资料包"

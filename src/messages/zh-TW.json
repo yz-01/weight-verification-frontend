@@ -9961,7 +9961,7 @@
       "sundry_check_amount_over_due": "{reference} 的核對金額不能多於還要付的 RM {due}：{records} 已經在雜費報銷付款，不能再付一次。",
       "claim_payee_not_fillable": "{reference} 不能在這裡改：只有已歸檔、還沒核對、沒有分包商或沒有批准金額的 Progress Claim 可以；有分包商的不改收款對象，已有批准金額的不改金額。",
       "sundry_not_settleable": "{reference} 現在不能核對：要審批完成並歸檔、有批准金額，而且還有沒付款的雜費報銷（已經在雜費報銷付款的不能再結算）。",
-      "sundry_check_other_payee": "{reference} 是付給另一個報銷人的；一次核對只核對同一個報銷人的資料包。",
+      "sundry_check_other_payee": "{reference} 是付給另一個付款對象的；一次核對只核對同一個付款對象的資料包。",
       "sundry_claim_settled_in_package": "{reference} 已經在 Multi Engine 資料包 {package_no} 核對與結算，不能在這裡再付款一次。",
       "package_sundry_duplicate": "{records} 已經在 {packages} 裡。同一張雜費報銷只能在一個資料包裡提交、審批和結算。請先把它移出這個資料包；已經送審的，審批人只能退回這一筆。已經通知相關負責人。",
       "package_sundry_paid": "{records} 已經在雜費報銷付款，不能再提交審批。請先把它移出這個資料包。已經通知相關負責人。",
@@ -25841,13 +25841,13 @@
       "settled": "還沒有已結算的雜費報銷資料包。"
     },
     "col": {
-      "payee": "報銷人（收款對象）",
+      "payee": "付款對象",
       "claims": "雜費報銷",
       "approved": "批准金額 / 還要付（RM）"
     },
     "checkTitle": "Sundry Claim · 核對與結算",
-    "checkHelp": "先選報銷人，再勾選付給這個人的待核對資料包。核對金額先填好還要付的金額（批准金額減去已經在雜費報銷付款的），可以改；改了要寫原因。",
-    "checkChoosePayee": "選擇報銷人",
+    "checkHelp": "先選付款對象，再勾選付給他的待核對資料包。核對金額先填好還要付的金額（批准金額減去已經在雜費報銷付款的），可以改；改了要寫原因。",
+    "checkChoosePayee": "選擇付款對象",
     "checkNoPending": "現在沒有待核對的雜費報銷資料包。資料包審批完成並歸檔後，會自動出現在這裡；有「異常」的資料包不會出現。",
     "checkPickTitle": "付給 {name} 的待核對資料包",
     "checkWindowTitle": "雜費報銷核對 {number}",
@@ -25861,7 +25861,7 @@
     "anomalyTitle": "重複報銷，已攔截",
     "anomalyDuplicate": "{records} 已經在 {packages} 裡。這個資料包不能再審批、歸檔、核對或結算；請把重複的那張移出（草稿或退回補充時），或撤回這個資料包。已經通知相關負責人。",
     "anomalyArchived": "{records} 已經在 {packages} 裡。這個資料包已經歸檔，作為記錄保留，不能再改；它不會再核對或結算，這張報銷不會付兩次。",
-    "payee": "報銷人：{name}",
+    "payee": "付款對象：{name}",
     "claimInPackageTitle": "Multi Engine 核對與結算",
     "claimInPackage": "這張雜費報銷放在資料包 {package} 裡，已經在 Multi Engine 核對，付款在那裡記錄，這裡不能再上傳付款憑證或確認已付款。",
     "openPackage": "打開資料包"

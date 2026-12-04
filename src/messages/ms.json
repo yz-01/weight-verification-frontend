@@ -9961,7 +9961,7 @@
       "sundry_check_amount_over_due": "Amaun semakan {reference} tidak boleh lebih daripada RM {due} yang masih perlu dibayar: {records} sudah dibayar dalam Tuntutan Sundry dan tidak dibayar lagi.",
       "claim_payee_not_fillable": "{reference} tidak boleh diubah di sini: hanya Progress Claim yang sudah diarkibkan dan belum disemak, tanpa subkontraktor atau tanpa amaun lulus - bukan penerima bayaran tuntutan subkontraktor, bukan amaun lulus yang sudah ada.",
       "sundry_not_settleable": "{reference} belum boleh disemak: ia mesti diluluskan dan diarkibkan, dengan amaun lulus dan tuntutan sundry yang belum dibayar (yang sudah dibayar dalam Tuntutan Sundry tidak diselesaikan lagi).",
-      "sundry_check_other_payee": "{reference} dibayar kepada penuntut lain; satu semakan hanya untuk pakej seorang penuntut.",
+      "sundry_check_other_payee": "{reference} dibayar kepada penerima bayaran lain; satu semakan hanya untuk pakej seorang penerima bayaran.",
       "sundry_claim_settled_in_package": "{reference} sudah disemak dan diselesaikan dalam pakej Multi Engine {package_no}; ia tidak boleh dibayar di sini juga.",
       "package_sundry_duplicate": "{records} sudah ada dalam {packages}. Satu tuntutan sundry hanya dihantar, diluluskan dan diselesaikan dalam satu pakej. Keluarkan dari pakej ini dahulu; jika sudah dihantar, penyemak hanya boleh memulangkannya. Pihak yang bertanggungjawab telah dimaklumkan.",
       "package_sundry_paid": "{records} sudah dibayar dalam Tuntutan Sundry dan tidak boleh dihantar untuk kelulusan lagi. Keluarkan dari pakej ini dahulu. Pihak yang bertanggungjawab telah dimaklumkan.",
@@ -25841,13 +25841,13 @@
       "settled": "Belum ada pakej tuntutan sundry yang diselesaikan."
     },
     "col": {
-      "payee": "Penuntut (penerima bayaran)",
+      "payee": "Penerima bayaran",
       "claims": "Tuntutan sundry",
       "approved": "Lulus / masih perlu dibayar (RM)"
     },
     "checkTitle": "Sundry Claim · Semak dan selesaikan",
-    "checkHelp": "Pilih penuntut dahulu, kemudian tandakan pakej yang menunggu untuk dibayar kepadanya. Amaun semakan bermula dengan amaun yang masih perlu dibayar (amaun lulus tolak yang sudah dibayar dalam Tuntutan Sundry); anda boleh mengubahnya dengan sebab.",
-    "checkChoosePayee": "Pilih penuntut",
+    "checkHelp": "Pilih penerima bayaran dahulu, kemudian tandakan pakej yang menunggu untuk dibayar kepadanya. Amaun semakan bermula dengan amaun yang masih perlu dibayar (amaun lulus tolak yang sudah dibayar dalam Tuntutan Sundry); anda boleh mengubahnya dengan sebab.",
+    "checkChoosePayee": "Pilih penerima bayaran",
     "checkNoPending": "Tiada pakej tuntutan sundry yang menunggu semakan. Pakej muncul di sini selepas diluluskan dan diarkibkan; pakej bertanda Anomali tidak muncul.",
     "checkPickTitle": "Pakej untuk disemak bagi {name}",
     "checkWindowTitle": "Semakan tuntutan sundry {number}",
@@ -25861,7 +25861,7 @@
     "anomalyTitle": "Tuntutan berganda disekat",
     "anomalyDuplicate": "{records} sudah ada dalam {packages}. Pakej ini tidak boleh diluluskan, diarkibkan, disemak atau diselesaikan; keluarkan yang berganda (semasa draf atau dipulangkan) atau tarik balik pakej ini. Pihak yang bertanggungjawab telah dimaklumkan.",
     "anomalyArchived": "{records} sudah ada dalam {packages}. Pakej ini sudah diarkibkan dan disimpan sebagai rekod; ia tidak boleh diubah dan tidak akan disemak atau diselesaikan, jadi tuntutan tidak dibayar dua kali.",
-    "payee": "Penuntut: {name}",
+    "payee": "Penerima bayaran: {name}",
     "claimInPackageTitle": "Semakan dan penyelesaian Multi Engine",
     "claimInPackage": "Tuntutan sundry ini berada dalam pakej {package} dan sudah disemak dalam Multi Engine. Bayarannya direkodkan di sana, jadi tiada baucar bayaran atau pengesahan bayaran ditambah di sini.",
     "openPackage": "Buka pakej"
