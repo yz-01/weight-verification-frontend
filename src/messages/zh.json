@@ -26963,5 +26963,8 @@
       "WASTE_OUTGOING": "环保材料出场申请",
       "WEIGHING_RELEASE": "称重放行"
     }
+  },
+  "jbfix": {
+    "sharedFromSender": "{sender} 发给你的文件"
   }
 }

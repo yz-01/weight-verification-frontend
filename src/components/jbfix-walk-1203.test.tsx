@@ -131,4 +131,14 @@ describe("walk list 2", () => {
       expect(screen).not.toContain("photos: item.photos.length,");
     }
   });
+
+  it("8. the /s/ page names a consultant alone when the server gives no firm", () => {
+    const page = src("components/share-link/shared-file.tsx");
+    expect(page).toContain('data.sender_name && data.company_name');
+    expect(page).toContain('tFix("sharedFromSender", { sender: data.sender_name })');
+    for (const messages of [zh, zhTW, en, ms]) {
+      expect((messages as unknown as { jbfix: Record<string, string> }).jbfix.sharedFromSender).toContain("{sender}");
+    }
+    expect((zh as unknown as { jbfix: Record<string, string> }).jbfix.sharedFromSender).toBe("{sender} 发给你的文件");
+  });
 });

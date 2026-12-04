@@ -26963,5 +26963,8 @@
       "WASTE_OUTGOING": "Environmental material outgoing",
       "WEIGHING_RELEASE": "Weighing release"
     }
+  },
+  "jbfix": {
+    "sharedFromSender": "A file {sender} sent you"
   }
 }
