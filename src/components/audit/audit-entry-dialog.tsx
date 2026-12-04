@@ -14,7 +14,14 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import type { AuditLogEntry } from "@/interfaces/audit";
-import { auditObjectTypeLabel, auditOperationLabel } from "@/lib/audit-labels";
+import {
+  auditFieldLabel,
+  auditObjectTypeLabel,
+  auditOperationLabel,
+  auditValueWords,
+} from "@/lib/audit-labels";
+import { cn } from "@/lib/utils";
+import { useAuth } from "@/components/providers/auth-provider";
 import { useDateFormat } from "@/lib/dates";
 
 /**
@@ -35,8 +42,13 @@ export function AuditEntryDialog({
   const locale = useLocale();
   const df = useDateFormat();
   const objectType = auditObjectTypeLabel(entry.object_type, t, locale);
-  const changes = Object.entries(entry.changes ?? {});
-  const context = Object.entries(entry.context ?? {});
+  // JB347: field names in the reader's words. A key nothing names is shown
+  // as it is to MSE staff, who read the trail to investigate, and left out
+  // for a customer, who would only see an English field name.
+  const { user } = useAuth();
+  const mseStaff = Boolean(user?.is_platform_staff);
+  const changes = auditLines(entry.changes ?? {}, t, locale, mseStaff);
+  const context = auditLines(entry.context ?? {}, t, locale, mseStaff);
 
   return (
     <Dialog open onOpenChange={(next) => !next && onClose()}>
@@ -100,18 +112,18 @@ export function AuditEntryDialog({
               </p>
             ) : (
               <div className="divide-y rounded-md border">
-                {changes.map(([field, change]) => (
-                  <div key={field} className="px-3 py-2.5">
-                    <p className="mb-1 font-mono text-xs text-muted-foreground">
-                      {field}
+                {changes.map((line) => (
+                  <div key={line.key} className="px-3 py-2.5" data-audit-key={line.key}>
+                    <p className={cn("mb-1 text-xs text-muted-foreground", line.raw && "font-mono")}>
+                      {line.label}
                     </p>
                     <div className="flex flex-wrap items-center gap-2 text-sm">
                       <span className="rounded bg-destructive/8 px-1.5 py-0.5 text-destructive line-through">
-                        {formatValue(change.before, t("common.emptyValue"))}
+                        {line.before ?? formatValue(changeSide(line.value, "before"), t("common.emptyValue"))}
                       </span>
                       <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
                       <span className="rounded bg-success/10 px-1.5 py-0.5 text-success">
-                        {formatValue(change.after, t("common.emptyValue"))}
+                        {line.after ?? formatValue(changeSide(line.value, "after"), t("common.emptyValue"))}
                       </span>
                     </div>
                   </div>
@@ -126,16 +138,17 @@ export function AuditEntryDialog({
                 {t("audit.field.context")}
               </h4>
               <div className="divide-y rounded-md border">
-                {context.map(([key, value]) => (
+                {context.map((line) => (
                   <div
-                    key={key}
+                    key={line.key}
                     className="flex items-start gap-3 px-3 py-2 text-sm"
+                    data-audit-key={line.key}
                   >
-                    <span className="min-w-24 font-mono text-xs text-muted-foreground">
-                      {key}
+                    <span className={cn("min-w-24 text-xs text-muted-foreground", line.raw && "font-mono")}>
+                      {line.label}
                     </span>
                     <span className="min-w-0 break-words">
-                      {formatValue(value, t("common.emptyValue"))}
+                      {line.words ?? formatValue(line.value, t("common.emptyValue"))}
                     </span>
                   </div>
                 ))}
@@ -174,6 +187,55 @@ function Detail({
       <p className="mt-0.5 break-words text-sm">{value || "—"}</p>
     </div>
   );
+}
+
+interface AuditLine {
+  key: string;
+  /** The key in the reader's words, or the key itself for MSE staff (`raw`). */
+  label: string;
+  raw: boolean;
+  value: unknown;
+  /** A code value in words (module, operation, yes / no); else the value is shown. */
+  words?: string;
+  before?: string;
+  after?: string;
+}
+
+function changeSide(value: unknown, side: "before" | "after"): unknown {
+  return value && typeof value === "object" ? (value as Record<string, unknown>)[side] : undefined;
+}
+
+/**
+ * The 附加信息 / 变更内容 lines a reader is shown (JB347): each key in words;
+ * a key - or a code value - nothing words is kept only for MSE staff.
+ */
+export function auditLines(
+  record: Record<string, unknown>,
+  t: Parameters<typeof auditFieldLabel>[1],
+  locale: string,
+  mseStaff: boolean,
+): AuditLine[] {
+  const lines: AuditLine[] = [];
+  for (const [key, value] of Object.entries(record)) {
+    const label = auditFieldLabel(key, t);
+    if (label === null && !mseStaff) continue;
+    const line: AuditLine = { key, label: label ?? key, raw: label === null, value };
+    const isChange = value !== null && typeof value === "object" && ("before" in value || "after" in value);
+    let hidden = false;
+    for (const side of isChange ? (["before", "after"] as const) : (["words"] as const)) {
+      const own = side === "words" ? value : changeSide(value, side);
+      const words = auditValueWords(key, own, t, locale);
+      if (words === null) {
+        // A code with no words: its own spelling for MSE, nothing for a customer.
+        if (!mseStaff) hidden = true;
+        else line[side] = String(own);
+      } else if (words !== undefined) {
+        line[side] = words;
+      }
+    }
+    if (!hidden) lines.push(line);
+  }
+  return lines;
 }
 
 function formatValue(value: unknown, empty: string): string {

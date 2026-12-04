@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { HeadquartersAnnouncements } from "@/components/dashboard/headquarters-announcements";
 import { HeadquartersApprovals } from "@/components/dashboard/headquarters-approvals";
 import { HeadquartersTasks } from "@/components/dashboard/headquarters-tasks";
+import { useAuth } from "@/components/providers/auth-provider";
 import { LoadFailed, StatusBadge } from "@/components/shared/page-primitives";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { HeadquartersOverview } from "@/interfaces/headquarters";
@@ -35,7 +36,19 @@ export function HeadquartersWork({
   approvalsProject?: string;
 }) {
   const t = useTranslations("headquarters.work");
-  const [tab, setTab] = useState<WorkTab>(initialTab);
+  const { can } = useAuth();
+  // JB347 (P9 crawl): a tab only for who may read what it lists. A QS sees
+  // the head-office page but holds neither field_task.view / approval.view
+  // nor safety.view, so 总部任务 and 逾期整改 opened on 「没有载入成功」 -
+  // a tab that could never work for them. The server's own rule, mirrored.
+  const allowed: Record<WorkTab, boolean> = {
+    approvals: true,
+    tasks: can("field_task.view") || can("approval.view"),
+    announcements: true,
+    overdue: can("safety.view"),
+  };
+  const [chosen, setTab] = useState<WorkTab>(initialTab);
+  const tab: WorkTab = allowed[chosen] ? chosen : "approvals";
   // A card's link ends in `#headquarters-work`, but this section only exists
   // once the page's numbers have loaded - after the browser looked for it.
   const section = useRef<HTMLElement>(null);
@@ -49,7 +62,7 @@ export function HeadquartersWork({
     { key: "tasks", label: t("tabTasks"), icon: ListTodo },
     { key: "announcements", label: t("tabAnnouncements"), icon: Megaphone },
     { key: "overdue", label: t("tabOverdue"), icon: AlarmClock },
-  ];
+  ].filter(({ key }) => allowed[key as WorkTab]) as Array<{ key: WorkTab; label: string; icon: typeof ClipboardCheck }>;
   return (
     <section
       ref={section}

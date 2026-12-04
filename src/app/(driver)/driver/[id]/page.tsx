@@ -1,8 +1,6 @@
-import { DriverTask } from "@/components/driver/driver-task";
+import { DriverRetired } from "@/components/driver/driver-retired";
 
-export default async function DriverTaskPage(
-  props: PageProps<"/driver/[id]">,
-) {
-  const { id } = await props.params;
-  return <DriverTask id={id} />;
+/** JB347: the old driver app is retired; drivers open their task link. */
+export default function DriverRetiredPage() {
+  return <DriverRetired />;
 }

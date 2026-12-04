@@ -26,6 +26,7 @@ import {
   useCanCorrect,
 } from "@/components/shared/record-correction";
 import { FieldWrapper, LoadFailed, StatusBadge } from "@/components/shared/page-primitives";
+import { RecordWindowFailure, recordWindowReason } from "@/components/shared/record-window-failure";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
@@ -70,6 +71,7 @@ export function FieldTaskSheet({ id, onClose }: { id: string; onClose: () => voi
   const df = useDateFormat();
   const { user } = useAuth();
   const flow = useTranslations("taskFlow");
+  const tWindow = useTranslations("contractorReports.history.window");
   // Words the app stores in English, said in the reader's language (JB164):
   // the phone's 「GPS captured site location」 a disposal hands its task as
   // the work location, and a linked receipt's photo captions.
@@ -124,9 +126,15 @@ export function FieldTaskSheet({ id, onClose }: { id: string; onClose: () => voi
   const overdue = !!row?.is_overdue;
 
   if (task.isLoadingError || !row) {
+    // JB347 (P9 crawl): a task this account may not read (403) or one gone
+    // since (404) says so in plain words, as JB183's record windows do -
+    // not 「载入中…」 over 「没有载入成功…请重试」, which a retry never mends.
+    const reason = task.isError ? recordWindowReason(task.error) : null;
     return (
-      <RecordDetailDialog title={t("loading")} onClose={onClose}>
-        {task.isError ? (
+      <RecordDetailDialog title={reason ? tWindow("record") : t("loading")} onClose={onClose}>
+        {reason ? (
+          <RecordWindowFailure query={task} what={tWindow("record")} />
+        ) : task.isError ? (
           <LoadFailed onRetry={() => void task.refetch()} />
         ) : (
           <Skeleton className="h-48 w-full" />
