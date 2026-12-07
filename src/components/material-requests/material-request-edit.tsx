@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Save, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { FieldWrapper } from "@/components/shared/page-primitives";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useUnitName } from "@/hooks/use-material-units";
+import { ApiError } from "@/interfaces/api";
 import type { MaterialRequest } from "@/interfaces/material-request";
+import { requestErrorTargets, requestFieldError, requestLineErrors } from "@/lib/material-request-errors";
 import { updateMaterialRequest } from "@/services/material-request.service";
 
 /**
@@ -49,6 +51,15 @@ export function MaterialRequestEditDialog({
   const [remark, setRemark] = useState(row.remark ?? "");
   const [subject, setSubject] = useState(row.subject ?? "");
   const [content, setContent] = useState(row.content ?? "");
+  // The server's refusal, field by field (JB367-2): beside each box, in the
+  // reader's language - a line's under its quantity.
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const refused = useMemo(() => requestErrorTargets(fieldErrors), [fieldErrors]);
+  const lineErrors = useMemo(() => requestLineErrors(refused), [refused]);
+  const lineError = (index: number) => {
+    const said = lineErrors[index] ?? {};
+    return said.quantity ?? Object.values(said).find(Boolean);
+  };
   const save = useMutation({
     mutationFn: () =>
       updateMaterialRequest(row.id, {
@@ -73,6 +84,7 @@ export function MaterialRequestEditDialog({
       void qc.invalidateQueries({ queryKey: ["material-requests"] });
       onClose();
     },
+    onError: (reason) => setFieldErrors(reason instanceof ApiError ? reason.errors : {}),
   });
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -90,6 +102,7 @@ export function MaterialRequestEditDialog({
                   key={line.id ?? index}
                   label={`${line.material_name} · ${line.specification} (${unitName(line.unit)})`}
                   required
+                  error={lineError(index)}
                 >
                   <Input
                     inputMode="decimal"
@@ -102,15 +115,15 @@ export function MaterialRequestEditDialog({
               ))
             : (
                 <>
-                  <FieldWrapper label={t("field.subject")}>
+                  <FieldWrapper label={t("field.subject")} error={requestFieldError(refused, "subject")}>
                     <Input value={subject} onChange={(event) => setSubject(event.target.value)} />
                   </FieldWrapper>
-                  <FieldWrapper label={t("field.content")}>
+                  <FieldWrapper label={t("field.content")} error={requestFieldError(refused, "content")}>
                     <Textarea rows={4} value={content} onChange={(event) => setContent(event.target.value)} />
                   </FieldWrapper>
                 </>
               )}
-          <FieldWrapper label={t("field.remark")}>
+          <FieldWrapper label={t("field.remark")} error={requestFieldError(refused, "remark")}>
             <Textarea rows={3} value={remark} onChange={(event) => setRemark(event.target.value)} />
           </FieldWrapper>
         </div>

@@ -10009,7 +10009,8 @@
       "remedial_not_open": "這份申請現在不能開整改。只有審核中或「批准並要求整改」的申請可以開整改。",
       "permit_withdraw_not_allowed": "只有申請人或批准準證的人可以撤回 {incident_no}。",
       "permit_withdraw_reason_required": "請寫撤回的原因。",
-      "equipment_hours_month_confirmed": "{month} 的租賃金額已經確認，這個月的工時不能再改。請先在設備租賃費用按【取消確認】，再改工時。"
+      "equipment_hours_month_confirmed": "{month} 的租賃金額已經確認，這個月的工時不能再改。請先在設備租賃費用按【取消確認】，再改工時。",
+      "material_request_incomplete": "申請還沒填好，請看標紅的欄位，改好再提交。"
     },
     "backToDashboard": "返回儀表板",
     "field": {
@@ -10064,7 +10065,32 @@
       "link_expiry_past": "這個時間已經過了，請選現在以後的時間。",
       "supplier_inactive": "這家供應商已停用，請選別的供應商。",
       "trip_number_recorded": "已經有數字，要改請按「更正」",
-      "archived_final": "這筆記錄已確認歸檔，任何人都不能再修改或刪除。"
+      "archived_final": "這筆記錄已確認歸檔，任何人都不能再修改或刪除。",
+      "mr_not_set_up": "該材料尚未建立，請先到分類管理設定。",
+      "mr_spec_required": "請選規格。",
+      "mr_unit_required": "請選單位。",
+      "mr_unit_not_listed": "這個單位不在單位列表裡（可能已停用），請重新選單位。",
+      "mr_unit_follows_spec": "單位跟著規格，不能改。",
+      "mr_lines_too_many": "一張申請最多 30 種材料，請分成兩張申請。",
+      "mr_line_invalid": "這一項材料的資料不完整，請刪掉這一項再重新加。",
+      "mr_quantity_rule": "數量須大於 0，可整數或最多三位小數。",
+      "mr_material_required": "請選材料。",
+      "mr_supplier_not_listed": "請從公司的供應商名單裡選（已停用的不能選）。",
+      "mr_manufacturer_not_listed": "請從供應商名單裡選業主指定廠商（已停用的不能選），或不選。",
+      "mr_project_required": "請選項目。",
+      "mr_type_not_listed": "請選這個項目的申請類型。",
+      "mr_subject_too_long": "申請事項最多 200 個字。",
+      "mr_subject_required": "請填寫申請事項。",
+      "mr_content_or_file": "請寫申請內容，或附一個檔案。",
+      "mr_text_too_long": "字數太多，最多 10000 個字。",
+      "mr_file_or_remark": "請附一個檔案，或寫備註。",
+      "mr_file_kind": "只能上傳照片、PDF、Word、Excel、PowerPoint、CSV、TXT、DWG 或 ZIP，請拿掉其他檔案。",
+      "mr_reviewer_required": "請選提交給誰審批。",
+      "mr_manager_first": "現場人員的申請先交專案經理，專案經理確認後再轉給總部。請從名單裡選專案經理。",
+      "mr_reviewer_not_eligible": "所選的人不能批准這個項目的申請，請從名單裡重新選擇。",
+      "mr_too_many_files": "最多附 20 個檔案。",
+      "mr_file_too_big": "每個檔案不能超過 25 MB。",
+      "mr_file_not_on_request": "這個檔案已經不在這張申請上，請關掉視窗重新打開。"
     },
     "forbidden": "你沒有訪問權限。",
     "forbiddenBody": "如果確實需要，請聯繫管理員。",
@@ -26980,5 +27006,9 @@
       "alignCenter": "置中",
       "alignRight": "靠右"
     }
+  },
+  "jb367b": {
+    "fixFields": "申請還沒填好，請改好標紅的欄位：{fields}",
+    "lineField": "{line} 的{field}"
   }
 }

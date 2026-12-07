@@ -40,6 +40,7 @@ import {
   renewCompanySettingsPass,
 } from "@/lib/company-settings-pass";
 import { portalLoginPath } from "@/lib/portal";
+import { MATERIAL_REQUEST_FIELD_CODES } from "@/lib/material-request-errors";
 import { t } from "@/lib/i18n-runtime";
 import { getActiveProjectId } from "@/lib/project-context";
 import { attachOriginalManifest, carriesOriginals, markOriginalsDeclared } from "@/lib/original-photos";
@@ -1030,6 +1031,10 @@ const CATALOGUE_WINS = new Set([
   "password_too_short",
   "password_too_common",
   "password_entirely_numeric",
+  // MR 新建申请 / 修改 (JB367-2, 客户 12-07 事项20 第 2 点, 图29): every field
+  // refusal of the form, worded beside its field - 「Complete the request
+  // before submitting.」 alone, in English, named nothing.
+  ...MATERIAL_REQUEST_FIELD_CODES,
 ]);
 
 /**

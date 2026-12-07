@@ -10009,7 +10009,8 @@
       "remedial_not_open": "这份申请现在不能开整改。只有审核中或「批准并要求整改」的申请可以开整改。",
       "permit_withdraw_not_allowed": "只有申请人或批准准证的人可以撤回 {incident_no}。",
       "permit_withdraw_reason_required": "请写撤回的原因。",
-      "equipment_hours_month_confirmed": "{month} 的租赁金额已经确认，这个月的工时不能再改。请先在设备租赁费用按【取消确认】，再改工时。"
+      "equipment_hours_month_confirmed": "{month} 的租赁金额已经确认，这个月的工时不能再改。请先在设备租赁费用按【取消确认】，再改工时。",
+      "material_request_incomplete": "申请还没填好，请看标红的栏位，改好再提交。"
     },
     "backToDashboard": "返回仪表板",
     "field": {
@@ -10064,7 +10065,32 @@
       "link_expiry_past": "这个时间已经过了，请选现在以后的时间。",
       "supplier_inactive": "这家供应商已停用，请选别的供应商。",
       "trip_number_recorded": "已经有数字，要改请按「更正」",
-      "archived_final": "这笔记录已确认归档，任何人都不能再修改或删除。"
+      "archived_final": "这笔记录已确认归档，任何人都不能再修改或删除。",
+      "mr_not_set_up": "该材料尚未建立，请先到分类管理设置。",
+      "mr_spec_required": "请选规格。",
+      "mr_unit_required": "请选单位。",
+      "mr_unit_not_listed": "这个单位不在单位列表里（可能已停用），请重新选单位。",
+      "mr_unit_follows_spec": "单位跟着规格，不能改。",
+      "mr_lines_too_many": "一张申请最多 30 种材料，请分成两张申请。",
+      "mr_line_invalid": "这一项材料的资料不完整，请删掉这一项再重新加。",
+      "mr_quantity_rule": "数量须大于 0，可整数或最多三位小数。",
+      "mr_material_required": "请选材料。",
+      "mr_supplier_not_listed": "请从公司的供应商名单里选（已停用的不能选）。",
+      "mr_manufacturer_not_listed": "请从供应商名单里选业主指定厂商（已停用的不能选），或不选。",
+      "mr_project_required": "请选项目。",
+      "mr_type_not_listed": "请选这个项目的申请类型。",
+      "mr_subject_too_long": "申请事项最多 200 个字。",
+      "mr_subject_required": "请填写申请事项。",
+      "mr_content_or_file": "请写申请内容，或附一个文件。",
+      "mr_text_too_long": "字数太多，最多 10000 个字。",
+      "mr_file_or_remark": "请附一个文件，或写备注。",
+      "mr_file_kind": "只能上传照片、PDF、Word、Excel、PowerPoint、CSV、TXT、DWG 或 ZIP，请拿掉其他文件。",
+      "mr_reviewer_required": "请选提交给谁审批。",
+      "mr_manager_first": "现场人员的申请先交项目经理，项目经理确认后再转给总部。请从名单里选项目经理。",
+      "mr_reviewer_not_eligible": "所选的人不能批准这个项目的申请，请从名单里重新选择。",
+      "mr_too_many_files": "最多附 20 个文件。",
+      "mr_file_too_big": "每个文件不能超过 25 MB。",
+      "mr_file_not_on_request": "这个文件已经不在这张申请上，请关掉窗口重新打开。"
     },
     "forbidden": "你没有访问权限。",
     "forbiddenBody": "如果确实需要，请联系管理员。",
@@ -26980,5 +27006,9 @@
       "alignCenter": "居中",
       "alignRight": "靠右"
     }
+  },
+  "jb367b": {
+    "fixFields": "申请还没填好，请改好标红的栏位：{fields}",
+    "lineField": "{line} 的{field}"
   }
 }

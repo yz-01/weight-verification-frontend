@@ -10009,7 +10009,8 @@
       "remedial_not_open": "Tiada perkara pembaikan boleh dibuka pada permohonan ini sekarang. Hanya permohonan dalam semakan atau diluluskan dengan kerja pembaikan boleh.",
       "permit_withdraw_not_allowed": "Hanya pemohon atau pelulus permit boleh menarik balik {incident_no}.",
       "permit_withdraw_reason_required": "Nyatakan sebab permohonan ditarik balik.",
-      "equipment_hours_month_confirmed": "Jumlah sewaan {month} telah disahkan, jadi jam bulan itu tidak boleh diubah. Batalkan pengesahan bulan itu di Sewaan peralatan dahulu, kemudian ubah jam."
+      "equipment_hours_month_confirmed": "Jumlah sewaan {month} telah disahkan, jadi jam bulan itu tidak boleh diubah. Batalkan pengesahan bulan itu di Sewaan peralatan dahulu, kemudian ubah jam.",
+      "material_request_incomplete": "Permohonan belum lengkap. Lihat ruangan bertanda merah, betulkan dan hantar semula."
     },
     "backToDashboard": "Kembali ke papan pemuka",
     "field": {
@@ -10064,7 +10065,32 @@
       "link_expiry_past": "Masa ini sudah lepas. Pilih masa selepas sekarang.",
       "supplier_inactive": "Pembekal ini dimatikan. Pilih pembekal lain.",
       "trip_number_recorded": "Sudah direkodkan - guna Betulkan untuk menukar",
-      "archived_final": "Rekod ini telah diarkibkan. Tiada sesiapa boleh mengubah atau memadamnya lagi."
+      "archived_final": "Rekod ini telah diarkibkan. Tiada sesiapa boleh mengubah atau memadamnya lagi.",
+      "mr_not_set_up": "Bahan ini belum disediakan. Sediakannya dalam Pengurusan Kategori dahulu.",
+      "mr_spec_required": "Pilih spesifikasi.",
+      "mr_unit_required": "Pilih unit.",
+      "mr_unit_not_listed": "Unit ini tiada dalam senarai unit (mungkin dimatikan). Pilih unit semula.",
+      "mr_unit_follows_spec": "Unit mengikut spesifikasi dan tidak boleh diubah.",
+      "mr_lines_too_many": "Satu permohonan paling banyak 30 bahan. Bahagikan kepada dua permohonan.",
+      "mr_line_invalid": "Butiran bahan ini tidak lengkap. Buang dan tambah semula.",
+      "mr_quantity_rule": "Masukkan kuantiti melebihi 0, nombor bulat atau sehingga tiga tempat perpuluhan.",
+      "mr_material_required": "Pilih bahan.",
+      "mr_supplier_not_listed": "Pilih pembekal daripada senarai pembekal syarikat (bukan yang dimatikan).",
+      "mr_manufacturer_not_listed": "Pilih pengilang dinamakan pemilik daripada senarai pembekal (bukan yang dimatikan), atau biarkan kosong.",
+      "mr_project_required": "Pilih projek.",
+      "mr_type_not_listed": "Pilih jenis permohonan projek ini.",
+      "mr_subject_too_long": "Perkara permohonan tidak boleh melebihi 200 aksara.",
+      "mr_subject_required": "Masukkan perkara permohonan.",
+      "mr_content_or_file": "Tulis butiran permohonan, atau lampirkan fail.",
+      "mr_text_too_long": "Terlalu panjang: paling banyak 10,000 aksara.",
+      "mr_file_or_remark": "Lampirkan fail atau tulis catatan.",
+      "mr_file_kind": "Hanya foto, PDF, Word, Excel, PowerPoint, CSV, TXT, DWG atau ZIP boleh dilampirkan. Keluarkan fail lain.",
+      "mr_reviewer_required": "Pilih siapa yang meluluskan permohonan ini.",
+      "mr_manager_first": "Permohonan tapak dihantar kepada pengurus projek dahulu, yang menghantarnya ke ibu pejabat. Pilih pengurus projek daripada senarai.",
+      "mr_reviewer_not_eligible": "Orang yang dipilih tidak boleh meluluskan permohonan bagi projek ini. Pilih semula daripada senarai.",
+      "mr_too_many_files": "Lampirkan paling banyak 20 fail.",
+      "mr_file_too_big": "Setiap fail mesti di bawah 25 MB.",
+      "mr_file_not_on_request": "Fail itu sudah tiada pada permohonan ini. Tutup tetingkap dan buka semula."
     },
     "forbidden": "Anda tiada akses kepada ini.",
     "forbiddenBody": "Tanya pentadbir anda jika anda memerlukannya.",
@@ -26980,5 +27006,9 @@
       "alignCenter": "Tengah",
       "alignRight": "Jajar kanan"
     }
+  },
+  "jb367b": {
+    "fixFields": "Permohonan belum lengkap. Betulkan ruangan bertanda merah: {fields}",
+    "lineField": "{line}: {field}"
   }
 }

@@ -10009,7 +10009,8 @@
       "remedial_not_open": "No remedial item can be raised on this application now. Only an application under review or approved with remedial works takes one.",
       "permit_withdraw_not_allowed": "Only the applicant or a permit approver can withdraw {incident_no}.",
       "permit_withdraw_reason_required": "Say why the application is withdrawn.",
-      "equipment_hours_month_confirmed": "The rental amounts of {month} are confirmed, so its hours cannot change. Cancel the month's confirmation in Equipment rental first, then change the hours."
+      "equipment_hours_month_confirmed": "The rental amounts of {month} are confirmed, so its hours cannot change. Cancel the month's confirmation in Equipment rental first, then change the hours.",
+      "material_request_incomplete": "The request is not complete. Look at the fields marked in red, put them right and submit again."
     },
     "backToDashboard": "Back to dashboard",
     "field": {
@@ -10064,7 +10065,32 @@
       "link_expiry_past": "This time has already passed. Choose a time later than now.",
       "supplier_inactive": "This supplier is switched off. Choose another supplier.",
       "trip_number_recorded": "Already recorded - use Correct to change it",
-      "archived_final": "This record has been archived. Nobody can change or delete it any more."
+      "archived_final": "This record has been archived. Nobody can change or delete it any more.",
+      "mr_not_set_up": "This material is not set up yet. Set it up in Category Management first.",
+      "mr_spec_required": "Choose the specification.",
+      "mr_unit_required": "Choose the unit.",
+      "mr_unit_not_listed": "This unit is not on the unit list (it may be switched off). Choose the unit again.",
+      "mr_unit_follows_spec": "The unit comes with the specification and cannot be changed.",
+      "mr_lines_too_many": "One request holds at most 30 materials. Split it into two requests.",
+      "mr_line_invalid": "This material's details are not complete. Remove it and add it again.",
+      "mr_quantity_rule": "Enter a quantity above 0, whole or up to three decimal places.",
+      "mr_material_required": "Choose the material.",
+      "mr_supplier_not_listed": "Choose suppliers from the company's supplier list (not a switched-off one).",
+      "mr_manufacturer_not_listed": "Choose the owner's named manufacturer from the supplier list (not a switched-off one), or leave it empty.",
+      "mr_project_required": "Choose a project.",
+      "mr_type_not_listed": "Choose a request type of this project.",
+      "mr_subject_too_long": "Keep the subject under 200 characters.",
+      "mr_subject_required": "Enter what this request is for.",
+      "mr_content_or_file": "Write what is requested, or attach a file.",
+      "mr_text_too_long": "Too long: at most 10,000 characters.",
+      "mr_file_or_remark": "Attach a file or write a remark.",
+      "mr_file_kind": "Only photos, PDF, Word, Excel, PowerPoint, CSV, TXT, DWG or ZIP can be attached. Take the other files off.",
+      "mr_reviewer_required": "Choose who approves this request.",
+      "mr_manager_first": "A site request goes to the project manager first, who sends it on to head office. Choose the project manager from the list.",
+      "mr_reviewer_not_eligible": "The person chosen cannot approve requests on this project. Choose again from the list.",
+      "mr_too_many_files": "Attach at most 20 files.",
+      "mr_file_too_big": "Each file must be under 25 MB.",
+      "mr_file_not_on_request": "That file is no longer on this request. Close the window and open it again."
     },
     "forbidden": "You do not have access to this.",
     "forbiddenBody": "Ask your administrator if you need it.",
@@ -26980,5 +27006,9 @@
       "alignCenter": "Centre",
       "alignRight": "Align right"
     }
+  },
+  "jb367b": {
+    "fixFields": "The request is not complete. Put right the fields marked in red: {fields}",
+    "lineField": "{line}: {field}"
   }
 }

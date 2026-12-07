@@ -21,12 +21,19 @@
  * Every type takes photos, PDF and other files of the listed kinds (ID49).
  * 「提交给」 (D2, Q15) names the one person who approves it. Same form, same
  * words on the phone and in the office.
+ *
+ * A refusal (JB367-2, 客户 12-07 事项20 第 2 点, 图29: 「所有标有红色星号的必填
+ * 资料均已填写，系统仍然提示「Complete the request before submitting」」): each
+ * field the server names shows its reason under that field in the
+ * reader's language, the form scrolls to the first one, and one toast
+ * names them all. A field fixed loses its message.
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, FilePlus2, Loader2 } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 
 import { useClearDraft, useDraftState } from "@/components/field-staff/field-draft";
 import { OptionCombobox } from "@/components/material-requests/option-combobox";
@@ -64,6 +71,16 @@ import {
   requestLinesPayload,
   type MaterialLineDraft,
 } from "@/lib/material-lines";
+import {
+  joinFieldNames,
+  requestErrorLabels,
+  requestErrorTargets,
+  requestFieldError,
+  requestLineErrors,
+  withoutRequestErrors,
+  type RequestFormField,
+  type RequestLineField,
+} from "@/lib/material-request-errors";
 import {
   createMaterialRequest,
   getMaterialCatalogue,
@@ -150,7 +167,9 @@ export function MaterialRequestForm({
 }) {
   const t = useTranslations("materialRequest");
   const linesText = useTranslations("materialLines");
+  const jb = useTranslations("jb367b");
   const common = useTranslations("common");
+  const locale = useLocale();
   const unitName = useUnitName();
   const { user } = useAuth();
   const qc = useQueryClient();
@@ -175,6 +194,15 @@ export function MaterialRequestForm({
   const [lineDrafts, setLineDrafts] = useDraftState<MaterialLineDraft[]>("lines", () => linesFromPrefill(prefill));
   const [clientId] = useState(() => crypto.randomUUID());
   const [error, setError] = useState("");
+  // What the server refused, by its keys (JB367-2): shown beside each field.
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const formRef = useRef<HTMLDivElement>(null);
+  const refused = useMemo(() => requestErrorTargets(fieldErrors), [fieldErrors]);
+  const lineErrors = useMemo(() => requestLineErrors(refused), [refused]);
+  const said = (...fields: RequestFormField[]) => requestFieldError(refused, ...fields);
+  // A field changed: its message goes (the others stay until they are fixed).
+  const fixed = (...fields: RequestFormField[]) =>
+    setFieldErrors((old) => (Object.keys(old).length ? withoutRequestErrors(old, fields) : old));
 
   // The project's types (ID36). Read again when the page comes back into view:
   // a type added in another tab is offered without reopening the form.
@@ -211,8 +239,10 @@ export function MaterialRequestForm({
   const unit = choice.unitLocked ? choice.unit : typedUnit;
   const canSetUp = Boolean(catalogue.data?.can_manage_categories);
   const quantityOk = isValidRequestQuantity(quantity);
+  // The typed name / specification are asked, never required (JB152; JB367-2).
   const linesComplete =
-    lineDrafts.length > 0 && lineDrafts.every((line) => lineProblems(line, materials).length === 0);
+    lineDrafts.length > 0 &&
+    lineDrafts.every((line) => lineProblems(line, materials, { typedWordsOptional: true }).length === 0);
 
   // 「提交给」: who may approve on this project (the server's own list).
   const reviewers = useQuery({
@@ -250,16 +280,67 @@ export function MaterialRequestForm({
         assigned_reviewer: reviewer,
         client_event_id: `${user?.id ?? "user"}:${clientId}`,
         attachments,
-      }),
+      }, { silent: true }),
     onSuccess: (row) => {
       clearDraft();
       setError("");
+      setFieldErrors({});
       void qc.invalidateQueries({ queryKey: ["material-requests"] });
       void qc.invalidateQueries({ queryKey: ["my-submissions"] });
       onSaved(row);
     },
-    onError: (reason) => setError(reason instanceof ApiError ? reason.message : t("failed")),
+    onError: (reason) => {
+      const targets = reason instanceof ApiError ? requestErrorTargets(reason.errors) : [];
+      if (reason instanceof ApiError && targets.length) {
+        // Each field the server named, beside the field; one toast naming
+        // them; the first one scrolled into view (JB367-2).
+        const names = requestErrorLabels(targets, {
+          field: (field) => fieldLabel(field),
+          line: (place) => linesText("line", { n: place }),
+          lineField: (field) => lineFieldLabel(field),
+          joinLine: (line, field) => jb("lineField", { line, field }),
+        });
+        const sentence = jb("fixFields", { fields: joinFieldNames(names, locale) });
+        setFieldErrors(reason.errors);
+        setError(sentence);
+        toast.error(sentence);
+        window.requestAnimationFrame(() =>
+          formRef.current?.querySelector("[data-field-error]")?.scrollIntoView({ block: "center", behavior: "smooth" }),
+        );
+        return;
+      }
+      const message = reason instanceof ApiError && reason.message ? reason.message : t("failed");
+      setFieldErrors({});
+      setError(message);
+      toast.error(message);
+    },
   });
+
+  // The names the toast uses: the labels on the form itself.
+  function fieldLabel(field: RequestFormField): string {
+    const labels: Record<RequestFormField, string> = {
+      project: t("field.project"),
+      requestType: t("field.requestType"),
+      assignedReviewer: t("field.assignedReviewer"),
+      lines: linesText("title"),
+      material: t("field.material"),
+      specification: t("field.specification"),
+      materialName: t("field.materialName"),
+      specificationName: t("field.specificationName"),
+      quantity: t("field.quantity"),
+      unit: t("field.unit"),
+      manufacturer: t("field.manufacturer"),
+      supplier: t("field.supplier"),
+      subject: t("field.subject"),
+      content: t("field.content"),
+      remark: t("field.remark"),
+      attachments: t("field.attachments"),
+    };
+    return labels[field];
+  }
+  function lineFieldLabel(field: RequestLineField): string {
+    return linesText(field);
+  }
 
   const requirements: [unknown, string][] = isMaterial && multiLine
     ? [
@@ -300,13 +381,27 @@ export function MaterialRequestForm({
   );
 
   return (
-    <div className="space-y-4">
-      <FieldWrapper label={t("field.project")} required hint={t("form.projectHint")}>
-        <ProjectPicker value={project} onValueChange={setProject} placeholder={t("form.chooseProject")} />
+    <div ref={formRef} className="space-y-4">
+      <FieldWrapper label={t("field.project")} required hint={t("form.projectHint")} error={said("project")}>
+        <ProjectPicker
+          value={project}
+          onValueChange={(next) => {
+            setProject(next);
+            // Another project: every refusal was about the old one.
+            setFieldErrors({});
+          }}
+          placeholder={t("form.chooseProject")}
+        />
       </FieldWrapper>
 
-      <FieldWrapper label={t("field.requestType")} required>
-        <Select value={requestKind || undefined} onValueChange={setRequestKind}>
+      <FieldWrapper label={t("field.requestType")} required error={said("requestType")}>
+        <Select
+          value={requestKind || undefined}
+          onValueChange={(next) => {
+            setRequestKind(next);
+            fixed("requestType");
+          }}
+        >
           <SelectTrigger
             className="w-full"
             aria-label={t("field.requestType")}
@@ -328,6 +423,7 @@ export function MaterialRequestForm({
       <FieldWrapper
         label={t("field.assignedReviewer")}
         required
+        error={said("assignedReviewer")}
         // A site staff's request goes to the project manager first, who
         // sends it on to head office (I12, ID29) - said, so nobody looks
         // for head office in the list.
@@ -337,7 +433,13 @@ export function MaterialRequestForm({
             : t("form.assignedReviewerHint")
         }
       >
-        <Select value={reviewer || undefined} onValueChange={setAssignedReviewer}>
+        <Select
+          value={reviewer || undefined}
+          onValueChange={(next) => {
+            setAssignedReviewer(next);
+            fixed("assignedReviewer");
+          }}
+        >
           <SelectTrigger
             className="w-full"
             aria-label={t("field.assignedReviewer")}
@@ -365,8 +467,17 @@ export function MaterialRequestForm({
 
       {chosenType && isMaterial && multiLine && (
         <>
-          <FieldWrapper label={linesText("title")} required hint={linesText("requestHint")}>
-            <MaterialLinesEditor project={project} lines={lineDrafts} onChange={setLineDrafts} />
+          <FieldWrapper label={linesText("title")} required hint={linesText("requestHint")} error={said("lines")}>
+            <MaterialLinesEditor
+              project={project}
+              lines={lineDrafts}
+              onChange={(next) => {
+                setLineDrafts(next);
+                fixed("lines");
+              }}
+              serverErrors={lineErrors}
+              typedWordsOptional
+            />
           </FieldWrapper>
           {catalogue.isSuccess && materials.length === 0 && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-warning/30 bg-warning/5 px-3 py-2 text-xs">
@@ -378,8 +489,15 @@ export function MaterialRequestForm({
             label={t("field.manufacturer")}
             optional={common("optional")}
             hint={t("form.suggestHint")}
+            error={said("manufacturer")}
           >
-            <ManufacturerPicker value={manufacturer} onChange={setManufacturer} />
+            <ManufacturerPicker
+              value={manufacturer}
+              onChange={(next) => {
+                setManufacturer(next);
+                fixed("manufacturer");
+              }}
+            />
           </FieldWrapper>
         </>
       )}
@@ -387,12 +505,17 @@ export function MaterialRequestForm({
       {chosenType && isMaterial && !multiLine && (
         <>
           <div className="grid gap-3 sm:grid-cols-2">
-            <FieldWrapper label={t("field.material")} required>
+            <FieldWrapper
+              label={t("field.material")}
+              required
+              error={said("material") ?? (isOtherMaterial(material) ? undefined : said("materialName"))}
+            >
               <OptionCombobox
                 ariaLabel={t("field.material")}
                 value={category}
                 onChange={(next) => {
                   setCategory(next);
+                  fixed("material", "materialName", "specification", "specificationName", "unit");
                   // The specification belongs to the material.
                   if (next !== category) {
                     setSpec("");
@@ -414,13 +537,18 @@ export function MaterialRequestForm({
                 </p>
               )}
             </FieldWrapper>
-            <FieldWrapper label={t("field.specification")} required>
+            <FieldWrapper
+              label={t("field.specification")}
+              required
+              error={said("specification") ?? (choice.typed ? undefined : said("specificationName"))}
+            >
               <OptionCombobox
                 ariaLabel={t("field.specification")}
                 value={spec}
                 onChange={(next) => {
                   setSpec(next);
                   setTypedSpec("");
+                  fixed("specification", "specificationName", "unit");
                 }}
                 options={specs.map((row) => ({ value: row.id, label: row.name }))}
                 placeholder={category ? t("form.chooseSpecification") : t("form.materialFirst")}
@@ -446,20 +574,38 @@ export function MaterialRequestForm({
               blank, the request carries what was chosen, and the office edits
               it. The unit of 「其他」 is still asked - a quantity needs one. */}
           {isOtherMaterial(material) && (
-            <FieldWrapper label={t("field.materialName")} hint={t("form.otherMaterialHint")}>
-              <Input value={typedMaterial} maxLength={150} onChange={(event) => setTypedMaterial(event.target.value)} />
+            <FieldWrapper label={t("field.materialName")} hint={t("form.otherMaterialHint")} error={said("materialName")}>
+              <Input
+                value={typedMaterial}
+                maxLength={150}
+                onChange={(event) => {
+                  setTypedMaterial(event.target.value);
+                  fixed("materialName");
+                }}
+              />
             </FieldWrapper>
           )}
           {choice.typed && (
-            <FieldWrapper label={t("field.specificationName")} hint={t("form.otherSpecHint")}>
-              <Input value={typedSpec} maxLength={150} onChange={(event) => setTypedSpec(event.target.value)} />
+            <FieldWrapper
+              label={t("field.specificationName")}
+              hint={t("form.otherSpecHint")}
+              error={said("specificationName")}
+            >
+              <Input
+                value={typedSpec}
+                maxLength={150}
+                onChange={(event) => {
+                  setTypedSpec(event.target.value);
+                  fixed("specificationName");
+                }}
+              />
             </FieldWrapper>
           )}
           <div className="grid grid-cols-[1fr_auto] gap-3 sm:grid-cols-2">
             <FieldWrapper
               label={t("field.quantity")}
               required
-              error={quantity && !quantityOk ? t("form.quantityRule") : undefined}
+              error={said("quantity") ?? (quantity && !quantityOk ? t("form.quantityRule") : undefined)}
               hint={t("form.quantityRule")}
             >
               <Input
@@ -468,16 +614,26 @@ export function MaterialRequestForm({
                 min="0.001"
                 step="0.001"
                 value={quantity}
-                onChange={(event) => setQuantity(event.target.value)}
+                onChange={(event) => {
+                  setQuantity(event.target.value);
+                  fixed("quantity");
+                }}
               />
             </FieldWrapper>
             <FieldWrapper
               label={t("field.unit")}
               required
               hint={choice.unitLocked ? t("form.unitFromSpec") : undefined}
+              error={said("unit")}
             >
               {choice.typed ? (
-                <Select value={typedUnit || undefined} onValueChange={setTypedUnit}>
+                <Select
+                  value={typedUnit || undefined}
+                  onValueChange={(next) => {
+                    setTypedUnit(next);
+                    fixed("unit");
+                  }}
+                >
                   <SelectTrigger className="w-full" aria-label={t("field.unit")}>
                     <SelectValue placeholder={t("form.chooseUnit")} />
                   </SelectTrigger>
@@ -505,8 +661,15 @@ export function MaterialRequestForm({
             label={t("field.manufacturer")}
             optional={common("optional")}
             hint={t("form.suggestHint")}
+            error={said("manufacturer")}
           >
-            <ManufacturerPicker value={manufacturer} onChange={setManufacturer} />
+            <ManufacturerPicker
+              value={manufacturer}
+              onChange={(next) => {
+                setManufacturer(next);
+                fixed("manufacturer");
+              }}
+            />
           </FieldWrapper>
         </>
       )}
@@ -516,31 +679,45 @@ export function MaterialRequestForm({
           {/* 申请事项 when the site has a word for it (JB152): left blank, the
               request is titled with the type chosen, which the office can
               change. 申请内容 or a file is what the request is. */}
-          <FieldWrapper label={t("field.subject")} hint={t("form.subjectHint")}>
-            <Input value={subject} maxLength={200} onChange={(event) => setSubject(event.target.value)} />
+          <FieldWrapper label={t("field.subject")} hint={t("form.subjectHint")} error={said("subject")}>
+            <Input
+              value={subject}
+              maxLength={200}
+              onChange={(event) => {
+                setSubject(event.target.value);
+                fixed("subject");
+              }}
+            />
           </FieldWrapper>
           <FieldWrapper
             label={t("field.content")}
             required={attachments.length === 0}
             hint={t("form.contentOrFile")}
+            error={said("content")}
           >
             <Textarea
               rows={5}
               maxLength={10000}
               value={content}
-              onChange={(event) => setContent(event.target.value)}
+              onChange={(event) => {
+                setContent(event.target.value);
+                fixed("content");
+              }}
               placeholder={t("form.contentPlaceholder")}
             />
           </FieldWrapper>
         </>
       )}
 
-      <FieldWrapper label={t("field.remark")} optional={common("optional")}>
+      <FieldWrapper label={t("field.remark")} optional={common("optional")} error={said("remark")}>
         <Textarea
           rows={3}
           maxLength={10000}
           value={remark}
-          onChange={(event) => setRemark(event.target.value)}
+          onChange={(event) => {
+            setRemark(event.target.value);
+            fixed("remark");
+          }}
           placeholder={t("form.remarkPlaceholder")}
         />
       </FieldWrapper>
@@ -549,6 +726,7 @@ export function MaterialRequestForm({
         label={t("field.attachments")}
         optional={common("optional")}
         hint={t("form.attachmentKindsHint", { count: MAX_ATTACHMENTS, limit: MAX_ATTACHMENT_MB })}
+        error={said("attachments")}
       >
         <AttachmentPicker
           files={attachments}
@@ -556,6 +734,8 @@ export function MaterialRequestForm({
           onChange={(next) => {
             setError("");
             setAttachments(next);
+            // A file is what an other request's 申请内容 may be instead of words.
+            fixed("attachments", "content");
           }}
           rule={{
             accept: REQUEST_ATTACHMENT_ACCEPT,

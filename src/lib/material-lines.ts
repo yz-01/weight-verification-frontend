@@ -179,19 +179,29 @@ export function resolveLine(line: MaterialLineDraft, materials: readonly Catalog
   return { material, choice, hasSpecs, typedSpec, unit, name, specification };
 }
 
-/** Which parts of a line still need filling, by field (empty when complete). */
+/**
+ * Which parts of a line still need filling, by field (empty when complete).
+ *
+ * `typedWordsOptional` - an MR (JB152, 客户 11-10 第二批事项 1: 「下拉材料名称已有
+ * 了，还要填写才能上传不合里，不填也能上传」; the server takes them blank): the
+ * typed name beside 「其他材料」 and the typed specification beside 「其他」 are
+ * asked, never required. The office MR form blocked on them with no red star
+ * (JB367-2, 客户 12-07 事项20 第 2 点: 「选填栏目不应该影响提交」).
+ */
 export function lineProblems(
   line: MaterialLineDraft,
   materials: readonly CatalogueRow[],
-  { stored = false }: { stored?: boolean } = {},
+  { stored = false, typedWordsOptional = false }: { stored?: boolean; typedWordsOptional?: boolean } = {},
 ): Array<"material" | "materialName" | "specification" | "specificationName" | "quantity" | "unit"> {
   const resolved = resolveLine(line, materials);
   const problems: Array<"material" | "materialName" | "specification" | "specificationName" | "quantity" | "unit"> = [];
   // A stored line whose material was switched off since keeps it.
   if (!line.category && !(stored && line.material_name.trim())) problems.push("material");
-  if (isOtherMaterial(resolved.material) && !line.material_name.trim()) problems.push("materialName");
+  if (!typedWordsOptional && isOtherMaterial(resolved.material) && !line.material_name.trim()) {
+    problems.push("materialName");
+  }
   if (resolved.hasSpecs && !line.spec_category && !stored) problems.push("specification");
-  if (resolved.choice.typed && !line.specification.trim()) problems.push("specificationName");
+  if (!typedWordsOptional && resolved.choice.typed && !line.specification.trim()) problems.push("specificationName");
   if (!isValidRequestQuantity(line.quantity)) problems.push("quantity");
   if (!resolved.unit) problems.push("unit");
   return problems;
@@ -228,7 +238,15 @@ export function receiptLinesPayload(lines: readonly MaterialLineDraft[], materia
   });
 }
 
-/** The `lines` of `create_request` (MR): material data only, the server names them. */
+/**
+ * The `lines` of `create_request` (MR): material data only, the server names them.
+ *
+ * The typed specification and the unit go whenever the form asked for them
+ * (`typedSpec`): 「其他」 chosen, a specification with no unit of its own, or
+ * a material with no specification to choose - whose unit the form shows
+ * from the material (图29: 「Liter」). Before JB367-2 the last one went with no
+ * unit and no specification, and the server refused the line.
+ */
 export function requestLinesPayload(lines: readonly MaterialLineDraft[], materials: readonly CatalogueRow[]) {
   return lines.map((line) => {
     const resolved = resolveLine(line, materials);
@@ -236,7 +254,7 @@ export function requestLinesPayload(lines: readonly MaterialLineDraft[], materia
       category: line.category,
       spec_category: line.spec_category,
       ...(isOtherMaterial(resolved.material) ? { material_name: line.material_name.trim() } : {}),
-      ...(resolved.choice.typed ? { specification: line.specification.trim(), unit: resolved.unit } : {}),
+      ...(resolved.typedSpec ? { specification: line.specification.trim(), unit: resolved.unit } : {}),
       quantity: line.quantity.replace(/,/g, "").trim(),
     };
   });
