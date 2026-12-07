@@ -3512,6 +3512,9 @@
     "impersonatedBy": "由 {name} 代为操作",
     "noChanges": "未记录字段变更",
     "operation": {
+      "material_outgoing_submitted_to_head_office": "材料出场提交总部审批",
+      "equipment_exit_submitted_to_head_office": "设备退场提交总部审批",
+      "sundry_claim_submitted_to_head_office": "杂费报销提交总部审批",
       "sundry_claim_payee_filled": "Sundry Claim 填写付款对象 / 批准金额",
       "CREATE": "建立订阅",
       "DOWNGRADE": "套餐降级",
@@ -9235,6 +9238,11 @@
   },
   "errors": {
     "api": {
+      "already_decided": "这一笔已经处理过了（已批准或已退回），请刷新看最新状态。",
+      "record_not_waiting_for_project": "这一笔已经不在等项目处理（可能已提交总部、已批准或已退回）。请刷新看最新状态。",
+      "submit_to_head_office_not_allowed": "只有负责这一笔的项目经理可以提交总部审批。",
+      "approve_needs_permission": "你没有这个模块的批准权限，只能提交总部审批。",
+      "no_head_office_approver": "总部还没有可以审批这个项目的人，请联系公司管理员开通。",
       "sundry_payee_not_fillable": "{reference} 不能在这里改：只有已归档、还没核对、还有杂费报销要付款的资料包可以；已有批准金额的不能再改金额。",
       "sundry_payee_required": "{reference} 没有付款对象，请先填写付款对象，再核对。",
       "project_closed": "这个项目已经结束，不能再改动。",
@@ -26979,6 +26987,31 @@
       "alignLeft": "靠左",
       "alignCenter": "居中",
       "alignRight": "靠右"
+    }
+  },
+  "jb369": {
+    "phoneWaiting": "项目经理已提交总部审批，等总部批准。",
+    "confirm": "这一笔会交给总部审批：同一笔记录，不用重新建单。总部批准或退回后，会通知你和提交的人。",
+    "note": "备注（选填）",
+    "cancel": "取消",
+    "failed": "没有提交成功，请再试一次。",
+    "waiting": "{by} 于 {at} 提交总部审批，等待总部审批。",
+    "waitingNoName": "已提交总部审批，等待总部审批。",
+    "noteShown": "备注：{note}",
+    "status": "待总部审批",
+    "submit": "提交总部审批",
+    "toast": {
+      "submitted": "已提交总部审批。"
+    },
+    "gone": {
+      "inactive": "原来交给的 {name} 账号已停用，你可以处理。",
+      "offProject": "原来交给的 {name} 已经不在这个项目，你可以处理。"
+    },
+    "history": "{by} 于 {at} 提交总部审批",
+    "historyLabel": "提交总部审批记录",
+    "mr": {
+      "siteHint": "现场人员的申请先交项目经理：项目经理可以直接批准，或提交总部审批。",
+      "managerHelp": "现场人员交给你的申请：有批准权限就直接按「批准」；要总部审批就选总部审批人，按「提交总部审批」；不对就退回。"
     }
   }
 }

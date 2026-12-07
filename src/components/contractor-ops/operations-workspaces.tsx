@@ -99,6 +99,8 @@ import {
   SupplierPendingTag,
 } from "@/components/contractor-ops/return-supplier";
 import { compactStamp } from "@/lib/compact-stamp";
+import { PENDING_HQ, outgoingStatusText } from "@/lib/head-office-approval";
+import { PendingHeadOfficeNote, SubmitToHeadOfficeButton } from "@/components/shared/submit-to-head-office";
 import { returnNeedsSupplier } from "@/lib/return-supplier";
 import { useDateFormat } from "@/lib/dates";
 import { isSignOffCancelled } from "@/lib/sign-off";
@@ -179,6 +181,7 @@ import {
   getProjectCategories,
   getSiteEquipment,
   reviewMaterialOutgoing,
+  submitMaterialOutgoingToHeadOffice,
   transitionFieldTask,
   updateFieldTask,
   deleteFieldTask,
@@ -206,7 +209,7 @@ import {
   MachineNumberField,
   MachineScanButton,
 } from "@/components/contractor-ops/equipment-exit";
-import { exitStep } from "@/lib/equipment-exit";
+import { exitStep, movementStatusText } from "@/lib/equipment-exit";
 import {
   SupplierReturnBadge,
   type ReturnBadgeSupplier,
@@ -325,7 +328,8 @@ export function tone(
     return "positive";
   if (["RETURNED", "REJECTED", "CANCELLED", "RETIRED"].includes(status))
     return "danger";
-  if (["SUBMITTED", "PENDING", "IN_PROGRESS", "MAINTENANCE"].includes(status))
+  // 「待总部审批」 (JB367-JB374) waits like 待审批.
+  if (["SUBMITTED", "PENDING", "PENDING_HQ", "IN_PROGRESS", "MAINTENANCE"].includes(status))
     return "warning";
   return "neutral";
 }
@@ -1913,6 +1917,7 @@ export function linkedDirection(
 
 export function SiteEquipmentWorkspace({ initialProject = "", fieldTaskId, onRecordSaved }: { initialProject?: string; fieldTaskId?: string; onRecordSaved?: () => void } = {}) {
   const t = useTranslations("contractorOps");
+  const tHq = useTranslations("jb369");
   const { can } = useAuth();
   const qc = useQueryClient();
   const searchParams = useSearchParams();
@@ -2169,7 +2174,7 @@ export function SiteEquipmentWorkspace({ initialProject = "", fieldTaskId, onRec
             )
           ) : (
             <span className="text-sm text-warning">
-              {t(`equipmentExit.status.${machine.open_exit?.status ?? "PENDING"}`)}
+              {movementStatusText("EXIT", machine.open_exit?.status ?? "PENDING", t, tHq)}
             </span>
           )}
         </section>
@@ -3625,6 +3630,7 @@ export function ProgressDialog({
 
 export function MaterialOutgoingWorkspace({ initialProject = "", fieldTaskId, onRecordSaved }: { initialProject?: string; fieldTaskId?: string; onRecordSaved?: () => void } = {}) {
   const t = useTranslations("contractorOps");
+  const tHq = useTranslations("jb369");
   const tRoot = useTranslations();
   const { can } = useAuth();
   const qc = useQueryClient();
@@ -3707,10 +3713,9 @@ export function MaterialOutgoingWorkspace({ initialProject = "", fieldTaskId, on
           key: "status",
           label: t("field.status"),
           values: Object.fromEntries(
-            (["PENDING", "APPROVED", "REJECTED", "RELEASED", "PROCESSED", "COMPLETED"] as const).map((state) => [
-              state,
-              t(`outgoingStatus.${state}`),
-            ]),
+            (["PENDING", "PENDING_HQ", "APPROVED", "REJECTED", "RELEASED", "PROCESSED", "COMPLETED"] as const).map(
+              (state) => [state, outgoingStatusText(state, t, tHq)],
+            ),
           ),
         },
         { key: "submitted_by_name", label: t("outgoing.submittedBy") },
@@ -3779,7 +3784,7 @@ export function MaterialOutgoingWorkspace({ initialProject = "", fieldTaskId, on
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-semibold">{row.reference_no}</h3>
                     <StatusBadge
-                      label={isIssue(row) ? t(issueStatusKey(row.status)) : t(`outgoingStatus.${row.status}`)}
+                      label={isIssue(row) ? t(issueStatusKey(row.status)) : outgoingStatusText(row.status, t, tHq)}
                       tone={tone(row.status)}
                     />
                   </div>
@@ -3950,6 +3955,7 @@ export function OutgoingActions({
 }) {
   const t = useTranslations("contractorOps");
   const tFlow = useTranslations("jb281");
+  const tHq = useTranslations("jb369");
   const { can, user } = useAuth();
   // Lucas 11-26 「手机不应该出现审批才对」 + 事项 22 「后台负责人审核及批准」:
   // the Return Note, 批准 / 驳回 and 「确认正式退场」 are office steps - the
@@ -3978,30 +3984,54 @@ export function OutgoingActions({
           {tFlow("phoneWaitApproval")}
         </p>
       )}
-      {!onPhone && can("material_outgoing.approve") && row.status === "PENDING" && (
+      {/* 「待总部审批」 (JB371): the phone only waits; the project's office
+          sees who sent it to head office and when. */}
+      {onPhone && row.status === PENDING_HQ && (
+        <p className="rounded-lg border border-info/25 bg-info/5 px-3 py-2 text-sm" data-phone-waits-office>
+          {tHq("phoneWaiting")}
+        </p>
+      )}
+      {!onPhone && row.status === PENDING_HQ && !row.may_approve && <PendingHeadOfficeNote row={row} />}
+      {!onPhone &&
+        can("material_outgoing.approve") &&
+        (row.status === "PENDING" || (row.status === PENDING_HQ && row.may_approve)) && (
         // The record panel's size, the destructive step last and drawn as
         // every other one (JB166, Lucas 11-11: 「这些按钮不consistent」).
-        <div className="flex flex-wrap items-center gap-2">
-          {!issue && (
-            <Button size="sm" variant={needsNote ? "default" : "outline"} onClick={() => setNoting(true)}>
-              <FileText />
-              {needsNote ? t("returnNote.fill") : t("returnNote.edit")}
+        <div className="space-y-2">
+          {row.status === PENDING_HQ && <PendingHeadOfficeNote row={row} />}
+          <div className="flex flex-wrap items-center gap-2">
+            {!issue && (
+              <Button size="sm" variant={needsNote ? "default" : "outline"} onClick={() => setNoting(true)}>
+                <FileText />
+                {needsNote ? t("returnNote.fill") : t("returnNote.edit")}
+              </Button>
+            )}
+            <Button
+              size="sm"
+              disabled={pending || needsNote}
+              disabledReason={needsNote ? t("returnNote.needNoteFirst") : undefined}
+              onClick={() => onReview("APPROVED")}
+            >
+              <Check />
+              {t("action.approve")}
             </Button>
-          )}
-          <Button
-            size="sm"
-            disabled={pending || needsNote}
-            disabledReason={needsNote ? t("returnNote.needNoteFirst") : undefined}
-            onClick={() => onReview("APPROVED")}
-          >
-            <Check />
-            {t("action.approve")}
-          </Button>
-          {/* Return ends the application: a reason, no conversation first (C9). */}
-          <Button size="sm" variant="outline-destructive" onClick={() => onReview("REJECTED")}>
-            <RotateCcw />
-            {t("outgoing.returnAction")}
-          </Button>
+            {/* 事项24 「在批准按钮旁边加多一个提交总部审批按钮」 (JB371): the
+                project's decider sends the same record to head office. */}
+            {row.status === "PENDING" && !issue && row.may_submit_to_head_office && (
+              <SubmitToHeadOfficeButton
+                disabled={pending}
+                onSubmit={async (note) => {
+                  await submitMaterialOutgoingToHeadOffice(row.id, note);
+                  await qc.invalidateQueries({ queryKey: ["material-outgoing"] });
+                }}
+              />
+            )}
+            {/* Return ends the application: a reason, no conversation first (C9). */}
+            <Button size="sm" variant="outline-destructive" onClick={() => onReview("REJECTED")}>
+              <RotateCcw />
+              {t("outgoing.returnAction")}
+            </Button>
+          </div>
         </div>
       )}
       {/* 已批准 / 等待退场: the site records the exit with both signatures -
@@ -4810,6 +4840,7 @@ export function OutgoingDetailDialog({
   renderActions?: (row: MaterialOutgoing) => React.ReactNode;
 }) {
   const t = useTranslations("contractorOps");
+  const tHq = useTranslations("jb369");
   const tRootDetail = useTranslations();
   const unitNameDetail = useUnitName();
   const df = useDateFormat();
@@ -4891,7 +4922,7 @@ export function OutgoingDetailDialog({
               label: t("field.status"),
               value: (
                 <StatusBadge
-                  label={t(`outgoingStatus.${row.status}`)}
+                  label={outgoingStatusText(row.status, t, tHq)}
                   tone={tone(row.status)}
                 />
               ),

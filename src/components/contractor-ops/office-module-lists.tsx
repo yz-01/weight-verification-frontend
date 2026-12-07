@@ -55,7 +55,7 @@ import { ReturnNotePanel } from "@/components/contractor-ops/return-note";
 import { PhotoFileInput } from "@/components/shared/photo-file-input";
 import { useFileActions } from "@/components/shared/file-actions";
 import { Checkbox } from "@/components/ui/checkbox";
-import { movementStatusKey } from "@/lib/equipment-exit";
+import { movementStatusText } from "@/lib/equipment-exit";
 import { useArchiveLocksChanges } from "@/lib/archive-policy";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { MaterialIssueList, OutgoingKindSwitch } from "@/components/contractor-ops/material-issue";
@@ -173,9 +173,12 @@ import {
   InspectionStateBadge,
 } from "@/components/document-workflow/equipment-inspection";
 import { LIST_FITS } from "@/lib/list-fits";
+import { PENDING_HQ, outgoingStatusText } from "@/lib/head-office-approval";
 
 const OUTGOING_STATES = [
   "PENDING",
+  // 「待总部审批」 (JB371, 客户 12-07 事项24).
+  PENDING_HQ,
   "APPROVED",
   "PROCESSED",
   "COMPLETED",
@@ -257,6 +260,7 @@ function Unfiled({ name }: { name: string | null | undefined }) {
 
 export function MaterialOutgoingOffice() {
   const t = useTranslations("contractorOps");
+  const tHq = useTranslations("jb369");
   const tRoot = useTranslations();
   const df = useDateFormat();
   const { can, user } = useAuth();
@@ -387,7 +391,7 @@ export function MaterialOutgoingOffice() {
         cell: ({ row }) => (
           <div className="min-w-0">
             <StatusBadge
-              label={t(`outgoingStatus.${row.original.status}`)}
+              label={outgoingStatusText(row.original.status, t, tHq)}
               tone={tone(row.original.status)}
             />
             {row.original.status === "REJECTED" && row.original.review_note ? (
@@ -490,7 +494,7 @@ export function MaterialOutgoingOffice() {
         ),
       },
     ],
-    [t, tRoot, df, unitName],
+    [t, tHq, tRoot, df, unitName],
   );
 
   const runExport = (format: "xlsx" | "pdf") =>
@@ -517,10 +521,7 @@ export function MaterialOutgoingOffice() {
           key: "status",
           label: t("field.status"),
           values: Object.fromEntries(
-            [...OUTGOING_STATES, "RELEASED"].map((state) => [
-              state,
-              t(`outgoingStatus.${state}`),
-            ]),
+            [...OUTGOING_STATES, "RELEASED"].map((state) => [state, outgoingStatusText(state, t, tHq)]),
           ),
         },
         { key: "submitted_by_name", label: t("outgoing.submittedBy") },
@@ -699,7 +700,7 @@ export function MaterialOutgoingOffice() {
               allLabel={tRoot("moduleTable.allStatuses")}
               options={OUTGOING_STATES.map((state) => ({
                 value: state,
-                label: t(`outgoingStatus.${state}`),
+                label: outgoingStatusText(state, t, tHq),
               }))}
             />
             {can("report.export") ? (
@@ -728,6 +729,7 @@ const TODAY_TONE = { WORKING: "positive", FINISHED: "info", IDLE: "neutral", LEF
 
 export function SiteEquipmentOffice() {
   const t = useTranslations("contractorOps");
+  const tHq = useTranslations("jb369");
   const tRoot = useTranslations();
   const df = useDateFormat();
   const { can } = useAuth();
@@ -903,7 +905,7 @@ export function SiteEquipmentOffice() {
         // An exit's states read like material leaving site (I13).
         cell: ({ row }) => (
           <StatusBadge
-            label={t(movementStatusKey(row.original.direction, row.original.status))}
+            label={movementStatusText(row.original.direction, row.original.status, t, tHq)}
             tone={movementTone(row.original.status)}
           />
         ),
@@ -958,7 +960,7 @@ export function SiteEquipmentOffice() {
         ),
       },
     ],
-    [t, tRoot, df],
+    [t, tHq, tRoot, df],
   );
 
   const pageMachines = machines.data?.results;
@@ -1129,7 +1131,7 @@ export function SiteEquipmentOffice() {
             {/* An exit applied for or approved, not left yet (I13). */}
             {row.original.open_exit && row.original.open_exit.status !== "SUBMITTED" && (
               <StatusBadge
-                label={t(`equipmentExit.status.${row.original.open_exit.status}`)}
+                label={movementStatusText("EXIT", row.original.open_exit.status, t, tHq)}
                 tone="info"
               />
             )}
@@ -1182,7 +1184,7 @@ export function SiteEquipmentOffice() {
         ),
       },
     ],
-    [t, tRoot, ticked, pageMachines, todayRows, can],
+    [t, tHq, tRoot, ticked, pageMachines, todayRows, can],
   );
 
   const runExport = (format: "xlsx" | "pdf") =>
@@ -1790,6 +1792,7 @@ function MovementRecordDialog({
   onOpenMachine?: (machineId: string) => void;
 }) {
   const t = useTranslations("contractorOps");
+  const tHq = useTranslations("jb369");
   const tRoot = useTranslations();
   const df = useDateFormat();
   const { can } = useAuth();
@@ -1834,7 +1837,7 @@ function MovementRecordDialog({
             label: t("field.status"),
             value: (
               <StatusBadge
-                label={t(movementStatusKey(shownMovement.direction, shownMovement.status))}
+                label={movementStatusText(shownMovement.direction, shownMovement.status, t, tHq)}
                 tone={movementTone(shownMovement.status)}
               />
             ),
@@ -2094,6 +2097,7 @@ function MovementRecordDialog({
  */
 function MachineMovements({ machine }: { machine: SiteEquipment }) {
   const t = useTranslations("contractorOps");
+  const tHq = useTranslations("jb369");
   const df = useDateFormat();
   const [opened, setOpened] = useState<string | null>(null);
   // query-failure: the machine's own record still shows; only this list is left out.
@@ -2118,7 +2122,7 @@ function MachineMovements({ machine }: { machine: SiteEquipment }) {
                 {t(`direction.${row.direction}`)} · {df.dateTime(row.occurred_at)}
               </span>
               <span className="text-xs text-muted-foreground">
-                {t(movementStatusKey(row.direction, row.status))}
+                {movementStatusText(row.direction, row.status, t, tHq)}
               </span>
             </button>
           </li>

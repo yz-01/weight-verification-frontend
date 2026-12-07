@@ -658,6 +658,16 @@ export async function reviewEquipmentExitApplication(
 }
 
 /**
+ * 【提交总部审批】 on an exit application (JB373, 客户 12-07 事项22、26): the same
+ * application becomes 「待总部审批」 and head office's approvers are told.
+ */
+export async function submitEquipmentExitToHeadOffice(id: string, note = "") {
+  const row = await api.post<EquipmentMovement>(`/api/site-equipment/${id}/submit_to_head_office/`, { note });
+  toastSuccess("jb369.toast.submitted");
+  return row;
+}
+
+/**
  * 现场实际退场 of an approved exit (I13 step 3): photos, DO, this machine's QR
  * as scanned (`scanned_equipment`, checked again on the server), the
  * supplier's QR if any, both signatures and GPS.
@@ -1193,6 +1203,16 @@ export async function fillReturnNote(
 export const reviewMaterialOutgoing = async (id: string, status: MaterialOutgoing["status"], note = "") => {
   const row = await api.post<MaterialOutgoing>(`/api/material-outgoing/${id}/review_record/`, { status, note });
   toastSuccess("contractorOps.toast.outgoingReviewed");
+  return row;
+};
+
+/**
+ * 【提交总部审批】 (JB371, 客户 12-07 事项24): the same 材料出场 becomes 「待总部审批」
+ * and head office's approvers are told; head office approves it on this page.
+ */
+export const submitMaterialOutgoingToHeadOffice = async (id: string, note = "") => {
+  const row = await api.post<MaterialOutgoing>(`/api/material-outgoing/${id}/submit_to_head_office/`, { note });
+  toastSuccess("jb369.toast.submitted");
   return row;
 };
 
