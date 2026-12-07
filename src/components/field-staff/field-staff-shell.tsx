@@ -22,6 +22,7 @@ import { FieldAlertsHint } from "@/components/field-staff/field-alerts-hint";
 import { FieldInstallBanner } from "@/components/field-staff/field-install-banner";
 import { FieldManifestToken } from "@/components/field-staff/field-manifest-token";
 import { FieldNoProject, fieldWaitsForProject } from "@/components/field-staff/field-no-project";
+import { FieldViewport } from "@/components/field-staff/field-viewport";
 import { FieldWorkspaceAddress } from "@/components/field-staff/field-workspace-address";
 import { MaintenanceBanner } from "@/components/platform-status/maintenance-banner";
 import { canUseRealtime, useOrderRealtime } from "@/hooks/use-order-realtime";
@@ -84,7 +85,12 @@ export function FieldStaffShell({ children }: { children: React.ReactNode }) {
       {!waiting && <FieldLocationTracker />}
       <FieldManifestToken />
       <FieldWorkspaceAddress />
-      <header className="sticky top-0 z-40 border-b border-sidebar-border bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur">
+      {/* JB361: full screen from the icon, framed by the browser's bars in a
+          tab, out of the keyboard's way (lib/field-viewport). */}
+      <FieldViewport />
+      {/* The notch / status bar only in the Home Screen app; 0 in a browser
+          tab, whose address bar is already above this bar (JB361). */}
+      <header className="sticky top-0 z-40 border-b border-sidebar-border bg-background/90 pt-[var(--mse-safe-top)] backdrop-blur">
         <div className="mx-auto flex min-h-16 w-full max-w-2xl items-center gap-2 px-4 py-2.5">
           <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl border border-panel-border bg-card p-1 shadow-glow-sm">
             <BrandIcon

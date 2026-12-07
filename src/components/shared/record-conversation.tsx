@@ -223,7 +223,10 @@ function RecordConversationContent({
             mineId={user?.id}
           />
         </ChatScroll>
-        <div className="shrink-0 border-t bg-background p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+        {/* Only the phone's full-screen chat room (JB361): above the home
+            indicator in the Home Screen app, right on the keyboard while
+            typing (`--mse-safe-bottom` is 0 then, and in a browser tab). */}
+        <div className="shrink-0 border-t bg-background p-3 pb-[calc(0.75rem+var(--mse-safe-bottom))] pl-[max(0.75rem,var(--mse-safe-left))] pr-[max(0.75rem,var(--mse-safe-right))]">
           {closedLine ? (
             <p className="rounded-md border border-dashed p-3 text-xs text-muted-foreground">
               {t(closedLine)}
@@ -297,10 +300,30 @@ function RecordConversationContent({
 /** The messages' own scroll, kept at the newest one as they arrive (JB127). */
 function ChatScroll({ count, children }: { count: number; children: React.ReactNode }) {
   const box = useRef<HTMLDivElement | null>(null);
+  const atNewest = useRef(true);
   useEffect(() => {
     const node = box.current;
     if (node) node.scrollTop = node.scrollHeight;
   }, [count]);
+  // JB361 (客户 12-07 事项 14 「部分页面内容被遮挡」): the room shrinks when the
+  // keyboard comes up (it is sized to what is visible); whoever was reading
+  // the newest message keeps it in view instead of it sliding under the box.
+  useEffect(() => {
+    const node = box.current;
+    if (!node || typeof ResizeObserver === "undefined") return;
+    const onScroll = () => {
+      atNewest.current = node.scrollHeight - node.scrollTop - node.clientHeight < 48;
+    };
+    const observer = new ResizeObserver(() => {
+      if (atNewest.current) node.scrollTop = node.scrollHeight;
+    });
+    node.addEventListener("scroll", onScroll, { passive: true });
+    observer.observe(node);
+    return () => {
+      node.removeEventListener("scroll", onScroll);
+      observer.disconnect();
+    };
+  }, []);
   return (
     <div ref={box} className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-muted/30 p-3">
       {children}

@@ -323,10 +323,14 @@ export function NotificationButton() {
           ) : null}
         </Button>
       </PopoverTrigger>
+      {/* JB361 (客户 12-07 事项 14 「部分页面内容被遮挡」): never taller than the
+          room below the bell - on a small phone inside Safari's bars its
+          foot used to sit under the toolbar, out of reach. */}
       <PopoverContent
         align="end"
         sideOffset={10}
-        className="w-[min(25rem,calc(100vw-1.5rem))] gap-0 overflow-hidden border-primary/15 p-0 shadow-xl"
+        collisionPadding={8}
+        className="max-h-[var(--radix-popover-content-available-height)] w-[min(25rem,calc(100vw-1.5rem))] gap-0 overflow-y-auto overscroll-contain border-primary/15 p-0 shadow-xl"
       >
         {/* Two rows (Lucas 10/17): the title and its counts get the whole
             width, one character a line no more; the buttons sit under them. */}

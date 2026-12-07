@@ -741,6 +741,44 @@
   padding-top: max(0.75rem, env(safe-area-inset-top));
 }
 
+/* JB361 (客户 12-07 事项 14: 「顶部及底部功能按键位置偏移，部分页面内容被遮挡…手机
+ * 安全区域适配」): the phone app's safe areas, as variables its bars pad with.
+ *
+ * The real insets only in the Home Screen app (standalone - the media query,
+ * or `data-standalone` from the before-paint script, `lib/field-viewport`),
+ * where the field app's viewport is `viewport-fit=cover`: the top bar clears
+ * the notch, the bottom bar the home indicator. In a browser tab they stay 0:
+ * the browser's own bars own the edges, and nothing is padded twice. While
+ * the keyboard is up (`data-keyboard`) the bottom one is 0: the keyboard
+ * covers the home indicator. Phone pages use these, never env() directly
+ * (guard: jb361-phone-layout.test.tsx). */
+:root {
+  --mse-safe-top: 0px;
+  --mse-safe-right: 0px;
+  --mse-safe-bottom: 0px;
+  --mse-safe-left: 0px;
+}
+@media (display-mode: standalone) {
+  :root {
+    --mse-safe-top: env(safe-area-inset-top, 0px);
+    --mse-safe-right: env(safe-area-inset-right, 0px);
+    --mse-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --mse-safe-left: env(safe-area-inset-left, 0px);
+  }
+}
+:root[data-standalone] {
+  --mse-safe-top: env(safe-area-inset-top, 0px);
+  --mse-safe-right: env(safe-area-inset-right, 0px);
+  --mse-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --mse-safe-left: env(safe-area-inset-left, 0px);
+}
+:root[data-keyboard] {
+  --mse-safe-bottom: 0px;
+}
+
+/* While the phone's keyboard is up (`FieldViewport`): `keyboard:hidden`. */
+@custom-variant keyboard (&:where([data-keyboard] *));
+
 .mse-map-marker {
   background: transparent;
   border: 0;

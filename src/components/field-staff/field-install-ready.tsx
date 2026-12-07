@@ -439,7 +439,7 @@ function SafariBarArrow({
       <div aria-hidden className="h-20" />
       <div
         data-testid="safari-bar-arrow"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex flex-col items-center gap-1 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex flex-col items-center gap-1 pb-[calc(var(--mse-safe-bottom)+0.5rem)]"
       >
         <span className="rounded-full bg-primary px-3 py-1 text-sm font-semibold text-primary-foreground shadow-glow-sm">
           {t("iosArrowHint")}
