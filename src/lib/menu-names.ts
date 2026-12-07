@@ -23,6 +23,7 @@
 import type { Portal } from "@/interfaces/auth";
 import {
   PORTAL_NAVIGATION,
+  navLeaves,
   visibleNavigation,
   type FeatureNavChild,
   type FeatureNavItem,
@@ -41,8 +42,8 @@ export const RENAMEABLE_PORTALS = ["MSE_TRACE", "MSE_SCRAP"] as const satisfies 
 export const MENU_NAME_MAX_LENGTH = 20;
 
 /** The message key a main menu item's name is read from. */
-export function itemNameKey(item: Pick<FeatureNavItem, "labelKey">): string {
-  return `nav.${item.labelKey}`;
+export function itemNameKey(item: Pick<FeatureNavItem, "labelKey" | "nameKey">): string {
+  return item.nameKey ?? `nav.${item.labelKey}`;
 }
 
 export interface MenuNameRow {
@@ -90,8 +91,18 @@ export function menuNameKeys(portal: Portal): string[] {
  * order.
  */
 export function companyMenuNameRows(portal: Portal, features: readonly string[]): MenuNameRow[] {
-  const items = visibleNavigation(portal, features, [], true).flatMap((group) => group.items);
-  return rowsOf(items);
+  // JB381: `features` is every module the company has, so a menu key not in
+  // it is a module it does not have - whose heading its menu never shows.
+  const registry = PORTAL_NAVIGATION[portal] as readonly FeatureNavItem[];
+  const has = new Set(features);
+  const off = registry.flatMap((item) => [item.feature, ...navLeaves(item.children).flatMap((page) => page.feature ?? [])]);
+  const items = visibleNavigation(portal, features, [], true, off.filter((key) => !has.has(key))).flatMap(
+    (group) => group.items,
+  );
+  // An entry standing for several pages of one module is named by the module
+  // (门岗记录), which is no menu name of its own: its pages are.
+  const renameable = new Set(menuNameKeys(portal));
+  return rowsOf(items).filter((row) => renameable.has(row.key));
 }
 
 /** The company's name for `key` in `locale`, or `null` for the system name. */

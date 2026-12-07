@@ -38,6 +38,8 @@ export function useCurrentNav(): CurrentNav | null {
       user?.features,
       user?.permissions,
       user?.is_superuser,
+      // JB381: 「菜单项 › 页面」 never names a closed module's heading.
+      user?.modules_off,
     ).flatMap((group) => group.items);
 
     let best: { nav: CurrentNav; length: number } | null = null;
@@ -67,6 +69,7 @@ export function useCurrentNav(): CurrentNav | null {
     pathname,
     user?.features,
     user?.is_superuser,
+    user?.modules_off,
     user?.permissions,
     user?.portal,
   ]);

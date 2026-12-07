@@ -191,8 +191,12 @@ describe("待整理现场资料 (C1, Q2)", () => {
     expect(leaves).not.toContain("/consultant-field-inbox");
     // An old notification's address still opens, and forwards to the tab.
     expect(
-      isRouteAllowed("MSE_TRACE", ["field_tasks"], "/consultant-field-inbox", ["consultant.submit"]),
+      isRouteAllowed("MSE_TRACE", ["consultant_applications", "field_tasks"], "/consultant-field-inbox", ["consultant.submit"]),
     ).toBe(true);
+    // JB381: it is 顾问申请's - with 顾问申请 closed it no longer opens on 现场任务's key.
+    expect(
+      isRouteAllowed("MSE_TRACE", ["field_tasks"], "/consultant-field-inbox", ["consultant.submit"]),
+    ).toBe(false);
     const old = read("src/app/(dashboard)/consultant-field-inbox/page.tsx");
     expect(old).toContain('new URLSearchParams({ stage: "inbox" })');
     const list = read("src/components/consultant-workflow/applications-list.tsx");
