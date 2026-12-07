@@ -3493,7 +3493,8 @@
       "objectType": "记录类型",
       "reason": "原因",
       "requestPath": "请求路径",
-      "result": "结果"
+      "result": "结果",
+      "tolerance_percent": "允许偏差（%）"
     },
     "filter": {
       "action": "操作类别",
@@ -10090,7 +10091,8 @@
       "mr_reviewer_not_eligible": "所选的人不能批准这个项目的申请，请从名单里重新选择。",
       "mr_too_many_files": "最多附 20 个文件。",
       "mr_file_too_big": "每个文件不能超过 25 MB。",
-      "mr_file_not_on_request": "这个文件已经不在这张申请上，请关掉窗口重新打开。"
+      "mr_file_not_on_request": "这个文件已经不在这张申请上，请关掉窗口重新打开。",
+      "tolerance_range": "允许偏差要在 3% 到 5% 之间（最多一位小数）。"
     },
     "forbidden": "你没有访问权限。",
     "forbiddenBody": "如果确实需要，请联系管理员。",
@@ -20738,7 +20740,7 @@
       "legacy": "其中 {quantity} {unit} 是旧记录（关联功能上线前）按材料自动归入，不是关联"
     },
     "jb253": {
-      "explain": "材料申请的执行情况按「材料管理」材料进场的实际签收数量自动对比（同一项目、材料、规格、单位），不用人工确认。全部收齐后自动显示「已完成」；还没收齐之前，系统每 24 小时提醒一次。",
+      "explain": "执行情况按关联这张 MR 的材料进场（已验收）数量自动计算，每种材料、规格各自算；收货在批准数量上下允许偏差以内就算收齐。全部收齐后自动显示「已完成」，并从手机材料进场的「关联申请」名单拿掉；没收齐之前，系统每 24 小时提醒一次。",
       "received": "收货情况",
       "receivedOf": "已收 {received} / 批准 {approved} {unit}",
       "completedHow": "完成方式",
@@ -27010,5 +27012,15 @@
   "jb367b": {
     "fixFields": "申请还没填好，请改好标红的栏位：{fields}",
     "lineField": "{line} 的{field}"
+  },
+  "jb349": {
+    "tolerance": "允许偏差",
+    "toleranceOption": "±{percent}%",
+    "toleranceLine": "允许偏差 ±{percent}%（收货数量在批准数量上下 {percent}% 以内算收齐）",
+    "toleranceHint": "每种材料各自设定。MR 每种材料、规格的收货数量在批准数量上下这个比例以内就算收齐；全部收齐后 MR 自动显示「已完成」。",
+    "short": "不足 {quantity}（在允许偏差 {percent}% 内）",
+    "overWithin": "超量 {quantity}（在允许偏差内）",
+    "overBeyond": "超量 {quantity}（超出允许偏差）",
+    "stillToCome": "还差 {quantity}"
   }
 }

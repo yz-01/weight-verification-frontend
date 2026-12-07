@@ -3493,7 +3493,8 @@
       "objectType": "Record type",
       "reason": "Reason",
       "requestPath": "Request path",
-      "result": "Result"
+      "result": "Result",
+      "tolerance_percent": "Tolerance (%)"
     },
     "filter": {
       "action": "Action",
@@ -10090,7 +10091,8 @@
       "mr_reviewer_not_eligible": "The person chosen cannot approve requests on this project. Choose again from the list.",
       "mr_too_many_files": "Attach at most 20 files.",
       "mr_file_too_big": "Each file must be under 25 MB.",
-      "mr_file_not_on_request": "That file is no longer on this request. Close the window and open it again."
+      "mr_file_not_on_request": "That file is no longer on this request. Close the window and open it again.",
+      "tolerance_range": "Choose a tolerance from 3% to 5% (at most one decimal)."
     },
     "forbidden": "You do not have access to this.",
     "forbiddenBody": "Ask your administrator if you need it.",
@@ -20738,7 +20740,7 @@
       "legacy": "{quantity} {unit} of it from older records (before linking existed), counted by material - not linked"
     },
     "jb253": {
-      "explain": "A material request's execution is compared automatically with the quantities signed for in Material In (same project, material, specification and unit) - nobody confirms it by hand. It shows \"Completed\" once everything is received; until then a reminder goes out every 24 hours.",
+      "explain": "Execution is counted automatically from the accepted Material In linked to this MR, each material and specification on its own; a delivered quantity within the tolerance above or below the approved quantity counts as received in full. Once everything is received it shows \"Completed\" and leaves the phone's Material In \"Linked request\" list; until then a reminder goes out every 24 hours.",
       "received": "Received",
       "receivedOf": "Received {received} / approved {approved} {unit}",
       "completedHow": "Completed by",
@@ -27010,5 +27012,15 @@
   "jb367b": {
     "fixFields": "The request is not complete. Put right the fields marked in red: {fields}",
     "lineField": "{line}: {field}"
+  },
+  "jb349": {
+    "tolerance": "Tolerance",
+    "toleranceOption": "±{percent}%",
+    "toleranceLine": "Tolerance ±{percent}% (a delivered quantity within {percent}% above or below the approved quantity counts as received in full)",
+    "toleranceHint": "Set for each material. An MR line counts as received in full once its deliveries are within this percentage above or below the approved quantity; with every line in, the MR shows Completed by itself.",
+    "short": "short {quantity} (within the {percent}% tolerance)",
+    "overWithin": "over {quantity} (within the tolerance)",
+    "overBeyond": "over {quantity} (beyond the tolerance)",
+    "stillToCome": "{quantity} still to come"
   }
 }

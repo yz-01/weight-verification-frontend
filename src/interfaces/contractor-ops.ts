@@ -193,6 +193,11 @@ export interface ProjectCategory {
   default_unit?: string;
   /** A unit the company added; null for a built-in code (translated). */
   default_unit_label?: string | null;
+  /**
+   * 允许偏差 of a material (JB349, 客户 12-07 事项 2): 「3.0」-「5.0」, 「5.0」 unless
+   * the office sets another - an MR line within it counts as received in full.
+   */
+  tolerance_percent?: string;
   /** Who may deliver this material (Q1). Ids to write; names below to show. */
   suppliers?: string[];
   supplier_options?: CategorySupplierOption[];
@@ -295,6 +300,8 @@ export interface ProjectCategoryPayload {
   budget_quantity?: string | null;
   budget_alert_amounts?: number[];
   default_unit?: string;
+  /** 允许偏差 (JB349): 3-5, one decimal; a material only. */
+  tolerance_percent?: string;
   suppliers?: string[];
   manufacturers?: string[];
   is_visible_in_pwa?: boolean;

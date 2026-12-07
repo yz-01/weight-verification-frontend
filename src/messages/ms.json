@@ -3493,7 +3493,8 @@
       "objectType": "Jenis rekod",
       "reason": "Sebab",
       "requestPath": "Laluan permintaan",
-      "result": "Keputusan"
+      "result": "Keputusan",
+      "tolerance_percent": "Had toleransi (%)"
     },
     "filter": {
       "action": "Tindakan",
@@ -10090,7 +10091,8 @@
       "mr_reviewer_not_eligible": "Orang yang dipilih tidak boleh meluluskan permohonan bagi projek ini. Pilih semula daripada senarai.",
       "mr_too_many_files": "Lampirkan paling banyak 20 fail.",
       "mr_file_too_big": "Setiap fail mesti di bawah 25 MB.",
-      "mr_file_not_on_request": "Fail itu sudah tiada pada permohonan ini. Tutup tetingkap dan buka semula."
+      "mr_file_not_on_request": "Fail itu sudah tiada pada permohonan ini. Tutup tetingkap dan buka semula.",
+      "tolerance_range": "Pilih had toleransi antara 3% hingga 5% (paling banyak satu tempat perpuluhan)."
     },
     "forbidden": "Anda tiada akses kepada ini.",
     "forbiddenBody": "Tanya pentadbir anda jika anda memerlukannya.",
@@ -20738,7 +20740,7 @@
       "legacy": "{quantity} {unit} daripadanya dari rekod lama (sebelum pautan wujud), dikira mengikut bahan - bukan pautan"
     },
     "jb253": {
-      "explain": "Pelaksanaan permohonan bahan dibandingkan secara automatik dengan kuantiti yang ditandatangani terima dalam Bahan Masuk (projek, bahan, spesifikasi dan unit yang sama) - tiada pengesahan manual. Ia menunjukkan \"Selesai\" apabila semuanya diterima; sebelum itu peringatan dihantar setiap 24 jam.",
+      "explain": "Pelaksanaan dikira secara automatik daripada Bahan Masuk (diterima) yang dipautkan kepada MR ini, setiap bahan dan spesifikasi berasingan; kuantiti dalam had toleransi di atas atau di bawah kuantiti diluluskan dikira lengkap. Apabila semuanya diterima ia menunjukkan \"Selesai\" dan keluar daripada senarai \"Permohonan dipautkan\" Bahan Masuk di telefon; sebelum itu peringatan dihantar setiap 24 jam.",
       "received": "Diterima",
       "receivedOf": "Diterima {received} / diluluskan {approved} {unit}",
       "completedHow": "Cara selesai",
@@ -27010,5 +27012,15 @@
   "jb367b": {
     "fixFields": "Permohonan belum lengkap. Betulkan ruangan bertanda merah: {fields}",
     "lineField": "{line}: {field}"
+  },
+  "jb349": {
+    "tolerance": "Had toleransi",
+    "toleranceOption": "±{percent}%",
+    "toleranceLine": "Had toleransi ±{percent}% (kuantiti diterima dalam {percent}% di atas atau di bawah kuantiti diluluskan dikira lengkap)",
+    "toleranceHint": "Ditetapkan bagi setiap bahan. Satu baris MR dikira lengkap apabila kuantiti diterima berada dalam peratusan ini di atas atau di bawah kuantiti diluluskan; apabila semua baris lengkap, MR menunjukkan Selesai dengan sendiri.",
+    "short": "kurang {quantity} (dalam had toleransi {percent}%)",
+    "overWithin": "lebih {quantity} (dalam had toleransi)",
+    "overBeyond": "lebih {quantity} (melebihi had toleransi)",
+    "stillToCome": "masih kurang {quantity}"
   }
 }

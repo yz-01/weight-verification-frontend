@@ -1035,6 +1035,8 @@ const CATALOGUE_WINS = new Set([
   // refusal of the form, worded beside its field - 「Complete the request
   // before submitting.」 alone, in English, named nothing.
   ...MATERIAL_REQUEST_FIELD_CODES,
+  // A material's 允许偏差 outside 3-5 % (JB349).
+  "tolerance_range",
 ]);
 
 /**
