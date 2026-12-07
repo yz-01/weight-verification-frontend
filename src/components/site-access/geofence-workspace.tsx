@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { ApiError } from "@/interfaces/api";
 import type { Project } from "@/interfaces/contractor";
 import type { SiteGeofence, SiteGeofencePayload } from "@/interfaces/site-access";
 import { getProjects } from "@/services/contractor.service";
@@ -141,13 +142,20 @@ function GeofenceDialog({ row, defaultProject, projects, projectsLoading, projec
   // Bumped when the reader puts in a place to look at (project, GPS).
   const [fitSignal, setFitSignal] = useState(0);
   const showPlace = () => setFitSignal((value) => value + 1);
+  // JB375 (客户 12-07 事项 28): the form a refusal answered. Its field
+  // sentences (a name the project already uses, a circle without its centre)
+  // stay under the boxes until the reader changes anything.
+  const [refusedForm, setRefusedForm] = useState<SiteGeofencePayload | null>(null);
   const save = useMutation({
     mutationFn: () => row ? updateSiteGeofence(row.id, form) : createSiteGeofence(form),
     onSuccess: () => {
       setEditingFence(false);
       onSaved();
     },
+    onError: () => setRefusedForm(form),
   });
+  const refusal = refusedForm === form && save.error instanceof ApiError ? save.error : null;
+  const fieldError = (field: string) => refusal?.fieldError(field);
   const selectedProject = projects.find((project) => project.id === form.project);
   const center = form.latitude && form.longitude ? [Number(form.latitude), Number(form.longitude)] as [number, number] : undefined;
   const setCenter = useCallback((point: [number, number]) => setForm((current) => ({ ...current, latitude: point[0].toFixed(7), longitude: point[1].toFixed(7) })), []);
@@ -212,8 +220,8 @@ function GeofenceDialog({ row, defaultProject, projects, projectsLoading, projec
             <FieldWrapper label={t("field.project")} required error={projectsError ? t("state.projectLoadError") : undefined} hint={!projectsLoading && !projectsError && !projects.length ? t("noProjects") : undefined}>
               <ProjectPicker value={form.project} onValueChange={selectProject} placeholder={t("field.chooseProject")} disabled={Boolean(row)} projects={projects} projectsLoading={projectsLoading} projectsError={projectsError} />
             </FieldWrapper>
-            <FieldWrapper label={t("field.name")} required>
-              <Input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
+            <FieldWrapper label={t("field.name")} required error={fieldError("name")}>
+              <Input value={form.name} aria-invalid={Boolean(fieldError("name"))} onChange={(event) => setForm({ ...form, name: event.target.value })} />
             </FieldWrapper>
           </div>
 
@@ -269,16 +277,16 @@ function GeofenceDialog({ row, defaultProject, projects, projectsLoading, projec
             <div className="space-y-3">
               {editingFence && <p className="rounded-lg bg-muted/40 p-3 text-sm">{t("geofence.circleInstruction")}</p>}
               <div className="grid gap-4 sm:grid-cols-3">
-                <FieldWrapper label={t("field.latitude")} required><Input inputMode="decimal" value={form.latitude ?? ""} onChange={(event) => setForm({ ...form, latitude: event.target.value })} /></FieldWrapper>
-                <FieldWrapper label={t("field.longitude")} required><Input inputMode="decimal" value={form.longitude ?? ""} onChange={(event) => setForm({ ...form, longitude: event.target.value })} /></FieldWrapper>
-                <FieldWrapper label={t("field.radius")} required><Input type="number" min={1} value={form.radius_m ?? ""} onChange={(event) => setForm({ ...form, radius_m: Number(event.target.value) })} /></FieldWrapper>
+                <FieldWrapper label={t("field.latitude")} required error={fieldError("latitude")}><Input inputMode="decimal" value={form.latitude ?? ""} onChange={(event) => setForm({ ...form, latitude: event.target.value })} /></FieldWrapper>
+                <FieldWrapper label={t("field.longitude")} required error={fieldError("longitude")}><Input inputMode="decimal" value={form.longitude ?? ""} onChange={(event) => setForm({ ...form, longitude: event.target.value })} /></FieldWrapper>
+                <FieldWrapper label={t("field.radius")} required error={fieldError("radius_m")}><Input type="number" min={1} value={form.radius_m ?? ""} onChange={(event) => setForm({ ...form, radius_m: Number(event.target.value) })} /></FieldWrapper>
               </div>
               <div className="flex flex-wrap gap-2">
                 {[50, 100, 150, 300].map((radius) => <Button key={radius} type="button" variant={form.radius_m === radius ? "default" : "outline"} onClick={() => setForm({ ...form, radius_m: radius })}>{radius} m</Button>)}
               </div>
             </div>
           ) : (
-            <FieldWrapper label={t("geofence.pointCount", { count: 3 })} required>
+            <FieldWrapper label={t("geofence.pointCount", { count: 3 })} required error={fieldError("polygon")}>
             <div className="flex flex-col gap-3 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between">
               <div><p className="font-semibold tabular">{t("geofence.drawingCount", { count: form.polygon.length })}</p><p className="mt-1 text-sm text-muted-foreground">{!editingFence ? t("geofence.locked") : drawing && pointsNeeded > 0 ? t("geofence.finishNeedThree", { count: pointsNeeded }) : t("geofence.dragPointHelp")}</p></div>
               {editingFence && <div className="flex flex-wrap gap-2">
@@ -299,6 +307,7 @@ function GeofenceDialog({ row, defaultProject, projects, projectsLoading, projec
             <Toggle label={t("geofence.primary")} checked={form.is_primary} onChange={(checked) => setForm({ ...form, is_primary: checked })} />
             <Toggle label={t("status.active")} checked={form.is_active} onChange={(checked) => setForm({ ...form, is_active: checked })} />
           </div>
+          {fieldError("is_primary") && <p role="alert" className="text-sm text-destructive">{fieldError("is_primary")}</p>}
         </div>
 
         <DialogFooter className="shrink-0">

@@ -10009,7 +10009,11 @@
       "remedial_not_open": "Tiada perkara pembaikan boleh dibuka pada permohonan ini sekarang. Hanya permohonan dalam semakan atau diluluskan dengan kerja pembaikan boleh.",
       "permit_withdraw_not_allowed": "Hanya pemohon atau pelulus permit boleh menarik balik {incident_no}.",
       "permit_withdraw_reason_required": "Nyatakan sebab permohonan ditarik balik.",
-      "equipment_hours_month_confirmed": "Jumlah sewaan {month} telah disahkan, jadi jam bulan itu tidak boleh diubah. Batalkan pengesahan bulan itu di Sewaan peralatan dahulu, kemudian ubah jam."
+      "equipment_hours_month_confirmed": "Jumlah sewaan {month} telah disahkan, jadi jam bulan itu tidak boleh diubah. Batalkan pengesahan bulan itu di Sewaan peralatan dahulu, kemudian ubah jam.",
+      "geofence_name_taken": "Projek ini sudah ada pagar bernama “{name}” (pagar yang dimatikan juga dikira). Pilih nama lain.",
+      "geofence_invalid_shape": "{problem, select, centre {Sempadan bulat perlu titik tengah: ketik pada peta, atau isi latitud dan longitud.} radius {Sempadan bulat perlu radius dalam meter.} points {Sempadan berbilang titik perlu sekurang-kurangnya 3 titik sempadan. Teruskan menambah titik pada peta.} too_many_points {Sempadan berbilang titik paling banyak {max} titik. Buang sebahagian.} other {Pagar belum dilukis lagi. Semak pada peta.}}",
+      "geofence_primary_conflict": "Satu pagar lain baru sahaja dijadikan zon utama. Tutup tetingkap ini, buka semula dan simpan.",
+      "attendance_already_in": "Anda sudah masuk ke “{project}” ({since}). Kemasukan kedua tidak direkodkan sehingga anda keluar."
     },
     "backToDashboard": "Kembali ke papan pemuka",
     "field": {

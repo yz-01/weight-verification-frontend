@@ -10009,7 +10009,11 @@
       "remedial_not_open": "No remedial item can be raised on this application now. Only an application under review or approved with remedial works takes one.",
       "permit_withdraw_not_allowed": "Only the applicant or a permit approver can withdraw {incident_no}.",
       "permit_withdraw_reason_required": "Say why the application is withdrawn.",
-      "equipment_hours_month_confirmed": "The rental amounts of {month} are confirmed, so its hours cannot change. Cancel the month's confirmation in Equipment rental first, then change the hours."
+      "equipment_hours_month_confirmed": "The rental amounts of {month} are confirmed, so its hours cannot change. Cancel the month's confirmation in Equipment rental first, then change the hours.",
+      "geofence_name_taken": "This project already has a fence called “{name}” (a switched-off one counts too). Choose another name.",
+      "geofence_invalid_shape": "{problem, select, centre {A circular boundary needs its centre: tap the map, or type the latitude and longitude.} radius {A circular boundary needs a radius in metres.} points {A multi-point boundary needs at least 3 boundary points. Keep adding points on the map.} too_many_points {A multi-point boundary takes at most {max} points. Remove some.} other {The fence is not drawn yet. Check it on the map.}}",
+      "geofence_primary_conflict": "Another fence was just made the primary zone. Close this window, open it again and save.",
+      "attendance_already_in": "You have already entered “{project}” ({since}). No second entry is recorded until you leave."
     },
     "backToDashboard": "Back to dashboard",
     "field": {

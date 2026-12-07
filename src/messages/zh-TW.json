@@ -10009,7 +10009,11 @@
       "remedial_not_open": "這份申請現在不能開整改。只有審核中或「批准並要求整改」的申請可以開整改。",
       "permit_withdraw_not_allowed": "只有申請人或批准準證的人可以撤回 {incident_no}。",
       "permit_withdraw_reason_required": "請寫撤回的原因。",
-      "equipment_hours_month_confirmed": "{month} 的租賃金額已經確認，這個月的工時不能再改。請先在設備租賃費用按【取消確認】，再改工時。"
+      "equipment_hours_month_confirmed": "{month} 的租賃金額已經確認，這個月的工時不能再改。請先在設備租賃費用按【取消確認】，再改工時。",
+      "geofence_name_taken": "這個項目已經有一個叫「{name}」的圍欄（停用的也算），請換一個名字。",
+      "geofence_invalid_shape": "{problem, select, centre {圓形範圍要有圓心：在地圖上點一下，或填寫緯度和經度。} radius {圓形範圍要有半徑（公尺）。} points {多點範圍至少要 3 個邊界點，請在地圖上繼續加點。} too_many_points {多點範圍最多 {max} 個邊界點，請去掉一些點。} other {圍欄的範圍還沒畫好，請檢查地圖。}}",
+      "geofence_primary_conflict": "剛剛有另一個圍欄被設為主要區域。請關掉這個視窗，重新打開再保存。",
+      "attendance_already_in": "你已經在「{project}」進場了（{since}），離開以前不會再記一次進場。"
     },
     "backToDashboard": "返回儀表板",
     "field": {
