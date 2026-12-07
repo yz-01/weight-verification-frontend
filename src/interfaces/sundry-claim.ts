@@ -53,6 +53,14 @@ export interface SundryClaim extends RecordedBy {
    * (`HQ_FALLBACK`). Blank on an older claim or once decided.
    */
   review_route?: "PROJECT" | "HQ" | "HQ_FALLBACK" | "";
+  /** 「确认」+「提交总部审批」 (JB372, 客户 12-07 事项25): what the reader may press. */
+  may_submit_to_head_office?: boolean;
+  may_approve?: boolean;
+  approve_blocked_reason?: string | null;
+  /** Who sent it on to head office, when, with what note. */
+  submitted_to_head_office_by_name?: string | null;
+  submitted_to_head_office_at?: string | null;
+  submitted_to_head_office_note?: string;
   state: SundryClaimState;
   /** RECEIVED means 已付款 for a sundry claim (the applicant received it). */
   payment_state: "NOT_RECEIVED" | "PARTIAL" | "RECEIVED";
@@ -103,9 +111,16 @@ export type SundryClaimReconciliation = (RecordReconciliation | LockedReconcilia
   package_no: string;
 };
 
-/** What one claim looks like to a person: its decision, or paid once paid. */
-export type SundryClaimStatus = SundryClaimState | "PAID";
+/**
+ * What one claim looks like to a person: its decision, or paid once paid -
+ * 「待总部审批」 (`PENDING_HQ`) once its project manager sent it on (JB372).
+ */
+export type SundryClaimStatus = SundryClaimState | "PAID" | "PENDING_HQ";
 
-export function sundryStatus(claim: Pick<SundryClaim, "state" | "is_paid">): SundryClaimStatus {
-  return claim.is_paid ? "PAID" : claim.state;
+export function sundryStatus(
+  claim: Pick<SundryClaim, "state" | "is_paid"> & Partial<Pick<SundryClaim, "submitted_to_head_office_at">>,
+): SundryClaimStatus {
+  if (claim.is_paid) return "PAID";
+  if (claim.state === "SUBMITTED" && claim.submitted_to_head_office_at) return "PENDING_HQ";
+  return claim.state;
 }

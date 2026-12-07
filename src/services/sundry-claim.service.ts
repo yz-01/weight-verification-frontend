@@ -55,6 +55,17 @@ export async function reviewSundryClaim(id: string, decision: "CONFIRMED" | "REJ
 }
 
 /**
+ * 【提交总部审批】 (JB372, 客户 12-07 事项25): the project manager sends a claim
+ * sent to him on to head office - the same claim, 「待总部审批」; only head
+ * office 确认 / 拒绝 it from then on.
+ */
+export async function submitSundryClaimToHeadOffice(id: string, note = "") {
+  const row = await api.post<SundryClaim>(`/api/sundry-claims/${id}/submit_to_head_office/`, { note });
+  toastSuccess("jb369.toast.submitted");
+  return row;
+}
+
+/**
  * Locked the moment it lands (D-231); a wrong one is answered by adding another.
  *
  * Either a `file` (chosen, dropped or pasted) or `message`, the id of a photo

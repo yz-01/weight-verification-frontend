@@ -20,7 +20,8 @@ export const SUNDRY_REMINDER_HOURS = 48;
 
 /** Still waiting for 确认, or confirmed and waiting for payment. */
 export function sundryReminderOpen(status: string | null | undefined): boolean {
-  return status === "SUBMITTED" || status === "CONFIRMED";
+  // 「待总部审批」 (JB372) still waits for 确认: the 48 hours go on, to head office.
+  return status === "SUBMITTED" || status === "PENDING_HQ" || status === "CONFIRMED";
 }
 
 export function SundryReminderNote({
