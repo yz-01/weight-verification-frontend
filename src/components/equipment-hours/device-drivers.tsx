@@ -57,6 +57,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ApiError } from "@/interfaces/api";
 import type { DriverMode, MachineBoundDriver, SiteEquipment } from "@/interfaces/contractor-ops";
 import { useDateFormat } from "@/lib/dates";
@@ -247,7 +248,7 @@ export function MachineDriversPanel({ machine, onChanged }: { machine: SiteEquip
                       <div className="flex flex-wrap gap-2">
                         <Button
                           size="sm"
-                          variant="destructive"
+                          variant="outline-destructive"
                           disabled={act.isPending}
                           disabledReason={tLink("office.working")}
                           onClick={() => act.mutate({ confirm: Boolean(asking.running) })}
@@ -539,7 +540,7 @@ export function BindDriverDialog({
                     <div className="flex gap-2">
                       <Button
                         size="sm"
-                        variant="destructive"
+                        variant="outline-destructive"
                         disabled={pick.isPending}
                         onClick={() => pick.mutate({ to: row.id, confirm: true })}
                       >
@@ -602,6 +603,7 @@ export function DriverFormDialog({
 }) {
   const t = useTranslations("jb355");
   const tLink = useTranslations("driverClock");
+  // query-failure: only the 操作资格 tick list's names; the office can still type them under it
   const drivers = useQuery({ queryKey: driversKey(project), queryFn: () => listProjectDrivers(project) });
   const account = editing?.kind === "account";
   const [name, setName] = useState(editing?.name ?? "");
@@ -723,7 +725,13 @@ export function DriverFormDialog({
                   if (event.key === "Enter") addExtra();
                 }}
               />
-              <Button type="button" variant="outline" onClick={addExtra} disabled={!extra.trim()}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={addExtra}
+                disabled={!extra.trim()}
+                disabledReason={t("form.addKindPlaceholder")}
+              >
                 <Plus />
                 {t("form.addKind")}
               </Button>
@@ -992,7 +1000,7 @@ export function DriverListDialog({
                   <div className="flex flex-wrap gap-2">
                     <Button
                       size="sm"
-                      variant={asking.what === "stop" ? "destructive" : "default"}
+                      variant={asking.what === "stop" ? "outline-destructive" : "default"}
                       disabled={act.isPending}
                       onClick={() => act.mutate({ driver: row, what: asking.what, confirm: Boolean(asking.message) })}
                     >
@@ -1409,28 +1417,28 @@ export function MachineHoursDialog({ machine, onClose }: { machine: SiteEquipmen
         {hours.isLoading ? <Loader2 className="mx-auto size-6 animate-spin text-primary" /> : null}
         {hours.isSuccess && rows.length === 0 ? <p className="text-sm text-muted-foreground">{t("hours.empty")}</p> : null}
         {rows.length > 0 ? (
-          <table className="w-full text-sm">
-            <thead className="text-xs text-muted-foreground">
-              <tr className="border-b text-left">
-                <th className="py-1.5 pr-2 font-medium">{t("hours.date")}</th>
-                <th className="py-1.5 pr-2 font-medium">{t("hours.operator")}</th>
-                <th className="py-1.5 pr-2 font-medium">{t("hours.start")}</th>
-                <th className="py-1.5 pr-2 font-medium">{t("hours.end")}</th>
-                <th className="py-1.5 text-right font-medium">{t("hours.hours")}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("hours.date")}</TableHead>
+                <TableHead>{t("hours.operator")}</TableHead>
+                <TableHead>{t("hours.start")}</TableHead>
+                <TableHead>{t("hours.end")}</TableHead>
+                <TableHead className="text-right">{t("hours.hours")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((row) => (
-                <tr key={row.key} className="border-b last:border-0">
-                  <td className="py-1.5 pr-2 tabular">{df.date(row.work_date)}</td>
-                  <td className="py-1.5 pr-2">{row.operator_name || "—"}</td>
-                  <td className="py-1.5 pr-2 tabular">{row.start_at ? df.time(row.start_at) : "—"}</td>
-                  <td className="py-1.5 pr-2 tabular">{row.end_at ? df.time(row.end_at) : "—"}</td>
-                  <td className="py-1.5 text-right tabular">{row.hours ?? "—"}</td>
-                </tr>
+                <TableRow key={row.key}>
+                  <TableCell className="tabular">{df.date(row.work_date)}</TableCell>
+                  <TableCell>{row.operator_name || "—"}</TableCell>
+                  <TableCell className="tabular">{row.start_at ? df.time(row.start_at) : "—"}</TableCell>
+                  <TableCell className="tabular">{row.end_at ? df.time(row.end_at) : "—"}</TableCell>
+                  <TableCell className="text-right tabular">{row.hours ?? "—"}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         ) : null}
         <DialogFooter className="gap-2">
           <Button asChild variant="outline">
