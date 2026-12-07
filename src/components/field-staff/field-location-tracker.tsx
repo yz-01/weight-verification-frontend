@@ -11,10 +11,31 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ApiError } from "@/interfaces/api";
 import { installLocationWake } from "@/lib/location-wake";
-import { recordAutomaticFieldStaffPosition } from "@/services/field-staff-gps.service";
+import {
+  onReading,
+  pushReading,
+  putBack,
+  readingFrom,
+  setPresenceStatus,
+  takeReadings,
+} from "@/lib/presence-readings";
+import { sendPresenceReadings } from "@/services/field-staff-gps.service";
 import { getSiteLocationPolicy } from "@/services/site-access.service";
 
 type TrackerState = "starting" | "active" | "blocked" | "unavailable";
+
+/**
+ * How often the readings waiting on the phone go to the server (JB376). Every
+ * reading is judged there (「连续3次有效定位」), so none is thrown away here;
+ * the first reading after the app opens or comes back goes at once.
+ */
+export const SEND_EVERY_MS = 10_000;
+
+/**
+ * `watchPosition` the way the client asked (客户 12-07 事项 29: 「设置
+ * enableHighAccuracy: true、maximumAge: 0」), for the watch and every fresh fix.
+ */
+export const WATCH_OPTIONS: PositionOptions = { enableHighAccuracy: true, maximumAge: 0, timeout: 20_000 };
 
 export function FieldLocationTracker() {
   const t = useTranslations("fieldStaffPwa.locationTracker");
@@ -28,19 +49,13 @@ export function FieldLocationTracker() {
   const [refused, setRefused] = useState(false);
   const [error, setError] = useState("");
   const watchId = useRef<number | null>(null);
-  const heartbeatTimer = useRef<number | null>(null);
-  const latestPosition = useRef<GeolocationPosition | null>(null);
-  const uploadInFlight = useRef(false);
-  const uploadRef = useRef<
-    ((position: GeolocationPosition, force?: boolean, heartbeat?: boolean) => void) | null
-  >(null);
-  const lastSentAt = useRef(0);
   /** When the last real fix arrived - the watchdog asks again once it is older than the interval (JB321). */
   const lastFixAt = useRef(0);
-  /** When the upload in flight started: a fetch frozen with the page must not block every later report. */
-  const uploadStartedAt = useRef(0);
-  const freshFixRef = useRef<(() => void) | null>(null);
-  const eventSequence = useRef(0);
+  const sending = useRef(false);
+  /** When the send in flight started: a fetch frozen with the page must not block every later one. */
+  const sendStartedAt = useRef(0);
+  /** The next reading goes at once: the app just opened or came back (JB321, JB376). */
+  const sendAtOnce = useRef(true);
   const intervalMs = useRef(60_000);
   const mounted = useRef(true);
 
@@ -48,10 +63,6 @@ export function FieldLocationTracker() {
     if (watchId.current !== null && "geolocation" in navigator) {
       navigator.geolocation.clearWatch(watchId.current);
       watchId.current = null;
-    }
-    if (heartbeatTimer.current !== null) {
-      window.clearTimeout(heartbeatTimer.current);
-      heartbeatTimer.current = null;
     }
   }, []);
 
@@ -68,77 +79,48 @@ export function FieldLocationTracker() {
     setState(denied ? "blocked" : "unavailable");
   }, [t]);
 
-  const upload = useCallback(async (
-    position: GeolocationPosition,
-    force = false,
-    heartbeat = false,
-  ) => {
+  /**
+   * Send every reading waiting, oldest first, and keep the answer for the
+   * status line. A refusal is shown there - it used to be swallowed, so a
+   * phone whose every report failed looked as if all was well (事项 4, ah ong).
+   */
+  const send = useCallback(async () => {
     const now = Date.now();
-    if (uploadInFlight.current && now - uploadStartedAt.current > 30_000) {
-      // The page was frozen mid-upload (screen locked): that request is gone.
-      uploadInFlight.current = false;
-    }
-    if (
-      uploadInFlight.current ||
-      (!force && now - lastSentAt.current < intervalMs.current)
-    ) {
-      return;
-    }
-    uploadInFlight.current = true;
-    uploadStartedAt.current = now;
-    const occurredAt = heartbeat ? now : position.timestamp;
+    if (sending.current && now - sendStartedAt.current < 30_000) return;
+    const readings = takeReadings(now);
+    if (!readings.length) return;
+    sending.current = true;
+    sendStartedAt.current = now;
     try {
-      const result = await recordAutomaticFieldStaffPosition({
-        latitude: position.coords.latitude.toFixed(7),
-        longitude: position.coords.longitude.toFixed(7),
-        accuracy_m: position.coords.accuracy.toFixed(2),
-        original_occurred_at: new Date(occurredAt).toISOString(),
-        client_event_id: `auto-${occurredAt}-${eventSequence.current++}`,
-      });
-      if (mounted.current) {
-        if (!result.position) {
-          setError(t("error.noProject"));
-          setState("unavailable");
-          return;
-        }
-        lastSentAt.current = now;
-        setError("");
-        setState("active");
-        // L8: the fence recorded 进场 or 离开 - say so once, not every report.
-        if (result.presence) {
-          toast.success(
-            t(result.presence.event === "CLOCK_IN" ? "presence.entered" : "presence.left", {
-              project: result.presence.project_name,
-            }),
-          );
-          void queryClient.invalidateQueries({ queryKey: ["field-staff", "attendance"] });
-        }
-        void queryClient.invalidateQueries({ queryKey: ["field-staff-gps"] });
-        if (heartbeatTimer.current !== null) {
-          window.clearTimeout(heartbeatTimer.current);
-        }
-        heartbeatTimer.current = window.setTimeout(() => {
-          if (document.visibilityState === "visible") freshFixRef.current?.();
-        }, intervalMs.current);
-      }
-    } catch (uploadError) {
+      const answer = await sendPresenceReadings(readings);
       if (!mounted.current) return;
-      setError(uploadError instanceof ApiError ? uploadError.message : t("error.upload"));
+      setPresenceStatus({ answer, error: "" });
+      // Walk W2-01: a project with no fence never blocks the phone. The
+      // status line says 「这个项目还没有设定工地位置…」; readings go on, so the
+      // first reading after the office sets the fence is judged.
+      setError("");
       setState("active");
-      heartbeatTimer.current = window.setTimeout(() => {
-        if (document.visibilityState === "visible") freshFixRef.current?.();
-      }, Math.min(intervalMs.current, 15_000));
+      // The fence recorded 进场 or 离开 - say so once, not every report.
+      if (answer.presence) {
+        toast.success(
+          t(answer.presence.event === "CLOCK_IN" ? "presence.entered" : "presence.left", {
+            project: answer.presence.project_name,
+          }),
+        );
+        void queryClient.invalidateQueries({ queryKey: ["field-staff", "attendance"] });
+      }
+      void queryClient.invalidateQueries({ queryKey: ["field-staff-gps"] });
+    } catch (sendError) {
+      putBack(readings);
+      if (!mounted.current) return;
+      setPresenceStatus({
+        error: sendError instanceof ApiError && sendError.message ? sendError.message : t("error.upload"),
+      });
+      setState("active");
     } finally {
-      uploadInFlight.current = false;
+      sending.current = false;
     }
   }, [queryClient, t]);
-
-  useEffect(() => {
-    uploadRef.current = upload;
-    return () => {
-      uploadRef.current = null;
-    };
-  }, [upload]);
 
   const start = useCallback((background = false) => {
     clearWatcher();
@@ -166,53 +148,54 @@ export function FieldLocationTracker() {
         intervalMs.current = 60_000;
       });
 
-    let firstFix = true;
+    sendAtOnce.current = true;
     watchId.current = navigator.geolocation.watchPosition(
       (position) => {
-        latestPosition.current = position;
         lastFixAt.current = Date.now();
-        void upload(position, firstFix);
-        firstFix = false;
+        // Every reading, with its own accuracy and time (JB376).
+        pushReading(readingFrom(position.coords, position.timestamp));
       },
       explainError,
-      {
-        enableHighAccuracy: true,
-        maximumAge: 0,
-        timeout: 20_000,
-      },
+      WATCH_OPTIONS,
     );
-  }, [clearWatcher, explainError, t, upload]);
+  }, [clearWatcher, explainError, t]);
 
   /**
-   * A fresh fix now, uploaded at once (JB321). The heartbeat used to re-send
-   * the last position stamped "now", so a phone whose watch had died kept
-   * reporting where it was before the screen locked. Only when no fresh fix
-   * comes is a recent one (under five minutes) sent as the heartbeat.
+   * A fresh fix now (JB321): a still phone's watch can go quiet. An old
+   * position is never sent again as if it were new - 「定位失败时…也不会用旧
+   * 位置代替」 - so without a fresh fix nothing is sent.
    */
   const freshFix = useCallback(() => {
     if (!("geolocation" in navigator)) return;
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        latestPosition.current = position;
         lastFixAt.current = Date.now();
-        void upload(position, true);
+        sendAtOnce.current = true;
+        pushReading(readingFrom(position.coords, position.timestamp));
       },
-      () => {
-        const latest = latestPosition.current;
-        if (latest && Date.now() - latest.timestamp < 5 * 60_000) {
-          void upload(latest, true, true);
-        }
-      },
-      { enableHighAccuracy: true, maximumAge: 0, timeout: 20_000 },
+      () => undefined,
+      WATCH_OPTIONS,
     );
-  }, [upload]);
+  }, []);
 
+  // A reading arriving after the app opened or came back goes at once.
+  useEffect(
+    () =>
+      onReading(() => {
+        if (!sendAtOnce.current) return;
+        sendAtOnce.current = false;
+        void send();
+      }),
+    [send],
+  );
+
+  // The rest go every few seconds while the app is in front.
   useEffect(() => {
-    freshFixRef.current = freshFix;
-    return () => {
-      freshFixRef.current = null;
-    };
-  }, [freshFix]);
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void send();
+    }, SEND_EVERY_MS);
+    return () => window.clearInterval(timer);
+  }, [send]);
 
   useEffect(() => {
     mounted.current = true;
@@ -226,6 +209,7 @@ export function FieldLocationTracker() {
       onWake: (reason) => {
         // A still phone's watch can go quiet without dying: one fresh fix.
         // Coming back from a lock or another app: the watch is restarted too.
+        sendAtOnce.current = true;
         if (reason !== "stale-fix") start(true);
         freshFix();
       },
@@ -253,8 +237,11 @@ export function FieldLocationTracker() {
 
   return (
     <Dialog open>
+      {/* Walk W2-01: only the dialog's own ✕ is left out - the CSS that hid
+          it hid every button of the sheet, 【重新检查定位】 too. */}
       <DialogContent
-        className="max-w-[calc(100%-2rem)] sm:max-w-md [&>button]:hidden"
+        showCloseButton={false}
+        className="max-w-[calc(100%-2rem)] sm:max-w-md"
         onEscapeKeyDown={(event) => event.preventDefault()}
         onPointerDownOutside={(event) => event.preventDefault()}
       >

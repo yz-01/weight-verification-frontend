@@ -2472,7 +2472,9 @@
       "signup_trial_days": "自助註冊試用天數",
       "cctv_evidence_retention_days": "圖片和影片保存天數",
       "cctv_max_upload_bytes": "單個檔案上傳上限（位元組）",
-      "cwe_offline_alert_after_seconds": "離線多久後提醒（秒）"
+      "cwe_offline_alert_after_seconds": "離線多久後提醒（秒）",
+      "field_geofence_confirm_readings": "確認進場 / 離場要連續幾次準確定位",
+      "field_geofence_accuracy_cap_m": "定位誤差上限（公尺），超過不算"
     },
     "guide": {
       "advancedDescription": "只有接入工程師需要調整的 JSON、識別參數、超時、重試和頻率設置。一般使用者可以保持默認值。",
@@ -26984,5 +26986,25 @@
       "alignCenter": "置中",
       "alignRight": "靠右"
     }
+  },
+  "jb376": {
+    "status": {
+      "inside": "在工地內（已進場 {time}）",
+      "outside": "在工地外",
+      "uncertainIn": "定位不準，暫時保持在場",
+      "uncertainOut": "定位不準，暫時保持在工地外",
+      "confirmingEntry": "正在確認進場（{count}/{needed}）",
+      "confirmingExit": "正在確認離場（{count}/{needed}）",
+      "accuracy": "定位誤差約 {metres} 公尺",
+      "inaccurate": "定位誤差約 {metres} 公尺，超過 {cap} 公尺，這次不算。到空曠處，或在手機設定裡打開「精確位置」。",
+      "noAccuracy": "手機沒有給出定位誤差，這次不算。",
+      "stale": "這次定位太舊，不算。",
+      "clock": "手機的時間不對，這次定位不算。請把手機時間設為自動。",
+      "notSent": "位置沒有送到後台：{reason}",
+      "noFence": "這個項目還沒有設定工地位置，進出場暫時不會自動記錄。"
+    }
+  },
+  "jb351": {
+    "removedAccount": "（已刪除）"
   }
 }

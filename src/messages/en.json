@@ -2472,7 +2472,9 @@
       "signup_trial_days": "Trial days for self sign-ups",
       "cctv_evidence_retention_days": "Keep images and videos for (days)",
       "cctv_max_upload_bytes": "Largest file per upload (bytes)",
-      "cwe_offline_alert_after_seconds": "Alert after offline for (seconds)"
+      "cwe_offline_alert_after_seconds": "Alert after offline for (seconds)",
+      "field_geofence_confirm_readings": "Accurate readings in a row to confirm entry / exit",
+      "field_geofence_accuracy_cap_m": "Worst location accuracy that still counts (m)"
     },
     "guide": {
       "advancedDescription": "JSON, recognition, timeout, retry and rate-limit fields are for integration engineers. Most users should keep the default values.",
@@ -26984,5 +26986,25 @@
       "alignCenter": "Centre",
       "alignRight": "Align right"
     }
+  },
+  "jb376": {
+    "status": {
+      "inside": "On site (entered {time})",
+      "outside": "Off site",
+      "uncertainIn": "Location not precise - still counted on site",
+      "uncertainOut": "Location not precise - still counted off site",
+      "confirmingEntry": "Confirming entry ({count}/{needed})",
+      "confirmingExit": "Confirming exit ({count}/{needed})",
+      "accuracy": "Location accurate to about {metres} m",
+      "inaccurate": "Location only accurate to about {metres} m - over {cap} m, so it does not count. Move into the open, or turn on Precise Location in the phone settings.",
+      "noAccuracy": "The phone gave no accuracy, so this reading does not count.",
+      "stale": "This reading is too old, so it does not count.",
+      "clock": "The phone clock is wrong, so this reading does not count. Set the time to automatic.",
+      "notSent": "Location not sent: {reason}",
+      "noFence": "This project has no site location yet, so entry and exit are not recorded automatically for now."
+    }
+  },
+  "jb351": {
+    "removedAccount": "(deleted)"
   }
 }

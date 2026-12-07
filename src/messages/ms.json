@@ -2472,7 +2472,9 @@
       "signup_trial_days": "Hari percubaan untuk pendaftaran sendiri",
       "cctv_evidence_retention_days": "Simpan gambar dan video selama (hari)",
       "cctv_max_upload_bytes": "Saiz fail maksimum setiap muat naik (bait)",
-      "cwe_offline_alert_after_seconds": "Beri amaran selepas luar talian selama (saat)"
+      "cwe_offline_alert_after_seconds": "Beri amaran selepas luar talian selama (saat)",
+      "field_geofence_confirm_readings": "Bacaan tepat berturut-turut untuk mengesahkan masuk / keluar",
+      "field_geofence_accuracy_cap_m": "Ketepatan lokasi paling rendah yang masih dikira (m)"
     },
     "guide": {
       "advancedDescription": "Medan JSON, pengecaman, masa tamat, percubaan semula dan had kadar adalah untuk jurutera integrasi. Kebanyakan pengguna patut mengekalkan nilai lalai.",
@@ -26984,5 +26986,25 @@
       "alignCenter": "Tengah",
       "alignRight": "Jajar kanan"
     }
+  },
+  "jb376": {
+    "status": {
+      "inside": "Di tapak (masuk {time})",
+      "outside": "Di luar tapak",
+      "uncertainIn": "Lokasi kurang tepat - masih dikira di tapak",
+      "uncertainOut": "Lokasi kurang tepat - masih dikira di luar tapak",
+      "confirmingEntry": "Mengesahkan masuk ({count}/{needed})",
+      "confirmingExit": "Mengesahkan keluar ({count}/{needed})",
+      "accuracy": "Ketepatan lokasi kira-kira {metres} m",
+      "inaccurate": "Ketepatan lokasi hanya kira-kira {metres} m - melebihi {cap} m, jadi tidak dikira. Pergi ke kawasan lapang, atau hidupkan Lokasi Tepat dalam tetapan telefon.",
+      "noAccuracy": "Telefon tidak memberi ketepatan, jadi bacaan ini tidak dikira.",
+      "stale": "Bacaan ini terlalu lama, jadi tidak dikira.",
+      "clock": "Jam telefon tidak betul, jadi bacaan ini tidak dikira. Tetapkan masa kepada automatik.",
+      "notSent": "Lokasi tidak dihantar: {reason}",
+      "noFence": "Projek ini belum ada lokasi tapak, jadi masuk dan keluar belum direkod secara automatik."
+    }
+  },
+  "jb351": {
+    "removedAccount": "(dipadam)"
   }
 }

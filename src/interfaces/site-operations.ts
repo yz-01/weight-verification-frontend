@@ -12,6 +12,8 @@ export interface AttendanceRecord {
   project_name: string;
   user: string;
   user_name: string;
+  /** JB351: the account was deleted - the list says 「（已删除）」 after the name. */
+  user_removed?: boolean;
   event: AttendanceEvent;
   /** Who wrote it (L8): the 打卡 form, the fence, or the nightly close. */
   source: AttendanceSource;

@@ -1,4 +1,5 @@
 import type { ListQuery, Paginated } from "@/interfaces/api";
+import type { PresenceReading } from "@/lib/presence-readings";
 import type {
   FieldStaffPosition,
   OnSitePositions,
@@ -63,6 +64,39 @@ export function recordAutomaticFieldStaffPosition(payload: {
   return api.post<AutoPositionResult>(
     "/api/field-staff-positions/record_auto_position/",
     payload,
+    { silent: true },
+  );
+}
+
+/**
+ * What the server made of the phone's readings (JB376, 客户 12-07 事项 29): where
+ * the person stands on the project they are in (or the nearest fenced one),
+ * the run of readings it is counting, and why the last reading decided
+ * nothing, if it did not. `confirmed_entry_id` / `confirmed_exit_id` name a
+ * 进场 / 离开 these readings confirmed. The keys of `AutoPositionResult` stay
+ * for older builds.
+ */
+export interface PresenceAnswer extends AutoPositionResult {
+  state: "inside" | "outside";
+  project_id: string | null;
+  project_name: string;
+  since: string | null;
+  confirmed_entry_id: string | null;
+  confirmed_exit_id: string | null;
+  streak: { kind: "inside" | "outside" | null; count: number };
+  needed: number;
+  accuracy_cap_m: number;
+  last_result: "inside" | "outside" | "uncertain" | "invalid" | null;
+  last_problem: "no_accuracy" | "inaccurate" | "stale" | "clock" | null;
+  last_accuracy_m: string | null;
+  judged: number;
+}
+
+/** Every reading since the last report, judged by the server (JB376). */
+export function sendPresenceReadings(readings: PresenceReading[]): Promise<PresenceAnswer> {
+  return api.post<PresenceAnswer>(
+    "/api/field-staff-positions/record_auto_position/",
+    { readings },
     { silent: true },
   );
 }

@@ -154,11 +154,15 @@ describe("the tracker uses it and no longer re-sends an old position as new", ()
   );
   it("installs the wake helper and asks for a fresh fix on the heartbeat", () => {
     expect(tracker).toContain("installLocationWake({");
-    expect(tracker).toContain("freshFixRef.current?.()");
-    expect(tracker).not.toMatch(/latest && document\.visibilityState === "visible"\) \{\s*uploadRef\.current\?\.\(latest, true, true\)/);
+    // JB376: the watchdog's 「stale-fix」 asks for a fresh fix; coming back
+    // also restarts the watch. Without a fresh fix nothing is sent - an old
+    // position is never stamped 「now」 again.
+    expect(tracker).toMatch(/onWake: \(reason\) => \{[\s\S]*?if \(reason !== "stale-fix"\) start\(true\);\s*freshFix\(\);/);
+    expect(tracker).not.toContain("heartbeat ? now : position.timestamp");
+    expect(tracker).toContain("pushReading(readingFrom(position.coords, position.timestamp))");
   });
   it("a frozen upload does not block later reports", () => {
-    expect(tracker).toContain("now - uploadStartedAt.current > 30_000");
+    expect(tracker).toContain("if (sending.current && now - sendStartedAt.current < 30_000) return;");
   });
   it("a time-out retries by itself; a refusal still waits for the worker", () => {
     expect(tracker).toContain('if (state !== "unavailable") return;');
