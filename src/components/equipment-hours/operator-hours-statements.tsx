@@ -793,6 +793,7 @@ export function GenerateStatementDialog({
   onSaved: (id: string) => void;
 }) {
   const t = useTranslations("jb356");
+  const tCommon = useTranslations("common");
   const df = useDateFormat();
   const today = isoDay(new Date());
   const [project, setProject] = useState(initial.project ?? "");
@@ -882,7 +883,7 @@ export function GenerateStatementDialog({
             </Select>
             {options.isError ? <QueryFailedNote query={options} what={t("col.company")} /> : null}
           </FieldWrapper>
-          <FieldWrapper label={t("col.operator")} optional>
+          <FieldWrapper label={t("col.operator")} optional={tCommon("optional")}>
             <Select value={operator || ALL} onValueChange={(value) => setOperator(value === ALL ? "" : value)} disabled={!company}>
               <SelectTrigger aria-label={t("col.operator")} className="h-11 text-base">
                 <SelectValue />

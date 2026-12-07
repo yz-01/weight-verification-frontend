@@ -401,6 +401,7 @@ function today(): string {
 /** 【新增单价】: whom it is for, the two rates, from when, a note - then the PIN. */
 function OperatorRateForm({ onDone }: { onDone: () => void }) {
   const t = useTranslations("jb356");
+  const tCommon = useTranslations("common");
   const qc = useQueryClient();
   const options = useQuery({ queryKey: ["operator-hours", "rate-options"], queryFn: getOperatorRateOptions });
   const [scope, setScope] = useState<OperatorRateScope>("OPERATOR");
@@ -499,7 +500,7 @@ function OperatorRateForm({ onDone }: { onDone: () => void }) {
           />
         </FieldWrapper>
       </div>
-      <FieldWrapper label={t("rates.noteLabel")} optional>
+      <FieldWrapper label={t("rates.noteLabel")} optional={tCommon("optional")}>
         <Textarea value={note} maxLength={500} rows={2} onChange={(event) => setNote(event.target.value)} />
       </FieldWrapper>
       <p className="text-sm text-muted-foreground">{t("rates.pin")}</p>
