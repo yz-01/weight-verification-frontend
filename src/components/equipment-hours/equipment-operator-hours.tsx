@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Camera, Eye, Hash, IdCard, Link2, Loader2, PencilLine, Receipt, RotateCcw, ScanLine, Search, UserRound, UsersRound } from "lucide-react";
+import { Camera, ClipboardList, Eye, Hash, IdCard, Link2, Loader2, PencilLine, Receipt, RotateCcw, ScanLine, Search, UserRound, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -10,6 +10,7 @@ import { useState } from "react";
 import { useAuth } from "@/components/providers/auth-provider";
 import { matchScannedMachine } from "@/components/equipment-hours/equipment-hours-capture";
 import { OperatorDialog, OperatorHistory } from "@/components/equipment-hours/equipment-session-operator";
+import { useSeesAmounts } from "@/hooks/use-sees-amounts";
 import {
   OperatorExpiryTag,
   OperatorNameCell,
@@ -30,6 +31,15 @@ import {
   rentalExportColumns,
 } from "@/components/equipment-hours/rental-fees";
 import { DriverClockLinksDialog } from "@/components/equipment-hours/driver-clock-links";
+import {
+  OPERATOR_STATEMENTS_HREF,
+  OperatorHoursTotalsPanel,
+  OperatorRatesButton,
+  OperatorStatementTagBadge,
+  RowAmount,
+  ohMoney,
+  operatorKeyOf,
+} from "@/components/equipment-hours/operator-hours-shared";
 import { EquipmentNormalHoursButton } from "@/components/equipment-hours/equipment-normal-hours";
 import { EquipmentSiteNumbersDialog } from "@/components/equipment-hours/equipment-site-numbers";
 import { SupplierQrScanner } from "@/components/field-staff/supplier-qr-scanner";
@@ -72,6 +82,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { ApiError } from "@/interfaces/api";
 import type {
   EquipmentDayAdjustmentPayload,
+  EquipmentHoursFilterOptions,
   EquipmentHoursMachineTotal,
   EquipmentHoursMonthRow,
   EquipmentHoursSession,
@@ -270,6 +281,17 @@ type View = "day" | "month";
 const ALL = "all";
 
 /**
+ * JB356: whether a chosen filter value is one the other choices now leave
+ * nothing (the server lists it with `matched: false`) - it is then cleared.
+ */
+export function leftUnmatched(
+  value: string,
+  entries: readonly { id?: string; key?: string; matched?: boolean }[],
+): boolean {
+  return value !== ALL && entries.some((entry) => (entry.id ?? entry.key) === value && entry.matched === false);
+}
+
+/**
  * 设备操作员工时 (2026-10 B15; by in/out pairs since 2026-10-10), under 设备管理.
  *
  * 明细: one row per start-stop of a machine - start and end as full date and
@@ -287,6 +309,7 @@ export function EquipmentOperatorHours() {
   const tRoot = useTranslations();
   const tRental = useTranslations("equipmentRental");
   const tStatement = useTranslations("jb280");
+  const tOh = useTranslations("jb356");
   const df = useDateFormat();
   const { can, user } = useAuth();
   // JB280 第 5 点: a 按月 row opens its 月结单 - for those who may open the statements.
@@ -300,10 +323,17 @@ export function EquipmentOperatorHours() {
   const [project, setProject] = usePageProject(address?.get("project") ?? "");
   const [supplier, setSupplier] = useState(ALL);
   const [equipment, setEquipment] = useState(address?.get("equipment") || ALL);
+  // JB356 操作人员 (明细 only): his name, as the server matches it. A 工时结算单's
+  // line opens this page on one machine and day (`?equipment=&date_from=&date_to=`).
+  const [operator, setOperator] = useState(operatorKeyOf(address?.get("operator")) || ALL);
   const [search, setSearch] = useState("");
   const q = useDebounce(search.trim(), 300);
   // No dates chosen: the server opens on the latest records (图6).
-  const [range, setRangeState] = useState<{ from: string; to: string } | null>(null);
+  const [range, setRangeState] = useState<{ from: string; to: string } | null>(() => {
+    const from = address?.get("date_from") ?? "";
+    const to = address?.get("date_to") ?? from;
+    return /^\d{4}-\d{2}-\d{2}$/.test(from) && /^\d{4}-\d{2}-\d{2}$/.test(to) ? { from, to } : null;
+  });
   const [capped, setCapped] = useState(false);
   const [month, setMonth] = useState<string | null>(() => {
     const asked = address?.get("month") ?? "";
@@ -345,6 +375,8 @@ export function EquipmentOperatorHours() {
   const [scanMiss, setScanMiss] = useState("");
   const canAdjust = can("equipment.manage");
   const canExport = can("report.export");
+  // JB356: the money column, for a reader the server shows amounts to.
+  const seesAmounts = useSeesAmounts();
 
   const filters = {
     project,
@@ -352,7 +384,15 @@ export function EquipmentOperatorHours() {
     equipment: equipment === ALL ? "" : equipment,
     q,
   };
-  const query = { ...filters, date_from: range?.from ?? "", date_to: range?.to ?? "" };
+  // JB356: the 操作人员 narrows 明细 only - 按月 is each machine's rental month.
+  const operatorValue = operator === ALL ? "" : operator;
+  const query = {
+    ...filters,
+    // Only when one is chosen: the table's query stays as it always was otherwise.
+    ...(operatorValue ? { operator: operatorValue } : {}),
+    date_from: range?.from ?? "",
+    date_to: range?.to ?? "",
+  };
   const days = useQuery({
     queryKey: ["equipment-hours", "days", query],
     queryFn: () => getEquipmentHoursDays(query),
@@ -363,23 +403,59 @@ export function EquipmentOperatorHours() {
     queryFn: () => getEquipmentHoursMonth({ ...filters, month: month ?? "" }),
     enabled: view === "month",
   });
-  // query-failure: the lists only narrow the table; without them the table and its other filters still work
-  const options = useQuery({
-    queryKey: ["equipment-hours", "filters", project],
-    queryFn: () => getEquipmentHoursFilterOptions(project || undefined),
-    staleTime: 60_000,
-  });
-  const machines = (options.data?.equipment ?? []).filter(
-    (row) => supplier === ALL || row.supplier === supplier,
-  );
-  const suppliers = options.data?.suppliers ?? [];
   const rows = days.data?.rows ?? [];
   const monthRows = monthly.data?.rows ?? [];
+  const showsMoney = seesAmounts && !user?.is_field_staff && days.data?.amounts_hidden !== true;
+  const dayColumns = showsMoney ? 17 : 16;
   // What the table and the export hold is the range the server used.
   const shown = {
     from: days.data?.date_from ?? range?.from ?? "",
     to: days.data?.date_to ?? range?.to ?? "",
   };
+  // JB356 (客户 12-07 事项 9: 「完善操作人员姓名筛选，与供应商、设备编号及日期筛选双向
+  // 联动」): the server's lists, each narrowed by the other choices and the dates.
+  const optionQuery = (choice: { supplier: string; equipment: string; operator: string }) => ({
+    project: project || "",
+    supplier: choice.supplier === ALL ? "" : choice.supplier,
+    equipment: choice.equipment === ALL ? "" : choice.equipment,
+    operator: view === "day" && choice.operator !== ALL ? choice.operator : "",
+    from: view === "day" ? shown.from : monthly.data?.date_from ?? "",
+    to: view === "day" ? shown.to : monthly.data?.date_to ?? "",
+  });
+  const optionsKey = (asked: ReturnType<typeof optionQuery>) => ["equipment-hours", "filters", asked] as const;
+  const asked = optionQuery({ supplier, equipment, operator });
+  // query-failure: the lists only narrow the table; without them the table and its other filters still work
+  const options = useQuery({
+    queryKey: optionsKey(asked),
+    queryFn: () => getEquipmentHoursFilterOptions(asked),
+    staleTime: 60_000,
+  });
+  const machines = options.data?.equipment ?? [];
+  const suppliers = options.data?.suppliers ?? [];
+  const operators = options.data?.operators ?? [];
+  // 「选择操作人员，自动带出他操作过的所有设备；选择设备，自动带出所有操作过该设备的
+  // 人员」: a choice the new one leaves nothing is cleared; the others stay.
+  const queryClient = useQueryClient();
+  async function pickFilter(change: { supplier?: string; equipment?: string; operator?: string }) {
+    const next = { supplier, equipment, operator, ...change };
+    if (change.supplier !== undefined) setSupplier(change.supplier);
+    if (change.equipment !== undefined) setEquipment(change.equipment);
+    if (change.operator !== undefined) setOperator(change.operator);
+    const wanted = optionQuery(next);
+    let lists: EquipmentHoursFilterOptions;
+    try {
+      lists = await queryClient.fetchQuery({
+        queryKey: optionsKey(wanted),
+        queryFn: () => getEquipmentHoursFilterOptions(wanted),
+        staleTime: 60_000,
+      });
+    } catch {
+      return;
+    }
+    if (change.equipment === undefined && leftUnmatched(next.equipment, lists.equipment)) setEquipment(ALL);
+    if (change.operator === undefined && leftUnmatched(next.operator, lists.operators ?? [])) setOperator(ALL);
+    if (change.supplier === undefined && leftUnmatched(next.supplier, lists.suppliers)) setSupplier(ALL);
+  }
   const automatic = range === null;
   const narrowed =
     !automatic && (capped || (days.data ? shown.from !== range.from || shown.to !== range.to : false));
@@ -394,6 +470,7 @@ export function EquipmentOperatorHours() {
     shown.from && shown.to ? t("export.range", { from: shown.from, to: shown.to }) : "",
     suppliers.find((row) => row.id === filters.supplier)?.name ?? "",
     machines.find((row) => row.id === filters.equipment)?.code ?? "",
+    operators.find((row) => row.key === operatorValue)?.name ?? "",
     q,
   ]
     .filter(Boolean)
@@ -440,9 +517,17 @@ export function EquipmentOperatorHours() {
           { key: "operators", label: t("field.operators") },
           { key: "adjustment_reason", label: t("field.reason") },
           { key: "adjusted_by", label: t("field.adjustedBy") },
+          // JB356: the rates and the amount, for a reader who sees amounts.
+          ...(showsMoney
+            ? [
+                { key: "normal_rate", label: tOh("rates.normal") },
+                { key: "overtime_rate", label: tOh("rates.overtime") },
+                { key: "amount", label: tOh("col.amount") },
+              ]
+            : []),
         ],
         // The rows on screen: the same filters and the range the server used.
-        query: { ...filters, date_from: shown.from, date_to: shown.to },
+        query: { ...filters, operator: operatorValue, date_from: shown.from, date_to: shown.to },
       },
       {
         title: t("export.summaryTitle"),
@@ -495,6 +580,17 @@ export function EquipmentOperatorHours() {
                   {tRoot("equipmentRental.title")}
                 </Button>
               )}
+              {/* JB356: 工时单价 and the operators' own settlement (「完善独立的操作人员
+                  工时结算」), beside the rental ones. */}
+              {canAdjust ? <OperatorRatesButton /> : null}
+              {canAdjust && !user?.is_field_staff ? (
+                <Button asChild variant="outline">
+                  <Link href={OPERATOR_STATEMENTS_HREF} data-slot="operator-statements-link">
+                    <ClipboardList />
+                    {tOh("menu")}
+                  </Link>
+                </Button>
+              ) : null}
               {view === "month" && canAdjust && (
                 <ConfirmRentalMonthButton
                   project={projectFilterValue(project)}
@@ -561,13 +657,7 @@ export function EquipmentOperatorHours() {
         />
         <label className="flex min-w-0 flex-col gap-1 text-xs font-medium text-muted-foreground">
           {t("filter.supplier")}
-          <Select
-            value={supplier}
-            onValueChange={(value) => {
-              setSupplier(value);
-              setEquipment(ALL);
-            }}
-          >
+          <Select value={supplier} onValueChange={(value) => void pickFilter({ supplier: value })}>
             <SelectTrigger className="w-full sm:w-48" aria-label={t("filter.supplier")}>
               <SelectValue />
             </SelectTrigger>
@@ -576,6 +666,7 @@ export function EquipmentOperatorHours() {
               {suppliers.map((row) => (
                 <SelectItem key={row.id} value={row.id}>
                   {row.name}
+                  {row.matched === false ? ` ${tOh("filter.noRows")}` : ""}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -583,7 +674,7 @@ export function EquipmentOperatorHours() {
         </label>
         <label className="flex min-w-0 flex-col gap-1 text-xs font-medium text-muted-foreground">
           {t("filter.equipment")}
-          <Select value={equipment} onValueChange={setEquipment}>
+          <Select value={equipment} onValueChange={(value) => void pickFilter({ equipment: value })}>
             <SelectTrigger className="w-full sm:w-56" aria-label={t("filter.equipment")}>
               <SelectValue />
             </SelectTrigger>
@@ -592,11 +683,32 @@ export function EquipmentOperatorHours() {
               {machines.map((row) => (
                 <SelectItem key={row.id} value={row.id}>
                   {[row.site_no || row.code, row.name, row.plate].filter(Boolean).join(" · ")}
+                  {row.matched === false ? ` ${tOh("filter.noRows")}` : ""}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </label>
+        {/* JB356 操作人员: linked with 供应商, 设备 and the dates both ways. */}
+        {view === "day" ? (
+          <label className="flex min-w-0 flex-col gap-1 text-xs font-medium text-muted-foreground">
+            {tOh("filter.operator")}
+            <Select value={operator} onValueChange={(value) => void pickFilter({ operator: value })}>
+              <SelectTrigger className="w-full sm:w-48" aria-label={tOh("filter.operator")} data-slot="hours-operator-filter">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL}>{tOh("filter.allOperators")}</SelectItem>
+                {operators.map((row) => (
+                  <SelectItem key={row.key} value={row.key}>
+                    {row.name}
+                    {row.matched === false ? ` ${tOh("filter.noRows")}` : ""}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </label>
+        ) : null}
         <Button
           variant="outline"
           className="self-end"
@@ -695,7 +807,17 @@ export function EquipmentOperatorHours() {
           supplier={suppliers.find((row) => row.id === filters.supplier)?.name ?? ""}
           rows={days.data.machine_totals}
           total={days.data.total_hours ?? ""}
-          onPick={setEquipment}
+          onPick={(id) => void pickFilter({ equipment: id })}
+        />
+      ) : null}
+
+      {/* JB356 「自动汇总工时及计算金额」: the rows' hours and money, per operator and overall. */}
+      {view === "day" ? (
+        <OperatorHoursTotalsPanel
+          totals={days.data?.totals}
+          operators={days.data?.operator_totals}
+          amountsHidden={days.data?.amounts_hidden ?? true}
+          onPickOperator={(key) => void pickFilter({ operator: key })}
         />
       ) : null}
 
@@ -730,19 +852,21 @@ export function EquipmentOperatorHours() {
                 <TableHead className="tabular text-right">{t("field.cumulativeNormal")}</TableHead>
                 <TableHead className="tabular text-right">{t("field.cumulativeOvertime")}</TableHead>
                 <TableHead className="tabular text-right">{t("field.cumulative")}</TableHead>
+                {/* JB356: the row's money (「未设单价」 when none) and its 工时结算单. */}
+                {showsMoney ? <TableHead className="tabular text-right">{tOh("col.amount")}</TableHead> : null}
                 <TableHead pin="end" className="text-right">{t("field.view")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {days.isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={16} className="h-20 text-center text-muted-foreground">
+                  <TableCell colSpan={dayColumns} className="h-20 text-center text-muted-foreground">
                     <Loader2 className="size-4 animate-spin" />
                   </TableCell>
                 </TableRow>
               ) : rows.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={16} className="h-20 text-center text-muted-foreground">
+                  <TableCell colSpan={dayColumns} className="h-20 text-center text-muted-foreground">
                     {t("day.empty")}
                   </TableCell>
                 </TableRow>
@@ -790,7 +914,7 @@ export function EquipmentOperatorHours() {
                         <OperatorNameCell
                           name={row.operator_name}
                           expiry={row.operator_expiry}
-                          canFill={canAdjust && !row.locked_statement_no}
+                          canFill={canAdjust && !row.locked_statement_no && !row.operator_statement}
                           onOpen={() => setPapers({ target: papersTargetOf(row), project: row.project })}
                           onFill={() => setNaming(row)}
                         />
@@ -828,9 +952,21 @@ export function EquipmentOperatorHours() {
                       <TableCell className="tabular text-right text-muted-foreground">
                         {row.cumulative_hours ?? ""}
                       </TableCell>
+                      {showsMoney ? (
+                        <TableCell className="tabular text-right" data-slot="hours-row-amount">
+                          <RowAmount
+                            amount={row.amount}
+                            normalRate={row.normal_rate}
+                            overtimeRate={row.overtime_rate}
+                            rateMissing={row.rate_missing}
+                            hoursKnown={row.hours !== null}
+                          />
+                          <OperatorStatementTagBadge tag={row.operator_statement} />
+                        </TableCell>
+                      ) : null}
                       <TableCell pin="end">
                         <div className="flex items-center justify-end gap-0.5">
-                          {canAdjust && !row.locked_statement_no && (row.missing_end || row.missing_start) ? (
+                          {canAdjust && !row.locked_statement_no && !row.operator_statement && (row.missing_end || row.missing_start) ? (
                             <Button
                               size="sm"
                               onClick={(event) => {
@@ -880,6 +1016,11 @@ export function EquipmentOperatorHours() {
                     <TableCell className="text-right" />
                     <TableCell className="text-right" />
                     <TableCell className="text-right" />
+                    {showsMoney ? (
+                      <TableCell className="tabular text-right font-semibold" data-slot="hours-total-amount">
+                        {ohMoney(days.data?.totals?.amount)}
+                      </TableCell>
+                    ) : null}
                     <TableCell pin="end" className="text-right" />
                   </TableRow>
                 </>
@@ -1055,14 +1196,15 @@ export function EquipmentOperatorHours() {
         onClose={() => setScanning(false)}
         onDetected={(text) => {
           setScanning(false);
-          const found = matchScannedMachine(text, options.data?.equipment ?? []);
+          // JB356: the unnarrowed list - a scanned machine is found whatever is chosen.
+          const found = matchScannedMachine(text, options.data?.all_equipment ?? options.data?.equipment ?? []);
           if (!found) {
             setScanMiss(t("filter.scanNoMatch"));
             return;
           }
           setScanMiss("");
           if (supplier !== ALL && found.supplier !== supplier) setSupplier(ALL);
-          setEquipment(found.id);
+          void pickFilter({ equipment: found.id });
         }}
       />
     </div>
@@ -1171,6 +1313,7 @@ export function DayDialog({
   const t = useTranslations("equipmentHours");
   const tRoot = useTranslations();
   const tStatement = useTranslations("jb280");
+  const tOh = useTranslations("jb356");
   const df = useDateFormat();
   const queryClient = useQueryClient();
   const mode = adjustMode(day);
@@ -1372,7 +1515,14 @@ export function DayDialog({
           </div>
         }
         actions={
-          canAdjust && day.locked_statement_no ? (
+          canAdjust && day.operator_statement ? (
+            // JB356: in a live 工时结算单 - the server refuses too; the panel says why first.
+            <p className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm" data-slot="hours-in-statement">
+              {day.operator_statement.status === "CHECKING"
+                ? tOh("hoursInStatementWaiting", { number: day.operator_statement.statement_no })
+                : tOh("hoursInStatement", { number: day.operator_statement.statement_no })}
+            </p>
+          ) : canAdjust && day.locked_statement_no ? (
             // JB280 第 7 点: the server refuses too; the panel says why first.
             <p className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm" data-slot="hours-locked">
               {tStatement("hoursLocked", { number: day.locked_statement_no })}

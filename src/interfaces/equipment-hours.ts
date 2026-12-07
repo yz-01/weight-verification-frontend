@@ -41,18 +41,76 @@ export interface EquipmentHoursMachine {
    * not running, the phone offers 开工 and asks the office to enter the 收工.
    */
   unclosed_since?: string | null;
+  /**
+   * JB356 (filter lists only): false when the other filters leave this chosen
+   * machine nothing - it is listed so the box still names it.
+   */
+  matched?: boolean;
 }
 
 export interface EquipmentHoursSupplier {
   id: string;
   name: string;
   code: string;
+  /** JB356: false when the other filters leave this chosen supplier nothing. */
+  matched?: boolean;
 }
 
-/** The office's 设备 and 供应商 filter lists. */
+/** JB356: one 操作人员 of the filter bar - his name, and how many rows he has. */
+export interface EquipmentHoursOperatorOption {
+  /** The name with spaces folded, any case: what the table's `operator` takes. */
+  key: string;
+  name: string;
+  session_count: number;
+  matched?: boolean;
+}
+
+/**
+ * The office's 供应商, 设备 and 操作人员 filter lists (JB356: 「双向联动」 - each
+ * narrowed by the other choices and the dates, never by its own).
+ */
 export interface EquipmentHoursFilterOptions {
   equipment: EquipmentHoursMachine[];
   suppliers: EquipmentHoursSupplier[];
+  operators?: EquipmentHoursOperatorOption[];
+  /** The scanner's list: every machine with a photo here, whatever is chosen. */
+  all_equipment?: EquipmentHoursMachine[];
+  /** The dates the lists were read over. */
+  date_from?: string;
+  date_to?: string;
+}
+
+/** JB356: 待核对 / 已核对 / 已结算 / 已作废 of a 工时结算单. */
+export type OperatorStatementStatus = "CHECKING" | "CHECKED" | "SETTLED" | "CANCELLED";
+
+/** JB356: the 工时结算单 a row is in. */
+export interface OperatorStatementTag {
+  id: string;
+  statement_no: string;
+  status: OperatorStatementStatus;
+}
+
+/**
+ * JB356 「自动汇总工时及计算金额」: sessions, 正常 / 超时 hours and the money of
+ * the priced ones; amounts are null for a reader without 「金额查看」.
+ */
+export interface OperatorHoursTotals {
+  session_count: number;
+  incomplete_count: number;
+  /** Rows with hours and no rate (「未设单价」, counted 0). */
+  unpriced_count: number;
+  normal_hours: string;
+  overtime_hours: string;
+  hours: string;
+  normal_amount: string | null;
+  overtime_amount: string | null;
+  amount: string | null;
+}
+
+export interface OperatorHoursOperatorTotals extends OperatorHoursTotals {
+  /** "" for the rows nobody named (「未填操作人员」). */
+  operator_key: string;
+  operator_name: string;
 }
 
 export interface EquipmentHoursPhoto {
@@ -162,6 +220,20 @@ export interface EquipmentHoursSession extends RecordedBy {
    */
   operator_profile_id?: string | null;
   operator_expiry?: OperatorExpiry;
+  /**
+   * JB356: the rate the row is priced by (the operator's own, else his
+   * company's) and its money; null rates / amounts with `rate_missing` =
+   * 「未设单价」 (0). Amounts are null for a reader without 「金额查看」.
+   */
+  normal_rate?: string | null;
+  overtime_rate?: string | null;
+  rate_scope?: "OPERATOR" | "SUPPLIER" | "";
+  rate_missing?: boolean;
+  normal_amount?: string | null;
+  overtime_amount?: string | null;
+  amount?: string | null;
+  /** JB356: the live 工时结算单 the row is in, or null. */
+  operator_statement?: OperatorStatementTag | null;
 }
 
 /** One machine of the chosen supplier and its hours over the range (I4). */
@@ -186,6 +258,11 @@ export interface EquipmentHoursSessions {
   /** With a supplier and no single machine: each machine's hours (I4). */
   machine_totals?: EquipmentHoursMachineTotal[] | null;
   rows: EquipmentHoursSession[];
+  /** JB356: the rows' hours and money, overall and per operator. */
+  totals?: OperatorHoursTotals;
+  operator_totals?: OperatorHoursOperatorTotals[];
+  /** JB356: 「金额查看」 is off for this reader - amounts are blank. */
+  amounts_hidden?: boolean;
 }
 
 export interface EquipmentHoursMonthRow {
