@@ -40,6 +40,7 @@ import {
 import { Input } from "@/components/ui/input";
 import type { DispatchPhotoKind } from "@/interfaces/contractor";
 import { useDateFormat } from "@/lib/dates";
+import { dispatchEventWords } from "@/lib/dispatch-words";
 import { cn } from "@/lib/utils";
 import { photoMeta } from "@/lib/photo-meta";
 import { getWasteTracking } from "@/services/waste-outgoing.service";
@@ -588,9 +589,8 @@ export function ViewDispatch({
                     <span className="relative mt-1.5 h-3.5 w-3.5 shrink-0 rounded-full border-2 border-primary bg-background" />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium">
-                        {t.has(`dispatches.event.${event.event_type}`)
-                          ? t(`dispatches.event.${event.event_type}`)
-                          : event.event_label}
+                        {/* W1-04: the words live under contractorOps.event. */}
+                        {dispatchEventWords(t, event.event_type, event.event_label)}
                       </p>
                       <p className="mt-0.5 text-xs text-muted-foreground">
                         {df.dateTime(event.occurred_at)}
