@@ -257,7 +257,9 @@ describe("the driver's phone: 固定绑定 presses his machine, the scan way sca
     expect(capture).toContain("...(scanWay && scannedText ? { scanned: scannedText } : {})");
     expect(capture).toMatch(/if \(scanWay && found\.qualified === false\)/);
     const service = read("src/services/driver-clock.service.ts");
-    expect(service).toContain('draft.scanned ? (draft.kind === "START" ? "scan_clock_in" : "scan_clock_out") : "clock"');
+    expect(service).toContain("? `${base(token)}/scan_clock_in/`");
+    expect(service).toContain(": `${base(token)}/scan_clock_out/`");
+    expect(service).toContain(": `${base(token)}/clock/`;");
     const queue = read("src/services/offline-sync.service.ts");
     expect(queue).toContain("...(draft.scanned ? { scanned: draft.scanned } : {})");
     expect(queue).toContain("scanned: payload.scanned");

@@ -242,14 +242,19 @@ export async function clockDriverLink(
   }
   if (draft.locationAccuracyM) data.append("location_accuracy_m", draft.locationAccuracyM);
   if (draft.scanned) data.append("scanned", draft.scanned);
-  const action = draft.scanned ? (draft.kind === "START" ? "scan_clock_in" : "scan_clock_out") : "clock";
+  // JB355: 扫码开工 / 扫码收工 for the scan way; 固定绑定 as before.
+  const path = draft.scanned
+    ? draft.kind === "START"
+      ? `${base(token)}/scan_clock_in/`
+      : `${base(token)}/scan_clock_out/`
+    : `${base(token)}/clock/`;
   const row = await api.post<{
     id: string;
     equipment: string;
     kind: EquipmentPhotoKind;
     captured_at: string;
     client_event_id: string;
-  }>(`${base(token)}/${action}/`, data, { auth: false, silent: true });
+  }>(path, data, { auth: false, silent: true });
   return {
     id: row.id,
     equipment: row.equipment,
