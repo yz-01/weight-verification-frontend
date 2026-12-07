@@ -2729,7 +2729,10 @@ export function ProgressRecordDialog({
                           data-slot="progress-daily-report"
                           onClick={() => setOpenedReport(report.id)}
                         >
-                          {[report.record_no, report.name].filter(Boolean).join(" · ")}
+                          {/* Its number and its day - its 日报天气 line is the weather alone (JB352). */}
+                          {[report.record_no, report.report_date ? df.date(report.report_date) : ""]
+                            .filter(Boolean)
+                            .join(" · ")}
                         </Button>
                       ))}
                     </span>

@@ -23,6 +23,13 @@ export interface ProgressPhoto {
   percent_complete: string | null;
   /** The record's note from the site (H14), on the card as well as the detail. */
   description?: string;
+  /**
+   * JB352: in a report's `candidates` only - whether the writer kept this
+   * photograph ticked, and whether it was deleted since the report froze it
+   * (D4: it may stay ticked or be unticked, never ticked again).
+   */
+  chosen?: boolean;
+  is_deleted?: boolean;
 }
 
 /**
@@ -44,6 +51,8 @@ export interface DailyReportEntry {
   recorded_by_name: string | null;
   /** Deleted after the report was saved: the report still holds it (D4). */
   is_deleted?: boolean;
+  /** JB352: in a report's `candidates` only - the record is kept ticked. */
+  chosen?: boolean;
   photos: ProgressPhoto[];
 }
 
@@ -60,8 +69,18 @@ export interface DailyReport {
   id: string;
   project: string;
   project_name: string;
-  /** 日报名称 */
+  /**
+   * The 日报天气 box as saved (JB186). Since JB352 the weather alone; a report
+   * saved before kept 「2026-12-04 日报告 天气：28°C 毛毛雨」 here - show
+   * `weather`, never this, where the report's weather is meant.
+   */
   name: string;
+  /**
+   * JB352 「避免日期及天气资料重复显示」: the 日报天气 line without a date in
+   * it (the server takes 「2026-12-04 日报告 天气：」 off an older line).
+   * Optional: an older server does not send it.
+   */
+  weather?: string;
   body: string;
   /**
    * JB336 (客户 12-03 事项 14): the formatted 「内容」, cleaned by the server to
@@ -82,7 +101,19 @@ export interface DailyReport {
   /** J34-11: the first photographs' thumbnails, for the list's photo strip. */
   photo_thumbs?: string[];
   record_count: number;
+  /** What the report shows: the records and photographs kept ticked (JB352). */
   entries: DailyReportEntry[];
+  /**
+   * JB352 (客户 12-07 事项 5 「恢复原有的资料勾选功能」): the ticked records and
+   * photographs; `null` = a report saved before, which shows everything.
+   */
+  chosen_record_ids?: string[] | null;
+  chosen_photo_ids?: string[] | null;
+  /**
+   * JB352: everything the report collected, each record and photograph with
+   * `chosen` - only from `getDailyReport(id, { candidates: "1" })` (the form).
+   */
+  candidates?: DailyReportEntry[] | null;
   /** When its records were collected; null for a report from before H15 (photos ticked by hand). */
   collected_at: string | null;
   author: string | null;
@@ -124,6 +155,13 @@ export interface DailyReportPayload {
   body_html?: string;
   /** JB336: a new 电子签名, `data:image/png;base64,…`; left out keeps the one there. */
   signature?: string;
+  /**
+   * JB352: the ticked records and photographs, out of what the form shows.
+   * Left out (the list was not read): a new report holds everything; a saved
+   * one keeps its ticks.
+   */
+  chosen_record_ids?: string[];
+  chosen_photo_ids?: string[];
 }
 
 /**

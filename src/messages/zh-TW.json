@@ -9325,6 +9325,7 @@
       "export_too_large": "這次選擇的數據量太大，無法導出。請先用篩選縮小範圍。",
       "export_too_many_with_photos": "這次導出有 {count} 筆帶照片的記錄，一次最多 {limit} 筆。請用日期、項目或供應商縮小篩選範圍後再導出。",
       "report_too_many_records": "這份報表有 {count} 筆記錄，一份 PDF（每筆帶完整證據頁）最多 {limit} 筆。請把日期範圍改短，或分幾次匯出。",
+      "daily_report_choice_invalid": "勾選的記錄或照片已經不在這幾天裡（可能剛被刪除）。請按「重新整理」再儲存。",
       "export_unavailable": "PDF 導出暫時不可用，請改用表格格式。",
       "feedback_not_found": "找不到該客戶反饋。",
       "field_device_already_bound": "此現場人員賬號已綁定一臺設備。如需換機，請先讓管理員重置設備。",
@@ -13207,7 +13208,7 @@
       "issuer_name": "發料負責人",
       "issue_lines": "領用材料",
       "handover_gps": "領用 GPS 位置",
-      "report_name": "日報告名稱",
+      "report_name": "日報天氣",
       "report_period": "報告日期",
       "report_records": "進度記錄",
       "report_photos": "照片數量",
@@ -26272,6 +26273,21 @@
     "keepSignature": "已簽名：{name} · {when}。不重新簽名，就保留原來的簽名。",
     "noSignature": "未簽名",
     "signerAction": "電子簽名"
+  },
+  "jb352": {
+    "help": "選好日期（預設今天），這幾天這個項目的全部進度記錄和照片會自動收進來，每條帶它的備註，預設全部勾選，不要的取消勾選。儲存時定格。",
+    "photosHint": "「填寫日報告」會收進所選日期（預設今天）的全部進度記錄和照片，預設全部勾選，不要的可以取消勾選。",
+    "choiceHint": "勾選的記錄和照片會放進日報告（預覽、PDF 匯出、列印和資料包都一樣）；取消勾選的不會出現。",
+    "chosenCounts": "已勾選 {records} 筆記錄 · {photos} 張照片（共 {allRecords} 筆 · {allPhotos} 張）",
+    "selectAll": "全選",
+    "selectNone": "全不選",
+    "recordTick": "勾選這筆記錄",
+    "recordOut": "不放進日報告",
+    "groupPhotos": "照片：已勾選 {chosen} / {total} 張",
+    "deletedLocked": "已刪除，取消勾選後不能再勾選。",
+    "titleWithProject": "日報告 · {project}",
+    "weatherPastDay": "開始日期不是今天，取不到那天的天氣，請自己填寫。",
+    "reference": "日報告 {days}"
   },
   "jb330": {
     "button": "設備檢驗",

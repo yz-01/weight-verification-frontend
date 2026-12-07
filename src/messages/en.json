@@ -9325,6 +9325,7 @@
       "export_too_large": "This selection is too large to export. Narrow it with a filter and try again.",
       "export_too_many_with_photos": "This export has {count} records with photos; at most {limit} can be exported at once. Narrow the filter (dates, project or supplier) and export again.",
       "report_too_many_records": "This report has {count} records; one PDF with every record's evidence pages holds at most {limit}. Choose fewer days, or export it in parts.",
+      "daily_report_choice_invalid": "Some selected records or photos are no longer in these days (perhaps just deleted). Press \"Collect again\" and save.",
       "export_unavailable": "PDF export is not available right now. Try the spreadsheet instead.",
       "feedback_not_found": "That customer feedback could not be found.",
       "field_device_already_bound": "This field account already has a bound device. Ask an administrator to reset it before changing devices.",
@@ -13207,7 +13208,7 @@
       "issuer_name": "Issued by",
       "issue_lines": "Materials issued",
       "handover_gps": "GPS at issue",
-      "report_name": "Report name",
+      "report_name": "Report weather",
       "report_period": "Report dates",
       "report_records": "Records taken in",
       "report_photos": "Photos",
@@ -26272,6 +26273,21 @@
     "keepSignature": "Signed: {name} · {when}. Without signing again, the signature stays as it is.",
     "noSignature": "Not signed",
     "signerAction": "Signed"
+  },
+  "jb352": {
+    "help": "Choose the days (today by default): every progress record and photo of this project on those days is taken in, each with its note, all selected. Unselect what should not go in. Saving freezes it.",
+    "photosHint": "\"Write daily report\" takes in every progress record and photo of the chosen days (today by default), all selected; unselect what should not go in.",
+    "choiceHint": "Selected records and photos go into the daily report - its preview, PDF, print and packages alike; unselected ones do not appear.",
+    "chosenCounts": "{records} records · {photos} photos selected (of {allRecords} · {allPhotos})",
+    "selectAll": "Select all",
+    "selectNone": "Select none",
+    "recordTick": "Select this record",
+    "recordOut": "Not in the daily report",
+    "groupPhotos": "Photos: {chosen} of {total} selected",
+    "deletedLocked": "Deleted: once unselected, it cannot be selected again.",
+    "titleWithProject": "Daily report · {project}",
+    "weatherPastDay": "The first day is not today, so that day's weather cannot be read. Please fill it in.",
+    "reference": "Daily report {days}"
   },
   "jb330": {
     "button": "Inspect equipment",

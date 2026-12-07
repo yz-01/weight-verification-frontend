@@ -4,9 +4,10 @@
  *
  * In 图1 he had typed 「2026-11-13 日报告 天气：雨天」 into the report's name by
  * hand. Lucas 11-13 chose: the box is named 日报天气; a new report's starts
- * with 「<日期> 日报告 天气：27°C 毛毛雨」 - the weather the dashboard shows,
- * read at the report's own project - and can still be changed; the PDF goes
- * on printing that line at its top right.
+ * with the weather the dashboard shows, read at the report's own project -
+ * and can still be changed; the PDF prints it at its top right. Since JB352
+ * (客户 12-07 「避免日期及天气资料重复显示」) the box holds the weather alone,
+ * 「27°C 毛毛雨」, not 「<日期> 日报告 天气：27°C 毛毛雨」.
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -79,20 +80,18 @@ describe("日报天气: the box, the list, the report centre", () => {
     expect(JSON.stringify([zhTW.progressPage, zhTW.contractorReports])).not.toContain("日報名稱");
   });
 
-  it("offers 「<日期> 日报告 天气：27°C 毛毛雨」, as he had typed it by hand", () => {
+  it("offers the weather alone - 「27°C 毛毛雨」 - the days being their own boxes (JB352)", () => {
+    // 客户 12-07 「避免日期及天气资料重复显示」: the box no longer starts with
+    // 「2026-11-13 日报告 天气：」 - the date is the 开始日期 / 结束日期 above it.
     const weather = `${zh.headquarters.reference.temperature.replace("{value}", "27")} ${zh.headquarters.reference.weather.drizzle}`;
     expect(weather).toBe("27°C 毛毛雨");
-    expect(
-      zh.progressPage.reports.defaultNameWeather.replace("{date}", "2026-11-13").replace("{weather}", weather),
-    ).toBe("2026-11-13 日报告 天气：27°C 毛毛雨");
+    const form = read("components/progress/daily-reports.tsx");
+    expect(form).toContain("const offeredName = report ? reportWeather(report) : weatherWords;");
+    expect(form).not.toContain('t("reports.defaultNameWeather"');
     for (const messages of [zh, zhTW, en, ms]) {
-      const line = messages.progressPage.reports.defaultNameWeather;
-      expect(line).toContain("{date}");
-      expect(line).toContain("{weather}");
-      // The line without a weather is still there, for when none is read.
-      expect(messages.progressPage.reports.defaultName).toContain("{date}");
       expect(messages.progressPage.reports.weatherFilled).toBeTruthy();
       expect(messages.progressPage.reports.weatherMissing).toBeTruthy();
+      expect(messages.jb352.weatherPastDay).toBeTruthy();
     }
   });
 });
@@ -100,16 +99,18 @@ describe("日报天气: the box, the list, the report centre", () => {
 describe("the form", () => {
   const form = read("components/progress/daily-reports.tsx");
 
-  it("reads the weather at the report's own project, only for a new report of today", () => {
+  it("reads the weather at the report's own project, only for a new report whose first day is today", () => {
+    // The 开始日期 in the box now (JB352): changed to another day, no weather
+    // of today goes with it (JB186 「开始日期不是今天就不带」).
     expect(form).toContain(
-      "const takesWeather = reportTakesWeather({ editing: Boolean(report), firstDay: startDay, today });",
+      "const takesWeather = reportTakesWeather({ editing: Boolean(report), firstDay: from, today });",
     );
     expect(form).toContain('queryKey: ["daily-reports", "weather", project],');
     expect(form).toContain("enabled: takesWeather && Boolean(project),");
   });
 
   it("shows the line offered until the writer types, then leaves the box to him", () => {
-    expect(form).toContain("const [typedName, setName] = useState<string | null>(report?.name ?? null);");
+    expect(form).toContain("const [typedName, setName] = useState<string | null>(null);");
     expect(form).toContain("const name = typedName ?? offeredName;");
   });
 
