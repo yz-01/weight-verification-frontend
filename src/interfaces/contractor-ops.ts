@@ -1290,6 +1290,8 @@ export interface MaterialOutgoing extends RecordedBy {
 
 export type DisposalRequestStatus =
   | "REQUESTED"
+  /** 「待总部审批」 (JB363): the project sent it on with 【提交总部审批】. */
+  | "PENDING_HQ"
   | "APPROVED"
   | "ASSIGNED"
   | "IN_PROGRESS"
@@ -1308,6 +1310,8 @@ export type DisposalEvidenceKind =
   | "DISPOSAL_DO"
   | "OTHER"
   | "DISPOSAL_PROOF"
+  /** 地磅单或处理收据 (JB363): the outside hauler's second required photo. */
+  | "DISPOSAL_RECEIPT"
   | "CONFIRMATION"
   /** A photograph of a reported problem (JB149): at least two per report. */
   | "ANOMALY";
@@ -1570,6 +1574,17 @@ export interface DisposalRequest extends RecordedBy {
   settlement?: DisposalSettlementRef | null;
   /** 金额查看 off for the reader: the amounts above are null. */
   amounts_hidden?: boolean;
+  /**
+   * JB363 (spec round 42 contract, 客户 12-07 事项 19 / 23 / 26): what this
+   * reader may press - 【批准】 (or why it is locked) and 【提交总部审批】 -
+   * and who sent the job to head office. Absent from an older backend.
+   */
+  may_submit_to_head_office?: boolean;
+  may_approve?: boolean;
+  approve_blocked_reason?: string | null;
+  submitted_to_head_office_by_name?: string | null;
+  submitted_to_head_office_at?: string | null;
+  submitted_to_head_office_note?: string;
 }
 
 /** JB287: a 垃圾清运 job's 结算状态. */

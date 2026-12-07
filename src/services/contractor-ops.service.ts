@@ -1271,6 +1271,16 @@ export async function reviewDisposalRequest(
   return row;
 }
 
+/**
+ * 【提交总部审批】 (JB363, 客户 12-07 事项 19 / 23): the same job becomes
+ * 「待总部审批」 and head office is told; it decides with `reviewDisposalRequest`.
+ */
+export async function submitDisposalToHeadOffice(id: string, note = "") {
+  const row = await api.post<DisposalRequest>(`/api/site-disposals/${id}/submit_to_head_office/`, { note });
+  toastSuccess("jb363.submit.done");
+  return row;
+}
+
 export async function assignDisposalCollector(
   id: string,
   payload: {
@@ -1596,6 +1606,8 @@ export const addExternalDisposalEvidence = (
   token: string,
   payload: {
     kind: Exclude<DisposalEvidenceKind, "REQUEST" | "CONFIRMATION">;
+    /** JB363: which of the link's two labelled cameras took it. */
+    slot?: HaulerPhotoSlot;
     image: File;
     note?: string;
     latitude?: string;
@@ -1636,12 +1648,15 @@ export const addExternalDisposalSiteEvidence = (
   return externalDisposalFetch<{ evidence: DisposalEvidence }>(token, data);
 };
 
+/** JB363 (客户 12-07 事项 19 三): the link's two required photographs. */
+export type HaulerPhotoSlot = "site_photo" | "receipt_photo";
+
 export const submitExternalDisposalTask = (
   token: string,
-  // Nothing but an optional note since T-224: the outside collector
-  // photographs, and the contractor types the numbers on their own screen.
-  // And, since I27, the lorry's plate - optional, no star.
-  payload: { note?: string; vehicle_plate?: string },
+  // JB363 (客户 12-07 事项 19 三): 「填写车辆车牌号码。填写实际重量（kg）。」 -
+  // both required now (T-224 had the office type the weight afterwards);
+  // the two photographs are already on the lorry. A note stays optional.
+  payload: { plate_no: string; actual_weight_kg: string; note?: string },
 ) => externalDisposalFetch<ExternalDisposalTask>(token, { operation: "submit", ...payload });
 
 /**

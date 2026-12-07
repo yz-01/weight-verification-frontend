@@ -67,7 +67,7 @@ vi.mock("@/services/api-client", async (original) => ({
 const lib = await import("@/lib/disposal-fees");
 const service = await import("@/services/disposal-settlement.service");
 const { FeeTable } = await import("@/components/contractor-ops/disposal-fees");
-const { NoFeeLine, PendingRowsTable, PrepareSettleButton, SettleDialog, SettlementFigures, SettlementLinesTable, SettlementRowsTable } =
+const { ConfirmSettledButton, NoFeeLine, PendingRowsTable, SettleDialog, SettlementFigures, SettlementLinesTable, SettlementRowsTable } =
   await import("@/components/contractor-ops/disposal-settlements");
 const { DisposalFeePanel, DisposalFeeTotal, FeeAmountText, FeeStateBadge, SettlementNoLink } = await import(
   "@/components/contractor-ops/disposal-fee-panel"
@@ -323,9 +323,11 @@ describe("【清运费用设定】 (「按照供应商填写合同约定的每�
     expect(source).toMatch(/if \(!user \|\| user\.is_field_staff\) return null;\s+if \(!mayHandleDisposalFees\(user, can\)\) \{/);
   });
 
-  it("sits beside 【新增申请】 on 垃圾清运 and at the top of 清运结算管理", () => {
+  it("sits at the top right of 垃圾清运 (JB363: 【新增申请】 beside it is gone) and of 清运结算管理", () => {
     const office = read("src/components/contractor-ops/site-disposal-workspaces.tsx");
-    expect(office).toMatch(/\{clearanceKind === "GARBAGE" \? <DisposalFeeButton \/> : null\}\s+\{can\("disposal\.submit"\) \? \(\s+<Button onClick=\{\(\) => setCreating\(true\)\}>/);
+    expect(office).toMatch(/clearanceKind === "GARBAGE" \? \(\s+<div className="flex flex-wrap items-center gap-2">\s+<DisposalFeeButton \/>\s+<\/div>/);
+    const officeList = office.slice(office.indexOf("export function SiteDisposalOffice("), office.indexOf("export function disposalFeeExportColumns("));
+    expect(officeList).not.toContain("setCreating(true)");
     expect(read("src/components/contractor-ops/disposal-settlements.tsx")).toContain("<DisposalFeeButton />");
     // 「无须每次清运重复填写」: the request form has no fee box.
     const create = office.slice(office.indexOf("function CreateDisposalDialog("), office.indexOf("export function ReviewDisposalDialog("));
@@ -417,7 +419,7 @@ describe("清运结算管理 (三–八)", () => {
     expect(source).toContain("new Set(tickable.map((row) => row.disposal_id))");
   });
 
-  it("五: 结算编号｜项目名称｜供应商名称｜清运日期范围｜清运总车次｜结算总金额｜【准备结算】｜查看、预览及打印", () => {
+  it("五: 结算编号｜项目名称｜供应商名称｜清运日期范围｜清运总车次｜结算总金额｜its next step｜查看、预览及打印", () => {
     const html = render(<SettlementRowsTable rows={[READY_ROW]} status="READY" onOpen={() => undefined} />);
     const words = text(html);
     for (const key of ["settlementNo", "project", "supplier", "dateRange", "tripTotal", "amountTotal"] as const) {
@@ -426,7 +428,10 @@ describe("清运结算管理 (三–八)", () => {
     expect(words).toContain("CS-PRJ-0001-001");
     expect(words).toContain(fill(zh.jb287.settlement.tripsValue, { count: 16 }));
     expect(words).toContain("RM 5,600.00");
-    expect(html).toContain('data-slot="settlement-prepare"');
+    // JB363 (客户 12-07 事项 16): no proof yet - 【上传付款凭证】 only, no 【准备结算】.
+    expect(html).toContain('data-slot="settlement-upload"');
+    expect(html).not.toContain('data-slot="settlement-prepare"');
+    expect(html).not.toContain('data-slot="settlement-confirm-settled"');
     expect(html).toContain('data-slot="settlement-view"');
     expect(words).toContain(zh.fileActions.preview);
     expect(words).toContain(zh.fileActions.print);
@@ -448,24 +453,24 @@ describe("清运结算管理 (三–八)", () => {
     expect(words).toContain(zh.fileActions.print);
   });
 
-  it("六: 【准备结算】 asks the PIN first, then 【结算完毕】, then 确认", () => {
+  it("六 (JB363): 【确认已结算】 asks the PIN first, then confirms once, and says it is filed for good", () => {
     const source = read("src/components/contractor-ops/disposal-settlements.tsx");
     expect(source).toContain("await signOffBeforeEditing(DISPOSAL_SETTLE_PIN_ACTION)");
-    expect(source).toContain("mutationFn: () => settleDisposalSettlement(row.id, pin)");
-    const step1 = text(render(<SettleDialog row={READY_ROW} pin="123456" onClose={() => undefined} />));
-    expect(step1).toContain(zh.jb287.settlement.settleGo);
-    expect(step1).toContain(fill(zh.jb287.settlement.settleTitle, { number: "CS-PRJ-0001-001" }));
-    expect(zh.jb287.settlement.settleAsk).toContain("不能重复结算");
-    expect(zh.jb287.settlement.settleAsk).toContain("不能改金额");
+    expect(source).toContain("mutationFn: () => confirmDisposalSettled(row.id, pin)");
+    const words = text(render(<SettleDialog row={READY_ROW} pin="123456" onClose={() => undefined} />));
+    expect(words).toContain(zh.jb363.settlement.confirm);
+    expect(words).toContain(fill(zh.jb363.settlement.confirmTitle, { number: "CS-PRJ-0001-001" }));
+    expect(zh.jb363.settlement.confirmBody).toContain("自动归档");
+    expect(zh.jb363.settlement.confirmBody).toContain("不能再改");
     expect(zh.signOff.action.disposal_settlement_settle).toBeTruthy();
   });
 
-  it("六: the phone never sees 准备结算; an office reader without the right sees it locked, saying why", () => {
+  it("六: the phone never sees 确认已结算; an office reader without the right sees it locked, saying why", () => {
     reader.phone = true;
-    expect(render(<PrepareSettleButton row={READY_ROW} />)).toBe("");
+    expect(render(<ConfirmSettledButton row={READY_ROW} />)).toBe("");
     reader.phone = false;
     reader.perms = new Set(["disposal.view"]);
-    const html = render(<PrepareSettleButton row={READY_ROW} />);
+    const html = render(<ConfirmSettledButton row={READY_ROW} />);
     expect(html).toContain("disabled");
     expect(text(html)).toContain(zh.jb287.settlement.noRight);
   });

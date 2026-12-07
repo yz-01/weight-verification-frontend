@@ -36,22 +36,30 @@ describe("general waste photographs (L6 / B24)", () => {
     expect(code).toMatch(/\[isFieldStaff \|\| submissionPhotos\.length >= 1, t\("field\.photos"\)\]/);
   });
 
-  for (const screen of ["ExternalDisposalWorkspace", "InternalDisposalWorkspace"]) {
-    it(`${screen} submits on one photo of any kind, and no more than four`, () => {
-      const body = componentBody(screen);
-      expect(body).toMatch(/const evidenceComplete = sent\.length > 0;/);
-      expect(body).toMatch(/const full = sent\.length >= DISPOSAL_PHOTO_MAX;/);
-      expect(body).not.toMatch(/EXECUTION_EVIDENCE\.every/);
-    });
-  }
+  it("InternalDisposalWorkspace submits on one photo of any kind, and no more than four", () => {
+    const body = componentBody("InternalDisposalWorkspace");
+    expect(body).toMatch(/const evidenceComplete = sent\.length > 0;/);
+    expect(body).toMatch(/const full = sent\.length >= DISPOSAL_PHOTO_MAX;/);
+    expect(body).not.toMatch(/EXECUTION_EVIDENCE\.every/);
+  });
 
-  for (const screen of ["ExternalDisposalWorkspace", "InternalDisposalWorkspace"]) {
-    it(`${screen} has one field, the final disposal proof, not four kinds`, () => {
-      const body = componentBody(screen);
-      expect(body).not.toMatch(/EXECUTION_EVIDENCE\.map/);
-      expect(body).toMatch(/upload\("DISPOSAL_PROOF", file\)/);
-    });
-  }
+  it("InternalDisposalWorkspace has one field, the final disposal proof, not four kinds", () => {
+    const body = componentBody("InternalDisposalWorkspace");
+    expect(body).not.toMatch(/EXECUTION_EVIDENCE\.map/);
+    expect(body).toMatch(/upload\("DISPOSAL_PROOF", file\)/);
+  });
+
+  // JB363 (客户 12-07 事项 19 三): the outside hauler's link has two labelled
+  // cameras - the disposal site and the 地磅单 / 处理收据 - both required, and
+  // still no more than four photos a lorry.
+  it("ExternalDisposalWorkspace wants both labelled photos, and no more than four", () => {
+    const body = componentBody("ExternalDisposalWorkspace");
+    expect(body).toMatch(/const full = sent\.length >= DISPOSAL_PHOTO_MAX;/);
+    expect(body).toContain("HAULER_SLOTS.map((slot)");
+    expect(body).toContain('[slots.site_photo.length > 0, w363("hauler.sitePhoto")]');
+    expect(body).toContain('[slots.receipt_photo.length > 0, w363("hauler.receiptPhoto")]');
+    expect(body).not.toMatch(/EXECUTION_EVIDENCE\.map/);
+  });
 });
 
 /**

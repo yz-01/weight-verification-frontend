@@ -18,7 +18,6 @@ import {
   Send,
   Trash2,
   Truck,
-  UserRound,
   XCircle,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -51,6 +50,7 @@ import {
 } from "@/components/field-staff/field-evidence-grid";
 import { ExportButton } from "@/components/shared/export-button";
 import { SupplierPicker } from "@/components/shared/supplier-picker";
+import { SubmitToHeadOfficeDialog } from "@/components/contractor-ops/submit-to-head-office";
 import { SupplierDateFilter } from "@/components/shared/supplier-date-filter";
 import { QuickAddSupplierButton } from "@/components/suppliers/quick-add-supplier";
 import { photoColumn, rowPhotos, type CoveredRow } from "@/components/shared/photo-thumb";
@@ -121,7 +121,6 @@ import {
   addExternalDisposalEvidence,
   addInternalDisposalEvidence,
   assignDisposalCollector,
-  assignDisposalInternal,
   cancelDisposalRequest,
   correctDisposalTrip,
   endDisposalEarly,
@@ -139,10 +138,12 @@ import {
   setDisposalSupplier,
   startExternalDisposalTask,
   startInternalDisposalTask,
+  submitDisposalToHeadOffice,
   submitExternalDisposalTask,
   submitInternalDisposalTask,
+  type HaulerPhotoSlot,
 } from "@/services/contractor-ops.service";
-import { getProjectAssignments, getSupplier } from "@/services/contractor.service";
+import { getSupplier } from "@/services/contractor.service";
 import { submitDisposalRequestOfflineAware } from "@/services/offline-sync.service";
 import { LIST_FITS } from "@/lib/list-fits";
 import { clickOpensRow } from "@/components/shared/inside-row-control";
@@ -170,9 +171,47 @@ function statusTone(status: DisposalRequestStatus): "neutral" | "positive" | "wa
   // which is the end of the job since E04.
   if (status === "COMPLETED" || status === "AWAITING_CONFIRMATION") return "positive";
   if (["REJECTED", "CANCELLED", "RETURNED"].includes(status)) return "danger";
-  if (status === "IN_PROGRESS") return "warning";
+  // JB363: 「待总部审批」 - waiting on somebody, like a job under way.
+  if (status === "IN_PROGRESS" || status === "PENDING_HQ") return "warning";
   if (["APPROVED", "ASSIGNED"].includes(status)) return "info";
   return "neutral";
+}
+
+/**
+ * A job's status in words (JB363): 「待总部审批」 is package D's own word
+ * (`jb363.status.PENDING_HQ`); every other status keeps the screen's own
+ * group - the office's `siteDisposal.status`, or the phone task's / the
+ * driver link's `.internal.status` / `.external.status`.
+ */
+export function disposalStatusText(
+  t: (key: string) => string,
+  w: (key: string) => string,
+  status: DisposalRequestStatus,
+): string {
+  return status === "PENDING_HQ" ? w("status.PENDING_HQ") : t(`status.${status}`);
+}
+
+/** A photo's kind in words: 地磅单或处理收据 is package D's own (JB363). */
+export function disposalEvidenceText(
+  t: (key: string) => string,
+  w: (key: string) => string,
+  kind: DisposalEvidenceKind,
+): string {
+  return kind === "DISPOSAL_RECEIPT" ? w("evidenceKind.DISPOSAL_RECEIPT") : t(`evidenceKind.${kind}`);
+}
+
+/**
+ * Who follows the job up on site (JB363, 客户 12-07 事项 19 二: 「系统自动关联原
+ * 申请人为现场跟进人员」): the applicant the system gave the job to, or - once
+ * an outside hauler carries it - still the applicant, on site. Nobody before
+ * approval, or on a job turned down.
+ */
+export function followUpName(
+  row: Pick<DisposalRequest, "assignment_type" | "assigned_staff_name" | "requested_by_name" | "reviewed_at" | "status">,
+): string | null {
+  if (row.assignment_type === "INTERNAL") return row.assigned_staff_name || null;
+  if (!row.reviewed_at || ["REQUESTED", "PENDING_HQ", "REJECTED"].includes(row.status)) return null;
+  return row.requested_by_name || null;
 }
 
 // 「GPS captured site location」, the phone's 工地位置, worded where shown
@@ -189,6 +228,7 @@ export { GPS_SITE_LOCATION, siteLocationText };
 export function SiteDisposalWorkspace({ initialProject = "", fieldTaskId, onRecordSaved, clearanceKind = "GARBAGE" }: { initialProject?: string; fieldTaskId?: string; onRecordSaved?: () => void; clearanceKind?: DisposalClearanceKind } = {}) {
   const t = useTranslations("siteDisposal");
   const kindT = useTranslations("jb248");
+  const w363 = useTranslations("jb363");
   const { can } = useAuth();
   // The word 「分类」 for an old record's category lives in `contractorOps`.
   const ops = useTranslations("contractorOps");
@@ -256,7 +296,7 @@ export function SiteDisposalWorkspace({ initialProject = "", fieldTaskId, onReco
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="font-mono text-xs text-muted-foreground">{row.reference_no}</p>
-                    <StatusBadge label={t(`status.${row.status}`)} tone={statusTone(row.status)} />
+                    <StatusBadge label={disposalStatusText(t, w363, row.status)} tone={statusTone(row.status)} />
                     {row.is_abnormal && (
                       <StatusBadge label={t("overdue.badge")} tone="danger" />
                     )}
@@ -499,11 +539,18 @@ export function serverFieldError(error: unknown, field: string): string | undefi
   return error instanceof ApiError ? error.fieldError(field) : undefined;
 }
 
+/**
+ * 【生成外部清运商链接】 (JB363, 客户 12-07 事项 19 二: 「取消「内部工作人员」选择
+ * 按钮。系统自动关联原申请人为现场跟进人员…项目后台保留「生成外部清运商链接」功
+ * 能」). What was 【选择执行人】's 外部清运商 half: the clearance company from the
+ * supplier list, its contact, the link's expiry - and the link, once. The
+ * 内部工作人员 half is gone: the applicant follows the job up (the server
+ * refuses `assign_internal` too).
+ */
 function AssignExecutorDialog({ row, onClose, onSaved }: { row: DisposalRequest; onClose: () => void; onSaved: () => void }) {
   const t = useTranslations("siteDisposal");
+  const w363 = useTranslations("jb363");
   const qc = useQueryClient();
-  const [mode, setMode] = useState<"INTERNAL" | "EXTERNAL">(row.assignment_type === "EXTERNAL" ? "EXTERNAL" : "INTERNAL");
-  const [staff, setStaff] = useState(row.assigned_staff || "");
   // I27 (ID65): the outside company is chosen from the supplier list, so its
   // clearances can be filtered and settled together.
   const [supplier, setSupplier] = useState(row.assignment_type === "EXTERNAL" ? row.collector_supplier ?? "" : "");
@@ -513,8 +560,6 @@ function AssignExecutorDialog({ row, onClose, onSaved }: { row: DisposalRequest;
   const [email, setEmail] = useState(row.assignment_type === "EXTERNAL" ? row.collector_email : "");
   const [expires, setExpires] = useState(defaultLinkExpiry);
   const [link, setLink] = useState("");
-  const team = useQuery({ queryKey: ["projects", "assignments", row.project], queryFn: () => getProjectAssignments(row.project) });
-  const fieldStaff = (team.data?.results ?? []).filter((assignment) => assignment.is_field_staff);
   // The company's own contact fills the blanks; anything typed stays.
   const pickSupplier = (id: string, known?: SupplierContact) => {
     setSupplier(id);
@@ -535,20 +580,20 @@ function AssignExecutorDialog({ row, onClose, onSaved }: { row: DisposalRequest;
       .catch(() => undefined);
   };
   const w = useTranslations("jb284");
-  const expiryPast = mode === "EXTERNAL" && linkExpiryPast(expires);
+  const expiryPast = linkExpiryPast(expires);
+  const follower = followUpName(row) ?? row.requested_by_name;
   const save = useMutation({
-    mutationFn: () => mode === "INTERNAL"
-      ? assignDisposalInternal(row.id, { assigned_staff: staff })
-      : assignDisposalCollector(row.id, {
-          collector_supplier: supplier,
-          collector_company_name: supplierName,
-          collector_contact_name: contact,
-          collector_phone: phone,
-          collector_email: email,
-          expires_at: new Date(expires).toISOString(),
-        }),
+    mutationFn: () =>
+      assignDisposalCollector(row.id, {
+        collector_supplier: supplier,
+        collector_company_name: supplierName,
+        collector_contact_name: contact,
+        collector_phone: phone,
+        collector_email: email,
+        expires_at: new Date(expires).toISOString(),
+      }),
     onSuccess: (data) => {
-      if ("external_url" in data && typeof data.external_url === "string") setLink(data.external_url);
+      if (typeof data.external_url === "string") setLink(data.external_url);
       else onClose();
       onSaved();
     },
@@ -557,8 +602,10 @@ function AssignExecutorDialog({ row, onClose, onSaved }: { row: DisposalRequest;
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{t("assign.title")}</DialogTitle>
-          <DialogDescription>{link ? t("assign.copyNow") : t("assign.description")}</DialogDescription>
+          <DialogTitle>{w363("link.title")}</DialogTitle>
+          <DialogDescription>
+            {link ? t("assign.copyNow") : follower ? w363("link.description", { name: follower }) : w363("link.descriptionNoName")}
+          </DialogDescription>
         </DialogHeader>
         {link ? (
           <div className="space-y-3">
@@ -566,64 +613,43 @@ function AssignExecutorDialog({ row, onClose, onSaved }: { row: DisposalRequest;
             <Button className="w-full" onClick={() => void navigator.clipboard.writeText(link)}><Copy />{t("action.copyLink")}</Button>
           </div>
         ) : (
-          <>
-            <div className="grid grid-cols-2 gap-2">
-              <Button type="button" variant={mode === "INTERNAL" ? "default" : "outline"} onClick={() => setMode("INTERNAL")}><UserRound />{t("assignment.internal")}</Button>
-              <Button type="button" variant={mode === "EXTERNAL" ? "default" : "outline"} onClick={() => setMode("EXTERNAL")}><Link2 />{t("assignment.external")}</Button>
-            </div>
-            {mode === "INTERNAL" ? (
-              <FieldWrapper label={t("field.fieldStaff")} required error={serverFieldError(save.error, "assigned_staff")}>
-                <Select value={staff} onValueChange={setStaff}>
-                  <SelectTrigger className="w-full"><SelectValue placeholder={t("field.chooseFieldStaff")} /></SelectTrigger>
-                  <SelectContent>{fieldStaff.map((assignment) => <SelectItem key={assignment.user} value={assignment.user}>{assignment.user_name}</SelectItem>)}</SelectContent>
-                </Select>
-                {!team.isLoading && !team.isError && !fieldStaff.length && <p className="mt-2 text-xs text-destructive">{t("assign.noFieldStaff")}</p>}
-                <QueryFailedNote query={team} what={t("what.fieldStaff")} className="mt-2" />
-              </FieldWrapper>
-            ) : (
-              <div className="grid gap-4 sm:grid-cols-2">
-                <FieldWrapper label={t("field.supplier")} required hint={t("supplierPick.hint")} className="sm:col-span-2" error={serverFieldError(save.error, "collector_supplier")}>
-                  <SupplierPicker
-                    value={supplier}
-                    onChange={(id) => pickSupplier(id)}
-                    knownName={supplierName || null}
-                    placeholder={t("supplierPick.placeholder")}
-                  />
-                  <QuickAddSupplierButton
-                    defaults={{ industry: t("supplierPick.defaultIndustry"), main_products: t("supplierPick.defaultProducts") }}
-                    onCreated={(created) => pickSupplier(created.id, created)}
-                  />
-                </FieldWrapper>
-                <FieldWrapper label={t("field.contact")} required error={serverFieldError(save.error, "collector_contact_name")}><Input value={contact} aria-invalid={Boolean(serverFieldError(save.error, "collector_contact_name"))} onChange={(e) => setContact(e.target.value)} /></FieldWrapper>
-                <FieldWrapper label={t("field.phone")} required error={serverFieldError(save.error, "collector_phone")}><Input type="tel" value={phone} aria-invalid={Boolean(serverFieldError(save.error, "collector_phone"))} onChange={(e) => setPhone(e.target.value)} /></FieldWrapper>
-                <FieldWrapper label={t("field.email")} optional={t("optional")} error={serverFieldError(save.error, "collector_email")}><Input type="email" value={email} aria-invalid={Boolean(serverFieldError(save.error, "collector_email"))} onChange={(e) => setEmail(e.target.value)} /></FieldWrapper>
-                {/* JB284: the box cannot pick a time already gone, says so when
-                    one is typed, and shows the server's words if it refuses. */}
-                <FieldWrapper label={t("field.linkExpiry")} required error={expiryPast ? w("expiryPast") : serverFieldError(save.error, "expires_at")}><Input type="datetime-local" min={nowLinkInput()} value={expires} aria-invalid={expiryPast || Boolean(serverFieldError(save.error, "expires_at"))} onChange={(e) => setExpires(e.target.value)} /></FieldWrapper>
-              </div>
-            )}
-          </>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FieldWrapper label={t("field.supplier")} required hint={t("supplierPick.hint")} className="sm:col-span-2" error={serverFieldError(save.error, "collector_supplier")}>
+              <SupplierPicker
+                value={supplier}
+                onChange={(id) => pickSupplier(id)}
+                knownName={supplierName || null}
+                placeholder={t("supplierPick.placeholder")}
+              />
+              <QuickAddSupplierButton
+                defaults={{ industry: t("supplierPick.defaultIndustry"), main_products: t("supplierPick.defaultProducts") }}
+                onCreated={(created) => pickSupplier(created.id, created)}
+              />
+            </FieldWrapper>
+            <FieldWrapper label={t("field.contact")} required error={serverFieldError(save.error, "collector_contact_name")}><Input value={contact} aria-invalid={Boolean(serverFieldError(save.error, "collector_contact_name"))} onChange={(e) => setContact(e.target.value)} /></FieldWrapper>
+            <FieldWrapper label={t("field.phone")} required error={serverFieldError(save.error, "collector_phone")}><Input type="tel" value={phone} aria-invalid={Boolean(serverFieldError(save.error, "collector_phone"))} onChange={(e) => setPhone(e.target.value)} /></FieldWrapper>
+            <FieldWrapper label={t("field.email")} optional={t("optional")} error={serverFieldError(save.error, "collector_email")}><Input type="email" value={email} aria-invalid={Boolean(serverFieldError(save.error, "collector_email"))} onChange={(e) => setEmail(e.target.value)} /></FieldWrapper>
+            {/* JB284: the box cannot pick a time already gone, says so when
+                one is typed, and shows the server's words if it refuses. */}
+            <FieldWrapper label={t("field.linkExpiry")} required error={expiryPast ? w("expiryPast") : serverFieldError(save.error, "expires_at")}><Input type="datetime-local" min={nowLinkInput()} value={expires} aria-invalid={expiryPast || Boolean(serverFieldError(save.error, "expires_at"))} onChange={(e) => setExpires(e.target.value)} /></FieldWrapper>
+          </div>
         )}
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>{link ? t("action.close") : t("action.cancel")}</Button>
           {!link && (
             <Button
-              requires={
-                mode === "INTERNAL"
-                  ? [[staff, t("field.fieldStaff")]]
-                  : [
-                      [supplier, t("field.supplier")],
-                      [contact.trim(), t("field.contact")],
-                      [phone.trim(), t("field.phone")],
-                      [expires, t("field.linkExpiry")],
-                    ]
-              }
+              requires={[
+                [supplier, t("field.supplier")],
+                [contact.trim(), t("field.contact")],
+                [phone.trim(), t("field.phone")],
+                [expires, t("field.linkExpiry")],
+              ]}
               disabledReason={expiryPast ? w("expiryPast") : undefined}
               disabled={save.isPending || expiryPast}
               onClick={() => save.mutate()}
             >
               <Send />
-              {mode === "INTERNAL" ? t("action.sendToStaff") : t("action.createLink")}
+              {t("action.createLink")}
             </Button>
           )}
         </DialogFooter>
@@ -1192,6 +1218,7 @@ export function DisposalTripsPanel({
   onChanged: () => void;
 }) {
   const t = useTranslations("siteDisposal");
+  const w363 = useTranslations("jb363");
   const df = useDateFormat();
   // 更正 is signed with the office PIN: never offered on the phone, where the
   // server always refuses it (「请在电脑后台操作」).
@@ -1246,13 +1273,13 @@ export function DisposalTripsPanel({
                     key={item.id}
                     href={item.watermarked || item.image}
                     image
-                    label={t(`evidenceKind.${item.kind}`)}
-                    photos={all.map((one) => ({ id: one.id, url: one.watermarked || one.image, label: t(`evidenceKind.${one.kind}`) }))}
+                    label={disposalEvidenceText(t, w363, item.kind)}
+                    photos={all.map((one) => ({ id: one.id, url: one.watermarked || one.image, label: disposalEvidenceText(t, w363, one.kind) }))}
                     index={index}
-                    title={t(`evidenceKind.${item.kind}`)}
+                    title={disposalEvidenceText(t, w363, item.kind)}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element -- a signed, watermarked evidence URL, not a static asset */}
-                    <img loading="lazy" decoding="async" src={item.watermarked || item.image} alt={t(`evidenceKind.${item.kind}`)} className="size-12 rounded object-cover" />
+                    <img loading="lazy" decoding="async" src={item.watermarked || item.image} alt={disposalEvidenceText(t, w363, item.kind)} className="size-12 rounded object-cover" />
                   </PhotoLink>
                 ))}
               </div>
@@ -1358,9 +1385,11 @@ function DisposalDetailDialog({
   onStep: (step: DisposalStep) => void;
 }) {
   const t = useTranslations("siteDisposal");
+  const w363 = useTranslations("jb363");
   const df = useDateFormat();
   const { can } = useAuth();
   const qc = useQueryClient();
+  const follower = followUpName(row);
   return (
     <RecordDetailDialog
       title={row.reference_no}
@@ -1381,11 +1410,22 @@ function DisposalDetailDialog({
           ) : null
         }
         facts={[
-          { label: t("field.status"), value: <StatusBadge label={t(`status.${row.status}`)} tone={statusTone(row.status)} /> },
+          { label: t("field.status"), value: <StatusBadge label={disposalStatusText(t, w363, row.status)} tone={statusTone(row.status)} /> },
           { label: t("field.project"), value: row.project_name },
           { label: t("field.siteLocation"), value: siteLocationText(row.location_description, t("gpsSiteLocation")) },
           { label: t("field.preferredAt"), value: row.preferred_at ? df.dateTime(row.preferred_at) : "—" },
           { label: t("field.requestedBy"), value: row.requested_by_name || "—" },
+          // JB363: 「X 于 时间 提交总部审批」, and 「现场跟进人员」 - the applicant.
+          ...(row.submitted_to_head_office_at
+            ? [{
+                label: w363("sent.label"),
+                value: [
+                  w363("sent.value", { name: row.submitted_to_head_office_by_name ?? "", time: df.dateTime(row.submitted_to_head_office_at) }),
+                  row.submitted_to_head_office_note ? w363("sent.note", { note: row.submitted_to_head_office_note }) : "",
+                ].filter(Boolean).join(" · "),
+              }]
+            : []),
+          ...(follower ? [{ label: w363("followUp.label"), value: follower }] : []),
           // 「执行人」 became 「供应商」, with the lorries beside it (I27).
           { label: t("field.supplier"), value: disposalSupplierText(row, { internal: t("supplier.internal"), none: t("notAssigned") }) },
           { label: t("field.vehiclePlates"), value: disposalPlatesText(row) },
@@ -1407,7 +1447,7 @@ function DisposalDetailDialog({
         photos={disposalPhotos(row).map((item) => ({
           id: item.id,
           url: item.watermarked || item.image,
-          label: t(`evidenceKind.${item.kind}`),
+          label: disposalEvidenceText(t, w363, item.kind),
           takenAt: item.captured_at,
           latitude: item.latitude,
           longitude: item.longitude,
@@ -1435,7 +1475,11 @@ function DisposalDetailDialog({
               className="max-h-64 overflow-y-auto"
               items={row.timeline.map((item) => ({
                 key: item.id,
-                title: t.has(`timelineEvent.${item.event}`) ? t(`timelineEvent.${item.event}`) : item.event,
+                title: t.has(`timelineEvent.${item.event}`)
+                  ? t(`timelineEvent.${item.event}`)
+                  : w363.has(`timelineEvent.${item.event}`)
+                    ? w363(`timelineEvent.${item.event}`)
+                    : item.event,
                 meta: `${item.actor_name || t("externalActor")} · ${df.dateTime(item.happened_at)}`,
                 note: item.note || undefined,
                 tone: "info",
@@ -1467,7 +1511,7 @@ function DisposalDetailDialog({
   );
 }
 
-type DisposalStep = "reviewing" | "assigning" | "regenerating" | "supplier" | "numbers" | "fillNumbers" | "siteEvidence" | "lorrySheet" | "anomaly" | "cancelling";
+type DisposalStep = "reviewing" | "submitting" | "assigning" | "regenerating" | "supplier" | "numbers" | "fillNumbers" | "siteEvidence" | "lorrySheet" | "anomaly" | "cancelling";
 
 /** Approved and not yet finished: the only time the job takes photographs. */
 const RUNNING: DisposalRequestStatus[] = ["APPROVED", "ASSIGNED", "IN_PROGRESS", "RETURNED"];
@@ -1491,6 +1535,7 @@ function DisposalActions({
 }) {
   const t = useTranslations("siteDisposal");
   const w = useTranslations("jb282");
+  const w363 = useTranslations("jb363");
   const fillWords = useTranslations("jb286");
   const settlementWords = useTranslations("jb287");
   const { can, user } = useAuth();
@@ -1515,9 +1560,14 @@ function DisposalActions({
           the decision is the office computer's. The phone shows the status
           only; an office account without the permission sees the button
           locked, saying why, instead of nothing at all (图 34). */}
-      {steps.review === "open" && <Button size="sm" onClick={() => onStep("reviewing")}><ClipboardCheck />{t("action.review")}</Button>}
-      {steps.review === "locked" && <Button size="sm" data-disposal-review-locked disabled disabledReason={w("reviewLocked")} showReason><ClipboardCheck />{t("action.review")}</Button>}
-      {can("disposal.manage") && ["APPROVED", "ASSIGNED", "RETURNED"].includes(row.status) && <Button size="sm" onClick={() => onStep("assigning")}><Send />{t("action.assign")}</Button>}
+      {/* JB363 (客户 12-07 事项 19 / 26 / 27): 【批准】 and 【提交总部审批】 side by
+          side. 批准 opens the approval sheet (批准 / 拒绝, 预计车次, 审批说明,
+          PIN) as 【审批】 did; head office sees it on a job waiting for it. */}
+      {steps.review === "open" && <Button size="sm" data-disposal-approve onClick={() => onStep("reviewing")}><ClipboardCheck />{w363("action.approve")}</Button>}
+      {steps.review === "locked" && <Button size="sm" data-disposal-review-locked disabled disabledReason={steps.reviewReason ?? w("reviewLocked")} showReason><ClipboardCheck />{w363("action.approve")}</Button>}
+      {steps.submitToHq && <Button size="sm" variant="outline" data-disposal-submit-hq onClick={() => onStep("submitting")}><Send />{w363("action.submitToHq")}</Button>}
+      {/* 「项目后台保留「生成外部清运商链接」功能」; the 内部工作人员 choice is gone. */}
+      {steps.haulerLink && <Button size="sm" data-disposal-hauler-link onClick={() => onStep("assigning")}><Link2 />{w363("link.button")}</Button>}
       {can("disposal.manage") && row.assignment_type === "EXTERNAL" && ["ASSIGNED", "IN_PROGRESS", "RETURNED"].includes(row.status) && <Button size="sm" variant="outline" onClick={() => onStep("regenerating")}><RefreshCw />{t("action.regenerateLink")}</Button>}
       {/* JB286 (客户 11-26 事项 27: 「更改供应商换去以前是 补数字」): once a lorry
           is in, 【补录数字】 stands where 【更改供应商】 stood (图 40); the
@@ -1575,6 +1625,8 @@ function DisposalStepDialogs({
   switch (step) {
     case "reviewing":
       return <ReviewDisposalDialog row={row} onClose={onClose} onSaved={done} />;
+    case "submitting":
+      return <SubmitToHeadOfficeDialog reference={row.reference_no} module="disposal" submit={(note) => submitDisposalToHeadOffice(row.id, note)} onClose={onClose} onSaved={done} />;
     case "assigning":
       return <AssignExecutorDialog row={row} onClose={onClose} onSaved={onChanged} />;
     case "regenerating":
@@ -1608,19 +1660,49 @@ function DisposalStepDialogs({
  *   `null` on the phone, on a job not running, or without the permission.
  * - `supplier`: 【填写 / 更改供应商】 (I27). Not on the phone when it would
  *   replace a company: that is a correction, signed in the office.
+ * - JB363 (客户 12-07 事项 19 / 23 / 26): `review` is 【批准】 - on a new job
+ *   and on one waiting for head office, as the server says
+ *   (`may_approve`, `approve_blocked_reason`; an older server: JB282's rule);
+ *   `submitToHq` is 【提交总部审批】 for the project's own decider
+ *   (`may_submit_to_head_office`); `haulerLink` is 【生成外部清运商链接】 while
+ *   the job can still take a hauler. None of them on the phone.
  */
 export function disposalSteps(
-  row: Pick<DisposalRequest, "status" | "assignment_type" | "collector_supplier" | "supplier_name" | "trips">,
+  row: Pick<DisposalRequest, "status" | "assignment_type" | "collector_supplier" | "supplier_name" | "trips"> &
+    Partial<Pick<DisposalRequest, "may_approve" | "approve_blocked_reason" | "may_submit_to_head_office" | "trips_closed_at">>,
   may: { manage: boolean; confirm: boolean; phone: boolean },
-): { review: "open" | "locked" | null; fillNumbers: "open" | "locked" | null; supplier: boolean } {
-  const review = row.status !== "REQUESTED" || may.phone ? null : may.manage ? "open" : "locked";
+): {
+  review: "open" | "locked" | null;
+  reviewReason: string | null;
+  submitToHq: boolean;
+  haulerLink: boolean;
+  fillNumbers: "open" | "locked" | null;
+  supplier: boolean;
+} {
+  const deciding = row.status === "REQUESTED" || row.status === "PENDING_HQ";
+  let review: "open" | "locked" | null = null;
+  let reviewReason: string | null = null;
+  if (deciding && !may.phone) {
+    if (row.may_approve !== undefined) {
+      review = row.may_approve ? "open" : "locked";
+      reviewReason = row.may_approve ? null : (row.approve_blocked_reason ?? null);
+    } else if (row.status === "REQUESTED") {
+      review = may.manage ? "open" : "locked";
+    }
+  }
+  const submitToHq = !may.phone && row.status === "REQUESTED" && Boolean(row.may_submit_to_head_office);
+  const haulerLink =
+    !may.phone &&
+    may.manage &&
+    (["APPROVED", "ASSIGNED", "RETURNED"].includes(row.status) ||
+      (row.status === "IN_PROGRESS" && row.assignment_type === "INTERNAL" && !row.trips_closed_at));
   const lorryIn = (row.trips ?? []).some((trip) => trip.status === "SUBMITTED" || trip.status === "ACCEPTED");
   const fillNumbers =
     !may.phone && (may.manage || may.confirm) && RUNNING.includes(row.status) ? (lorryIn ? "open" : "locked") : null;
   const supplier =
     offersSupplierButton(row, { manage: may.manage, confirm: may.confirm }) &&
     !(may.phone && supplierChangeNeedsReason(row));
-  return { review, fillNumbers, supplier };
+  return { review, reviewReason, submitToHq, haulerLink, fillNumbers, supplier };
 }
 
 /**
@@ -1746,11 +1828,11 @@ export function SiteDisposalOffice({ clearanceKind }: { clearanceKind?: Disposal
   const t = useTranslations("siteDisposal");
   const kindT = useTranslations("jb248");
   const feeWords = useTranslations("jb287");
+  const w363 = useTranslations("jb363");
   const tRoot = useTranslations();
   const df = useDateFormat();
   const { can } = useAuth();
   const qc = useQueryClient();
-  const searchParams = useSearchParams();
   // `counted=1` arrives from the head office's 原工地清运 card (F8): only the
   // jobs it counts - not rejected, not cancelled.
   // I27: a clearance company and a period - what is settled with that
@@ -1776,7 +1858,10 @@ export function SiteDisposalOffice({ clearanceKind }: { clearanceKind?: Disposal
     queryFn: () => getDisposalRequests(query),
   });
   const refresh = () => void qc.invalidateQueries({ queryKey: ["site-disposals"] });
-  const [creating, setCreating] = useState(searchParams.get("create") === "1");
+  // JB363 (客户 12-07 事项 19 一): 「取消项目后台「新增申请」按钮。统一由现场工作人员
+  // 通过手机端按照原有流程提交申请。」 No 【新增申请】 here any more, on either
+  // tab, and an old `create=1` link opens the list (the server refuses an
+  // office account too: `disposal_created_on_phone_only`).
   // A task card links here with ?record=<id>.
   const [viewingId, setViewingId] = useUrlSelection("record");
   const [step, setStep] = useState<{ step: DisposalStep; row: DisposalRequest } | null>(null);
@@ -1835,7 +1920,7 @@ export function SiteDisposalOffice({ clearanceKind }: { clearanceKind?: Disposal
         header: sortable(t("field.status")),
         cell: ({ row }) => (
           <div className="flex flex-wrap gap-1">
-            <StatusBadge label={t(`status.${row.original.status}`)} tone={statusTone(row.original.status)} />
+            <StatusBadge label={disposalStatusText(t, w363, row.original.status)} tone={statusTone(row.original.status)} />
             {row.original.is_abnormal && <StatusBadge label={t("overdue.badge")} tone="danger" />}
           </div>
         ),
@@ -1934,7 +2019,7 @@ export function SiteDisposalOffice({ clearanceKind }: { clearanceKind?: Disposal
           ] satisfies ColumnDef<DisposalRequest, unknown>[])
         : []),
     ],
-    [t, tRoot, df, kindT, feeWords, clearanceKind],
+    [t, tRoot, df, kindT, feeWords, clearanceKind, w363],
   );
 
   return (
@@ -1952,17 +2037,12 @@ export function SiteDisposalOffice({ clearanceKind }: { clearanceKind?: Disposal
         title={listTitle}
         countLabel={tRoot("moduleTable.count", { count: total })}
         headerAction={
-          // JB287: 「在右上方「新增申请」旁边设置一个「清运费用设定」按钮」 - on
-          // 垃圾清运, for the office that may set it.
-          clearanceKind === "GARBAGE" || can("disposal.submit") ? (
+          // JB287: 「清运费用设定」 at the top right of 垃圾清运, for the office
+          // that may set it. JB363: 【新增申请】 beside it is gone - the site
+          // raises clearances on the phone.
+          clearanceKind === "GARBAGE" ? (
             <div className="flex flex-wrap items-center gap-2">
-              {clearanceKind === "GARBAGE" ? <DisposalFeeButton /> : null}
-              {can("disposal.submit") ? (
-                <Button onClick={() => setCreating(true)}>
-                  <Plus className="size-4" />
-                  {t("action.new")}
-                </Button>
-              ) : null}
+              <DisposalFeeButton />
             </div>
           ) : undefined
         }
@@ -1995,7 +2075,7 @@ export function SiteDisposalOffice({ clearanceKind }: { clearanceKind?: Disposal
               list={list}
               param="status"
               allLabel={tRoot("moduleTable.allStatuses")}
-              options={DISPOSAL_STATES.map((state) => ({ value: state, label: t(`status.${state}`) }))}
+              options={DISPOSAL_STATES.map((state) => ({ value: state, label: disposalStatusText(t, w363, state) }))}
             />
             {can("report.export") || can("disposal.view") ? (
               <ExportButton
@@ -2021,7 +2101,7 @@ export function SiteDisposalOffice({ clearanceKind }: { clearanceKind?: Disposal
                       {
                         key: "status",
                         label: t("field.status"),
-                        values: Object.fromEntries(DISPOSAL_STATES.map((state) => [state, t(`status.${state}`)])),
+                        values: Object.fromEntries(DISPOSAL_STATES.map((state) => [state, disposalStatusText(t, w363, state)])),
                       },
                       { key: "waste_description", label: t("field.waste") },
                       {
@@ -2067,17 +2147,6 @@ export function SiteDisposalOffice({ clearanceKind }: { clearanceKind?: Disposal
         />
       )}
       <DisposalStepDialogs step={step?.step ?? null} row={step?.row ?? null} onClose={() => setStep(null)} onChanged={refresh} />
-      {creating && (
-        <CreateDisposalDialog
-          initialProject={list.filters.project ?? ""}
-          clearanceKind={clearanceKind}
-          onClose={() => setCreating(false)}
-          onSaved={() => {
-            refresh();
-            setCreating(false);
-          }}
-        />
-      )}
     </>
   );
 }
@@ -2220,6 +2289,7 @@ export function abnormalExportColumns(
 
 const DISPOSAL_STATES: DisposalRequestStatus[] = [
   "REQUESTED",
+  "PENDING_HQ",
   "APPROVED",
   "ASSIGNED",
   "IN_PROGRESS",
@@ -2319,6 +2389,32 @@ export function isLocationRefusal(reason: unknown): boolean {
   return reason instanceof Error && reason.message === "location_unavailable";
 }
 
+/** The outside hauler's two labelled cameras, in the order the page shows them (JB363). */
+export const HAULER_SLOTS: readonly HaulerPhotoSlot[] = ["site_photo", "receipt_photo"];
+
+/** The kind each slot's photograph is kept as. */
+export const HAULER_SLOT_KIND: Record<HaulerPhotoSlot, ExecutionEvidenceKind> = {
+  site_photo: "DISPOSAL_PROOF",
+  receipt_photo: "DISPOSAL_RECEIPT",
+};
+
+/**
+ * This lorry's photographs by slot (JB363). The server counts a page from
+ * before the same way: 卸货 for the site, Disposal DO for the receipt.
+ */
+export function haulerSlots<E extends { kind: DisposalEvidenceKind }>(photos: E[]): Record<HaulerPhotoSlot, E[]> {
+  return {
+    site_photo: photos.filter((item) => item.kind === "DISPOSAL_PROOF" || item.kind === "UNLOADING"),
+    receipt_photo: photos.filter((item) => item.kind === "DISPOSAL_RECEIPT" || item.kind === "DISPOSAL_DO"),
+  };
+}
+
+/** 实际重量（kg）: a number above zero, as the server takes it. */
+export function haulerWeightOk(value: string): boolean {
+  const number = Number(value.trim());
+  return value.trim() !== "" && Number.isFinite(number) && number > 0;
+}
+
 function useLinkErrorText() {
   const tApi = useTranslations("errors.api");
   return (reason: unknown, fallback: string) =>
@@ -2329,17 +2425,18 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
   const t = useTranslations("siteDisposal.external");
   const site = useTranslations("siteDisposal");
   const tTrips = useTranslations("siteDisposal.trips");
+  const w363 = useTranslations("jb363");
   const reasonText = useLinkErrorText();
   const qc = useQueryClient();
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState<DisposalEvidenceKind | null>(null);
-  // No weight / trips / DO state here any more (T-224): the inputs are gone,
-  // and posting a default would be worse than posting nothing.
   const [note, setNote] = useState("");
-  // 「清运车牌」 (I27): optional, no star. Kept after a load is sent - the
-  // phone on this link is one driver's, and his next load is usually the
-  // same lorry; he changes it if not.
+  // JB363 (客户 12-07 事项 19 三): 「填写车辆车牌号码。填写实际重量（kg）。」 - both
+  // required now (T-224 / D-116 had the office type the weight afterwards).
+  // The plate is kept after a load is sent - the phone on this link is one
+  // driver's, and his next load is usually the same lorry; the weight is not.
   const [plate, setPlate] = useState("");
+  const [weight, setWeight] = useState("");
   // Which lorry was just sent, so the driver sees it went (X11).
   const [justSent, setJustSent] = useState<number | null>(null);
   // One source of truth (FABLE_AUDIT_B4 #8): every answer goes into this
@@ -2356,22 +2453,25 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
   const remember = (saved: ExternalDisposalTask) => qc.setQueryData(taskKey, saved);
   const start = useMutation({ mutationFn: () => startExternalDisposalTask(token), onSuccess: remember, onError: (reason) => setError(reasonText(reason, t("error.action"))) });
   const submit = useMutation({
-    mutationFn: () => submitExternalDisposalTask(token, { note, vehicle_plate: normalisePlate(plate) }),
+    mutationFn: () =>
+      submitExternalDisposalTask(token, { plate_no: normalisePlate(plate), actual_weight_kg: weight.trim(), note }),
     onSuccess: (saved) => {
       setJustSent(load.current?.seq ?? null);
       setNote("");
+      setWeight("");
       remember(saved);
     },
     onError: (reason) => setError(reasonText(reason, t("error.action"))),
   });
-  const upload = async (kind: ExecutionEvidenceKind, image?: File) => {
+  const upload = async (slot: HaulerPhotoSlot, image?: File) => {
     if (!image || !current) return;
+    const kind = HAULER_SLOT_KIND[slot];
     setError("");
     setJustSent(null);
     setUploading(kind);
     try {
       const location = await getCoordinates();
-      await addExternalDisposalEvidence(token, { kind, image, ...location, client_event_id: crypto.randomUUID() });
+      await addExternalDisposalEvidence(token, { kind, slot, image, ...location, client_event_id: crypto.randomUUID() });
       await taskQuery.refetch();
     } catch (reason) {
       setError(isLocationRefusal(reason) ? t("error.location") : reasonText(reason, t("error.action")));
@@ -2404,9 +2504,10 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
   const startable = current.status === "APPROVED" || current.status === "ASSIGNED";
   const finished = current.status === "COMPLETED" || current.status === "AWAITING_CONFIRMATION";
   // The server's rule, restated so the button can say no before the request:
-  // one photograph at least, four at most - per lorry.
+  // a photo of the disposal site and one of the 地磅单 / 处理收据 (JB363),
+  // four at most - per lorry.
   const sent = load.photos;
-  const evidenceComplete = sent.length > 0;
+  const slots = haulerSlots(sent);
   const full = sent.length >= DISPOSAL_PHOTO_MAX;
 
   return (
@@ -2427,7 +2528,7 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
           </div>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <StatusBadge label={t(`status.${current.status}`)} tone={statusTone(current.status)} />
+          <StatusBadge label={disposalStatusText(t, w363, current.status)} tone={statusTone(current.status)} />
           {load.total > 0 && <span className="text-sm text-muted-foreground">{tTrips("sentProgress", { sent: load.sent, total: load.total })}</span>}
         </div>
       </section>
@@ -2446,33 +2547,49 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
         <>
           <SiteExitCapture shots={siteExitShots(current.evidence, load.current?.id)} busy={exitBusy || uploading !== null} onCapture={(kind, file) => void uploadExit(kind, file)} />
           <section className="mt-6">
-            {/* One field, not four (L6 / B24): no category per photograph, up
-                to four, and the submit button waits on one - for this lorry. */}
+            {/* JB363 (客户 12-07 事项 19 三): 「必须至少拍摄两张照片，分别作为处理场地
+                及处理凭证的证据」 - two labelled cameras, each required, both
+                stamped with the time and place like every link photo. */}
             {load.current && <h2 className="mb-2 text-lg font-semibold">{tTrips("loadTitle", { seq: load.current.seq, total: load.total })}</h2>}
-            <FieldWrapper label={t("photosTitle")} required>
-              <p className="text-sm text-muted-foreground">{t("photosBody")}</p>
-              <div className="mt-2 grid gap-3">
-                <FieldCamera
-                  label={t("photosTitle")}
-                  fileCount={sent.length}
-                  // The newest of this lorry's photos, whatever its kind.
-                  previewUrl={sent.length ? (sent[sent.length - 1].watermarked || sent[sent.length - 1].image || undefined) : undefined}
-                  disabled={uploading !== null || full}
-                  onCapture={(file) => void upload("DISPOSAL_PROOF", file)}
-                />
-              </div>
-            </FieldWrapper>
+            <p className="text-sm text-muted-foreground">{w363("hauler.photosHelp")}</p>
+            <div className="mt-2 grid gap-3" data-hauler-photo-slots>
+              {HAULER_SLOTS.map((slot) => {
+                const taken = slots[slot];
+                const last = taken[taken.length - 1];
+                return (
+                  <FieldWrapper key={slot} label={w363(slot === "site_photo" ? "hauler.sitePhoto" : "hauler.receiptPhoto")} required>
+                    <FieldCamera
+                      label={w363(slot === "site_photo" ? "hauler.sitePhoto" : "hauler.receiptPhoto")}
+                      fileCount={taken.length}
+                      previewUrl={last ? (last.watermarked || last.image || undefined) : undefined}
+                      disabled={uploading !== null || full}
+                      onCapture={(file) => void upload(slot, file)}
+                    />
+                  </FieldWrapper>
+                );
+              })}
+            </div>
           </section>
           <section className="surface-panel mt-6 space-y-4 rounded-xl p-4">
             <h2 className="panel-title">{t("submitTitle")}</h2>
-            {/* Still nothing to type but the lorry's plate and a note, both
-                optional (T-224, D-116; I27): the contractor reads weight and
-                DO off these photographs. */}
-            <FieldWrapper label={t("field.vehiclePlate")} hint={t("field.vehiclePlateHint")}><Input value={plate} autoCapitalize="characters" autoComplete="off" onChange={(e) => setPlate(e.target.value)} /></FieldWrapper>
+            <FieldWrapper label={w363("hauler.plate")} required><Input value={plate} autoCapitalize="characters" autoComplete="off" onChange={(e) => setPlate(e.target.value)} /></FieldWrapper>
+            <FieldWrapper label={w363("hauler.weight")} required><Input inputMode="decimal" type="number" min="0" step="0.01" value={weight} onChange={(e) => setWeight(e.target.value)} /></FieldWrapper>
             <FieldWrapper label={t("field.note")}><Textarea value={note} onChange={(e) => setNote(e.target.value)} /></FieldWrapper>
-            <Button size="lg" className="h-14 w-full text-base" requires={[[evidenceComplete, t("photosTitle")]]} disabled={submit.isPending} onClick={() => submit.mutate()}>
+            <Button
+              size="lg"
+              className="h-14 w-full text-base"
+              data-hauler-submit
+              requires={[
+                [slots.site_photo.length > 0, w363("hauler.sitePhoto")],
+                [slots.receipt_photo.length > 0, w363("hauler.receiptPhoto")],
+                [normalisePlate(plate), w363("hauler.plate")],
+                [haulerWeightOk(weight), w363("hauler.weight")],
+              ]}
+              disabled={submit.isPending}
+              onClick={() => submit.mutate()}
+            >
               {submit.isPending ? <Loader2 className="animate-spin" /> : <Send />}
-              {t("action.submit")}
+              {w363("hauler.submit")}
             </Button>
           </section>
         </>
@@ -2551,6 +2668,7 @@ function SiteExitCapture({
 
 export function InternalDisposalWorkspace({ disposalId, onSubmitted }: { disposalId: string; onSubmitted: () => void }) {
   const t = useTranslations("siteDisposal.internal");
+  const w363 = useTranslations("jb363");
   const site = useTranslations("siteDisposal");
   const tTrips = useTranslations("siteDisposal.trips");
   const qc = useQueryClient();
@@ -2663,7 +2781,7 @@ export function InternalDisposalWorkspace({ disposalId, onSubmitted }: { disposa
   return <div className="flex flex-col gap-4">
     <section className="surface-panel rounded-xl p-4">
       <div className="flex items-start gap-3"><span className="grid size-12 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Truck /></span><div className="min-w-0"><p className="font-mono text-xs text-muted-foreground">{current.reference_no}</p><h2 className="mt-1 text-lg font-semibold">{current.waste_description}</h2><p className="mt-1 text-sm text-muted-foreground">{current.project_name} / {siteLocationText(current.location_description, site("gpsSiteLocation"))}</p></div></div>
-      <div className="mt-4 flex flex-wrap items-center gap-2"><StatusBadge label={t(`status.${current.status}`)} tone={statusTone(current.status)} />{load.total > 0 && <span className="text-sm text-muted-foreground">{tTrips("sentProgress", { sent: load.sent, total: load.total })}</span>}</div>
+      <div className="mt-4 flex flex-wrap items-center gap-2"><StatusBadge label={disposalStatusText(t, w363, current.status)} tone={statusTone(current.status)} />{load.total > 0 && <span className="text-sm text-muted-foreground">{tTrips("sentProgress", { sent: load.sent, total: load.total })}</span>}</div>
     </section>
     {error && <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</div>}
     {justSent !== null && <div className="rounded-lg border border-success/30 bg-success/5 p-3 text-sm font-medium">{tTrips("justSent", { seq: justSent })}</div>}

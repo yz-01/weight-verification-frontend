@@ -229,25 +229,31 @@ describe("清运费用设定 for one project (事项 5.3 / 5.4)", () => {
 });
 
 describe("准备结算: 付款凭证 + 付款编号 first (事项 2.2 / 2.3 / 2.6)", () => {
-  it("a 准备结算 row: 付款编号 column, 【上传付款凭证】 and 【准备结算】", () => {
+  it("JB363: a 准备结算 row without the proof shows only 【上传付款凭证】", () => {
     const html = render(<SettlementRowsTable rows={[READY]} status="READY" onOpen={() => undefined} />);
     const words = text(html);
     expect(words).toContain(zh.jb299.col.payment);
     expect(words).toContain(zh.jb299.notUploaded);
     expect(html).toContain('data-slot="settlement-upload"');
     expect(words).toContain(zh.jb299.upload.button);
-    expect(html).toContain('data-slot="settlement-prepare"');
+    expect(html).not.toContain('data-slot="settlement-prepare"');
+    expect(html).not.toContain('data-slot="settlement-confirm-settled"');
+    // 「准备结算」 is the tab's name, no longer a button's (事项16 第 2 点).
+    expect(words).toContain(zh.jb363.settlement.col);
   });
 
-  it("【准备结算】 without the voucher says why plainly, before any PIN, and offers the upload", () => {
-    const source = read("src/components/contractor-ops/disposal-settlements.tsx");
-    const prepare = source.slice(source.indexOf("const prepare = async"), source.indexOf("signOffBeforeEditing(DISPOSAL_SETTLE_PIN_ACTION)"));
-    expect(prepare).toContain("if (!hasPayment(row))");
-    expect(prepare).toContain("setMissing(true)");
-    const words = text(render(<PaymentMissingDialog row={READY} onClose={() => undefined} />));
-    expect(words).toContain(zh.jb299.missing.title);
-    expect(words).toContain(fill(zh.jb299.missing.body, { number: "CS-PRJ-0003-002" }));
-    expect(words).toContain(zh.jb299.upload.button);
+  it("JB363: once the proof is saved, 【确认已结算】 takes its place (the server's word first)", () => {
+    const html = render(<SettlementRowsTable rows={[PAID]} status="READY" onOpen={() => undefined} />);
+    expect(html).toContain('data-slot="settlement-confirm-settled"');
+    expect(html).not.toContain('data-slot="settlement-upload"');
+    expect(text(html)).toContain(zh.jb363.settlement.confirm);
+    // The server's `has_payment_proof` decides when it is sent.
+    const told = render(<SettlementRowsTable rows={[{ ...READY, has_payment_proof: true }]} status="READY" onOpen={() => undefined} />);
+    expect(told).toContain('data-slot="settlement-confirm-settled"');
+    const said = render(<SettlementRowsTable rows={[{ ...PAID, has_payment_proof: false }]} status="READY" onOpen={() => undefined} />);
+    expect(said).toContain('data-slot="settlement-upload"');
+    // Still opened and replaced from 【查看】 (PaymentFacts keeps its button).
+    expect(text(render(<PaymentMissingDialog row={READY} onClose={() => undefined} />))).toContain(zh.jb299.upload.button);
   });
 
   it("the upload window: 付款编号 (required), photos / PDFs, cancel, and that nothing is transferred", () => {
@@ -275,9 +281,9 @@ describe("准备结算: 付款凭证 + 付款编号 first (事项 2.2 / 2.3 / 2.
     expect(add).not.toContain("...Array.from(list)");
   });
 
-  it("【确认结算完毕】 after the PIN names the 付款编号; the double click guard stays", () => {
+  it("【确认已结算】 after the PIN names the 付款编号; the double click guard stays", () => {
     const words = text(render(<SettleDialog row={PAID} pin="123456" onClose={() => undefined} />));
-    expect(words).toContain(zh.jb299.settle.go);
+    expect(words).toContain(zh.jb363.settlement.confirm);
     expect(words).toContain("PV-77");
     const source = read("src/components/contractor-ops/disposal-settlements.tsx");
     expect(source).toContain("if (sending.current) return;");

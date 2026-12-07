@@ -3512,6 +3512,8 @@
     "impersonatedBy": "由 {name} 代為操作",
     "noChanges": "未記錄字段變更",
     "operation": {
+      "disposal_submitted_to_head_office": "垃圾清運提交總部審批",
+      "waste_outgoing_submitted_to_head_office": "環保材料出場申請提交總部審批",
       "sundry_claim_payee_filled": "Sundry Claim 填寫付款對象 / 批准金額",
       "CREATE": "建立訂閱",
       "DOWNGRADE": "套餐降級",
@@ -9235,6 +9237,13 @@
   },
   "errors": {
     "api": {
+      "record_not_waiting_for_project": "這筆記錄已經不在等項目處理了，請刷新頁面看最新狀態。",
+      "submit_to_head_office_not_allowed": "只有這個項目的項目經理可以提交總部審批。",
+      "approve_needs_permission": "你不能批准這筆記錄：它在等總部審批，或你的帳號沒有批准權限。",
+      "head_office_approver_missing": "這個項目還沒有可以審批的總部帳號，提交了也沒有人收到。請公司管理員先在用戶權限裡打開。",
+      "disposal_created_on_phone_only": "垃圾清運和廢料處理的申請由現場工作人員在手機上提交，後台不能新增。",
+      "disposal_internal_choice_removed": "現場跟進人員由系統自動設為申請人，不能再選內部工作人員。需要外部清運商時，請生成外部清運商鏈接。",
+      "disposal_link_photos_required": "請填好車牌號碼和實際重量，並拍好最終處理場地照片和地磅單或處理收據照片，再提交。",
       "sundry_payee_not_fillable": "{reference} 不能在這裡改：只有已歸檔、還沒核對、還有雜費報銷要付款的資料包可以；已有批准金額的不能再改金額。",
       "sundry_payee_required": "{reference} 沒有付款對象，請先填寫付款對象，再核對。",
       "project_closed": "這個項目已經結束，不能再改動。",
@@ -26979,6 +26988,65 @@
       "alignLeft": "靠左",
       "alignCenter": "置中",
       "alignRight": "靠右"
+    }
+  },
+  "jb363": {
+    "status": {
+      "PENDING_HQ": "待總部審批"
+    },
+    "action": {
+      "approve": "批准",
+      "submitToHq": "提交總部審批"
+    },
+    "submit": {
+      "title": "提交總部審批",
+      "bodyDisposal": "提交以後，{reference} 的狀態變成「待總部審批」，總部會收到通知，由總部批准或拒絕。結果會通知你和申請人。",
+      "bodyWaste": "提交以後，{reference} 的狀態變成「待總部審批」，總部會收到通知，由總部批准或退回。結果會通知你和申請人。",
+      "note": "說明（選填）",
+      "notePlaceholder": "例如：車次多，請總部決定",
+      "confirm": "提交總部審批",
+      "cancel": "取消",
+      "done": "已提交總部審批"
+    },
+    "sent": {
+      "label": "提交總部審批",
+      "value": "{name} · {time}",
+      "note": "說明：{note}"
+    },
+    "followUp": {
+      "label": "現場跟進人員",
+      "help": "系統自動設為申請人，他在手機上按原來的步驟操作。"
+    },
+    "link": {
+      "button": "生成外部清運商鏈接",
+      "title": "生成外部清運商鏈接",
+      "description": "現場跟進人員是申請人 {name}。需要外部清運商時，在這裡生成只限本任務的免登錄鏈接，複製後發給清運商。",
+      "descriptionNoName": "需要外部清運商時，在這裡生成只限本任務的免登錄鏈接，複製後發給清運商。"
+    },
+    "hauler": {
+      "sitePhoto": "最終處理場地照片",
+      "receiptPhoto": "地磅單或處理收據照片",
+      "photosHelp": "兩張照片都要拍：處理場地一張，地磅單或處理收據一張。照片會自動加上時間和位置。",
+      "plate": "車牌號碼",
+      "weight": "實際重量（kg）",
+      "submit": "提交處理結果",
+      "needSite": "先拍最終處理場地照片",
+      "needReceipt": "先拍地磅單或處理收據照片"
+    },
+    "evidenceKind": {
+      "DISPOSAL_RECEIPT": "地磅單或處理收據"
+    },
+    "timelineEvent": {
+      "SUBMITTED_TO_HQ": "已提交總部審批",
+      "FOLLOW_UP_ASSIGNED": "申請人自動成為現場跟進人員",
+      "EVIDENCE_DISPOSAL_RECEIPT": "已上傳地磅單或處理收據照片"
+    },
+    "settlement": {
+      "col": "結算",
+      "confirm": "確認已結算",
+      "confirmTitle": "確認 {number} 已結算",
+      "confirmBody": "密碼正確。{supplier} 的 {number}（共 {trips} 車，{amount}，付款編號 {paymentNo}）。確認以後自動歸檔到「結算完畢」，不能再改。",
+      "proofFirst": "先上傳付款憑證，再確認已結算。"
     }
   }
 }

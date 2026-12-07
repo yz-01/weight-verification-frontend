@@ -26,9 +26,16 @@
  * `sign_off_office_only`). Amounts are the server's to hide (金额查看).
  *
  * JB299 (客户 11-28d 事项 2): a 准备结算 row takes its 付款凭证 + 付款编号
- * (【上传付款凭证】) before 【准备结算】 → 密码 → 【确认结算完毕】; the 结算单 and
- * its vouchers are one PDF to 预览 / 打印 / 导出 / 发送 (WhatsApp or Email, to
- * the supplier); an old 结算完毕 row without vouchers takes them once.
+ * (【上传付款凭证】) before it is settled; the 结算单 and its vouchers are one
+ * PDF to 预览 / 打印 / 导出 / 发送 (WhatsApp or Email, to the supplier); an old
+ * 结算完毕 row without vouchers takes them once.
+ *
+ * JB363 (客户 12-07 事项 16 第 2 点): 「未上传付款凭证时，只显示「上传付款凭证」按钮。
+ * 上传并保存付款凭证后，自动切换为「确认已结算」按钮。「准备结算」仅保留为状态分类，
+ * 取消重复的操作按钮。确认已结算后自动归档。」 A 准备结算 row has ONE next step:
+ * 【上传付款凭证】 until the proof is saved, then 【确认已结算】 (PIN, one
+ * confirmation) - the old 【准备结算】 button is gone; the proof is still
+ * opened and replaced from 【查看】. Settled, the row moves to 结算完毕 itself.
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -41,7 +48,6 @@ import {
   PaymentButton,
   PaymentCell,
   PaymentFacts,
-  PaymentMissingDialog,
 } from "@/components/contractor-ops/disposal-payment";
 import { DisposalInPlace } from "@/components/contractor-ops/site-disposal-workspaces";
 import { useAuth } from "@/components/providers/auth-provider";
@@ -86,7 +92,7 @@ import {
   getDisposalSettlement,
   getDisposalSettlements,
   getDisposalSettlementSummary,
-  settleDisposalSettlement,
+  confirmDisposalSettled,
   type DisposalPendingRow,
   type DisposalSettlement,
   type DisposalSettlementFilters,
@@ -639,6 +645,7 @@ export function SettlementRowsTable({
 }) {
   const t = useTranslations("jb287");
   const t299 = useTranslations("jb299");
+  const w363 = useTranslations("jb363");
   const df = useDateFormat();
   const [expanded, setExpanded] = useState<string | null>(null);
   const settled = status === "SETTLED";
@@ -661,7 +668,7 @@ export function SettlementRowsTable({
                 <TableHead>{t("col.settledAt")}</TableHead>
               </>
             ) : (
-              <TableHead>{t("stage.ready")}</TableHead>
+              <TableHead>{w363("settlement.col")}</TableHead>
             )}
             <TableHead>{t("col.actions")}</TableHead>
           </TableRow>
@@ -703,8 +710,7 @@ export function SettlementRowsTable({
                   ) : (
                     <TableCell>
                       <div className="flex flex-col items-start gap-1.5">
-                        <PaymentButton row={row} />
-                        <PrepareSettleButton row={row} />
+                        <SettlementStep row={row} />
                       </div>
                     </TableCell>
                   )}
@@ -843,19 +849,33 @@ export function SettlementLinesTable({ settlement }: { settlement: DisposalSettl
   );
 }
 
+/** The proof is in - a 付款编号 and a file (the server's word, else JB299's rule). */
+export function settlementHasProof(row: DisposalSettlementRow): boolean {
+  return row.has_payment_proof ?? hasPayment(row);
+}
+
 /**
- * 六: 【准备结算】 → the six-digit PIN (checked at once) → 【结算完毕】 → 确认.
- * The PIN that was right goes with the settle call, which the server checks
- * again. Office only; a reader without the right sees it locked, saying why.
+ * A 准备结算 row's one next step (JB363, 客户 12-07 事项 16 第 2 点): 【上传付款
+ * 凭证】 while there is no proof, then 【确认已结算】 in its place.
  */
-export function PrepareSettleButton({ row }: { row: DisposalSettlementRow }) {
+export function SettlementStep({ row }: { row: DisposalSettlementRow }) {
+  if (row.status !== "READY") return null;
+  return settlementHasProof(row) ? <ConfirmSettledButton row={row} /> : <PaymentButton row={row} />;
+}
+
+/**
+ * 【确认已结算】 → the six-digit PIN (checked at once) → one confirmation →
+ * 结算完毕, archived (JB363). The PIN that was right goes with the call, which
+ * the server checks again. Office only; a reader without the right sees it
+ * locked, saying why.
+ */
+export function ConfirmSettledButton({ row }: { row: DisposalSettlementRow }) {
   const t = useTranslations("jb287");
+  const w363 = useTranslations("jb363");
   const { can, user } = useAuth();
   const [pin, setPin] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [isAsking, setAsking] = useState(false);
-  // JB299: 「未上传付款凭证，不允许确认结算完毕」 - said before any PIN.
-  const [missing, setMissing] = useState(false);
   // JB306: 「结算确认」 switch.
   const settleStep = useMoneyStep("settle");
   if (user?.is_field_staff) return null;
@@ -863,16 +883,12 @@ export function PrepareSettleButton({ row }: { row: DisposalSettlementRow }) {
     return (
       <Button size="sm" disabled disabledReason={!mayHandleDisposalFees(user, can) ? t("settlement.noRight") : settleStep.reason} showReason>
         <Lock />
-        {t("settlement.prepare")}
+        {w363("settlement.confirm")}
       </Button>
     );
   }
-  const prepare = async () => {
+  const confirm = async () => {
     setError("");
-    if (!hasPayment(row)) {
-      setMissing(true);
-      return;
-    }
     setAsking(true);
     try {
       const typed = await signOffBeforeEditing(DISPOSAL_SETTLE_PIN_ACTION);
@@ -885,29 +901,27 @@ export function PrepareSettleButton({ row }: { row: DisposalSettlementRow }) {
   };
   return (
     <>
-      <Button size="sm" data-slot="settlement-prepare" title={t("settlement.prepareHint")} disabled={isAsking} onClick={() => void prepare()}>
+      <Button size="sm" data-slot="settlement-confirm-settled" disabled={isAsking} onClick={() => void confirm()}>
         {isAsking ? <Loader2 className="animate-spin" /> : <HandCoins />}
-        {t("settlement.prepare")}
+        {w363("settlement.confirm")}
       </Button>
       {error ? <p role="alert" className="mt-1 text-xs text-destructive">{error}</p> : null}
       {pin !== null ? <SettleDialog row={row} pin={pin} onClose={() => setPin(null)} /> : null}
-      {missing ? <PaymentMissingDialog row={row} onClose={() => setMissing(false)} /> : null}
     </>
   );
 }
 
-/** After a right PIN: 【结算完毕】, then 确认. */
+/** After a right PIN: what is being settled, and 【确认已结算】 once. */
 export function SettleDialog({ row, pin, onClose }: { row: DisposalSettlementRow; pin: string; onClose: () => void }) {
   const t = useTranslations("jb287");
-  const t299 = useTranslations("jb299");
+  const w363 = useTranslations("jb363");
   const queryClient = useQueryClient();
-  const [asked, setAsked] = useState(false);
   const [error, setError] = useState("");
-  // One 结算完毕 per press: a double click must not send it twice (the second
-  // would come back 「已经结算完毕」 right after the first succeeded).
+  // One settlement per press: a double click must not send it twice (the
+  // second would come back 「已经结算完毕」 right after the first succeeded).
   const sending = useRef(false);
   const settle = useMutation({
-    mutationFn: () => settleDisposalSettlement(row.id, pin),
+    mutationFn: () => confirmDisposalSettled(row.id, pin),
     onSuccess: () => {
       for (const key of DISPOSAL_SETTLEMENT_STALE_KEYS) void queryClient.invalidateQueries({ queryKey: [...key] });
       onClose();
@@ -917,19 +931,19 @@ export function SettleDialog({ row, pin, onClose }: { row: DisposalSettlementRow
       setError(reason instanceof ApiError ? reason.message : t("settlement.failed"));
     },
   });
-  const facts = {
-    number: row.number,
-    supplier: row.supplier.name,
-    trips: row.trip_total,
-    amount: rmText(row.amount_total),
-  };
   return (
-    <Dialog open onOpenChange={(next) => !next && onClose()}>
+    <Dialog open onOpenChange={(next) => !next && !settle.isPending && onClose()}>
       <DialogContent data-slot="settlement-settle-dialog" className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{t("settlement.settleTitle", { number: row.number })}</DialogTitle>
+          <DialogTitle>{w363("settlement.confirmTitle", { number: row.number })}</DialogTitle>
           <DialogDescription>
-            {asked ? t("settlement.settleAsk", facts) : t299("settle.body", { ...facts, paymentNo: row.payment_no ?? "" })}
+            {w363("settlement.confirmBody", {
+              number: row.number,
+              supplier: row.supplier.name,
+              trips: row.trip_total,
+              amount: rmText(row.amount_total),
+              paymentNo: row.payment_no ?? "",
+            })}
           </DialogDescription>
         </DialogHeader>
         {error ? (
@@ -938,32 +952,25 @@ export function SettleDialog({ row, pin, onClose }: { row: DisposalSettlementRow
           </p>
         ) : null}
         <DialogFooter>
-          <Button variant="outline" onClick={asked ? () => setAsked(false) : onClose}>
+          <Button variant="outline" disabled={settle.isPending} onClick={onClose}>
             {t("settlement.cancel")}
           </Button>
-          {asked ? (
-            <Button
-              data-slot="settlement-settle-confirm"
-              disabled={settle.isPending}
-              onClick={() => {
-                if (sending.current) return;
-                sending.current = true;
-                settle.mutate(undefined, {
-                  onSettled: () => {
-                    sending.current = false;
-                  },
-                });
-              }}
-            >
-              {settle.isPending ? <Loader2 className="animate-spin" /> : <HandCoins />}
-              {t("settlement.settleConfirm")}
-            </Button>
-          ) : (
-            <Button data-slot="settlement-settle" onClick={() => setAsked(true)}>
-              <HandCoins />
-              {t299("settle.go")}
-            </Button>
-          )}
+          <Button
+            data-slot="settlement-settle-confirm"
+            disabled={settle.isPending}
+            onClick={() => {
+              if (sending.current) return;
+              sending.current = true;
+              settle.mutate(undefined, {
+                onSettled: () => {
+                  sending.current = false;
+                },
+              });
+            }}
+          >
+            {settle.isPending ? <Loader2 className="animate-spin" /> : <HandCoins />}
+            {w363("settlement.confirm")}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -1009,7 +1016,9 @@ export function DisposalSettlementWindow({ id, onClose }: { id: string; onClose:
             </dl>
             {data.status === "SETTLED" ? <p className="text-xs text-muted-foreground">{t("settlement.lockedNote")}</p> : null}
             <PaymentFacts settlement={data} />
-            {data.status === "READY" ? <PrepareSettleButton row={data} /> : null}
+            {/* JB363: 【确认已结算】 once the proof is saved; until then the
+                upload above is the step (PaymentFacts' 【上传付款凭证】). */}
+            {data.status === "READY" && settlementHasProof(data) ? <ConfirmSettledButton row={data} /> : null}
             <SettlementLinesTable settlement={data} />
             <p className="text-xs text-muted-foreground">{t("settlement.resultOnly")}</p>
           </div>

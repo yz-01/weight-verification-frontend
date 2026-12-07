@@ -3512,6 +3512,8 @@
     "impersonatedBy": "由 {name} 代为操作",
     "noChanges": "未记录字段变更",
     "operation": {
+      "disposal_submitted_to_head_office": "垃圾清运提交总部审批",
+      "waste_outgoing_submitted_to_head_office": "环保材料出场申请提交总部审批",
       "sundry_claim_payee_filled": "Sundry Claim 填写付款对象 / 批准金额",
       "CREATE": "建立订阅",
       "DOWNGRADE": "套餐降级",
@@ -9235,6 +9237,13 @@
   },
   "errors": {
     "api": {
+      "record_not_waiting_for_project": "这笔记录已经不在等项目处理了，请刷新页面看最新状态。",
+      "submit_to_head_office_not_allowed": "只有这个项目的项目经理可以提交总部审批。",
+      "approve_needs_permission": "你不能批准这笔记录：它在等总部审批，或你的账号没有批准权限。",
+      "head_office_approver_missing": "这个项目还没有可以审批的总部账号，提交了也没有人收到。请公司管理员先在用户权限里打开。",
+      "disposal_created_on_phone_only": "垃圾清运和废料处理的申请由现场工作人员在手机上提交，后台不能新增。",
+      "disposal_internal_choice_removed": "现场跟进人员由系统自动设为申请人，不能再选内部工作人员。需要外部清运商时，请生成外部清运商链接。",
+      "disposal_link_photos_required": "请填好车牌号码和实际重量，并拍好最终处理场地照片和地磅单或处理收据照片，再提交。",
       "sundry_payee_not_fillable": "{reference} 不能在这里改：只有已归档、还没核对、还有杂费报销要付款的资料包可以；已有批准金额的不能再改金额。",
       "sundry_payee_required": "{reference} 没有付款对象，请先填写付款对象，再核对。",
       "project_closed": "这个项目已经结束，不能再改动。",
@@ -26979,6 +26988,65 @@
       "alignLeft": "靠左",
       "alignCenter": "居中",
       "alignRight": "靠右"
+    }
+  },
+  "jb363": {
+    "status": {
+      "PENDING_HQ": "待总部审批"
+    },
+    "action": {
+      "approve": "批准",
+      "submitToHq": "提交总部审批"
+    },
+    "submit": {
+      "title": "提交总部审批",
+      "bodyDisposal": "提交以后，{reference} 的状态变成「待总部审批」，总部会收到通知，由总部批准或拒绝。结果会通知你和申请人。",
+      "bodyWaste": "提交以后，{reference} 的状态变成「待总部审批」，总部会收到通知，由总部批准或退回。结果会通知你和申请人。",
+      "note": "说明（选填）",
+      "notePlaceholder": "例如：车次多，请总部决定",
+      "confirm": "提交总部审批",
+      "cancel": "取消",
+      "done": "已提交总部审批"
+    },
+    "sent": {
+      "label": "提交总部审批",
+      "value": "{name} · {time}",
+      "note": "说明：{note}"
+    },
+    "followUp": {
+      "label": "现场跟进人员",
+      "help": "系统自动设为申请人，他在手机上按原来的步骤操作。"
+    },
+    "link": {
+      "button": "生成外部清运商链接",
+      "title": "生成外部清运商链接",
+      "description": "现场跟进人员是申请人 {name}。需要外部清运商时，在这里生成只限本任务的免登录链接，复制后发给清运商。",
+      "descriptionNoName": "需要外部清运商时，在这里生成只限本任务的免登录链接，复制后发给清运商。"
+    },
+    "hauler": {
+      "sitePhoto": "最终处理场地照片",
+      "receiptPhoto": "地磅单或处理收据照片",
+      "photosHelp": "两张照片都要拍：处理场地一张，地磅单或处理收据一张。照片会自动加上时间和位置。",
+      "plate": "车牌号码",
+      "weight": "实际重量（kg）",
+      "submit": "提交处理结果",
+      "needSite": "先拍最终处理场地照片",
+      "needReceipt": "先拍地磅单或处理收据照片"
+    },
+    "evidenceKind": {
+      "DISPOSAL_RECEIPT": "地磅单或处理收据"
+    },
+    "timelineEvent": {
+      "SUBMITTED_TO_HQ": "已提交总部审批",
+      "FOLLOW_UP_ASSIGNED": "申请人自动成为现场跟进人员",
+      "EVIDENCE_DISPOSAL_RECEIPT": "已上传地磅单或处理收据照片"
+    },
+    "settlement": {
+      "col": "结算",
+      "confirm": "确认已结算",
+      "confirmTitle": "确认 {number} 已结算",
+      "confirmBody": "密码正确。{supplier} 的 {number}（共 {trips} 车，{amount}，付款编号 {paymentNo}）。确认以后自动归档到「结算完毕」，不能再改。",
+      "proofFirst": "先上传付款凭证，再确认已结算。"
     }
   }
 }

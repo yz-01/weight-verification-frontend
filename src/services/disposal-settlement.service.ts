@@ -159,6 +159,14 @@ export interface DisposalSettlementRow {
   amounts_hidden?: boolean;
   /** JB303: why a 每车单价 differs from 清运费用设定 (empty: none does). */
   adjust_reason?: string;
+  /**
+   * JB363 (客户 12-07 事项 16): 「未上传付款凭证时，只显示「上传付款凭证」；上传并
+   * 保存后，自动切换为「确认已结算」」 - the proof is in (number + a file), this
+   * reader may upload / replace it, may confirm it settled.
+   */
+  has_payment_proof?: boolean;
+  may_upload_proof?: boolean;
+  may_confirm_settled?: boolean;
 }
 
 /** One 付款凭证 file. */
@@ -233,6 +241,20 @@ export async function createDisposalSettlement(
  * 【结算完毕】: READY → SETTLED. `signOffPin` is the PIN checked when
  * 【准备结算】 was pressed; the server checks it again and refuses without it.
  */
+/**
+ * 【确认已结算】 (JB363, 客户 12-07 事项 16): READY → 结算完毕, with the PIN the
+ * page checked first; the project's people are told, head office's cards close.
+ */
+export async function confirmDisposalSettled(id: string, signOffPin?: string): Promise<DisposalSettlement> {
+  const settlement = await api.post<DisposalSettlement>(
+    `/api/disposal-settlements/${id}/confirm_settled/`,
+    {},
+    { signOffPin: signOffPin || undefined },
+  );
+  toastSuccess("jb287.settle.done", { number: settlement.number });
+  return settlement;
+}
+
 export async function settleDisposalSettlement(id: string, signOffPin?: string): Promise<DisposalSettlement> {
   const settlement = await api.post<DisposalSettlement>(
     `/api/disposal-settlements/${id}/settle/`,
