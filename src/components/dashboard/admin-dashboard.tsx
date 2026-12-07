@@ -51,6 +51,7 @@ import type {
 import type { AdminDashboardSection } from "@/lib/admin-dashboard";
 import { useDateFormat } from "@/lib/dates";
 import { localToday } from "@/lib/local-date";
+import { currentOfficeHref } from "@/lib/moved-office-pages";
 import {
   getAdminDashboard,
   getMonitoringOverview,
@@ -1095,7 +1096,10 @@ function AdminPendingPanel({
 export const ADMIN_OWN_NOTICES_HREF = "/notifications?mine=1";
 
 function adminNotificationHref(notification: NotificationRow): string {
-  const rawHref = notification.data.href ?? notification.data.url;
+  const stored = notification.data.href ?? notification.data.url;
+  // JB348 (客户 12-07 事项 1): a notice stored before its page moved
+  // (「新的注册申请」 → `/companies/signups`) opens the page's new address.
+  const rawHref = typeof stored === "string" ? currentOfficeHref(stored) : stored;
   return typeof rawHref === "string" && rawHref.startsWith("/")
     ? rawHref
     : ADMIN_OWN_NOTICES_HREF;
