@@ -86,6 +86,14 @@ export interface BindingDriver {
   name: string;
   cidb_no: string;
   company_name: string;
+  /**
+   * JB355: his 管理模式; only a 固定绑定 driver is ticked onto a machine
+   * (`bindable`). Absent from an older server: everyone may be ticked.
+   */
+  mode?: "FIXED" | "SCAN";
+  is_standby?: boolean;
+  is_active?: boolean;
+  bindable?: boolean;
 }
 
 export interface BoundDriver extends BindingDriver {
@@ -151,6 +159,14 @@ export interface DriverLinkState {
   driver_name: string;
   cidb_no: string;
   company_name: string;
+  /**
+   * JB355: how he clocks - 固定绑定 (his bound machines, no scan) or the scan
+   * way (扫码操作 / 预备司机). Blank until the phone is confirmed; absent from
+   * an older server.
+   */
+  mode?: "FIXED" | "SCAN" | "";
+  is_standby?: boolean;
+  qualifications?: string[];
 }
 
 export interface DriverMachine {
@@ -162,6 +178,8 @@ export interface DriverMachine {
   supplier_name: string;
   open_since: string | null;
   unclosed_since: string | null;
+  /** JB355: in the scan way, whether his 操作资格 covers it. */
+  qualified?: boolean;
 }
 
 const base = (token: string) => `/api/driver-clock/${encodeURIComponent(token)}`;
@@ -203,6 +221,11 @@ export async function clockDriverLink(
     latitude?: string;
     longitude?: string;
     locationAccuracyM?: string;
+    /**
+     * JB355 扫码操作 / 预备司机: the machine's QR as scanned (or its typed
+     * number) - sent to 扫码开工 / 扫码收工, which read the machine from it.
+     */
+    scanned?: string;
   },
 ): Promise<EquipmentHoursUpload> {
   const data = new FormData();
@@ -218,13 +241,15 @@ export async function clockDriverLink(
     data.append("longitude", draft.longitude);
   }
   if (draft.locationAccuracyM) data.append("location_accuracy_m", draft.locationAccuracyM);
+  if (draft.scanned) data.append("scanned", draft.scanned);
+  const action = draft.scanned ? (draft.kind === "START" ? "scan_clock_in" : "scan_clock_out") : "clock";
   const row = await api.post<{
     id: string;
     equipment: string;
     kind: EquipmentPhotoKind;
     captured_at: string;
     client_event_id: string;
-  }>(`${base(token)}/clock/`, data, { auth: false, silent: true });
+  }>(`${base(token)}/${action}/`, data, { auth: false, silent: true });
   return {
     id: row.id,
     equipment: row.equipment,

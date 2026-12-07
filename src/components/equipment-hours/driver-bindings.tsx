@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/dialog";
 import { ApiError } from "@/interfaces/api";
 import { useDateFormat } from "@/lib/dates";
+import { cn } from "@/lib/utils";
 import {
   listDriverBindings,
   setMachineDrivers,
@@ -157,6 +158,7 @@ export function DriverBindingsDialog({ project, onClose }: { project: string; on
 /** What the dialog holds: the machines, their drivers, the tick lists. */
 export function DriverBindingsBody({ project }: { project: string }) {
   const t = useTranslations("driverBinding");
+  const tRoot = useTranslations();
   const queryClient = useQueryClient();
   const query = useDriverBindings(project);
   // The machine whose tick list is open, and its ticks.
@@ -275,10 +277,21 @@ export function DriverBindingsBody({ project }: { project: string }) {
                     <p className="text-xs text-muted-foreground">{t("pickHelp")}</p>
                     {drivers.map((driver) => {
                       const key = driverKey(driver);
+                      // JB355: only a 固定绑定 driver is ticked onto a machine; a
+                      // 扫码操作 / 预备 / stopped one is shown greyed with why
+                      // (one already ticked can still be unticked).
+                      const locked = driver.bindable === false && !ticked.includes(key);
                       return (
-                        <label key={key} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+                        <label
+                          key={key}
+                          className={cn(
+                            "flex min-h-11 items-center gap-3 text-sm",
+                            locked ? "cursor-not-allowed opacity-60" : "cursor-pointer",
+                          )}
+                        >
                           <Checkbox
                             checked={ticked.includes(key)}
+                            disabled={locked}
                             onCheckedChange={(on) =>
                               setTicked((current) =>
                                 on === true ? [...current.filter((item) => item !== key), key] : current.filter((item) => item !== key),
@@ -293,6 +306,13 @@ export function DriverBindingsBody({ project }: { project: string }) {
                                 .filter(Boolean)
                                 .join(" · ")}
                             </span>
+                            {driver.bindable === false ? (
+                              <span className="block text-xs text-warning" data-slot="driver-not-bindable">
+                                {driver.is_active === false
+                                  ? tRoot("jb355.list.stopped")
+                                  : `${tRoot(driver.is_standby ? "jb355.mode.standby" : "jb355.mode.SCAN")} · ${tRoot("jb355.bind.notFixed")}`}
+                              </span>
+                            ) : null}
                           </span>
                         </label>
                       );

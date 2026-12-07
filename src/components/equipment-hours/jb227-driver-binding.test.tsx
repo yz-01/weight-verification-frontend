@@ -95,13 +95,18 @@ describe("a driver phone is offered only its bound machines (JB227-3 / -4)", () 
     expect(html).not.toContain(phone.scanBig);
   });
 
-  it("bound, it names his machines above the scan button", () => {
+  it("bound, his machines are the buttons he presses - no scan since 12-07 (JB355 固定绑定)", () => {
+    // 客户 12-07 事项 8: 「使用司机专属链接，现场拍摄对应设备、签名及完成开工、收工打卡，
+    // 无须扫描二维码」 replaces the scan line this test checked (JB227).
     const html = render(<EquipmentHoursCapture initialProject="project-1" operator />, [
       [OPERATOR_KEY, [machine("m12", "12", "挖土机"), machine("m15", "15", "吊车")]],
     ]);
 
-    expect(html).toContain("你可以打卡的设备：12 号 · 挖土机、15 号 · 吊车");
-    expect(html).toContain(phone.scanBig);
+    expect(html).toContain('data-testid="hours-fixed-machines"');
+    expect(html.match(/data-testid="hours-fixed-machine"/g)?.length).toBe(2);
+    expect(html).toContain("12 号 · 挖土机");
+    expect(html).toContain("15 号 · 吊车");
+    expect(html).not.toContain(phone.scanBig);
     expect(html).not.toContain(phone.notBound);
   });
 
@@ -393,7 +398,10 @@ describe("audit fix round (11-20): the office does not strand a running machine 
     ]);
     expect(operatorPage).toContain('data-testid="hours-no-longer-bound"');
     expect(operatorPage).toContain(sentence);
-    expect(operatorPage).toContain(phone.scanBig);
+    // JB355: his one bound machine opens by itself (固定绑定, no scan) - the
+    // sentence stays above it.
+    expect(operatorPage).toContain("15 号 · 吊车");
+    expect(operatorPage).not.toContain(phone.scanBig);
 
     const link = render(<EquipmentHoursCapture driver={{ token: "link-token", device: "phone-1" }} />, [
       [LINK_KEY, []],

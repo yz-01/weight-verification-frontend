@@ -520,9 +520,51 @@ export interface FieldTaskPayload {
 }
 
 export type EquipmentStatus = "OFF_SITE" | "ON_SITE" | "MAINTENANCE" | "RETIRED";
+
+/** 司机管理模式 (JB355, 客户 12-07 事项 8): 固定绑定 or 扫码操作. */
+export type DriverMode = "FIXED" | "SCAN";
+
+/** One of a machine's bound (fixed) drivers, as the device read gives it (JB355). */
+export interface MachineBoundDriver {
+  /** The driver's id (his 操作人员资料). */
+  id: string;
+  kind: "link" | "account";
+  link: string | null;
+  user: string | null;
+  name: string;
+  mode: DriverMode;
+  is_standby: boolean;
+  bound_at: string;
+  binding: string;
+  cidb_no: string;
+  company_name: string;
+}
+
+/** Who is clocked in on a machine now (JB355), from its running 开工. */
+export interface MachineOperatingNow {
+  driver_id: string | null;
+  kind: "link" | "account";
+  name: string;
+  since: string;
+  is_standby: boolean;
+  mode: DriverMode | null;
+  /** One of its bound drivers, or someone taking over (scan / standby). */
+  regular: boolean;
+}
+
 export interface SiteEquipment {
   /** 检验 (J11-1): the latest inspection, or none. */
   inspection?: InspectionInfo | null;
+  /**
+   * 司机 (JB355, 客户 12-07 事项 8: 「绑定成功后，设备清单及设备详情立即显示司机
+   * 姓名，无须等待开工打卡」): its bound drivers, who runs it now, and whether
+   * drivers can be bound and clock it (a working machine).
+   */
+  bound_drivers?: MachineBoundDriver[];
+  operating_now?: MachineOperatingNow | null;
+  driver_names?: string[];
+  operating_driver_name?: string | null;
+  clockable?: boolean;
   /** The first photograph's watermarked thumbnail, or null (E3). */
   cover_photo_url?: string | null;
   /** How many photographs the record has (E3). */

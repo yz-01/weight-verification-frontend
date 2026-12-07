@@ -41,6 +41,11 @@ export interface EquipmentHoursMachine {
    * not running, the phone offers 开工 and asks the office to enter the 收工.
    */
   unclosed_since?: string | null;
+  /**
+   * JB355: in the scan way (扫码操作 / 预备司机), whether his 操作资格 covers
+   * this machine; always true for a fixed driver's bound machines.
+   */
+  qualified?: boolean;
 }
 
 export interface EquipmentHoursSupplier {
@@ -340,6 +345,11 @@ export interface EquipmentHoursPhotoDraft {
   locationAccuracyM?: string;
   /** A driver's own link (J26), instead of an account. */
   driverLink?: { token: string; device: string };
+  /**
+   * JB355 扫码操作 / 预备司机: what the machine's QR said (or the number typed
+   * when the sticker is damaged). The server reads the machine from it.
+   */
+  scanned?: string;
 }
 
 /** 操作人员 / CIDB 卡号 for one session, or for the machine's whole day. */

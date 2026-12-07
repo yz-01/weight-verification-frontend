@@ -44,6 +44,8 @@ export interface EquipmentHoursPhotoUpload {
   latitude?: string;
   longitude?: string;
   locationAccuracyM?: string;
+  /** JB355 扫码操作 / 预备司机: the machine's QR as scanned (or its typed number). */
+  scanned?: string;
 }
 
 /** The site's working machines: number, name, plate, supplier (no categories, F3). */
@@ -100,9 +102,22 @@ export function uploadEquipmentHoursPhoto(
   if (upload.locationAccuracyM) {
     data.append("location_accuracy_m", upload.locationAccuracyM);
   }
+  if (upload.scanned) data.append("scanned", upload.scanned);
   return api.post<EquipmentHoursUpload>("/api/equipment-hours/upload_photo/", data, {
     silent: true,
   });
+}
+
+/** JB355: how this operator account clocks - 固定绑定 or the scan way. */
+export interface OperatorMode {
+  mode: "FIXED" | "SCAN";
+  is_standby: boolean;
+  qualifications: string[];
+  is_active: boolean;
+}
+
+export function getOperatorMode(): Promise<OperatorMode> {
+  return api.get<OperatorMode>("/api/equipment-hours/operator_mode/");
 }
 
 /**
