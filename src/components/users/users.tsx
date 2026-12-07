@@ -72,6 +72,30 @@ type PendingAction =
 
 export type UserManagementSection = "management";
 
+/**
+ * MSE Admin's 用户管理 list (JB357-11): 15 px rows and 14 px headings - the
+ * fitted table's 13 px (`globals.css` `[data-fit]`) is outranked with `!` -
+ * and the 姓名 column sticky on the left on every width, over the card's
+ * colour, with a line beside it; the 操作 column is pinned on the right as
+ * on every list (I39). The middle scrolls when it must.
+ */
+export const ADMIN_USERS_TABLE = [
+  "flex min-h-0 flex-1 flex-col",
+  "[&_[data-slot=table]>tbody>tr>td]:text-[15px]!",
+  "[&_[data-slot=table]>thead>tr>th]:text-sm!",
+  "[&_[data-slot=table]>tbody>tr>td:first-child]:sticky",
+  "[&_[data-slot=table]>tbody>tr>td:first-child]:left-0",
+  "[&_[data-slot=table]>tbody>tr>td:first-child]:z-[1]",
+  "[&_[data-slot=table]>tbody>tr>td:first-child]:bg-card",
+  "[&_[data-slot=table]>tbody>tr>td:first-child]:min-w-44",
+  "[&_[data-slot=table]>tbody>tr>td:first-child]:shadow-[inset_-1px_0_0_var(--panel-border)]",
+  "[&_[data-slot=table]>tbody>tr:hover>td:first-child]:bg-[color-mix(in_oklab,var(--primary)_5%,var(--card))]",
+  "[&_[data-slot=table]>thead>tr>th:first-child]:sticky",
+  "[&_[data-slot=table]>thead>tr>th:first-child]:left-0",
+  "[&_[data-slot=table]>thead>tr>th:first-child]:z-[12]",
+  "[&_[data-slot=table]>thead>tr>th:first-child]:bg-card",
+].join(" ");
+
 const ADMIN_COLUMNS = [
   "full_name",
   "phone",
@@ -190,7 +214,11 @@ export function Users({
             {/* A phone account's email is an internal placeholder
                 (field+…@mse.invalid, JB164): its number is in 电话. */}
             {!isPlaceholderEmail(row.original.email) && (
-              <p className="max-w-55 truncate text-xs text-muted-foreground">
+              <p
+                className="max-w-55 truncate text-xs text-muted-foreground"
+                // JB357-11: the whole address on hover when it is cut or wraps.
+                title={row.original.email}
+              >
                 {row.original.email}
               </p>
             )}
@@ -739,6 +767,15 @@ export function Users({
         <PlatformReasonLine text={t("mseAccess.reason.accountsList")} />
       )}
 
+      {/* JB357-11 (客户 12-07 事项10 第 11 点 「字体太小、列表过宽…固定用户名称及右侧
+          操作按钮」): on MSE Admin's 用户管理 the list reads larger, the 姓名
+          column stays on the left while the middle scrolls (the 操作 column
+          already stays on the right, I39), and a long e-mail wraps with the
+          whole address on hover. Scoped to this list - nothing shared moves. */}
+      <div
+        className={me?.is_platform_staff ? ADMIN_USERS_TABLE : "contents"}
+        data-admin-users-table={me?.is_platform_staff ? "" : undefined}
+      >
       <DataTable
           onRowClick={(row) => router.push(`/users/${row.id}`)}
           columns={visibleColumns}
@@ -760,6 +797,7 @@ export function Users({
           onPageSizeChange={list.setPageSize}
           onClearFilters={list.clearFilters}
         />
+      </div>
 
       {pending?.kind === "remove" && (
         <ConfirmDialog
