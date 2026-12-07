@@ -31,7 +31,9 @@ export function usePendingSignupCount(): number | null {
     queryKey: ["signup-applications", "pending-count"],
     queryFn: () => getSignupApplications({ status: "PENDING", page_size: 1 }),
   });
-  if (!query.data) return null;
+  // A failed read leaves the tab without a number and shows no line - it
+  // never words 「待审核 0」 it did not see.
+  if (query.isError || !query.data) return null;
   return query.data.counts?.PENDING ?? query.data.count;
 }
 
