@@ -114,6 +114,24 @@ export function getPermissionSwitches(id: string): Promise<PermissionSwitchState
   return api.get<PermissionSwitchState>(`/api/users/${id}/get_permission_switches/`);
 }
 
+/**
+ * 编辑用户 in 新增用户's one page (JB359, 客户 12-07 事项12): the same body as
+ * 邀请用户 - fields, 总部 / 项目, the 常用权限 it starts from, switches and
+ * projects - checked by the same rules; the PIN where the old pages asked it
+ * (the API client's dialog). A refusal changes nothing.
+ */
+export async function editMember(
+  id: string,
+  payload: InvitePayload,
+): Promise<UserDetail & { permission_switches?: PermissionSwitchState }> {
+  const user = await api.post<UserDetail & { permission_switches?: PermissionSwitchState }>(
+    `/api/users/${id}/edit_member/`,
+    payload,
+  );
+  toastSuccess("users.toast.updated");
+  return user;
+}
+
 /** Saves the switches; the server asks for the editor's sign-off PIN. */
 export async function setPermissionSwitches(
   id: string,

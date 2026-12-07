@@ -23,7 +23,7 @@
 
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookmarkPlus, Building2, HardHat, Info, Loader2, UserPlus } from "lucide-react";
+import { BookmarkPlus, Building2, HardHat, Info, Loader2, Save, UserPlus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
@@ -46,14 +46,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { SwitchSections, switchableEntries, switchesForRole } from "@/components/users/permission-switches";
 import { LOCALES, LOCALE_LABELS } from "@/i18n/config";
 import { ApiError } from "@/interfaces/api";
-import type { InvitePayload, PermissionEntry, Role } from "@/interfaces/auth";
+import type { InvitePayload, PermissionEntry, PermissionSwitchState, Role, UserDetail } from "@/interfaces/auth";
 import { inviteEmailCopy, linkValidFor } from "@/lib/invite-email";
 import { roleName } from "@/lib/role-labels";
 import { saveRefusalLine } from "@/lib/save-refusal";
 import { isSignOffCancelled } from "@/lib/sign-off";
 import { cn } from "@/lib/utils";
 import { getPermissionCatalogue } from "@/services/auth.service";
-import { createRole, getInviteOptions, inviteUser } from "@/services/users.service";
+import { createRole, editMember, getInviteOptions, inviteUser } from "@/services/users.service";
 
 const SCOPE_CODE = "project.view_all";
 
@@ -111,7 +111,39 @@ export function presetTicks(
   return ticks.sort();
 }
 
-/** The body for ``invite_user``. */
+/** 邀请用户's hidden 「总部」 / 「项目」 starting points (JB242): 「不用，按系统默认」. */
+const START_ROLE_CODES = ["invite_head_office", "invite_project"];
+
+/** Where a person stands, as 邀请用户's blocks hold it. */
+export interface MemberState {
+  workplace: Workplace;
+  /** The 常用权限 it started from; `""` = 不用，按系统默认. */
+  presetId: string;
+  off: Set<string>;
+  allProjects: boolean;
+  chosen: Set<string>;
+}
+
+/**
+ * JB359 (客户 12-07 事项12 「编辑及查看页面必须准确显示用户现有的资料和权限」): a
+ * person's current state in the blocks of 邀请用户 - 编辑用户 starts from it
+ * and 查看用户 shows it, from the server's own answers (``get_user`` and
+ * ``get_permission_switches``), so the two pages cannot read differently.
+ */
+export function memberStateOf(
+  user: Pick<UserDetail, "role" | "role_code">,
+  switches: Pick<PermissionSwitchState, "project_user" | "off" | "projects">,
+): MemberState {
+  return {
+    workplace: switches.project_user ? "project" : "head_office",
+    presetId: user.role && !START_ROLE_CODES.includes(user.role_code ?? "") ? user.role : "",
+    off: new Set(switches.off.filter((code) => code !== SCOPE_CODE)),
+    allProjects: switches.projects.all,
+    chosen: new Set(switches.projects.chosen),
+  };
+}
+
+/** The body for ``invite_user`` (and 编辑用户's ``edit_member``). */
 export function invitePayload(
   fields: { full_name: string; email: string; phone: string; language: string; timezone: string },
   workplace: Workplace,
@@ -130,7 +162,16 @@ export function invitePayload(
   };
 }
 
-export function InviteUser() {
+export function InviteUser({
+  member,
+}: {
+  /**
+   * JB359 (客户 12-07 事项12 「以目前新版「新增用户」页面为标准」): 编辑用户 is
+   * this page, filled with the person's current data and permissions; saved
+   * with ``edit_member`` (the same rules).
+   */
+  member?: { user: UserDetail; switches: PermissionSwitchState };
+} = {}) {
   const t = useTranslations();
   const tSwitches = useTranslations("users.switches");
   const locale = useLocale();
@@ -148,12 +189,15 @@ export function InviteUser() {
     queryFn: () => getInviteOptions(),
   });
 
-  const [workplace, setWorkplace] = useState<Workplace | "">("");
-  const [presetId, setPresetId] = useState("");
-  const [off, setOff] = useState<Set<string>>(new Set());
-  const [startOff, setStartOff] = useState<Set<string>>(new Set());
-  const [allProjects, setAllProjects] = useState(false);
-  const [chosen, setChosen] = useState<Set<string>>(new Set());
+  const [initial] = useState(() => (member ? memberStateOf(member.user, member.switches) : null));
+  const [workplace, setWorkplace] = useState<Workplace | "">(initial?.workplace ?? "");
+  const [presetId, setPresetId] = useState(initial?.presetId ?? "");
+  const [off, setOff] = useState<Set<string>>(() => new Set(initial?.off ?? []));
+  const [startOff, setStartOff] = useState<Set<string>>(() => new Set(initial?.off ?? []));
+  const [allProjects, setAllProjects] = useState(initial?.allProjects ?? false);
+  const [chosen, setChosen] = useState<Set<string>>(() => new Set(initial?.chosen ?? []));
+  // A 公司管理员's own permissions are a 公司管理员's to change (JB219): shown.
+  const readOnly = Boolean(member?.switches.admin_account);
   const [more, setMore] = useState(false);
   const [placeError, setPlaceError] = useState("");
   const [projectsError, setProjectsError] = useState("");
@@ -168,7 +212,7 @@ export function InviteUser() {
   const presets = presetsFor(roles, workplace);
   const lockedOn = useMemo(() => new Set(options.data?.locked_on ?? []), [options.data]);
   // What the inviter does not hold he never switches on (JB219 audit F1).
-  const locked = (code: string) => lockedOn.has(code) && startOff.has(code);
+  const locked = (code: string) => readOnly || (lockedOn.has(code) && startOff.has(code));
   const projectUser = workplace === "project";
 
   const start = (place: Workplace, preset?: Role) => {
@@ -178,7 +222,7 @@ export function InviteUser() {
     setAllProjects(place === "head_office" && next.allProjects && !lockedOn.has(SCOPE_CODE));
   };
   const choosePlace = (place: Workplace) => {
-    if (place === workplace) return;
+    if (place === workplace || readOnly) return;
     setWorkplace(place);
     setPresetId("");
     setPlaceError("");
@@ -186,7 +230,7 @@ export function InviteUser() {
     start(place);
   };
   const choosePreset = (id: string) => {
-    if (!workplace) return;
+    if (!workplace || readOnly) return;
     const preset = roles.find((role) => role.id === id);
     setPresetId(preset ? preset.id : "");
     setPresetSaved("");
@@ -228,11 +272,11 @@ export function InviteUser() {
 
   const form = useForm({
     defaultValues: {
-      full_name: "",
-      email: "",
-      phone: "",
-      language: me?.company_preferences?.language ?? "en",
-      timezone: me?.company_preferences?.timezone ?? "Asia/Kuala_Lumpur",
+      full_name: member?.user.full_name ?? "",
+      email: member?.user.email ?? "",
+      phone: member?.user.phone ?? "",
+      language: member?.user.language ?? me?.company_preferences?.language ?? "en",
+      timezone: member?.user.timezone ?? me?.company_preferences?.timezone ?? "Asia/Kuala_Lumpur",
     },
     onSubmit: async ({ value }) => {
       setFormError(null);
@@ -253,10 +297,12 @@ export function InviteUser() {
       }
       setSaving(true);
       try {
-        await inviteUser(
-          invitePayload(value, workplace, presetId, off, allProjects, chosen),
-          inviteEmailCopy(t, locale),
-        );
+        const body = invitePayload(value, workplace, presetId, off, allProjects, chosen);
+        if (member) {
+          await editMember(member.user.id, body);
+        } else {
+          await inviteUser(body, inviteEmailCopy(t, locale));
+        }
         void queryClient.invalidateQueries({ queryKey: ["users"] });
         finish("/users");
       } catch (error) {
@@ -290,10 +336,10 @@ export function InviteUser() {
     <FormShell
       backHref="/users"
       backLabel={t("users.title")}
-      title={t("users.createTitle")}
+      title={member ? t("users.editTitle") : t("users.createTitle")}
       isSubmitting={saving}
-      submitLabel={t("jb242.submit")}
-      submitIcon={UserPlus}
+      submitLabel={member ? t("common.save") : t("jb242.submit")}
+      submitIcon={member ? Save : UserPlus}
       onSubmit={() => void form.handleSubmit()}
       footerError={formError}
       submitDisabledReason={can("user.update") ? undefined : t("jb242.needsUserUpdate")}
@@ -366,6 +412,7 @@ export function InviteUser() {
               role="radio"
               aria-checked={workplace === place}
               data-invite-place={place}
+              disabled={readOnly && workplace !== place}
               onClick={() => choosePlace(place)}
               className={cn(
                 "flex min-w-0 items-start gap-3 rounded-xl border px-4 py-3 text-left transition-colors",
@@ -460,14 +507,14 @@ export function InviteUser() {
             <p className="text-sm text-muted-foreground">{t("jb242.chooseFirst")}</p>
           ) : (
             <>
-              <Select value={presetId || "none"} onValueChange={(id) => choosePreset(id === "none" ? "" : id)}>
+              <Select value={presetId || "none"} disabled={readOnly} onValueChange={(id) => choosePreset(id === "none" ? "" : id)}>
                 <SelectTrigger className="w-full bg-card sm:w-80" aria-label={t("jb242.presetTitle")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">{t("jb242.presetNone")}</SelectItem>
                   {presets.map((role) => (
-                    <SelectItem key={role.id} value={role.id} disabled={role.can_give === false}>
+                    <SelectItem key={role.id} value={role.id} disabled={role.can_give === false && role.id !== initial?.presetId}>
                       {roleName(role, t)}
                       {role.can_give === false ? ` ${t("users.field.roleNotYours")}` : ""}
                     </SelectItem>
@@ -579,13 +626,15 @@ export function InviteUser() {
             </>
           )}
         </div>
-        <div className="flex items-start gap-2 rounded-lg border border-info/25 bg-info/8 p-3 md:col-span-2 xl:col-span-3">
-          <Info className="mt-0.5 size-4 shrink-0 text-info" />
-          <p className="text-sm text-foreground">
-            {t("users.invite.hint")}{" "}
-            {t("jb242.linkValid", { valid: linkValidFor(t, options.data.link_valid_hours) })}
-          </p>
-        </div>
+        {member ? null : (
+          <div className="flex items-start gap-2 rounded-lg border border-info/25 bg-info/8 p-3 md:col-span-2 xl:col-span-3">
+            <Info className="mt-0.5 size-4 shrink-0 text-info" />
+            <p className="text-sm text-foreground">
+              {t("users.invite.hint")}{" "}
+              {t("jb242.linkValid", { valid: linkValidFor(t, options.data.link_valid_hours) })}
+            </p>
+          </div>
+        )}
       </FormSection>
     </FormShell>
   );
