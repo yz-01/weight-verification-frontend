@@ -10009,7 +10009,11 @@
       "remedial_not_open": "Tiada perkara pembaikan boleh dibuka pada permohonan ini sekarang. Hanya permohonan dalam semakan atau diluluskan dengan kerja pembaikan boleh.",
       "permit_withdraw_not_allowed": "Hanya pemohon atau pelulus permit boleh menarik balik {incident_no}.",
       "permit_withdraw_reason_required": "Nyatakan sebab permohonan ditarik balik.",
-      "equipment_hours_month_confirmed": "Jumlah sewaan {month} telah disahkan, jadi jam bulan itu tidak boleh diubah. Batalkan pengesahan bulan itu di Sewaan peralatan dahulu, kemudian ubah jam."
+      "equipment_hours_month_confirmed": "Jumlah sewaan {month} telah disahkan, jadi jam bulan itu tidak boleh diubah. Batalkan pengesahan bulan itu di Sewaan peralatan dahulu, kemudian ubah jam.",
+      "company_required_field": "Beberapa butiran pembukaan wajib masih kosong. Isi ruangan yang ditanda merah.",
+      "company_admin_email_taken": "E-mel log masuk pentadbir pelanggan ini sudah mempunyai akaun. Gunakan e-mel lain.",
+      "bank_account_invalid": "Nombor akaun hanya digit (ruang atau - dibenarkan), {min_digits} hingga {max_digits} digit.",
+      "employer_not_labour": "Majikan hanya boleh syarikat sendiri atau subkontraktor buruh. Taip nama jika tiada dalam senarai."
     },
     "backToDashboard": "Kembali ke papan pemuka",
     "field": {
@@ -10064,7 +10068,10 @@
       "link_expiry_past": "Masa ini sudah lepas. Pilih masa selepas sekarang.",
       "supplier_inactive": "Pembekal ini dimatikan. Pilih pembekal lain.",
       "trip_number_recorded": "Sudah direkodkan - guna Betulkan untuk menukar",
-      "archived_final": "Rekod ini telah diarkibkan. Tiada sesiapa boleh mengubah atau memadamnya lagi."
+      "archived_final": "Rekod ini telah diarkibkan. Tiada sesiapa boleh mengubah atau memadamnya lagi.",
+      "company_admin_email_taken": "E-mel ini sudah mempunyai akaun. Gunakan e-mel lain.",
+      "bank_account_invalid": "Nombor akaun hanya digit (ruang atau - dibenarkan), 5 hingga 20 digit.",
+      "employer_not_labour": "Hanya syarikat sendiri atau subkontraktor buruh. Taip nama di bawah jika tiada dalam senarai."
     },
     "forbidden": "Anda tiada akses kepada ini.",
     "forbiddenBody": "Tanya pentadbir anda jika anda memerlukannya.",
@@ -26979,6 +26986,48 @@
       "alignLeft": "Jajar kiri",
       "alignCenter": "Tengah",
       "alignRight": "Jajar kanan"
+    }
+  },
+  "jb379": {
+    "employer": {
+      "label": "Majikan",
+      "hint": "Kosong = syarikat sendiri. Hanya untuk kos buruh dan penyata buruh bulanan; ia tidak mengubah syarikat pemilik akaun.",
+      "noteLabel": "Majikan yang tiada dalam senarai (taip)",
+      "noteHint": "Hanya jika tiada dalam senarai. Kedua-duanya kosong = syarikat sendiri.",
+      "listHint": "Senarai hanya menunjukkan syarikat sendiri dan syarikat yang ditanda 「Subkontraktor buruh」 dalam Pembekal.",
+      "noMatch": "Syarikat ini tiada dalam senarai. Taip di bawah.",
+      "save": "Simpan majikan",
+      "saved": "Majikan disimpan.",
+      "onCard": "Majikan: {name}"
+    },
+    "labourSubcontractor": "Subkontraktor buruh",
+    "labourHint": "「Majikan」 kakitangan tapak hanya menyenaraikan syarikat bertanda 「Subkontraktor buruh」."
+  },
+  "jb377": {
+    "opening": {
+      "title": "Butiran pembukaan (wajib)",
+      "hint": "Butiran ini sahaja membuka syarikat, akaun pentadbir dan langganan (mulai hari ini)."
+    },
+    "details": {
+      "title": "Butiran syarikat (semua pilihan)",
+      "hint": "Boleh dibiarkan kosong dan ditambah kemudian.",
+      "expand": "Tunjuk",
+      "collapse": "Sembunyi",
+      "registrationTitle": "Butiran pendaftaran",
+      "contactTitle": "Hubungan lain",
+      "subscriptionTitle": "Tetapan langganan",
+      "documentsTitle": "Sijil syarikat",
+      "openedForError": "Ada ruangan di bawah Butiran syarikat yang perlu dibetulkan. Ia kini dibuka."
+    },
+    "field": {
+      "companyType": "Jenis syarikat",
+      "companyPhone": "Telefon syarikat",
+      "adminEmail": "E-mel log masuk pentadbir pelanggan",
+      "certificateOther": "Dokumen syarikat lain",
+      "planNeedsType": "Pilih jenis syarikat dahulu"
+    },
+    "onboarding": {
+      "later": "Syarikat telah dibuka. Butiran ini boleh ditambah kemudian:"
     }
   }
 }

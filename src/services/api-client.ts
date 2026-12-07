@@ -1030,6 +1030,13 @@ const CATALOGUE_WINS = new Set([
   "password_too_short",
   "password_too_common",
   "password_entirely_numeric",
+  // JB377 / JB378 (客户 12-07 事项30, 31): the 客户管理员登录邮箱 that has an
+  // account, and the bank number's rule - said in the reader's language
+  // under the box, never the server's English or 「此值无效」.
+  "company_admin_email_taken",
+  "bank_account_invalid",
+  // JB379 (事项32): 人员所属雇主 is 本公司 or a 劳务分包商 - said under the box.
+  "employer_not_labour",
 ]);
 
 /**

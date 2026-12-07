@@ -10009,7 +10009,11 @@
       "remedial_not_open": "這份申請現在不能開整改。只有審核中或「批准並要求整改」的申請可以開整改。",
       "permit_withdraw_not_allowed": "只有申請人或批准準證的人可以撤回 {incident_no}。",
       "permit_withdraw_reason_required": "請寫撤回的原因。",
-      "equipment_hours_month_confirmed": "{month} 的租賃金額已經確認，這個月的工時不能再改。請先在設備租賃費用按【取消確認】，再改工時。"
+      "equipment_hours_month_confirmed": "{month} 的租賃金額已經確認，這個月的工時不能再改。請先在設備租賃費用按【取消確認】，再改工時。",
+      "company_required_field": "上方「客戶開通資料」還有必填的沒填，請看標紅的欄位。",
+      "company_admin_email_taken": "這個客戶管理員登入郵箱已經有賬號，請換一個郵箱。",
+      "bank_account_invalid": "賬號只能是數字（可以有空格或 -），{min_digits} 到 {max_digits} 位。",
+      "employer_not_labour": "人員所屬雇主只能選本公司或勞務分包商；名單裡沒有的請手動填寫。"
     },
     "backToDashboard": "返回儀表板",
     "field": {
@@ -10064,7 +10068,10 @@
       "link_expiry_past": "這個時間已經過了，請選現在以後的時間。",
       "supplier_inactive": "這家供應商已停用，請選別的供應商。",
       "trip_number_recorded": "已經有數字，要改請按「更正」",
-      "archived_final": "這筆記錄已確認歸檔，任何人都不能再修改或刪除。"
+      "archived_final": "這筆記錄已確認歸檔，任何人都不能再修改或刪除。",
+      "company_admin_email_taken": "這個郵箱已經有賬號，請換一個郵箱。",
+      "bank_account_invalid": "賬號只能是數字（可以有空格或 -），5 到 20 位。",
+      "employer_not_labour": "只能選本公司或勞務分包商；名單裡沒有的請在下面手動填寫。"
     },
     "forbidden": "你沒有訪問權限。",
     "forbiddenBody": "如果確實需要，請聯繫管理員。",
@@ -26979,6 +26986,48 @@
       "alignLeft": "靠左",
       "alignCenter": "置中",
       "alignRight": "靠右"
+    }
+  },
+  "jb379": {
+    "employer": {
+      "label": "人員所屬雇主",
+      "hint": "不填 = 本公司。只用來算人工費用和人工月結單，不影響賬號屬於哪家公司。",
+      "noteLabel": "名單裡沒有的雇主（手動填寫）",
+      "noteHint": "名單裡沒有時才填。兩個都不填 = 本公司。",
+      "listHint": "名單只列本公司和供應商資料裡勾了「勞務分包商」的公司。",
+      "noMatch": "名單裡沒有這家公司，可以在下面手動填寫。",
+      "save": "保存雇主",
+      "saved": "已保存人員所屬雇主。",
+      "onCard": "人員所屬雇主：{name}"
+    },
+    "labourSubcontractor": "勞務分包商",
+    "labourHint": "現場人員管理的「人員所屬雇主」只列標為「勞務分包商」的公司。"
+  },
+  "jb377": {
+    "opening": {
+      "title": "客戶開通資料（必填）",
+      "hint": "只填這幾項就能建立公司、客戶管理員賬號和訂閱（從今天開始）。"
+    },
+    "details": {
+      "title": "客戶公司詳細資料（全部選填）",
+      "hint": "可以留空，日後有需要再補充。",
+      "expand": "展開",
+      "collapse": "收起",
+      "registrationTitle": "公司註冊資料",
+      "contactTitle": "其他聯繫方式",
+      "subscriptionTitle": "訂閱設定",
+      "documentsTitle": "公司證書",
+      "openedForError": "下方「客戶公司詳細資料」有欄位要改，已經幫你展開。"
+    },
+    "field": {
+      "companyType": "公司類型",
+      "companyPhone": "公司電話",
+      "adminEmail": "客戶管理員登入郵箱",
+      "certificateOther": "其他公司文件",
+      "planNeedsType": "先選公司類型"
+    },
+    "onboarding": {
+      "later": "公司已開通。下面這些資料可以日後補充："
     }
   }
 }

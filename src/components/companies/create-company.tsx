@@ -15,6 +15,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/providers/auth-provider";
 import { OwnerAccountPanel } from "@/components/companies/owner-account-panel";
 import { useFinishForm } from "@/components/shared/dialog-navigation";
+import { CollapsibleFormBlock } from "@/components/shared/form-collapse";
 import {
   SelectField,
   TextField,
@@ -36,11 +37,11 @@ import { LOCALES, LOCALE_LABELS } from "@/i18n/config";
 import { ApiError } from "@/interfaces/api";
 import type { EmailCopy } from "@/interfaces/auth";
 import type {
-  CompanyBankAccountPayload,
   CompanyDetail,
   CompanyPayload,
   CompanyType,
 } from "@/interfaces/company";
+import { BILLING_CYCLE_MONTHS, type BillingCycle } from "@/interfaces/subscription";
 import { inviteEmailCopy } from "@/lib/invite-email";
 import { localToday } from "@/lib/local-date";
 import { MALAYSIA_STATES } from "@/lib/malaysia";
@@ -52,7 +53,6 @@ import {
   trialEndsOn,
 } from "@/lib/plan-terms";
 import {
-  createCompanyBankAccount,
   createCompany,
   getPlanPickerOptions,
   uploadCompanyDocument,
@@ -68,6 +68,72 @@ function optionalWholeNumber(message: string) {
 /** Blank becomes null (the package's own limit), anything else a number. */
 function limitOrNull(raw: string): number | null {
   return raw.trim() === "" ? null : Number(raw);
+}
+
+/**
+ * 「客户开通资料（必填）」 (JB377, 客户 12-07 事项30): the seven fields on top.
+ * Filling these alone opens the company, its administrator and the
+ * subscription; the server holds the same seven (``create_company``).
+ */
+export const OPENING_FIELDS = [
+  "name",
+  "type",
+  "contact_person",
+  "contact_phone",
+  "owner_email",
+  "plan",
+  "subscription_months",
+] as const;
+
+/**
+ * Everything in 「客户公司详细资料（全部选填）」, folded under 【展开】. When one
+ * of them needs a change - its own check on submit, or the server's - the
+ * block opens so the box can be seen.
+ */
+export const DETAIL_FIELDS = [
+  "registration_no",
+  "ssm_new_registration_no",
+  "ssm_registered_name",
+  "ssm_incorporated_on",
+  "ssm_expires_on",
+  "business_type",
+  "industry_code",
+  "tax_id",
+  "sst_no",
+  "paid_up_capital",
+  "employee_count",
+  "website",
+  "logo",
+  "address_line_1",
+  "address_line_2",
+  "city",
+  "state",
+  "postcode",
+  "country",
+  "latitude",
+  "longitude",
+  "contact_designation",
+  "contact_email",
+  "billing_email",
+  "finance_contact_person",
+  "finance_contact_phone",
+  "trial_days",
+  "project_limit_override",
+  "site_limit_override",
+  "scale_limit_override",
+  "subscription_expires_on",
+  "default_language",
+  "timezone",
+] as const;
+
+/** 订阅周期 = the package's 付款周期 (月付 / 季付 / 半年付 / 年付), kept as its months. */
+const BILLING_CYCLES: BillingCycle[] = ["MONTHLY", "QUARTERLY", "HALF_YEARLY", "YEARLY"];
+
+/** Whether a refusal named a field folded under 「客户公司详细资料」. */
+export function namesDetailField(fields: Iterable<string>): boolean {
+  const details = new Set<string>(DETAIL_FIELDS);
+  for (const field of fields) if (details.has(field)) return true;
+  return false;
 }
 
 /**
@@ -118,6 +184,13 @@ const TIMEZONES = [
  * Edit passes the existing record; create passes nothing. Keeping one
  * component means a field added for one is present in the other, which is the
  * failure this arrangement exists to prevent.
+ *
+ * JB377 (客户 12-07 事项30): two parts. On top 「客户开通资料（必填）」 - 公司名称,
+ * 公司类型, 联系人, 公司电话, 客户管理员登录邮箱, 套餐, 订阅周期; below
+ * 「客户公司详细资料（全部选填）」, folded, with every other detail (注册号, SSM,
+ * 成立日期 … 公司标志, 公司地址, 公司证书, preferences). No bank account
+ * (「银行账户栏目全部删除」); the company code is the system's. Editing has
+ * the same two parts (the administrator's account shows under the top part).
  */
 export function CreateCompany({
   company,
@@ -138,6 +211,8 @@ export function CreateCompany({
   const isEdit = company !== undefined;
   const fixedType = company?.type ?? defaultType;
   const [formError, setFormError] = useState<string | null>(null);
+  // 「客户公司详细资料（全部选填）」 starts folded, on create and on edit.
+  const [detailsOpen, setDetailsOpen] = useState(false);
   // Non-empty only when the owner's activation email could not be sent, in
   // which case this link is the only way into the company that was just
   // created — so the form is replaced by it rather than navigating away.
@@ -147,14 +222,6 @@ export function CreateCompany({
   const [logo, setLogo] = useState<File | null>(null);
   const [ssmCertificate, setSsmCertificate] = useState<File | null>(null);
   const [companyProfile, setCompanyProfile] = useState<File | null>(null);
-  const [bank, setBank] = useState<CompanyBankAccountPayload>({
-    bank_name: "",
-    account_name: "",
-    account_number: "",
-    account_type: "CURRENT",
-    currency: "MYR",
-    is_primary: true,
-  });
   // The picker lists what 「在套餐选择中显示」 allows, plus the package this
   // company is already on even if hidden or stopped (JB213, 4g).
   const plansQuery = useQuery({
@@ -169,20 +236,22 @@ export function CreateCompany({
       const saved = isEdit
         ? await updateCompany(company.id, values)
         : await createCompany(values);
-      if (!isEdit) {
+      // 公司证书 are optional now (事项30): uploaded only when chosen.
+      if (!isEdit && (ssmCertificate || companyProfile)) {
         try {
-          await uploadCompanyDocument(
-            saved.id,
-            "SSM_CERTIFICATE",
-            ssmCertificate!,
-            { title: t("companies.onboarding.create.ssmTitle") },
-          );
+          if (ssmCertificate) {
+            await uploadCompanyDocument(
+              saved.id,
+              "SSM_CERTIFICATE",
+              ssmCertificate,
+              { title: t("companies.onboarding.create.ssmTitle") },
+            );
+          }
           if (companyProfile) {
             await uploadCompanyDocument(saved.id, "OTHER", companyProfile, {
               title: t("companies.onboarding.create.profileTitle"),
             });
           }
-          await createCompanyBankAccount(saved.id, bank);
         } catch (error) {
           // The tenant itself already exists. Move to the resumable edit page
           // so retrying cannot create a duplicate company.
@@ -234,9 +303,7 @@ export function CreateCompany({
       country: company?.country ?? "Malaysia",
       latitude: company?.latitude ?? "",
       longitude: company?.longitude ?? "",
-      owner_name: "",
       owner_email: "",
-      owner_phone: "",
       contact_person: company?.contact_person ?? "",
       contact_designation: company?.contact_designation ?? "",
       contact_phone: company?.contact_phone ?? "",
@@ -257,31 +324,27 @@ export function CreateCompany({
         ? (company.subscription_expires_on ?? "")
         : "",
     },
+    // A folded detail failed its own check: open the block so it is seen.
+    onSubmitInvalid: ({ formApi }) => {
+      const meta = formApi.state.fieldMeta as Record<string, { errors?: unknown[] } | undefined>;
+      const failing = Object.keys(meta).filter((name) => (meta[name]?.errors?.length ?? 0) > 0);
+      if (namesDetailField(failing)) {
+        setDetailsOpen(true);
+        setFormError(t("jb377.details.openedForError"));
+      }
+    },
     onSubmit: async ({ value }) => {
       setFormError(null);
-      if (!isEdit && !ssmCertificate) {
-        setFormError(t("companies.onboarding.create.ssmRequired"));
-        return;
-      }
-      if (
-        !isEdit &&
-        (!bank.bank_name.trim() ||
-          !bank.account_name.trim() ||
-          !bank.account_number.trim())
-      ) {
-        setFormError(t("companies.onboarding.create.bankRequired"));
-        return;
-      }
       try {
         const override = value.project_limit_override.trim();
         const type = (fixedType ?? value.type) as CompanyType;
         // The owner belongs to creation only. On edit the backend refuses
         // these fields outright rather than accepting them and doing nothing,
         // so they are stripped here instead of being sent and rejected.
+        // His name and phone are the 联系人 and 公司电话 (the server's own
+        // fallback, ``create_company_owner``).
         const {
-          owner_name,
           owner_email,
-          owner_phone,
           trial_days,
           site_limit_override,
           scale_limit_override,
@@ -290,9 +353,7 @@ export function CreateCompany({
         const ownerFields: Partial<CompanyPayload> = isEdit
           ? {}
           : {
-              owner_name,
               owner_email,
-              owner_phone,
               // Left out, the package's own 试用天数 (JB213, Q5 = A).
               trial_days: trial_days.trim() === "" ? undefined : Number(trial_days),
               // Wording comes from the message catalogue so the owner is
@@ -370,7 +431,15 @@ export function CreateCompany({
             error.errors,
             form as unknown as Parameters<typeof applyServerErrors>[1],
           );
-          if (leftover.length > 0) setFormError(leftover[0]);
+          // A folded detail the server refused: open the block (JB377).
+          const inDetails = namesDetailField(Object.keys(error.errors));
+          if (inDetails) setDetailsOpen(true);
+          setFormError(
+            leftover[0] ??
+              (inDetails ? t("jb377.details.openedForError") : error.message || null),
+          );
+        } else if (error instanceof ApiError && error.message) {
+          setFormError(error.message);
         }
       }
     },
@@ -431,9 +500,16 @@ export function CreateCompany({
       submitLabel={isEdit ? t("common.save") : t("common.create")}
       submitIcon={isEdit ? Save : Plus}
       onSubmit={() => void form.handleSubmit()}
+      footerError={formError}
       after={after}
     >
-      <FormSection title={t("companies.section.identity")}>
+      {/* 上方：客户开通资料（必填） - the seven fields, the only required ones. */}
+      <FormSection title={t("jb377.opening.title")} id="company-opening">
+        {!isEdit && (
+          <p className="text-sm text-muted-foreground md:col-span-2 xl:col-span-3" data-opening-hint>
+            {t("jb377.opening.hint")}
+          </p>
+        )}
         <form.Field
           name="name"
           validators={{ onSubmit: required(t("validation.required")) }}
@@ -443,7 +519,6 @@ export function CreateCompany({
               field={field as unknown as BoundField}
               label={t("companies.field.name")}
               required
-              className="md:col-span-2"
             />
           )}
         </form.Field>
@@ -455,7 +530,7 @@ export function CreateCompany({
           {(field) => (
             <SelectField
               field={field as unknown as BoundField}
-              label={t("companies.field.type")}
+              label={t("jb377.field.companyType")}
               required
               // A contractor's projects and a recycler's weigh sessions do not
               // interchange, so the backend refuses to change this after
@@ -490,426 +565,6 @@ export function CreateCompany({
         </form.Field>
 
         <form.Field
-          name="registration_no"
-          validators={{ onSubmit: required(t("validation.required")) }}
-        >
-          {(field) => (
-            <TextField
-              field={field as unknown as BoundField}
-              label={t("companies.field.registrationNo")}
-              required
-            />
-          )}
-        </form.Field>
-
-        <form.Field name="ssm_new_registration_no">
-          {(field) => (
-            <TextField
-              field={field as unknown as BoundField}
-              label={t("companies.field.ssmNewRegistrationNo")}
-              optional
-            />
-          )}
-        </form.Field>
-
-        <form.Field name="ssm_registered_name">
-          {(field) => (
-            <TextField
-              field={field as unknown as BoundField}
-              label={t("companies.field.ssmRegisteredName")}
-              optional
-            />
-          )}
-        </form.Field>
-
-        <form.Field name="ssm_incorporated_on">
-          {(field) => (
-            <TextField
-              field={field as unknown as BoundField}
-              label={t("companies.field.ssmIncorporatedOn")}
-              optional
-              type="date"
-            />
-          )}
-        </form.Field>
-
-        <form.Field name="ssm_expires_on">
-          {(field) => (
-            <TextField
-              field={field as unknown as BoundField}
-              label={t("companies.field.ssmExpiresOn")}
-              optional
-              type="date"
-            />
-          )}
-        </form.Field>
-
-        <form.Field name="business_type">
-          {(field) => (
-            <TextField
-              field={field as unknown as BoundField}
-              label={t("companies.field.businessType")}
-              optional
-            />
-          )}
-        </form.Field>
-
-        <form.Field name="industry_code">
-          {(field) => (
-            <TextField
-              field={field as unknown as BoundField}
-              label={t("companies.field.industryCode")}
-              optional
-            />
-          )}
-        </form.Field>
-
-        <form.Field name="tax_id">
-          {(field) => (
-            <TextField
-              field={field as unknown as BoundField}
-              label={t("companies.field.taxId")}
-              optional
-              hint={t("companies.taxIdHint")}
-            />
-          )}
-        </form.Field>
-
-        <form.Field name="sst_no">
-          {(field) => (
-            <TextField
-              field={field as unknown as BoundField}
-              label={t("companies.field.sstNo")}
-              optional
-            />
-          )}
-        </form.Field>
-
-        <form.Field name="paid_up_capital">
-          {(field) => (
-            <TextField
-              field={field as unknown as BoundField}
-              label={t("companies.field.paidUpCapital")}
-              optional
-              type="number"
-              min={0}
-              step="0.01"
-            />
-          )}
-        </form.Field>
-
-        <form.Field name="employee_count">
-          {(field) => (
-            <TextField
-              field={field as unknown as BoundField}
-              label={t("companies.field.employeeCount")}
-              optional
-              type="number"
-              min={0}
-              step={1}
-            />
-          )}
-        </form.Field>
-
-        <form.Field name="website">
-          {(field) => (
-            <TextField
-              field={field as unknown as BoundField}
-              label={t("companies.field.website")}
-              optional
-              type="url"
-              className="md:col-span-2"
-            />
-          )}
-        </form.Field>
-
-        <FieldWrapper
-          label={t("companies.field.logo")}
-          optional={t("common.optional")}
-          className="md:col-span-2"
-        >
-          <Input
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            onChange={(event) => setLogo(event.target.files?.[0] ?? null)}
-          />
-        </FieldWrapper>
-      </FormSection>
-
-      <form.Subscribe
-        selector={(state) => [state.values.type, state.values.plan, state.values.trial_days] as const}
-      >
-        {([selectedType, selectedPlanId, trialDaysValue]) => {
-          const eligiblePlans = pickerPlans(
-            plans?.results ?? [],
-            selectedType as CompanyType | "",
-            company?.plan,
-          );
-          const selectedPlan = eligiblePlans.find((plan) => plan.id === selectedPlanId);
-          // A trial applies on create only, and only on a package that has one.
-          const trialDays =
-            !isEdit && selectedPlan && selectedPlan.trial_days > 0
-              ? trialDaysValue.trim() === ""
-                ? selectedPlan.trial_days
-                : Number(trialDaysValue) || 0
-              : 0;
-          const trialEnd = trialDays > 0 ? trialEndsOn(localToday(), trialDays) : null;
-          return selectedType ? (
-            <FormSection title={t("companies.section.subscription")}>
-              {!isEdit && (
-                <PlanDefaults
-                  type={selectedType as CompanyType | ""}
-                  planId={selectedPlanId}
-                  plans={eligiblePlans}
-                  setPlan={(id) => form.setFieldValue("plan", id)}
-                  setMonths={(months) => form.setFieldValue("subscription_months", String(months))}
-                />
-              )}
-              <form.Field
-                name="plan"
-                validators={{ onSubmit: required(t("validation.required")) }}
-              >
-                {(field) => (
-                  <SelectField
-                    field={field as unknown as BoundField}
-                    label={t("companies.field.plan")}
-                    required
-                    hint={plansLoading ? t("common.loading") : undefined}
-                    options={eligiblePlans.map((plan) => {
-                      // Not billed monthly: also what one bill is (JB213
-                      // walk 11-17), priced as the SaaS bill prices it.
-                      const bill = cycleBill(plan);
-                      const terms =
-                        plan.tier === "PARTNER"
-                          ? t("companies.planTerms.partner", {
-                              currency: plan.currency,
-                              fee: plan.setup_fee,
-                              rate: plan.effective_commission_rate ?? "0",
-                            })
-                          : plan.tier === "STANDARD"
-                            ? bill
-                              ? t("companies.planTerms.standardCycle", {
-                                  currency: plan.currency,
-                                  fee: plan.monthly_fee,
-                                  cycle: t(`subscriptions.billingCycle.${plan.billing_cycle}`),
-                                  months: bill.months,
-                                  amount: bill.amount,
-                                })
-                              : t("companies.planTerms.standard", {
-                                  currency: plan.currency,
-                                  fee: plan.monthly_fee,
-                                })
-                            : plan.max_projects === null
-                              ? t("contractorPartners.unlimitedProjects")
-                              : t("contractorPartners.projectLimit", {
-                                  count: plan.max_projects,
-                                });
-                      const name = plan.is_public
-                        ? plan.name
-                        : t("companies.planHidden", { name: plan.name });
-                      return {
-                        value: plan.id,
-                        label: `${name} (${terms})`,
-                      };
-                    })}
-                  />
-                )}
-              </form.Field>
-              <QueryFailedNote query={plansQuery} what={t("companies.what.plans")} />
-
-              {!isEdit && selectedPlan && selectedPlan.trial_days > 0 && (
-                <form.Field
-                  name="trial_days"
-                  validators={{
-                    onSubmit: optionalWholeNumber(t("validation.positiveInteger")),
-                  }}
-                >
-                  {(field) => (
-                    <TextField
-                      field={field as unknown as BoundField}
-                      label={t("companies.field.trialDays")}
-                      optional
-                      type="number"
-                      min={0}
-                      step={1}
-                      placeholder={String(selectedPlan.trial_days)}
-                      hint={`${t("companies.trialDaysHint", { days: selectedPlan.trial_days })}${
-                        trialEnd ? ` ${t("subscriptions.badge.trialUntil", { date: trialEnd })}` : ""
-                      }`}
-                    />
-                  )}
-                </form.Field>
-              )}
-
-              {selectedType === "RECYCLER" && (
-                <>
-                  <form.Field
-                    name="site_limit_override"
-                    validators={{
-                      onSubmit: optionalPositiveInteger(t("validation.positiveInteger")),
-                    }}
-                  >
-                    {(field) => (
-                      <TextField
-                        field={field as unknown as BoundField}
-                        label={t("companies.field.siteLimitOverride")}
-                        optional
-                        type="number"
-                        min={1}
-                        step={1}
-                        hint={t("companies.siteLimitOverrideHint", {
-                          limit: selectedPlan?.max_sites ?? t("companies.noLimit"),
-                        })}
-                      />
-                    )}
-                  </form.Field>
-                  <form.Field
-                    name="scale_limit_override"
-                    validators={{
-                      onSubmit: optionalPositiveInteger(t("validation.positiveInteger")),
-                    }}
-                  >
-                    {(field) => (
-                      <TextField
-                        field={field as unknown as BoundField}
-                        label={t("companies.field.scaleLimitOverride")}
-                        optional
-                        type="number"
-                        min={1}
-                        step={1}
-                        hint={t("companies.scaleLimitOverrideHint", {
-                          limit: selectedPlan?.max_scales ?? t("companies.noLimit"),
-                        })}
-                      />
-                    )}
-                  </form.Field>
-                </>
-              )}
-
-              {selectedType === "CONTRACTOR" && (
-                <form.Field
-                  name="project_limit_override"
-                  validators={{
-                    onSubmit: optionalPositiveInteger(
-                      t("validation.positiveInteger"),
-                    ),
-                  }}
-                >
-                  {(field) => (
-                    <TextField
-                      field={field as unknown as BoundField}
-                      label={t("companies.field.projectLimitOverride")}
-                      optional
-                      type="number"
-                      min={1}
-                      step={1}
-                      hint={t("companies.projectLimitOverrideHint")}
-                    />
-                  )}
-                </form.Field>
-              )}
-
-              <form.Field name="subscription_months">
-                {(field) => (
-                  <SelectField
-                    field={field as unknown as BoundField}
-                    label={t("companies.field.subscriptionMonths")}
-                    required
-                    // On a free trial the paid term does not start today:
-                    // it starts once 续期 converts the trial (JB213 walk
-                    // 11-17). The trial being chosen (create) or running
-                    // (edit) says so instead.
-                    hint={
-                      trialEnd || company?.trial_ends_on
-                        ? t("companies.subscriptionMonthsTrialHint", {
-                            date: trialEnd ?? company?.trial_ends_on ?? "",
-                          })
-                        : t("companies.subscriptionMonthsHint")
-                    }
-                    options={[1, 3, 6, 12].map((months) => ({
-                      value: String(months),
-                      label: t("companies.subscriptionPeriod", { months }),
-                    }))}
-                  />
-                )}
-              </form.Field>
-
-              {/* A trial ends on its own last day (JB213): the custom expiry
-                  is for a company opened without one, or once 续期 ran. */}
-              {trialDays === 0 && !company?.trial_ends_on && (
-                <form.Field name="subscription_expires_on">
-                  {(field) => (
-                    <TextField
-                      field={field as unknown as BoundField}
-                      label={t("companies.field.subscriptionExpiresOn")}
-                      optional
-                      type="date"
-                      hint={t("companies.subscriptionExpiryHint")}
-                    />
-                  )}
-                </form.Field>
-              )}
-            </FormSection>
-          ) : null;
-        }}
-      </form.Subscribe>
-
-      {!isEdit && (
-        <FormSection title={t("companies.section.owner")}>
-          <form.Field
-            name="owner_name"
-            validators={{ onSubmit: required(t("validation.required")) }}
-          >
-            {(field) => (
-              <TextField
-                field={field as unknown as BoundField}
-                label={t("companies.field.ownerName")}
-                required
-              />
-            )}
-          </form.Field>
-
-          <form.Field
-            name="owner_email"
-            validators={{
-              onSubmit: requiredEmail(
-                t("validation.required"),
-                t("validation.email"),
-              ),
-            }}
-          >
-            {(field) => (
-              <TextField
-                field={field as unknown as BoundField}
-                label={t("companies.field.ownerEmail")}
-                required
-                type="email"
-                hint={t("companies.owner.emailHint")}
-              />
-            )}
-          </form.Field>
-
-          <form.Field name="owner_phone">
-            {(field) => (
-              <TextField
-                field={field as unknown as BoundField}
-                label={t("companies.field.ownerPhone")}
-                optional
-                type="tel"
-              />
-            )}
-          </form.Field>
-        </FormSection>
-      )}
-
-      {/* On edit the owner fields above are gone, because the backend refuses
-          them - handing the account to a different person is not an edit. This
-          shows where the activation key went, and lets a superadmin correct a
-          typed character. */}
-      {isEdit && company ? <OwnerAccountPanel companyId={company.id} /> : null}
-
-      <FormSection title={t("companies.section.contact")}>
-        <form.Field
           name="contact_person"
           validators={{ onSubmit: required(t("validation.required")) }}
         >
@@ -929,320 +584,665 @@ export function CreateCompany({
           {(field) => (
             <TextField
               field={field as unknown as BoundField}
-              label={t("companies.field.contactPhone")}
+              label={t("jb377.field.companyPhone")}
               required
               type="tel"
             />
           )}
         </form.Field>
 
-        <form.Field name="contact_designation">
-          {(field) => (
-            <TextField
-              field={field as unknown as BoundField}
-              label={t("companies.field.contactDesignation")}
-              optional
-            />
-          )}
-        </form.Field>
-
-        <form.Field
-          name="billing_email"
-          validators={{ onSubmit: optionalEmail(t("validation.email")) }}
-        >
-          {(field) => (
-            <TextField
-              field={field as unknown as BoundField}
-              label={t("companies.field.billingEmail")}
-              optional
-              type="email"
-            />
-          )}
-        </form.Field>
-
-        <form.Field name="finance_contact_person">
-          {(field) => (
-            <TextField
-              field={field as unknown as BoundField}
-              label={t("companies.field.financeContactPerson")}
-              optional
-            />
-          )}
-        </form.Field>
-
-        <form.Field name="finance_contact_phone">
-          {(field) => (
-            <TextField
-              field={field as unknown as BoundField}
-              label={t("companies.field.financeContactPhone")}
-              optional
-              type="tel"
-            />
-          )}
-        </form.Field>
-
-        <form.Field
-          name="contact_email"
-          validators={{ onSubmit: optionalEmail(t("validation.email")) }}
-        >
-          {(field) => (
-            <TextField
-              field={field as unknown as BoundField}
-              label={t("companies.field.contactEmail")}
-              optional
-              type="email"
-              className="md:col-span-2"
-            />
-          )}
-        </form.Field>
-      </FormSection>
-
-      <FormSection title={t("companies.section.address")}>
-        <form.Field
-          name="address_line_1"
-          validators={{ onSubmit: required(t("validation.required")) }}
-        >
-          {(field) => (
-            <TextField
-              field={field as unknown as BoundField}
-              label={t("companies.field.addressLine1")}
-              required
-              className="md:col-span-2"
-            />
-          )}
-        </form.Field>
-
-        <form.Field name="address_line_2">
-          {(field) => (
-            <TextField
-              field={field as unknown as BoundField}
-              label={t("companies.field.addressLine2")}
-              optional
-              className="md:col-span-2"
-            />
-          )}
-        </form.Field>
-
-        <form.Field name="city">
-          {(field) => (
-            <TextField
-              field={field as unknown as BoundField}
-              label={t("companies.field.city")}
-              optional
-            />
-          )}
-        </form.Field>
-
-        <form.Field
-          name="state"
-          validators={{ onSubmit: required(t("validation.required")) }}
-        >
-          {(field) => (
-            <SelectField
-              field={field as unknown as BoundField}
-              label={t("companies.field.state")}
-              required
-              options={MALAYSIA_STATES.map((state) => ({
-                value: state,
-                label: state,
-              }))}
-            />
-          )}
-        </form.Field>
-
-        <form.Field name="postcode">
-          {(field) => (
-            <TextField
-              field={field as unknown as BoundField}
-              label={t("companies.field.postcode")}
-              optional
-            />
-          )}
-        </form.Field>
-
-        <form.Field name="country">
-          {(field) => (
-            <TextField
-              field={field as unknown as BoundField}
-              label={t("companies.field.country")}
-              optional
-            />
-          )}
-        </form.Field>
-
-        <form.Field name="latitude">
-          {(field) => (
-            <TextField
-              field={field as unknown as BoundField}
-              label={t("companies.field.latitude")}
-              optional
-              type="number"
-              min={-90}
-              max={90}
-              step="0.000001"
-            />
-          )}
-        </form.Field>
-
-        <form.Field name="longitude">
-          {(field) => (
-            <TextField
-              field={field as unknown as BoundField}
-              label={t("companies.field.longitude")}
-              optional
-              type="number"
-              min={-180}
-              max={180}
-              step="0.000001"
-            />
-          )}
-        </form.Field>
-      </FormSection>
-
-      {!isEdit && (
-        <FormSection title={t("companies.onboarding.create.sectionTitle")}>
-          <div className="md:col-span-2">
-            <p className="panel-title">
-              {t("companies.onboarding.documents.title")}
-            </p>
-          </div>
-          <FieldWrapper
-            label={t("companies.onboarding.create.ssmCertificate")}
-            required
+        {!isEdit && (
+          <form.Field
+            name="owner_email"
+            validators={{
+              onSubmit: requiredEmail(
+                t("validation.required"),
+                t("validation.email"),
+              ),
+            }}
           >
-            <Input
-              type="file"
-              accept="application/pdf,image/png,image/jpeg,image/webp"
-              onChange={(event) =>
-                setSsmCertificate(event.target.files?.[0] ?? null)
-              }
-            />
-          </FieldWrapper>
+            {(field) => (
+              <TextField
+                field={field as unknown as BoundField}
+                label={t("jb377.field.adminEmail")}
+                required
+                type="email"
+                autoComplete="off"
+                hint={t("companies.owner.emailHint")}
+              />
+            )}
+          </form.Field>
+        )}
+
+        <form.Subscribe
+          selector={(state) => [state.values.type, state.values.plan, state.values.trial_days] as const}
+        >
+          {([selectedType, selectedPlanId, trialDaysValue]) => {
+            const eligiblePlans = pickerPlans(
+              plans?.results ?? [],
+              selectedType as CompanyType | "",
+              company?.plan,
+            );
+            const selectedPlan = eligiblePlans.find((plan) => plan.id === selectedPlanId);
+            // A trial applies on create only, and only on a package that has one.
+            const trialDays =
+              !isEdit && selectedPlan && selectedPlan.trial_days > 0
+                ? trialDaysValue.trim() === ""
+                  ? selectedPlan.trial_days
+                  : Number(trialDaysValue) || 0
+                : 0;
+            const trialEnd = trialDays > 0 ? trialEndsOn(localToday(), trialDays) : null;
+            return (
+              <>
+                {!isEdit && (
+                  <PlanDefaults
+                    type={selectedType as CompanyType | ""}
+                    planId={selectedPlanId}
+                    plans={eligiblePlans}
+                    setPlan={(id) => form.setFieldValue("plan", id)}
+                    setMonths={(months) => form.setFieldValue("subscription_months", String(months))}
+                  />
+                )}
+                <div className="space-y-1">
+                  <form.Field
+                    name="plan"
+                    validators={{ onSubmit: required(t("validation.required")) }}
+                  >
+                    {(field) => (
+                      <SelectField
+                        field={field as unknown as BoundField}
+                        label={t("companies.field.plan")}
+                        required
+                        hint={
+                          plansLoading
+                            ? t("common.loading")
+                            : !selectedType
+                              ? t("jb377.field.planNeedsType")
+                              : undefined
+                        }
+                        options={eligiblePlans.map((plan) => {
+                          // Not billed monthly: also what one bill is (JB213
+                          // walk 11-17), priced as the SaaS bill prices it.
+                          const bill = cycleBill(plan);
+                          const terms =
+                            plan.tier === "PARTNER"
+                              ? t("companies.planTerms.partner", {
+                                  currency: plan.currency,
+                                  fee: plan.setup_fee,
+                                  rate: plan.effective_commission_rate ?? "0",
+                                })
+                              : plan.tier === "STANDARD"
+                                ? bill
+                                  ? t("companies.planTerms.standardCycle", {
+                                      currency: plan.currency,
+                                      fee: plan.monthly_fee,
+                                      cycle: t(`subscriptions.billingCycle.${plan.billing_cycle}`),
+                                      months: bill.months,
+                                      amount: bill.amount,
+                                    })
+                                  : t("companies.planTerms.standard", {
+                                      currency: plan.currency,
+                                      fee: plan.monthly_fee,
+                                    })
+                                : plan.max_projects === null
+                                  ? t("contractorPartners.unlimitedProjects")
+                                  : t("contractorPartners.projectLimit", {
+                                      count: plan.max_projects,
+                                    });
+                          const name = plan.is_public
+                            ? plan.name
+                            : t("companies.planHidden", { name: plan.name });
+                          return {
+                            value: plan.id,
+                            label: `${name} (${terms})`,
+                          };
+                        })}
+                      />
+                    )}
+                  </form.Field>
+                  <QueryFailedNote query={plansQuery} what={t("companies.what.plans")} />
+                </div>
+
+                <form.Field
+                  name="subscription_months"
+                  validators={{ onSubmit: required(t("validation.required")) }}
+                >
+                  {(field) => (
+                    <SelectField
+                      field={field as unknown as BoundField}
+                      label={t("companies.field.subscriptionMonths")}
+                      required
+                      // On a free trial the paid term does not start today:
+                      // it starts once 续期 converts the trial (JB213 walk
+                      // 11-17). The trial being chosen (create) or running
+                      // (edit) says so instead.
+                      hint={
+                        trialEnd || company?.trial_ends_on
+                          ? t("companies.subscriptionMonthsTrialHint", {
+                              date: trialEnd ?? company?.trial_ends_on ?? "",
+                            })
+                          : t("companies.subscriptionMonthsHint")
+                      }
+                      // The package's 付款周期 words (JB377: 「订阅周期」 is
+                      // 月付 / 季付 / 半年付 / 年付), stored as its months.
+                      options={BILLING_CYCLES.map((cycle) => ({
+                        value: String(BILLING_CYCLE_MONTHS[cycle]),
+                        label: t(`subscriptions.billingCycle.${cycle}`),
+                      }))}
+                    />
+                  )}
+                </form.Field>
+              </>
+            );
+          }}
+        </form.Subscribe>
+      </FormSection>
+
+      {/* On edit the 客户管理员登录邮箱 cannot change here - the backend refuses
+          it, handing the account to a different person is not an edit. This
+          shows where the activation key went, and lets a superadmin correct a
+          typed character. */}
+      {isEdit && company ? <OwnerAccountPanel companyId={company.id} /> : null}
+
+      {/* 下方：客户公司详细资料（全部选填） - folded; nothing in it is required. */}
+      <CollapsibleFormBlock
+        id="company-details"
+        title={t("jb377.details.title")}
+        hint={t("jb377.details.hint")}
+        open={detailsOpen}
+        onOpenChange={setDetailsOpen}
+        expandLabel={t("jb377.details.expand")}
+        collapseLabel={t("jb377.details.collapse")}
+      >
+        <FormSection title={t("jb377.details.registrationTitle")}>
+          <form.Field name="registration_no">
+            {(field) => (
+              <TextField
+                field={field as unknown as BoundField}
+                label={t("companies.field.registrationNo")}
+                optional
+              />
+            )}
+          </form.Field>
+
+          <form.Field name="ssm_new_registration_no">
+            {(field) => (
+              <TextField
+                field={field as unknown as BoundField}
+                label={t("companies.field.ssmNewRegistrationNo")}
+                optional
+              />
+            )}
+          </form.Field>
+
+          <form.Field name="ssm_registered_name">
+            {(field) => (
+              <TextField
+                field={field as unknown as BoundField}
+                label={t("companies.field.ssmRegisteredName")}
+                optional
+              />
+            )}
+          </form.Field>
+
+          <form.Field name="ssm_incorporated_on">
+            {(field) => (
+              <TextField
+                field={field as unknown as BoundField}
+                label={t("companies.field.ssmIncorporatedOn")}
+                optional
+                type="date"
+              />
+            )}
+          </form.Field>
+
+          <form.Field name="ssm_expires_on">
+            {(field) => (
+              <TextField
+                field={field as unknown as BoundField}
+                label={t("companies.field.ssmExpiresOn")}
+                optional
+                type="date"
+              />
+            )}
+          </form.Field>
+
+          <form.Field name="business_type">
+            {(field) => (
+              <TextField
+                field={field as unknown as BoundField}
+                label={t("companies.field.businessType")}
+                optional
+              />
+            )}
+          </form.Field>
+
+          <form.Field name="industry_code">
+            {(field) => (
+              <TextField
+                field={field as unknown as BoundField}
+                label={t("companies.field.industryCode")}
+                optional
+              />
+            )}
+          </form.Field>
+
+          <form.Field name="tax_id">
+            {(field) => (
+              <TextField
+                field={field as unknown as BoundField}
+                label={t("companies.field.taxId")}
+                optional
+                hint={t("companies.taxIdHint")}
+              />
+            )}
+          </form.Field>
+
+          <form.Field name="sst_no">
+            {(field) => (
+              <TextField
+                field={field as unknown as BoundField}
+                label={t("companies.field.sstNo")}
+                optional
+              />
+            )}
+          </form.Field>
+
+          <form.Field name="paid_up_capital">
+            {(field) => (
+              <TextField
+                field={field as unknown as BoundField}
+                label={t("companies.field.paidUpCapital")}
+                optional
+                type="number"
+                min={0}
+                step="0.01"
+              />
+            )}
+          </form.Field>
+
+          <form.Field name="employee_count">
+            {(field) => (
+              <TextField
+                field={field as unknown as BoundField}
+                label={t("companies.field.employeeCount")}
+                optional
+                type="number"
+                min={0}
+                step={1}
+              />
+            )}
+          </form.Field>
+
+          <form.Field name="website">
+            {(field) => (
+              <TextField
+                field={field as unknown as BoundField}
+                label={t("companies.field.website")}
+                optional
+                type="url"
+              />
+            )}
+          </form.Field>
+
           <FieldWrapper
-            label={t("companies.onboarding.create.companyProfile")}
+            label={t("companies.field.logo")}
             optional={t("common.optional")}
           >
             <Input
               type="file"
-              accept="application/pdf,image/png,image/jpeg,image/webp"
-              onChange={(event) =>
-                setCompanyProfile(event.target.files?.[0] ?? null)
-              }
+              accept="image/png,image/jpeg,image/webp"
+              onChange={(event) => setLogo(event.target.files?.[0] ?? null)}
             />
           </FieldWrapper>
-
-          <div className="mt-2 border-t pt-4 md:col-span-2">
-            <p className="panel-title">
-              {t("companies.onboarding.bank.title")}
-            </p>
-          </div>
-          <FieldWrapper
-            label={t("companies.onboarding.bank.bankName")}
-            required
-          >
-            <Input
-              value={bank.bank_name}
-              onChange={(event) =>
-                setBank((current) => ({
-                  ...current,
-                  bank_name: event.target.value,
-                }))
-              }
-            />
-          </FieldWrapper>
-          <FieldWrapper
-            label={t("companies.onboarding.bank.accountName")}
-            required
-          >
-            <Input
-              value={bank.account_name}
-              onChange={(event) =>
-                setBank((current) => ({
-                  ...current,
-                  account_name: event.target.value,
-                }))
-              }
-            />
-          </FieldWrapper>
-          <FieldWrapper
-            label={t("companies.onboarding.bank.accountNumber")}
-            required
-          >
-            <Input
-              inputMode="numeric"
-              value={bank.account_number}
-              onChange={(event) =>
-                setBank((current) => ({
-                  ...current,
-                  account_number: event.target.value,
-                }))
-              }
-            />
-          </FieldWrapper>
-          <FieldWrapper
-            label={t("companies.onboarding.bank.accountType")}
-            required
-          >
-            <select
-              className="native-control"
-              value={bank.account_type}
-              onChange={(event) =>
-                setBank((current) => ({
-                  ...current,
-                  account_type: event.target.value as "CURRENT" | "SAVINGS",
-                }))
-              }
-            >
-              <option value="CURRENT">
-                {t("companies.onboarding.bank.type.CURRENT")}
-              </option>
-              <option value="SAVINGS">
-                {t("companies.onboarding.bank.type.SAVINGS")}
-              </option>
-            </select>
-          </FieldWrapper>
-          {formError && (
-            <p className="text-sm font-medium text-destructive md:col-span-2">
-              {formError}
-            </p>
-          )}
         </FormSection>
-      )}
 
-      <FormSection title={t("companies.section.preferences")}>
-        <form.Field name="default_language">
-          {(field) => (
-            <SelectField
-              field={field as unknown as BoundField}
-              label={t("companies.field.defaultLanguage")}
-              hint={t("companies.languageHint")}
-              options={LOCALES.map((locale) => ({
-                value: locale,
-                label: LOCALE_LABELS[locale],
-              }))}
-            />
-          )}
-        </form.Field>
+        <FormSection title={t("companies.section.address")}>
+          <form.Field name="address_line_1">
+            {(field) => (
+              <TextField
+                field={field as unknown as BoundField}
+                label={t("companies.field.addressLine1")}
+                optional
+                className="md:col-span-2"
+              />
+            )}
+          </form.Field>
 
-        <form.Field name="timezone">
-          {(field) => (
-            <SelectField
-              field={field as unknown as BoundField}
-              label={t("companies.field.timezone")}
-              options={TIMEZONES.map((zone) => ({
-                value: zone,
-                label: zone.replace("_", " "),
-              }))}
-            />
-          )}
-        </form.Field>
+          <form.Field name="address_line_2">
+            {(field) => (
+              <TextField
+                field={field as unknown as BoundField}
+                label={t("companies.field.addressLine2")}
+                optional
+              />
+            )}
+          </form.Field>
 
-        {isEdit && formError && (
-          <p className="text-sm font-medium text-destructive md:col-span-2">
-            {formError}
-          </p>
+          <form.Field name="city">
+            {(field) => (
+              <TextField
+                field={field as unknown as BoundField}
+                label={t("companies.field.city")}
+                optional
+              />
+            )}
+          </form.Field>
+
+          <form.Field name="state">
+            {(field) => (
+              <SelectField
+                field={field as unknown as BoundField}
+                label={t("companies.field.state")}
+                optional
+                options={MALAYSIA_STATES.map((state) => ({
+                  value: state,
+                  label: state,
+                }))}
+              />
+            )}
+          </form.Field>
+
+          <form.Field name="postcode">
+            {(field) => (
+              <TextField
+                field={field as unknown as BoundField}
+                label={t("companies.field.postcode")}
+                optional
+              />
+            )}
+          </form.Field>
+
+          <form.Field name="country">
+            {(field) => (
+              <TextField
+                field={field as unknown as BoundField}
+                label={t("companies.field.country")}
+                optional
+              />
+            )}
+          </form.Field>
+
+          <form.Field name="latitude">
+            {(field) => (
+              <TextField
+                field={field as unknown as BoundField}
+                label={t("companies.field.latitude")}
+                optional
+                type="number"
+                min={-90}
+                max={90}
+                step="0.000001"
+              />
+            )}
+          </form.Field>
+
+          <form.Field name="longitude">
+            {(field) => (
+              <TextField
+                field={field as unknown as BoundField}
+                label={t("companies.field.longitude")}
+                optional
+                type="number"
+                min={-180}
+                max={180}
+                step="0.000001"
+              />
+            )}
+          </form.Field>
+        </FormSection>
+
+        <FormSection title={t("jb377.details.contactTitle")}>
+          <form.Field name="contact_designation">
+            {(field) => (
+              <TextField
+                field={field as unknown as BoundField}
+                label={t("companies.field.contactDesignation")}
+                optional
+              />
+            )}
+          </form.Field>
+
+          <form.Field
+            name="contact_email"
+            validators={{ onSubmit: optionalEmail(t("validation.email")) }}
+          >
+            {(field) => (
+              <TextField
+                field={field as unknown as BoundField}
+                label={t("companies.field.contactEmail")}
+                optional
+                type="email"
+              />
+            )}
+          </form.Field>
+
+          <form.Field
+            name="billing_email"
+            validators={{ onSubmit: optionalEmail(t("validation.email")) }}
+          >
+            {(field) => (
+              <TextField
+                field={field as unknown as BoundField}
+                label={t("companies.field.billingEmail")}
+                optional
+                type="email"
+              />
+            )}
+          </form.Field>
+
+          <form.Field name="finance_contact_person">
+            {(field) => (
+              <TextField
+                field={field as unknown as BoundField}
+                label={t("companies.field.financeContactPerson")}
+                optional
+              />
+            )}
+          </form.Field>
+
+          <form.Field name="finance_contact_phone">
+            {(field) => (
+              <TextField
+                field={field as unknown as BoundField}
+                label={t("companies.field.financeContactPhone")}
+                optional
+                type="tel"
+              />
+            )}
+          </form.Field>
+        </FormSection>
+
+        <form.Subscribe
+          selector={(state) => [state.values.type, state.values.plan, state.values.trial_days] as const}
+        >
+          {([selectedType, selectedPlanId, trialDaysValue]) => {
+            const eligiblePlans = pickerPlans(
+              plans?.results ?? [],
+              selectedType as CompanyType | "",
+              company?.plan,
+            );
+            const selectedPlan = eligiblePlans.find((plan) => plan.id === selectedPlanId);
+            const trialDays =
+              !isEdit && selectedPlan && selectedPlan.trial_days > 0
+                ? trialDaysValue.trim() === ""
+                  ? selectedPlan.trial_days
+                  : Number(trialDaysValue) || 0
+                : 0;
+            const trialEnd = trialDays > 0 ? trialEndsOn(localToday(), trialDays) : null;
+            return selectedType ? (
+              <FormSection title={t("jb377.details.subscriptionTitle")}>
+                {!isEdit && selectedPlan && selectedPlan.trial_days > 0 && (
+                  <form.Field
+                    name="trial_days"
+                    validators={{
+                      onSubmit: optionalWholeNumber(t("validation.positiveInteger")),
+                    }}
+                  >
+                    {(field) => (
+                      <TextField
+                        field={field as unknown as BoundField}
+                        label={t("companies.field.trialDays")}
+                        optional
+                        type="number"
+                        min={0}
+                        step={1}
+                        placeholder={String(selectedPlan.trial_days)}
+                        hint={`${t("companies.trialDaysHint", { days: selectedPlan.trial_days })}${
+                          trialEnd ? ` ${t("subscriptions.badge.trialUntil", { date: trialEnd })}` : ""
+                        }`}
+                      />
+                    )}
+                  </form.Field>
+                )}
+
+                {selectedType === "RECYCLER" && (
+                  <>
+                    <form.Field
+                      name="site_limit_override"
+                      validators={{
+                        onSubmit: optionalPositiveInteger(t("validation.positiveInteger")),
+                      }}
+                    >
+                      {(field) => (
+                        <TextField
+                          field={field as unknown as BoundField}
+                          label={t("companies.field.siteLimitOverride")}
+                          optional
+                          type="number"
+                          min={1}
+                          step={1}
+                          hint={t("companies.siteLimitOverrideHint", {
+                            limit: selectedPlan?.max_sites ?? t("companies.noLimit"),
+                          })}
+                        />
+                      )}
+                    </form.Field>
+                    <form.Field
+                      name="scale_limit_override"
+                      validators={{
+                        onSubmit: optionalPositiveInteger(t("validation.positiveInteger")),
+                      }}
+                    >
+                      {(field) => (
+                        <TextField
+                          field={field as unknown as BoundField}
+                          label={t("companies.field.scaleLimitOverride")}
+                          optional
+                          type="number"
+                          min={1}
+                          step={1}
+                          hint={t("companies.scaleLimitOverrideHint", {
+                            limit: selectedPlan?.max_scales ?? t("companies.noLimit"),
+                          })}
+                        />
+                      )}
+                    </form.Field>
+                  </>
+                )}
+
+                {selectedType === "CONTRACTOR" && (
+                  <form.Field
+                    name="project_limit_override"
+                    validators={{
+                      onSubmit: optionalPositiveInteger(
+                        t("validation.positiveInteger"),
+                      ),
+                    }}
+                  >
+                    {(field) => (
+                      <TextField
+                        field={field as unknown as BoundField}
+                        label={t("companies.field.projectLimitOverride")}
+                        optional
+                        type="number"
+                        min={1}
+                        step={1}
+                        hint={t("companies.projectLimitOverrideHint")}
+                      />
+                    )}
+                  </form.Field>
+                )}
+
+                {/* A trial ends on its own last day (JB213): the custom expiry
+                    is for a company opened without one, or once 续期 ran. */}
+                {trialDays === 0 && !company?.trial_ends_on && (
+                  <form.Field name="subscription_expires_on">
+                    {(field) => (
+                      <TextField
+                        field={field as unknown as BoundField}
+                        label={t("companies.field.subscriptionExpiresOn")}
+                        optional
+                        type="date"
+                        hint={t("companies.subscriptionExpiryHint")}
+                      />
+                    )}
+                  </form.Field>
+                )}
+              </FormSection>
+            ) : null;
+          }}
+        </form.Subscribe>
+
+        {/* 公司证书: on create only - on edit they live in 入驻资料 below. */}
+        {!isEdit && (
+          <FormSection title={t("jb377.details.documentsTitle")}>
+            <FieldWrapper
+              label={t("companies.onboarding.create.ssmCertificate")}
+              optional={t("common.optional")}
+            >
+              <Input
+                type="file"
+                accept="application/pdf,image/png,image/jpeg,image/webp"
+                onChange={(event) =>
+                  setSsmCertificate(event.target.files?.[0] ?? null)
+                }
+              />
+            </FieldWrapper>
+            <FieldWrapper
+              label={t("companies.onboarding.create.companyProfile")}
+              optional={t("common.optional")}
+            >
+              <Input
+                type="file"
+                accept="application/pdf,image/png,image/jpeg,image/webp"
+                onChange={(event) =>
+                  setCompanyProfile(event.target.files?.[0] ?? null)
+                }
+              />
+            </FieldWrapper>
+          </FormSection>
         )}
-      </FormSection>
+
+        <FormSection title={t("companies.section.preferences")}>
+          <form.Field name="default_language">
+            {(field) => (
+              <SelectField
+                field={field as unknown as BoundField}
+                label={t("companies.field.defaultLanguage")}
+                hint={t("companies.languageHint")}
+                options={LOCALES.map((locale) => ({
+                  value: locale,
+                  label: LOCALE_LABELS[locale],
+                }))}
+              />
+            )}
+          </form.Field>
+
+          <form.Field name="timezone">
+            {(field) => (
+              <SelectField
+                field={field as unknown as BoundField}
+                label={t("companies.field.timezone")}
+                options={TIMEZONES.map((zone) => ({
+                  value: zone,
+                  label: zone.replace("_", " "),
+                }))}
+              />
+            )}
+          </form.Field>
+        </FormSection>
+      </CollapsibleFormBlock>
     </FormShell>
   );
 }

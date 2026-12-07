@@ -10009,7 +10009,11 @@
       "remedial_not_open": "这份申请现在不能开整改。只有审核中或「批准并要求整改」的申请可以开整改。",
       "permit_withdraw_not_allowed": "只有申请人或批准准证的人可以撤回 {incident_no}。",
       "permit_withdraw_reason_required": "请写撤回的原因。",
-      "equipment_hours_month_confirmed": "{month} 的租赁金额已经确认，这个月的工时不能再改。请先在设备租赁费用按【取消确认】，再改工时。"
+      "equipment_hours_month_confirmed": "{month} 的租赁金额已经确认，这个月的工时不能再改。请先在设备租赁费用按【取消确认】，再改工时。",
+      "company_required_field": "上方「客户开通资料」还有必填的没填，请看标红的栏位。",
+      "company_admin_email_taken": "这个客户管理员登录邮箱已经有账号，请换一个邮箱。",
+      "bank_account_invalid": "账号只能是数字（可以有空格或 -），{min_digits} 到 {max_digits} 位。",
+      "employer_not_labour": "人员所属雇主只能选本公司或劳务分包商；名单里没有的请手动填写。"
     },
     "backToDashboard": "返回仪表板",
     "field": {
@@ -10064,7 +10068,10 @@
       "link_expiry_past": "这个时间已经过了，请选现在以后的时间。",
       "supplier_inactive": "这家供应商已停用，请选别的供应商。",
       "trip_number_recorded": "已经有数字，要改请按「更正」",
-      "archived_final": "这笔记录已确认归档，任何人都不能再修改或删除。"
+      "archived_final": "这笔记录已确认归档，任何人都不能再修改或删除。",
+      "company_admin_email_taken": "这个邮箱已经有账号，请换一个邮箱。",
+      "bank_account_invalid": "账号只能是数字（可以有空格或 -），5 到 20 位。",
+      "employer_not_labour": "只能选本公司或劳务分包商；名单里没有的请在下面手动填写。"
     },
     "forbidden": "你没有访问权限。",
     "forbiddenBody": "如果确实需要，请联系管理员。",
@@ -26979,6 +26986,48 @@
       "alignLeft": "靠左",
       "alignCenter": "居中",
       "alignRight": "靠右"
+    }
+  },
+  "jb379": {
+    "employer": {
+      "label": "人员所属雇主",
+      "hint": "不填 = 本公司。只用来算人工费用和人工月结单，不影响账号属于哪家公司。",
+      "noteLabel": "名单里没有的雇主（手动填写）",
+      "noteHint": "名单里没有时才填。两个都不填 = 本公司。",
+      "listHint": "名单只列本公司和供应商资料里勾了「劳务分包商」的公司。",
+      "noMatch": "名单里没有这家公司，可以在下面手动填写。",
+      "save": "保存雇主",
+      "saved": "已保存人员所属雇主。",
+      "onCard": "人员所属雇主：{name}"
+    },
+    "labourSubcontractor": "劳务分包商",
+    "labourHint": "现场人员管理的「人员所属雇主」只列标为「劳务分包商」的公司。"
+  },
+  "jb377": {
+    "opening": {
+      "title": "客户开通资料（必填）",
+      "hint": "只填这几项就能建立公司、客户管理员账号和订阅（从今天开始）。"
+    },
+    "details": {
+      "title": "客户公司详细资料（全部选填）",
+      "hint": "可以留空，日后有需要再补充。",
+      "expand": "展开",
+      "collapse": "收起",
+      "registrationTitle": "公司注册资料",
+      "contactTitle": "其他联系方式",
+      "subscriptionTitle": "订阅设定",
+      "documentsTitle": "公司证书",
+      "openedForError": "下方「客户公司详细资料」有栏位要改，已经帮你展开。"
+    },
+    "field": {
+      "companyType": "公司类型",
+      "companyPhone": "公司电话",
+      "adminEmail": "客户管理员登录邮箱",
+      "certificateOther": "其他公司文件",
+      "planNeedsType": "先选公司类型"
+    },
+    "onboarding": {
+      "later": "公司已开通。下面这些资料可以日后补充："
     }
   }
 }
