@@ -1378,6 +1378,12 @@ export interface DisposalEvidence {
   device_id: string;
   client_event_id: string;
   submitted_by_name: string | null;
+  /**
+   * JB382 (客户 12-07 事项 35): who sent it from the outside hauler's link -
+   * their 手机号码 - and the hauler company the link belongs to; "" otherwise.
+   */
+  submitter_phone?: string;
+  submitter_company?: string;
   /** Which lorry load this photograph belongs to (X11); empty for the rest. */
   trip?: string | null;
   /** The reported problem it shows (JB149); empty for the rest. */
@@ -1402,6 +1408,8 @@ export interface DisposalTrip {
   note: string;
   submitted_at: string | null;
   submitted_by_name: string;
+  /** JB382: the 手机号码 of who sent this lorry from the hauler's link ("" otherwise). */
+  submitter_phone?: string;
   accepted_by_name: string | null;
   accepted_at: string | null;
   /** Q29.7: the office's corrections of this load, newest first. */
