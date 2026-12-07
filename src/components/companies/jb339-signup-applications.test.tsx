@@ -37,7 +37,7 @@ const read = (file: string) =>
 describe("注册申请", () => {
   it("is under 公司管理 in MSE Admin", () => {
     const company = PORTAL_NAVIGATION.MSE_ADMIN.find((item) => item.feature === "company_management");
-    expect(company?.children?.some((child) => child.href === "/companies/signups")).toBe(true);
+    expect(company?.children?.some((child) => child.href === "/companies/admin/signups")).toBe(true);
     expect(zh.nav.submodule.companySignups).toBe("注册申请");
   });
 

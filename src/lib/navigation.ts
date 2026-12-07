@@ -360,11 +360,13 @@ export const PORTAL_NAVIGATION = {
           "/companies/admin/review",
         ),
         // JB339 (客户 12-03 事项 17; Lucas 12-04 「做B」): the self sign-ups
-        // MSE approves before the account works.
+        // MSE approves before the account works. JB348 (客户 12-07 事项 1):
+        // two segments deep - one segment under /companies a click was
+        // caught by the company dialog route and showed 「找不到这条记录」.
         child(
           "2.2.8",
           "nav.submodule.companySignups",
-          "/companies/signups",
+          "/companies/admin/signups",
         ),
         child(
           "2.2.6",

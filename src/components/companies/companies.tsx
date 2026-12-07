@@ -10,6 +10,7 @@ import { useMemo, useState } from "react";
 
 import { useAuth } from "@/components/providers/auth-provider";
 import { CompanyModulesDialog } from "@/components/companies/company-modules-dialog";
+import { CompanyReviewTabs, PendingSignupsLine } from "@/components/companies/company-review-tabs";
 import { CompanyAccessCell } from "@/components/platform-access/company-access-panel";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DataTable, SortableHeader } from "@/components/shared/data-table";
@@ -633,6 +634,9 @@ export function Companies({
 
   return (
     <div className="flex h-[calc(100dvh-5rem)] flex-col gap-4">
+      {/* JB348 (客户 12-07 事项 13 第 4 点): 公司审核 shows the sign-ups too. */}
+      {section === "review" && <CompanyReviewTabs active="documents" />}
+      {section === "review" && <PendingSignupsLine />}
       <ListHeader
         title={t(`companies.module.${section}.title`)}
         subtitle={

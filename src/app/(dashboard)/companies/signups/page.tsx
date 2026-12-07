@@ -1,12 +1,17 @@
-import { Suspense } from "react";
+import { redirect } from "next/navigation";
 
-import { SignupApplications } from "@/components/companies/signup-applications";
+import { movedPageAddress } from "@/lib/moved-office-pages";
 
-/** JB339 (客户 12-03 事项 17): MSE Admin › 公司管理 › 注册申请. */
-export default function CompanySignupsPage() {
-  return (
-    <Suspense>
-      <SignupApplications />
-    </Suspense>
-  );
+/**
+ * JB348 (客户 12-07 事项 1): 注册申请 moved to `/companies/admin/signups`. The
+ * old address - in e-mails already sent, bookmarks, a typed address -
+ * redirects there with the same query (`?open=<id>` still opens the one
+ * application).
+ */
+export default async function OldCompanySignupsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  redirect(movedPageAddress("/companies/admin/signups", await searchParams));
 }

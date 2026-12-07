@@ -10,6 +10,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { toggleModule } from "@/components/companies/company-modules-panel";
+import { CompanyReviewTabs } from "@/components/companies/company-review-tabs";
 import { useAuth } from "@/components/providers/auth-provider";
 import { DataTable } from "@/components/shared/data-table";
 import {
@@ -142,6 +143,8 @@ export function SignupApplications() {
   const counts = applications.data?.counts;
   return (
     <div className="flex h-[calc(100dvh-5rem)] flex-col gap-4">
+      {/* JB348 (客户 12-07 事项 13 第 4 点): the same tabs as 公司审核. */}
+      <CompanyReviewTabs active="signups" />
       <ListHeader title={t("title")} subtitle={t("subtitle")} action={<TrialDaysSetting />} />
       <QueryFailedNote query={single} what={t("title")} />
       <DataTable

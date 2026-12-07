@@ -26980,5 +26980,15 @@
       "alignCenter": "居中",
       "alignRight": "靠右"
     }
+  },
+  "jb348": {
+    "reviewTabs": {
+      "signups": "注册申请（待审核 {count}）",
+      "documents": "文件审核"
+    },
+    "pendingSignups": {
+      "line": "有 {count} 个新的注册申请等待审核",
+      "go": "去审核"
+    }
   }
 }

@@ -26980,5 +26980,15 @@
       "alignCenter": "Tengah",
       "alignRight": "Jajar kanan"
     }
+  },
+  "jb348": {
+    "reviewTabs": {
+      "signups": "Pendaftaran ({count} menunggu)",
+      "documents": "Semakan dokumen"
+    },
+    "pendingSignups": {
+      "line": "{count} pendaftaran baharu menunggu semakan",
+      "go": "Semak"
+    }
   }
 }

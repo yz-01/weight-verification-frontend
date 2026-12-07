@@ -26980,5 +26980,15 @@
       "alignCenter": "Centre",
       "alignRight": "Align right"
     }
+  },
+  "jb348": {
+    "reviewTabs": {
+      "signups": "Sign-ups ({count} waiting)",
+      "documents": "Document review"
+    },
+    "pendingSignups": {
+      "line": "{count, plural, one {# new sign-up is} other {# new sign-ups are}} waiting for review",
+      "go": "Review"
+    }
   }
 }
