@@ -26990,7 +26990,7 @@
       "step3": "Tekan untuk buka. Anda sudah log masuk - tidak perlu PIN lagi."
     },
     "newPerson": {
-      "haveIcon": "Sudah ada ikon MSE Trace di telefon ini? Bukanya. Jika diminta log masuk, masukkan nombor ini dan PIN - tidak perlu tambah ikon lain.",
+      "haveIcon": "Sudah ada ikon MSE Trace di telefon ini? Bukanya. Jika diminta log masuk, masukkan nombor telefon anda dan PIN - tidak perlu tambah ikon lain.",
       "noIcon": "Belum ada ikon? Tambah sekali dengan langkah di bawah, kemudian sentiasa buka MSE Trace dari ikon itu."
     }
   }

@@ -26990,7 +26990,7 @@
       "step3": "Tap it to open. You are already signed in - no PIN needed."
     },
     "newPerson": {
-      "haveIcon": "Already have the MSE Trace icon on this phone? Open it. If it asks you to sign in, enter this number and the PIN - no need to add another one.",
+      "haveIcon": "Already have the MSE Trace icon on this phone? Open it. If it asks you to sign in, enter your mobile number and the PIN - no need to add another one.",
       "noIcon": "No icon yet? Add it once with the steps below, then always open MSE Trace from that icon."
     }
   }
