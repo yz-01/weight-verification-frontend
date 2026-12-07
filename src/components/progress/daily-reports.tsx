@@ -1138,9 +1138,10 @@ export function DailyReportDialog({
   // starts from its own ticks.
   const [editedUnticked, setUnticked] = useState<Unticked | null>(null);
   const unticked = editedUnticked ?? (formRead.data ? untickedFrom(formRead.data.candidates ?? []) : NOTHING_UNTICKED);
-  // The ticks go with the save only once the list they were made on is read:
-  // otherwise the server keeps its own (a new report: everything).
-  const ticksReady = listed.isSuccess && (live || Boolean(formRead.data?.candidates));
+  // The ticks go with the save only once the list they were made on is read -
+  // and, for a saved report, its own ticks: otherwise the server keeps its
+  // own (a new report: everything; a saved one: what it had).
+  const ticksReady = listed.isSuccess && (!report || Boolean(formRead.data?.candidates));
   const counts = chosenCounts(unticked, entries);
   const bringNotes = () => {
     // The notes of the records going into the report: the ticked ones.
