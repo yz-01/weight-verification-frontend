@@ -85,7 +85,9 @@ describe("the words", () => {
 describe("the sign-up page", () => {
   it("asks for the company's details with the required ones marked", () => {
     const html = render(<Signup />);
-    for (const label of ["公司名称", "公司注册号（SSM）", "联系人姓名", "职位", "联系电话", "邮箱", "公司地址", "州属", "大概项目数量", "现场人数"]) {
+    // JB358 (客户 12-07 事项 11 「只需要填写公司名称、联系人、电话号码、电子邮箱」):
+    // SSM, 职位, 地址, 州属 and the two counts are no longer asked.
+    for (const label of ["公司名称", "联系人姓名", "联系电话", "邮箱"]) {
       expect(html).toContain(label);
     }
     expect(html).toContain('data-signup-step="1"');
@@ -118,7 +120,8 @@ describe("the sign-up page", () => {
 
   it("links to a plain terms page", () => {
     const html = render(<SignupTerms />);
-    expect(html).toContain("使用条款及隐私说明");
+    // JB357: the client's own name for it, 「使用条款及隐私声明」.
+    expect(html).toContain("使用条款及隐私声明");
     expect((html.match(/<li>/g) ?? []).length).toBe(TERMS_POINTS.length);
   });
 });

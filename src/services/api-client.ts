@@ -965,6 +965,13 @@ function withPresence(
  */
 const FIELD_TAKES_REFUSAL = new Set([
   "phone_identity_in_use",
+  // JB357 个人资料 【更换登录邮箱】: the refusal's own plain sentence goes under
+  // the box it is about (new e-mail, password, code).
+  "email_change_taken",
+  "email_change_same",
+  "email_change_password_incorrect",
+  "email_change_code_incorrect",
+  "email_change_code_expired",
   // Walk 12-04: 新增现场人员 with the number of somebody already on the
   // chosen project names him under the phone box, not 「已经有现场人员账号在用」.
   "field_already_on_project",

@@ -2472,7 +2472,8 @@
       "signup_trial_days": "自助註冊試用天數",
       "cctv_evidence_retention_days": "圖片和影片保存天數",
       "cctv_max_upload_bytes": "單個檔案上傳上限（位元組）",
-      "cwe_offline_alert_after_seconds": "離線多久後提醒（秒）"
+      "cwe_offline_alert_after_seconds": "離線多久後提醒（秒）",
+      "signup_notify_emails": "新註冊申請通知郵箱"
     },
     "guide": {
       "advancedDescription": "只有接入工程師需要調整的 JSON、識別參數、超時、重試和頻率設置。一般使用者可以保持默認值。",
@@ -2704,7 +2705,8 @@
       "dialogNotice": "儲存後會加一個新版本，從生效日期起使用；之前開出的帳單不會變。"
     },
     "help": {
-      "commission_enabled": "關掉後，系統不再開出新的平台佣金帳單（自動和手動都不開）。已經開出的帳單照樣要付。"
+      "commission_enabled": "關掉後，系統不再開出新的平台佣金帳單（自動和手動都不開）。已經開出的帳單照樣要付。",
+      "signup_notify_emails": "有新的註冊申請時，發郵件到這些郵箱。可以填多個，用逗號分開；不填就發到「基本設置」的 Email。"
     }
   },
   "adminTechnicalSupport": {
@@ -10009,7 +10011,13 @@
       "remedial_not_open": "這份申請現在不能開整改。只有審核中或「批准並要求整改」的申請可以開整改。",
       "permit_withdraw_not_allowed": "只有申請人或批准準證的人可以撤回 {incident_no}。",
       "permit_withdraw_reason_required": "請寫撤回的原因。",
-      "equipment_hours_month_confirmed": "{month} 的租賃金額已經確認，這個月的工時不能再改。請先在設備租賃費用按【取消確認】，再改工時。"
+      "equipment_hours_month_confirmed": "{month} 的租賃金額已經確認，這個月的工時不能再改。請先在設備租賃費用按【取消確認】，再改工時。",
+      "email_change_taken": "這個郵箱已經是別的帳號的登入郵箱，請換一個。",
+      "email_change_same": "這就是你現在的登入郵箱。",
+      "email_change_password_incorrect": "登入密碼不對，請再輸入一次。",
+      "email_change_code_incorrect": "驗證碼不對，還可以試 {attempts_left} 次。",
+      "email_change_code_expired": "驗證碼已過期或輸錯太多次，請按【重新發送】。",
+      "email_change_code_not_sent": "郵件發不出去，請稍後再試，或聯絡 MSE。"
     },
     "backToDashboard": "返回儀表板",
     "field": {
@@ -26990,5 +26998,65 @@
       "line": "有 {count} 個新的註冊申請等待審核",
       "go": "去審核"
     }
+  },
+  "jb357": {
+    "password": {
+      "show": "顯示密碼",
+      "hide": "隱藏密碼",
+      "hint": "至少 8 個字，可以用容易記的一句話"
+    },
+    "tooMany": {
+      "minutes": "嘗試次數太多，請在 {minutes} 分 {seconds} 秒後再試。",
+      "seconds": "嘗試次數太多，請在 {seconds} 秒後再試。"
+    },
+    "signupCode": {
+      "sent": "驗證碼已發到 {email}，{minutes} 分鐘內有效。如果這個郵箱以前已經註冊過，郵件裡不會有驗證碼，會請你直接登入或重設密碼。",
+      "goLogin": "去登入"
+    },
+    "admin": {
+      "agreedValue": "{time}（版本 {version}）"
+    },
+    "emailChange": {
+      "button": "更換登入郵箱",
+      "title": "更換登入郵箱",
+      "help": "填新的郵箱和現在的登入密碼，我們會發 6 位數驗證碼到新的郵箱。",
+      "newEmail": "新的郵箱",
+      "password": "現在的登入密碼",
+      "send": "發送驗證碼",
+      "codeSent": "驗證碼已發到 {email}，{minutes} 分鐘內有效。",
+      "code": "6 位數驗證碼",
+      "confirm": "確認更換",
+      "resend": "重新發送",
+      "back": "返回修改",
+      "done": "登入郵箱已改成 {email}。以後用這個郵箱登入，公司、項目和權限都不變。",
+      "note": "更換後，舊郵箱會收到一封通知。"
+    },
+    "terms": {
+      "title": "使用條款及隱私聲明",
+      "subtitle": "MSE Trace",
+      "version": "版本：{version}",
+      "language": "語言",
+      "back": "返回註冊",
+      "termsTitle": "使用條款",
+      "privacyTitle": "隱私聲明",
+      "points": {
+        "use": "MSE Trace 用來記錄和管理你公司工地的資料（材料、設備、人員、文件等）。請只填寫真實的資料。",
+        "account": "每個人用自己的郵箱和密碼登入，不要把密碼給別人。你公司的管理員負責邀請和管理公司裡的帳號。",
+        "trial": "MSE 審核通過後開通免費試用（一般 14 天，最後一天寫在審核通過的郵件裡）。試用不收費，到期不會自動續費，也不會產生欠費。試用結束後帳號會自動停用，資料會保留，付費後即可恢復使用。",
+        "paid": "正式使用的收費、期限和功能，按你公司和 MSE 約定的套餐。",
+        "fairUse": "請不要用 MSE Trace 做違法的事，也不要嘗試進入別人的帳號或別家公司的資料。",
+        "service": "MSE 會盡力讓系統穩定運行。系統需要維護時，會先在系統裡通知。",
+        "changes": "條款有更改時，這一頁會寫上新的版本日期。",
+        "data": "你公司的資料屬於你公司。別的公司看不到。MSE 只有在你公司同意（「允許 MSE 查看」）後才能看。",
+        "privacy": "註冊時填的聯絡人、電話和郵箱，MSE 只用來審核申請、開通帳號和聯絡你，不會給其他人。",
+        "pdpa": "MSE 按照馬來西亞《2010 年個人資料保護法令》（PDPA）處理個人資料。",
+        "access": "你可以在「個人資料」裡查看和修改自己的姓名、電話和登入郵箱；要查閱或更正其他資料，請聯絡 MSE。",
+        "keep": "帳號停用後資料仍會保留，方便付費後繼續使用。對你的資料有任何要求，請聯絡 MSE。",
+        "contact": "有任何問題，請聯絡 MSE（電話和郵箱在登入頁下面）。"
+      }
+    }
+  },
+  "jb358": {
+    "trialEndedData": "資料都保留，付費後即可恢復使用。"
   }
 }

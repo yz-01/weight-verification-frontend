@@ -2472,7 +2472,8 @@
       "signup_trial_days": "Hari percubaan untuk pendaftaran sendiri",
       "cctv_evidence_retention_days": "Simpan gambar dan video selama (hari)",
       "cctv_max_upload_bytes": "Saiz fail maksimum setiap muat naik (bait)",
-      "cwe_offline_alert_after_seconds": "Beri amaran selepas luar talian selama (saat)"
+      "cwe_offline_alert_after_seconds": "Beri amaran selepas luar talian selama (saat)",
+      "signup_notify_emails": "E-mel untuk pendaftaran baharu"
     },
     "guide": {
       "advancedDescription": "Medan JSON, pengecaman, masa tamat, percubaan semula dan had kadar adalah untuk jurutera integrasi. Kebanyakan pengguna patut mengekalkan nilai lalai.",
@@ -2704,7 +2705,8 @@
       "dialogNotice": "Menyimpan menambah versi baharu yang digunakan dari tarikh mulanya. Bil yang telah dikeluarkan tidak berubah."
     },
     "help": {
-      "commission_enabled": "Jika dimatikan, tiada bil komisen platform baharu dibuat, sama ada secara automatik atau manual. Bil yang telah dikeluarkan masih perlu dibayar."
+      "commission_enabled": "Jika dimatikan, tiada bil komisen platform baharu dibuat, sama ada secara automatik atau manual. Bil yang telah dikeluarkan masih perlu dibayar.",
+      "signup_notify_emails": "Pendaftaran baharu dihantar melalui e-mel ke alamat ini. Boleh lebih daripada satu, dipisahkan dengan koma; jika kosong, ia dihantar ke E-mel dalam Tetapan asas."
     }
   },
   "adminTechnicalSupport": {
@@ -10009,7 +10011,13 @@
       "remedial_not_open": "Tiada perkara pembaikan boleh dibuka pada permohonan ini sekarang. Hanya permohonan dalam semakan atau diluluskan dengan kerja pembaikan boleh.",
       "permit_withdraw_not_allowed": "Hanya pemohon atau pelulus permit boleh menarik balik {incident_no}.",
       "permit_withdraw_reason_required": "Nyatakan sebab permohonan ditarik balik.",
-      "equipment_hours_month_confirmed": "Jumlah sewaan {month} telah disahkan, jadi jam bulan itu tidak boleh diubah. Batalkan pengesahan bulan itu di Sewaan peralatan dahulu, kemudian ubah jam."
+      "equipment_hours_month_confirmed": "Jumlah sewaan {month} telah disahkan, jadi jam bulan itu tidak boleh diubah. Batalkan pengesahan bulan itu di Sewaan peralatan dahulu, kemudian ubah jam.",
+      "email_change_taken": "E-mel ini sudah menjadi e-mel log masuk akaun lain. Gunakan e-mel lain.",
+      "email_change_same": "Ini sudah e-mel log masuk anda.",
+      "email_change_password_incorrect": "Kata laluan tidak betul. Taip semula.",
+      "email_change_code_incorrect": "Kod tidak betul. Tinggal {attempts_left} percubaan.",
+      "email_change_code_expired": "Kod telah tamat tempoh atau terlalu banyak cubaan. Tekan Hantar semula.",
+      "email_change_code_not_sent": "E-mel tidak dapat dihantar. Cuba lagi nanti, atau hubungi MSE."
     },
     "backToDashboard": "Kembali ke papan pemuka",
     "field": {
@@ -26990,5 +26998,65 @@
       "line": "{count} pendaftaran baharu menunggu semakan",
       "go": "Semak"
     }
+  },
+  "jb357": {
+    "password": {
+      "show": "Tunjuk kata laluan",
+      "hide": "Sembunyi kata laluan",
+      "hint": "Sekurang-kurangnya 8 aksara - frasa yang mudah diingat pun boleh"
+    },
+    "tooMany": {
+      "minutes": "Terlalu banyak percubaan. Cuba lagi dalam {minutes} min {seconds} saat.",
+      "seconds": "Terlalu banyak percubaan. Cuba lagi dalam {seconds} saat."
+    },
+    "signupCode": {
+      "sent": "Kod telah dihantar ke {email}; sah selama {minutes} minit. Jika e-mel ini pernah didaftarkan, e-mel itu tidak mengandungi kod - ia meminta anda log masuk atau menetapkan semula kata laluan.",
+      "goLogin": "Log masuk"
+    },
+    "admin": {
+      "agreedValue": "{time} (versi {version})"
+    },
+    "emailChange": {
+      "button": "Tukar e-mel log masuk",
+      "title": "Tukar e-mel log masuk",
+      "help": "Masukkan e-mel baharu dan kata laluan semasa anda. Kami akan menghantar kod 6 digit ke e-mel baharu.",
+      "newEmail": "E-mel baharu",
+      "password": "Kata laluan semasa",
+      "send": "Hantar kod",
+      "codeSent": "Kod telah dihantar ke {email}; sah selama {minutes} minit.",
+      "code": "Kod 6 digit",
+      "confirm": "Tukar e-mel",
+      "resend": "Hantar semula",
+      "back": "Kembali",
+      "done": "E-mel log masuk anda kini {email}. Log masuk dengannya mulai sekarang; syarikat, projek dan kebenaran anda kekal sama.",
+      "note": "E-mel lama akan menerima notis ringkas selepas pertukaran."
+    },
+    "terms": {
+      "title": "Terma penggunaan dan notis privasi",
+      "subtitle": "MSE Trace",
+      "version": "Versi: {version}",
+      "language": "Bahasa",
+      "back": "Kembali ke pendaftaran",
+      "termsTitle": "Terma penggunaan",
+      "privacyTitle": "Notis privasi",
+      "points": {
+        "use": "MSE Trace merekod dan mengurus rekod tapak syarikat anda (bahan, peralatan, pekerja, dokumen). Sila masukkan maklumat yang benar sahaja.",
+        "account": "Setiap orang log masuk dengan e-mel dan kata laluan sendiri; jangan kongsi kata laluan. Pentadbir syarikat anda menjemput dan mengurus akaun.",
+        "trial": "Selepas MSE meluluskan, percubaan percuma dibuka (biasanya 14 hari; hari terakhir dinyatakan dalam e-mel kelulusan MSE). Percubaan adalah percuma; ia tidak diperbaharui secara automatik dan tiada sebarang hutang. Apabila tamat, akaun dihentikan secara automatik dan rekod anda disimpan; selepas bayaran dibuat, anda boleh menggunakannya semula.",
+        "paid": "Penggunaan berbayar - harga, tempoh dan fungsi - mengikut pakej yang dipersetujui oleh syarikat anda dengan MSE.",
+        "fairUse": "Jangan gunakan MSE Trace untuk perkara yang menyalahi undang-undang, dan jangan cuba memasuki akaun orang lain atau rekod syarikat lain.",
+        "service": "MSE berusaha sebaik mungkin memastikan sistem berjalan lancar. Apabila penyelenggaraan diperlukan, ia akan diumumkan dalam sistem terlebih dahulu.",
+        "changes": "Apabila terma ini berubah, halaman ini akan menunjukkan tarikh versi yang baharu.",
+        "data": "Rekod syarikat anda milik syarikat anda. Syarikat lain tidak dapat melihatnya. MSE hanya boleh melihat selepas syarikat anda membenarkan (「允许 MSE 查看」).",
+        "privacy": "Nama, telefon dan e-mel yang anda berikan hanya digunakan oleh MSE untuk menyemak permohonan, membuka akaun dan menghubungi anda. Ia tidak diberikan kepada orang lain.",
+        "pdpa": "MSE mengendalikan data peribadi mengikut Akta Perlindungan Data Peribadi 2010 (PDPA) Malaysia.",
+        "access": "Anda boleh melihat dan menukar nama, telefon dan e-mel log masuk anda sendiri di Profil saya; untuk melihat atau membetulkan data lain, hubungi MSE.",
+        "keep": "Apabila akaun dihentikan, rekodnya disimpan supaya anda boleh meneruskan selepas bayaran. Untuk sebarang permintaan tentang data anda, hubungi MSE.",
+        "contact": "Untuk sebarang pertanyaan, hubungi MSE (telefon dan e-mel di bahagian bawah halaman log masuk)."
+      }
+    }
+  },
+  "jb358": {
+    "trialEndedData": "Rekod anda disimpan; anda boleh menggunakannya semula selepas bayaran."
   }
 }

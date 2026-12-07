@@ -7,40 +7,45 @@ import { useEffect, useState } from "react";
 
 import { AuthCard } from "@/components/auth/auth-card";
 import { FieldWrapper } from "@/components/shared/page-primitives";
+import { PasswordInput } from "@/components/shared/password-input";
+import { TooManyTriesLine, tooManyText } from "@/components/shared/too-many-tries";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { useRetryCountdown } from "@/hooks/use-retry-countdown";
 import { resolveLocale } from "@/i18n/config";
 import { ApiError } from "@/interfaces/api";
+import { PASSWORD_MIN_LENGTH } from "@/lib/password-rule";
 import { portalPaths } from "@/lib/portal";
+import { TERMS_VERSION } from "@/lib/terms-version";
 import {
   resendSignupCode,
   startSignup,
   submitSignup,
   verifySignupCode,
-  type SignupForm,
   type SignupSent,
 } from "@/services/signup.service";
 
-/** The same floor the reset-password page asks for (the server checks the rest). */
-export const SIGNUP_PASSWORD_MIN = 10;
+/**
+ * The floor the page checks before sending (JB357, 客户 12-07 事项 10 第 9 点:
+ * 至少 8 个字，可以用容易记的一句话). The server checks the rest.
+ */
+export const SIGNUP_PASSWORD_MIN = PASSWORD_MIN_LENGTH;
 
 type Step = "form" | "code" | "password" | "done";
 
-const EMPTY: Omit<SignupForm, "language" | "agree_terms" | "project_count" | "staff_count"> & {
-  project_count: string;
-  staff_count: string;
-} = {
+/**
+ * JB358 (客户 12-07 事项 11 「客户注册时，只需要填写公司名称、联系人、电话号码、
+ * 电子邮箱，完成邮箱验证及设置密码即可」): the four boxes the page asks, and
+ * nothing else. SSM, address and the rest are filled in after payment.
+ */
+export const SIGNUP_FIELDS = ["company_name", "contact_name", "phone", "email"] as const;
+
+const EMPTY: Record<(typeof SIGNUP_FIELDS)[number], string> = {
   company_name: "",
-  registration_no: "",
   contact_name: "",
-  designation: "",
   phone: "",
   email: "",
-  address: "",
-  state: "",
-  project_count: "",
-  staff_count: "",
 };
 
 /** A whole number typed in a box, or `null` when left empty. */
@@ -60,16 +65,20 @@ export function secondsUntilResend(sentAt: number, waitSeconds: number, now: num
  * 自助注册 (JB339, 客户 12-03 事项 17 「让客户通过网页自行注册」; Lucas 12-04
  * 「做B」「注册和登录方面继续维持邮箱然后发送验证码，不要手机」).
  *
- * Three steps on one page: the company's details (a code is mailed), the
- * 6-digit code, the password. Then 「已提交，MSE 会在 1 个工作日内审核」 - no
- * account works until MSE approves it. The page never says whether an e-mail
- * is already registered: that is said in the e-mail itself.
+ * Three steps on one page (客户 12-07 事项 11 「整个注册流程必须简单、方便」): the
+ * four details (a code is mailed), the 6-digit code, the password. Then
+ * 「已提交，MSE 会在 1 个工作日内审核」 - no account works until MSE approves
+ * it. The page never says whether an e-mail is already registered: the code
+ * step says both cases plainly (事项 10 第 7 点) and the e-mail itself says
+ * which one it is. A refusal for too many tries counts down to when the next
+ * try is allowed (事项 10 第 8 点).
  */
 export function Signup() {
   const t = useTranslations("jb339.signup");
   const root = useTranslations();
   const locale = resolveLocale(useLocale());
   const paths = portalPaths("MSE_TRACE");
+  const countdown = useRetryCountdown();
 
   const [step, setStep] = useState<Step>("form");
   const [form, setForm] = useState(EMPTY);
@@ -96,6 +105,8 @@ export function Signup() {
     setForm((current) => ({ ...current, [key]: event.target.value }));
 
   function fail(caught: unknown) {
+    // 「尝试次数太多」: the countdown says when, instead of a bare refusal.
+    if (countdown.startFrom(caught)) return;
     if (caught instanceof ApiError) {
       setError(caught.message);
       setFieldErrors(caught.errors ?? {});
@@ -121,9 +132,8 @@ export function Signup() {
     run(async () => {
       const answer = await startSignup({
         ...form,
-        project_count: optionalCount(form.project_count),
-        staff_count: optionalCount(form.staff_count),
         agree_terms: agreed,
+        terms_version: TERMS_VERSION,
         language: locale,
       });
       setSent(answer);
@@ -165,6 +175,8 @@ export function Signup() {
   const waitSeconds = sent ? secondsUntilResend(sentAt, sent.resend_after, now) : 0;
   const stepNumber = step === "form" ? 1 : step === "code" ? 2 : 3;
   const passwordShort = password !== "" && password.length < SIGNUP_PASSWORD_MIN;
+  const waiting = countdown.secondsLeft > 0;
+  const waitReason = waiting ? tooManyText(root, countdown.secondsLeft) : undefined;
 
   const footer = (
     <p className="text-muted-foreground">
@@ -212,14 +224,8 @@ export function Signup() {
           <FieldWrapper label={t("field.companyName")} required error={fieldErrors.company_name}>
             <Input value={form.company_name} onChange={set("company_name")} autoComplete="organization" autoFocus />
           </FieldWrapper>
-          <FieldWrapper label={t("field.registrationNo")} optional={root("common.optional")} error={fieldErrors.registration_no}>
-            <Input value={form.registration_no} onChange={set("registration_no")} />
-          </FieldWrapper>
           <FieldWrapper label={t("field.contactName")} required error={fieldErrors.contact_name}>
             <Input value={form.contact_name} onChange={set("contact_name")} autoComplete="name" />
-          </FieldWrapper>
-          <FieldWrapper label={t("field.designation")} optional={root("common.optional")}>
-            <Input value={form.designation} onChange={set("designation")} autoComplete="organization-title" />
           </FieldWrapper>
           <FieldWrapper label={t("field.phone")} required hint={t("field.phoneHint")} error={fieldErrors.phone}>
             <Input type="tel" value={form.phone} onChange={set("phone")} autoComplete="tel" />
@@ -227,36 +233,25 @@ export function Signup() {
           <FieldWrapper label={t("field.email")} required hint={t("field.emailHint")} error={fieldErrors.email}>
             <Input type="email" value={form.email} onChange={set("email")} autoComplete="email" />
           </FieldWrapper>
-          <FieldWrapper label={t("field.address")} optional={root("common.optional")}>
-            <Input value={form.address} onChange={set("address")} autoComplete="street-address" />
-          </FieldWrapper>
-          <FieldWrapper label={t("field.state")} optional={root("common.optional")}>
-            <Input value={form.state} onChange={set("state")} placeholder={t("field.statePlaceholder")} />
-          </FieldWrapper>
-          <div className="grid grid-cols-2 gap-3">
-            <FieldWrapper label={t("field.projectCount")} optional={root("common.optional")} error={fieldErrors.project_count}>
-              <Input type="number" min={0} inputMode="numeric" value={form.project_count} onChange={set("project_count")} />
-            </FieldWrapper>
-            <FieldWrapper label={t("field.staffCount")} optional={root("common.optional")} error={fieldErrors.staff_count}>
-              <Input type="number" min={0} inputMode="numeric" value={form.staff_count} onChange={set("staff_count")} />
-            </FieldWrapper>
-          </div>
           <FieldWrapper label={t("field.agreeLabel")} required error={fieldErrors.agree_terms}>
             <label className="flex min-h-10 items-start gap-2 text-sm">
               <Checkbox checked={agreed} onCheckedChange={(value) => setAgreed(value === true)} className="mt-0.5" />
               <span>
                 {t("field.agree")}{" "}
+                {/* The page's own title - the client's word 「使用条款及隐私声明」 (JB357). */}
                 <Link href="/trace/terms" target="_blank" className="font-medium text-primary underline-offset-2 hover:underline">
-                  {t("field.terms")}
+                  {root("jb357.terms.title")}
                 </Link>
               </span>
             </label>
           </FieldWrapper>
           {error && <ErrorLine text={error} />}
+          <TooManyTriesLine secondsLeft={countdown.secondsLeft} />
           <Button
             type="submit"
             className="w-full"
-            disabled={busy}
+            disabled={busy || waiting}
+            disabledReason={waitReason}
             requires={[
               [form.company_name.trim(), t("field.companyName")],
               [form.contact_name.trim(), t("field.contactName")],
@@ -279,9 +274,18 @@ export function Signup() {
             void step2();
           }}
         >
-          <p className="rounded-lg border border-panel-border bg-muted/30 px-3 py-2.5 text-sm" data-signup-sent>
-            {t("codeSent", { email: sent.sent_to, minutes: sent.minutes })}
-          </p>
+          {/* 事项 10 第 7 点: both cases said plainly, the way in right here. */}
+          <div className="space-y-2 rounded-lg border border-panel-border bg-muted/30 px-3 py-2.5 text-sm" data-signup-sent>
+            <p>{root("jb357.signupCode.sent", { email: sent.sent_to, minutes: sent.minutes })}</p>
+            <p className="flex flex-wrap gap-x-4 gap-y-1" data-signup-way-in>
+              <Link href={paths.login} className="inline-flex min-h-10 items-center font-medium text-primary hover:underline">
+                {root("jb357.signupCode.goLogin")}
+              </Link>
+              <Link href={paths.forgot} className="inline-flex min-h-10 items-center font-medium text-primary hover:underline">
+                {t("forgot")}
+              </Link>
+            </p>
+          </div>
           <FieldWrapper label={t("field.code")} required hint={t("codeNote")} error={fieldErrors.code}>
             <Input
               value={code}
@@ -294,10 +298,12 @@ export function Signup() {
             />
           </FieldWrapper>
           {error && <ErrorLine text={error} />}
+          <TooManyTriesLine secondsLeft={countdown.secondsLeft} />
           <Button
             type="submit"
             className="w-full"
-            disabled={busy}
+            disabled={busy || waiting}
+            disabledReason={waitReason}
             requires={[[code.length === 6, t("field.code")]]}
           >
             {busy ? <Loader2 className="size-4 animate-spin" /> : null}
@@ -307,8 +313,8 @@ export function Signup() {
             <Button
               type="button"
               variant="outline"
-              disabled={busy || waitSeconds > 0}
-              disabledReason={waitSeconds > 0 ? t("resendIn", { seconds: waitSeconds }) : undefined}
+              disabled={busy || waitSeconds > 0 || waiting}
+              disabledReason={waiting ? waitReason : waitSeconds > 0 ? t("resendIn", { seconds: waitSeconds }) : undefined}
               showReason
               onClick={() => void resend()}
             >
@@ -333,20 +339,21 @@ export function Signup() {
           <FieldWrapper
             label={t("field.password")}
             required
-            hint={t("field.passwordHint", { min: SIGNUP_PASSWORD_MIN })}
-            error={passwordShort ? root("validation.passwordTooShort") : fieldErrors.password}
+            hint={root("jb357.password.hint")}
+            error={passwordShort ? root("errors.field.password_too_short") : fieldErrors.password}
           >
-            <Input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" autoFocus />
+            <PasswordInput value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" autoFocus />
           </FieldWrapper>
           <FieldWrapper label={t("field.confirmPassword")} required error={fieldErrors.confirm}>
-            <Input type="password" value={confirm} onChange={(event) => setConfirm(event.target.value)} autoComplete="new-password" />
+            <PasswordInput value={confirm} onChange={(event) => setConfirm(event.target.value)} autoComplete="new-password" />
           </FieldWrapper>
           {error && <ErrorLine text={error} />}
+          <TooManyTriesLine secondsLeft={countdown.secondsLeft} />
           <Button
             type="submit"
             className="w-full"
-            disabled={busy || passwordShort}
-            disabledReason={passwordShort ? root("validation.passwordTooShort") : undefined}
+            disabled={busy || passwordShort || waiting}
+            disabledReason={waiting ? waitReason : passwordShort ? root("errors.field.password_too_short") : undefined}
             requires={[
               [password, t("field.password")],
               [confirm, t("field.confirmPassword")],

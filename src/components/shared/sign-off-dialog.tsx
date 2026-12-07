@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { FieldWrapper } from "@/components/shared/page-primitives";
 import { PinIdentityFields, needsIdentity, pinSaveError } from "@/components/shared/pin-identity-fields";
+import { TooManyTriesLine } from "@/components/shared/too-many-tries";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ApiError } from "@/interfaces/api";
 import { pinDigits } from "@/lib/pin-digits";
+import { secondsUntil } from "@/lib/retry-after";
 import { SIGN_OFF_CODES, registerSignOff, type SignOffAsk } from "@/lib/sign-off";
 import {
   getSignOffPinStatus,
@@ -162,6 +164,21 @@ export function SignOffHost() {
     answer(null);
     setAsk(null);
   };
+
+  // JB357 (客户 12-07 事项 10 第 8 点): a locked PIN counts down to the
+  // minute it opens, then the box takes a PIN again by itself.
+  const lockOpensAt = ask?.lockedUntil ?? status?.locked_until ?? null;
+  const [lockTick, setLockTick] = useState(() => Date.now());
+  useEffect(() => {
+    if (mode !== "locked" || !lockOpensAt) return;
+    const timer = window.setInterval(() => {
+      const current = Date.now();
+      setLockTick(current);
+      if (secondsUntil(lockOpensAt, current) === 0) setMode("enter");
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [mode, lockOpensAt]);
+  const lockLeft = mode === "locked" ? secondsUntil(lockOpensAt, lockTick) : 0;
 
   // No PIN at all yet (not one reset or forgotten): said plainly as the first
   // time, so nobody wonders whether they once set one (Lucas 10/17).
@@ -380,6 +397,7 @@ export function SignOffHost() {
                     ? ask.message
                     : t("lockedHelp")}
               </p>
+              <TooManyTriesLine secondsLeft={lockLeft} />
               <p className="text-sm text-muted-foreground">{t("lockedHint")}</p>
               <DialogFooter>
                 <Button

@@ -117,6 +117,26 @@ export async function changePassword(payload: {
   toastSuccess("auth.changePassword.success");
 }
 
+/** What 【发送验证码】 answers: where the code went (half hidden), how long it lasts. */
+export interface EmailChangeSent {
+  sent_to: string;
+  minutes: number;
+}
+
+/**
+ * 个人资料 【更换登录邮箱】 step 1 (JB357, 客户 12-07 事项 10 第 5 点): the new
+ * e-mail and the current password; a 6-digit code goes to the new e-mail.
+ * Silent: the dialog says what went wrong beside the box.
+ */
+export function startEmailChange(payload: { new_email: string; password: string }): Promise<EmailChangeSent> {
+  return api.post<EmailChangeSent>("/api/auth/email-change/start/", payload, { silent: true });
+}
+
+/** Step 2: the code; the same account's login e-mail changes. */
+export function confirmEmailChange(code: string): Promise<{ email: string }> {
+  return api.post<{ email: string }>("/api/auth/email-change/confirm/", { code }, { silent: true });
+}
+
 export async function forgotPassword(
   email: string,
   emailCopy?: EmailCopy,
