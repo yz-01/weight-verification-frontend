@@ -23,12 +23,14 @@ import {
   requiredEmail,
 } from "@/components/shared/form-shell";
 import { QueryFailedNote } from "@/components/shared/page-primitives";
+import { useSignOffFallback } from "@/components/shared/sign-off-fallback";
 import { LOCALES, LOCALE_LABELS } from "@/i18n/config";
 import { inviteEmailCopy } from "@/lib/invite-email";
 import { roleName } from "@/lib/role-labels";
 import { ApiError } from "@/interfaces/api";
 import type { Role, UserDetail, UserPayload } from "@/interfaces/auth";
 import { saveRefusalLine } from "@/lib/save-refusal";
+import { SIGN_OFF_CANCELLED, isSignOffCancelled } from "@/lib/sign-off";
 import { toastSuccess } from "@/services/api-client";
 import { createUser, getRoles, updateUser } from "@/services/users.service";
 
@@ -199,17 +201,37 @@ export function CreateUser({
   const roles = rolesQuery.data;
 
   const mutation = useMutation({
-    mutationFn: (values: UserPayload) =>
+    mutationFn: ({ values, pin }: { values: UserPayload; pin?: string }) =>
       isEdit
-        ? updateUser(user.id, values, { quiet: Boolean(saveAfter) })
+        ? updateUser(user.id, values, { quiet: Boolean(saveAfter), signOffPin: pin })
         : createUser(
             { ...values, ...(companyId ? { company: companyId } : {}) },
             inviteEmailCopy(t, locale),
+            { signOffPin: pin },
           ),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["users"] });
     },
   });
+  // JB357-3 (客户 12-07 事项10 第 3 点, 11-30 事项 10): 【新增用户】 always gets
+  // the PIN window. The shared dialog answers the refusal; one that still
+  // reaches the page is answered by the page's own window, and the same
+  // request goes again with the PIN - never only a red line.
+  const signOff = useSignOffFallback();
+  const send = async (values: UserPayload) => {
+    let pin: string | undefined;
+    for (;;) {
+      try {
+        return await mutation.mutateAsync({ values, pin });
+      } catch (error) {
+        const asked = signOff.ask(error);
+        if (asked === undefined) throw error;
+        const typed = await asked;
+        if (typed === null) throw new ApiError("", 403, {}, SIGN_OFF_CANCELLED);
+        pin = typed;
+      }
+    }
+  };
   const [savingAfter, setSavingAfter] = useState(false);
 
   const form = useForm({
@@ -232,7 +254,7 @@ export function CreateUser({
       try {
         const saved = await saveUserThenAfter({
           saveUser: () =>
-            mutation.mutateAsync({
+            send({
               ...value,
               role: value.role || null,
             } as UserPayload),
@@ -262,6 +284,8 @@ export function CreateUser({
           );
         }
       } catch (error) {
+        // The PIN window closed: nothing saved, nothing to say.
+        if (isSignOffCancelled(error)) return;
         if (error instanceof ApiError && error.isValidation && Object.keys(error.errors).length > 0) {
           const leftover = applyServerErrors(
             error.errors,
@@ -311,6 +335,10 @@ export function CreateUser({
   const roleRequired = builder && !isEdit;
 
   return (
+    <>
+    {/* JB357-3: the page's own PIN window - opened only when the shared
+        dialog did not answer the refusal. */}
+    {signOff.window}
     <FormShell
       backHref={companyReturnHref ?? userListHref}
       backLabel={
@@ -458,5 +486,6 @@ export function CreateUser({
         </form.Field>
       </FormSection>
     </FormShell>
+    </>
   );
 }
