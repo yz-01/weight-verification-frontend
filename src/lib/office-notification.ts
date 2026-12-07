@@ -1,4 +1,5 @@
 import { parseExitPassParam } from "@/interfaces/exit-pass";
+import { currentOfficeHref } from "@/lib/moved-office-pages";
 import { parseChatParam } from "@/lib/record-chat";
 import { recordTarget } from "@/lib/record-routes";
 
@@ -130,7 +131,10 @@ export function officeNotificationHref(
 
     // The section the notice is about (`/company-settings#mse-access`, JB220)
     // is kept: without it the notice opened the top of a long page.
-    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    // JB348 (客户 12-07 事项 1): a page that moved opens at its new address -
+    // 「新的注册申请」 stored `/companies/signups?open=<id>`, which a click
+    // opened as company "signups" (「找不到这条记录」).
+    return currentOfficeHref(`${parsed.pathname}${parsed.search}${parsed.hash}`);
   }
 
   // A message on a record (2026-10-09): its kind and id say which page.

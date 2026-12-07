@@ -249,7 +249,7 @@ export function ViewCompany({ id }: { id: string }) {
                 <ReadField
                   label={t("jb339.company.signup")}
                   value={
-                    <Link className="text-primary hover:underline" href={`/companies/signups?status=APPROVED&open=${data.signup_application.id}`}>
+                    <Link className="text-primary hover:underline" href={`/companies/admin/signups?status=APPROVED&open=${data.signup_application.id}`}>
                       {t("jb339.company.signupLine", {
                         date: data.signup_application.submitted_at ? df.date(data.signup_application.submitted_at) : "",
                         projects: data.signup_application.project_count ?? "—",
