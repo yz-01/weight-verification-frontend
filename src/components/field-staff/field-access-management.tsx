@@ -49,11 +49,19 @@ import {
   getFieldStaff,
   resetFieldDevice,
   reissueFieldInvitation,
+  setFieldStaffEmployer,
   type FieldInvitationResult,
   type FieldPlace,
+  type FieldStaffRow,
 } from "@/services/field-access.service";
 import { FieldDraft, useClearDraft, useDraftState } from "@/components/field-staff/field-draft";
 import { numberHolder, StopDriverLinkButton } from "@/components/field-staff/number-held-note";
+import {
+  EmployerCompanyField,
+  employerDraftOf,
+  employerKeyOf,
+  type EmployerDraft,
+} from "@/components/users/employer-company-field";
 
 // 设备操作人员 since JB104 (客户 11-05 事项 9: 「设备操作人员属于独立角色」).
 type FieldRoleCode = "site_staff" | "gate_guard" | "equipment_operator";
@@ -108,6 +116,9 @@ function FieldAccessManagementContent({
   const [fieldRole, setFieldRole] = useDraftState<FieldRoleCode>("fieldRole", "site_staff");
   const roleName = useTranslations("roles.system_");
   const [projectIds, setProjectIds] = useDraftState<string[] | null>("projectIds", null);
+  // 「人员所属雇主」 (JB379 / JB380, 客户 12-07 事项32, 33): set here, in 现场人员
+  // 管理, not on the back-office account pages. Empty = 本公司.
+  const [employer, setEmployer] = useState<EmployerDraft>({ supplier: "", supplierName: "", note: "" });
   const clearDraft = useClearDraft();
   const [result, setResult] = useState<FieldInvitationResult | null>(null);
   const [copied, setCopied] = useState<"link" | "pin" | "all" | null>(null);
@@ -191,6 +202,7 @@ function FieldAccessManagementContent({
                   ? { role: operatorRole.id }
                   : {}),
               project_ids: selectedProjectIds,
+              employer_company_key: employerKeyOf(employer),
             });
     },
     onSuccess: (invitation) => {
@@ -525,6 +537,24 @@ function FieldAccessManagementContent({
                 />
               </FieldWrapper>
             )}
+            {mode === "new" && (
+              <EmployerCompanyField
+                draft={employer}
+                onChange={(next) => {
+                  setEmployer(next);
+                  clearCreateError();
+                }}
+                error={fieldErrors?.fieldError("employer_company_key")}
+              />
+            )}
+            {mode === "existing" && chosenStaff && (
+              <ExistingEmployer
+                key={chosenStaff.id}
+                person={chosenStaff}
+                company={platformCompany}
+                closedReason={accountsReason}
+              />
+            )}
             {mode === "existing" && (
               <p className="rounded-lg border border-info/25 bg-info/8 px-3 py-2.5 text-sm text-foreground sm:col-span-2">
                 {t("existingHelp")}
@@ -667,6 +697,60 @@ function FieldAccessManagementContent({
  * place, up to the limit; signing in one more signs out the place used
  * longest ago (Lucas 2026-10-23).
  */
+/**
+ * 「人员所属雇主」 of a phone account already made (JB379 / JB380): changed here,
+ * on its own 【保存雇主】 - read only by 人工费用; the account's company,
+ * permissions and projects do not move.
+ */
+function ExistingEmployer({
+  person,
+  company,
+  closedReason,
+}: {
+  person: FieldStaffRow;
+  company?: string;
+  closedReason?: string;
+}) {
+  const t = useTranslations("jb379.employer");
+  const queryClient = useQueryClient();
+  const [draft, setDraft] = useState<EmployerDraft>(() =>
+    employerDraftOf(person.employer_company_key, person.employer_company_name),
+  );
+  const save = useMutation({
+    mutationFn: () => setFieldStaffEmployer(person.id, employerKeyOf(draft)),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["field-access", "staff"] });
+    },
+  });
+  const dirty = employerKeyOf(draft) !== (person.employer_company_key ?? "");
+  const error = save.error instanceof ApiError ? save.error.fieldError("employer_company_key") ?? save.error.message : undefined;
+  return (
+    <div className="space-y-2 sm:col-span-2" data-testid="field-access-employer">
+      <EmployerCompanyField
+        draft={draft}
+        onChange={(next) => {
+          setDraft(next);
+          if (save.isError) save.reset();
+        }}
+        error={error}
+        company={company}
+        disabled={Boolean(closedReason)}
+      />
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        disabled={!dirty || save.isPending || Boolean(closedReason)}
+        disabledReason={closedReason}
+        onClick={() => save.mutate()}
+        data-testid="field-access-employer-save"
+      >
+        {t("save")}
+      </Button>
+    </div>
+  );
+}
+
 function SignedInPlaces({ places, limit }: { places: FieldPlace[]; limit: number }) {
   const t = useTranslations("fieldAccessAdmin");
   const format = useFormatter();

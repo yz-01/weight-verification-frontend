@@ -53,6 +53,11 @@ export interface FieldInvitationPayload {
   /** The role to give, when not 现场人员 - e.g. 门岗保安 (C22). */
   role?: string;
   project_ids: string[];
+  /**
+   * 「人员所属雇主」 (JB379 / JB380): `""` = 本公司, a 劳务分包商's id or
+   * `note:<name>`.
+   */
+  employer_company_key?: string;
 }
 
 export interface FieldLoginResponse {
@@ -293,6 +298,45 @@ export interface FieldStaffRow extends UserRow {
    * server before JB342.
    */
   push?: { state: "on" | "off" | "failing"; last_success_at: string | null };
+  /** 「人员所属雇主」 (JB379 / JB380): `""` = 本公司. */
+  employer_company_key?: string;
+  employer_company_name?: string;
+}
+
+/** One company 「人员所属雇主」 may name: a 劳务分包商 (JB379). */
+export interface EmployerOption {
+  value: string;
+  label: string;
+  kind: "SUPPLIER";
+}
+
+/**
+ * 「人员所属雇主」's list (JB379, 客户 12-07 事项32): the builder's suppliers
+ * marked 劳务分包商 - never a material or machinery supplier. 本公司 is the
+ * picker's own first choice.
+ */
+export async function getEmployerOptions(
+  query: { search?: string; company?: string } = {},
+): Promise<EmployerOption[]> {
+  const data = await api.get<{ results: EmployerOption[] }>(
+    "/api/field-access/get_employer_options/",
+    query,
+  );
+  return data.results;
+}
+
+/** Change a phone account's 「人员所属雇主」 in 现场人员管理 (JB379 / JB380). */
+export async function setFieldStaffEmployer(
+  userId: string,
+  employerCompanyKey: string,
+): Promise<{ id: string; employer_company_key: string; employer_company_name: string }> {
+  const result = await api.post<{ id: string; employer_company_key: string; employer_company_name: string }>(
+    `/api/field-access/${userId}/set_employer/`,
+    { employer_company_key: employerCompanyKey },
+    { silent: true },
+  );
+  toastSuccess("jb379.employer.saved");
+  return result;
 }
 
 export interface FieldRoleOption {

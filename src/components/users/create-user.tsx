@@ -23,12 +23,6 @@ import {
   requiredEmail,
 } from "@/components/shared/form-shell";
 import { QueryFailedNote } from "@/components/shared/page-primitives";
-import {
-  EmployerCompanyField,
-  employerDraftOf,
-  employerKeyOf,
-  type EmployerDraft,
-} from "@/components/users/employer-company-field";
 import { LOCALES, LOCALE_LABELS } from "@/i18n/config";
 import { inviteEmailCopy } from "@/lib/invite-email";
 import { roleName } from "@/lib/role-labels";
@@ -171,11 +165,9 @@ export function CreateUser({
   const { user: me } = useAuth();
   const isEdit = user !== undefined;
   const [formError, setFormError] = useState<string | null>(null);
-  // JB295: 「所属公司」 of a builder's account (empty = 本公司), on 编辑用户.
-  const showsEmployer = isEdit && me?.portal === "MSE_TRACE";
-  const [employer, setEmployer] = useState<EmployerDraft>(() =>
-    employerDraftOf(user?.employer_company_key, user?.employer_company_name),
-  );
+  // JB379 / JB380 (客户 12-07 事项32, 33 「不要混在后台用户账号管理中」): JB295's
+  // 「所属公司」 is 「人员所属雇主」 in 现场人员管理 now, not on this page. A value
+  // already stored is kept (this page never sends it).
 
   // Platform staff manage a named tenant's users; a tenant admin manages their
   // own. Either way the roles offered must come from the same company as the
@@ -243,7 +235,6 @@ export function CreateUser({
             mutation.mutateAsync({
               ...value,
               role: value.role || null,
-              ...(showsEmployer ? { employer_company_key: employerKeyOf(employer) } : {}),
             } as UserPayload),
           saveAfter: saveAfter
             ? async () => {
@@ -387,7 +378,6 @@ export function CreateUser({
             />
           )}
         </form.Field>
-        {showsEmployer ? <EmployerCompanyField draft={employer} onChange={setEmployer} /> : null}
       </FormSection>
 
       <FormSection title={t("users.section.access")}>
