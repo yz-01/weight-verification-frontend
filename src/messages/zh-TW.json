@@ -26980,5 +26980,18 @@
       "alignCenter": "置中",
       "alignRight": "靠右"
     }
+  },
+  "jb361": {
+    "openIcon": {
+      "title": "請從主畫面的 MSE Trace 圖示打開",
+      "how": "用主畫面圖示打開",
+      "step1": "關掉這個網頁，回到手機的主畫面。",
+      "step2": "找到這個 MSE Trace 圖示。",
+      "step3": "點一下就打開。已經登入好了，不用再輸入 PIN。"
+    },
+    "newPerson": {
+      "haveIcon": "手機上已經有 MSE Trace 圖示：打開它，如果叫你登入，就輸入這個號碼和 PIN，不用再加一個。",
+      "noIcon": "還沒有圖示：照下面的步驟加一次，以後都從這個圖示打開。"
+    }
   }
 }

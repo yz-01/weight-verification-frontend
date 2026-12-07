@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { FieldInAppHelp } from "@/components/field-staff/field-unbound-help";
+import { OpenFromIcon } from "@/components/field-staff/open-from-icon";
 import { ContactMse } from "@/components/platform-status/contact-mse";
 import { MaintenanceBanner } from "@/components/platform-status/maintenance-banner";
 import { useAuth } from "@/components/providers/auth-provider";
@@ -30,6 +31,7 @@ import {
   fieldAccessView,
   fieldSignInDestination,
   fieldSignInPath,
+  linkTapLanding,
   mobileSubscriberDigits,
   signInReasonCode,
   signInWaitsForOffice,
@@ -43,6 +45,7 @@ import { isPrivateBrowsing } from "@/lib/private-browsing";
 import { cacheBranding } from "@/lib/branding";
 import { cn } from "@/lib/utils";
 import { usePlatformStatus } from "@/hooks/use-platform-status";
+import { getMe } from "@/services/auth.service";
 import {
   activateFieldDevice,
   fieldDeviceIdIsPersistent,
@@ -195,11 +198,18 @@ export function FieldAccess() {
 
   /**
    * Tapping the activation link again where this person is already signed in
-   * through it goes straight to the workspace, no PIN (Lucas 2026-10-23:
-   * workers close the page and open the link from WhatsApp again every time).
-   * Also when the link has since run out: the session here is what counts. A
-   * browser signed in as someone else gets the form (`activationLinkSignedIn`).
+   * through it skips the PIN (Lucas 2026-10-23: workers close the page and
+   * open the link from WhatsApp again every time). Also when the link has
+   * since run out: the session here is what counts. A browser signed in as
+   * someone else gets the form (`activationLinkSignedIn`).
+   *
+   * JB362 (客户 12-07 事项 14 / 15): on a phone, that tap is in the browser -
+   * an iPhone never opens a link in the Home Screen icon. When this account's
+   * phone already has the icon, the page says in big words to open it, and
+   * how (`linkTapLanding`); the web page stays one small tap away. Otherwise,
+   * and whenever the server cannot say, straight to the workspace as before.
    */
+  const [openIconPage, setOpenIconPage] = useState(false);
   useEffect(() => {
     if (!token || invitation.isLoading || !hasFieldSession()) return;
     const sameLink = activationLinkSignedIn({
@@ -210,11 +220,35 @@ export function FieldAccess() {
       sessionIssuedAt: fieldSessionIssuedAt(),
     });
     if (!sameLink) return;
+    let abandoned = false;
+    const workspace = next ?? "/field-staff";
     const frame = window.requestAnimationFrame(() => {
       setSignedIn(true);
-      replacePage(next ?? "/field-staff");
+      const standalone = isStandaloneApp();
+      const environment = detectInstallEnvironment();
+      if (linkTapLanding({ standalone, environment, hasHomeScreenApp: true }) === "workspace") {
+        replacePage(workspace);
+        return;
+      }
+      getMe()
+        .then((me) => {
+          if (abandoned) return;
+          const landing = linkTapLanding({
+            standalone,
+            environment,
+            hasHomeScreenApp: me.has_home_screen_app === true,
+          });
+          if (landing === "open-icon") setOpenIconPage(true);
+          else replacePage(workspace);
+        })
+        .catch(() => {
+          if (!abandoned) replacePage(workspace);
+        });
     });
-    return () => window.cancelAnimationFrame(frame);
+    return () => {
+      abandoned = true;
+      window.cancelAnimationFrame(frame);
+    };
   }, [invitation.data, invitation.isError, invitation.isLoading, next, token]);
 
   /**
@@ -314,6 +348,22 @@ export function FieldAccess() {
     invitationError: invitation.isError,
     resuming,
   });
+
+  // JB362: the link tapped again in a phone's browser, the icon already on
+  // this phone - open the icon; the web page is the small way on (no PIN).
+  if (openIconPage) {
+    return (
+      <OpenFromIcon>
+        <Button
+          variant="link"
+          className="h-auto whitespace-normal text-sm text-muted-foreground"
+          onClick={() => replacePage(next ?? "/field-staff")}
+        >
+          {t("useInBrowser")}
+        </Button>
+      </OpenFromIcon>
+    );
+  }
 
   if (view === "opening") {
     return (

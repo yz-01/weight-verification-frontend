@@ -10,13 +10,13 @@ import {
   Loader2,
   Menu,
   Share,
-  Smartphone,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 import { useInstallIconTags } from "@/components/field-staff/install-icons";
+import { OpenFromIcon } from "@/components/field-staff/open-from-icon";
 import { useAuth } from "@/components/providers/auth-provider";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,6 +30,7 @@ import {
   fieldAppStartPath,
   fieldJoinWithPinPath,
   installGuideVariant,
+  isHandheldEnvironment,
   readyPageView,
   showIosInstallGuide,
   type InstallEnvironment,
@@ -57,6 +58,8 @@ export function FieldInstallReady({
 }) {
   const t = useTranslations("fieldAccess");
   const words = useTranslations("jb342.ready");
+  const openIcon = useTranslations("jb361.openIcon");
+  const newPerson = useTranslations("jb361.newPerson");
   const { user } = useAuth();
   // JB342 E2 (客户 12-03 事项 20: 「避免重复安装」): this person's phone already
   // has the home-screen app (the server saw it sign in there). The page says
@@ -236,27 +239,29 @@ export function FieldInstallReady({
     );
   }
 
+  // JB362 (客户 12-07 事项 14 / 15): the big words 「请从主屏幕的 MSE Trace 图标
+  // 打开」, the icon's picture and 【用主屏幕图标打开】 - this page is in Safari,
+  // and the icon on his Home Screen already carries on as this account.
   if (view === "installed" && !anotherPhone) {
     return (
-      <main
-        className="flex min-h-dvh flex-col items-center justify-center gap-5 px-4 py-10"
-        data-testid="field-ready-installed"
-      >
-        <span className="flex size-20 items-center justify-center rounded-full border border-panel-border bg-primary/10 text-primary shadow-glow-sm">
-          <Smartphone className="size-10" />
-        </span>
-        <h1 className="text-center text-xl font-bold leading-tight">{t("readyTitle")}</h1>
-        <p className="max-w-sm text-center text-lg font-medium leading-8">
-          {words("installed")}
-        </p>
-        <Button
-          variant="link"
-          className="h-auto whitespace-normal text-sm text-muted-foreground"
-          onClick={() => setAnotherPhone(true)}
-        >
-          {words("anotherPhone")}
-        </Button>
-      </main>
+      <div data-testid="field-ready-installed">
+        <OpenFromIcon body={words("installed")}>
+          <Button
+            variant="link"
+            className="h-auto whitespace-normal text-sm text-muted-foreground"
+            onClick={() => setAnotherPhone(true)}
+          >
+            {words("anotherPhone")}
+          </Button>
+          <Button
+            variant="link"
+            className="h-auto whitespace-normal text-sm text-muted-foreground"
+            onClick={() => replacePage(workspace)}
+          >
+            {t("useInBrowser")}
+          </Button>
+        </OpenFromIcon>
+      </div>
     );
   }
 
@@ -269,6 +274,20 @@ export function FieldInstallReady({
       <p className="max-w-sm text-center text-sm text-muted-foreground">
         {t("readyBody")}
       </p>
+      {/* JB362 (客户 12-07 事项 14 / 15): a new person's link on a phone. In big
+          words where he works from; an MSE Trace icon already on this phone
+          (a deleted account's, say) signs in with this number and PIN - no
+          second icon; otherwise add it once, below. */}
+      {isHandheldEnvironment(environment) && (
+        <div
+          className="grid w-full max-w-sm gap-2 rounded-xl border border-primary/30 bg-primary/10 p-4 text-center"
+          data-testid="field-ready-new-person"
+        >
+          <p className="text-xl font-bold leading-snug">{openIcon("title")}</p>
+          <p className="text-base leading-7">{newPerson("haveIcon")}</p>
+          <p className="text-base leading-7 text-muted-foreground">{newPerson("noIcon")}</p>
+        </div>
+      )}
       <div className="grid w-full max-w-sm gap-3">
         {supportsNativePrompt && (
           <Button
