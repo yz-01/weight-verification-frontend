@@ -37,6 +37,7 @@ import {
   ReturnCheckWindow,
   SettlementWindow,
 } from "@/components/contractor-ops/return-checks";
+import { DaySettledNote } from "@/components/equipment-hours/operator-hours-shared";
 import { RentalTermsDialog, displayPieces, rentalMoney } from "@/components/equipment-hours/rental-fees";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useSeesAmounts } from "@/hooks/use-sees-amounts";
@@ -402,19 +403,39 @@ function GenerateStatementButton({ onSaved }: { onSaved: (id: string) => void })
   );
 }
 
+/** JB356 (客户 12-07 事项 9: 「两者均支持按日、按月及指定日期范围结算」): how the dates are picked. */
+export type RentalPeriodKind = "DAY" | "MONTH" | "RANGE";
+
+/** The dates a 按日 / 按月 choice stands for (`YYYY-MM-DD`); empty while unchosen. */
+export function rentalPeriodDates(kind: RentalPeriodKind, day: string, month: string): { from: string; to: string } {
+  if (kind === "DAY") return { from: day, to: day };
+  if (!/^\d{4}-\d{2}$/.test(month)) return { from: "", to: "" };
+  const [year, number] = month.split("-").map(Number);
+  const last = new Date(year, number, 0).getDate();
+  return { from: `${month}-01`, to: `${month}-${String(last).padStart(2, "0")}` };
+}
+
 function GenerateStatementDialog({ onClose, onSaved }: { onClose: () => void; onSaved: (id: string) => void }) {
   const tr = useTranslations("jb280");
+  const t356 = useTranslations("jb356");
   const current = useCurrentProject();
   const [project, setProject] = useState(current.active ? current.projectId : "");
   const [supplier, setSupplier] = useState("");
-  const [dateFrom, setDateFrom] = useState("");
-  const [dateTo, setDateTo] = useState("");
+  // 指定日期范围 as before; 按日 / 按月 fill the two dates (JB356).
+  const [kind, setKind] = useState<RentalPeriodKind>("RANGE");
+  const [day, setDay] = useState("");
+  const [month, setMonth] = useState("");
+  const [rangeFrom, setDateFrom] = useState("");
+  const [rangeTo, setDateTo] = useState("");
+  const picked = kind === "RANGE" ? { from: rangeFrom, to: rangeTo } : rentalPeriodDates(kind, day, month);
+  const dateFrom = picked.from;
+  const dateTo = picked.to;
   const companies = useQuery({
     queryKey: ["rental-statements", "companies", project],
     queryFn: () => getRentalStatementCompanies(project || undefined),
     enabled: Boolean(project),
   });
-  const choices: RentalStatementChoices = { project, supplier, date_from: dateFrom, date_to: dateTo };
+  const choices: RentalStatementChoices = { project, supplier, date_from: dateFrom, date_to: dateTo, period_kind: kind };
   const ready = Boolean(project && supplier && dateFrom && dateTo);
   const preview = useMutation({ mutationFn: () => previewRentalStatement(choices) });
   const save = useMutation({
@@ -456,12 +477,41 @@ function GenerateStatementDialog({ onClose, onSaved }: { onClose: () => void; on
             {/* Without the list there is nothing to choose: say the list failed, not that there is none. */}
             {companies.isError ? <QueryFailedNote query={companies} what={tr("col.company")} /> : null}
           </FieldWrapper>
-          <FieldWrapper label={tr("dateFrom")} required>
-            <Input type="date" value={dateFrom} onChange={(event) => setDateFrom(event.target.value)} />
-          </FieldWrapper>
-          <FieldWrapper label={tr("dateTo")} required>
-            <Input type="date" value={dateTo} onChange={(event) => setDateTo(event.target.value)} />
-          </FieldWrapper>
+          {kind === "RANGE" ? (
+            <>
+              <FieldWrapper label={tr("dateFrom")} required>
+                <Input type="date" value={rangeFrom} onChange={(event) => setDateFrom(event.target.value)} />
+              </FieldWrapper>
+              <FieldWrapper label={tr("dateTo")} required>
+                <Input type="date" value={rangeTo} onChange={(event) => setDateTo(event.target.value)} />
+              </FieldWrapper>
+            </>
+          ) : kind === "DAY" ? (
+            <FieldWrapper label={t356("period.day")} required>
+              <Input type="date" value={day} onChange={(event) => setDay(event.target.value)} />
+            </FieldWrapper>
+          ) : (
+            <FieldWrapper label={t356("period.month")} required>
+              <Input type="month" value={month} onChange={(event) => setMonth(event.target.value)} />
+            </FieldWrapper>
+          )}
+        </div>
+        {/* JB356: 按日 / 按月 / 指定日期范围; days up to yesterday (addendum
+            12-07 B); 按月 leaves out the days already settled by day. */}
+        <div role="radiogroup" aria-label={t356("period.label")} className="inline-flex flex-wrap self-start rounded-lg border bg-muted/40 p-1" data-slot="rental-period-kind">
+          {(["DAY", "MONTH", "RANGE"] as const).map((each) => (
+            <Button
+              key={each}
+              role="radio"
+              aria-checked={kind === each}
+              variant={kind === each ? "default" : "ghost"}
+              className="h-10 px-5 text-base"
+              data-slot={`rental-period-${each}`}
+              onClick={() => setKind(each)}
+            >
+              {t356(`period.${each}`)}
+            </Button>
+          ))}
         </div>
         <div className="flex flex-wrap justify-end gap-2">
           <Button
@@ -499,6 +549,7 @@ function GenerateStatementDialog({ onClose, onSaved }: { onClose: () => void; on
                 </ul>
               </div>
             ) : null}
+            <DaySettledNote settled={shown.day_settled} />
             {shown.overlap ? (
               <p className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm" data-slot="statement-overlap">
                 {tr("overlap", { number: shown.overlap })}

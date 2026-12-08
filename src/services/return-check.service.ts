@@ -18,10 +18,16 @@ import type { ListQuery, Paginated } from "@/interfaces/api";
 import type { MaterialOutgoing } from "@/interfaces/contractor-ops";
 import { api, fetchAsFile, toastSuccess } from "@/services/api-client";
 import { getLabourPendingCompanies } from "@/services/labour-statement.service";
+import { getOperatorPendingCompanies } from "@/services/operator-hours.service";
 import type { RentalStatementRow } from "@/services/rental-statement.service";
 
 /** What a 核对 / 结算 is about - each its own numbers and lists. */
-export type ReconKind = "RETURN" | "ISSUE" | "RENTAL" | "LABOUR" | "CLAIM" | "SUNDRY";
+export type ReconKind = "RETURN" | "ISSUE" | "RENTAL" | "LABOUR" | "CLAIM" | "SUNDRY" | "OPERATOR";
+
+/** JB356: the kinds whose records are statements of one company key (人工 / 工时). */
+export function isCompanyKeyKind(kind: ReconKind | undefined): kind is "LABOUR" | "OPERATOR" {
+  return kind === "LABOUR" || kind === "OPERATOR";
+}
 
 /** JB315: the kinds whose records are Multi Engine packages (Progress / Sundry Claim). */
 export function isPackageKind(kind: ReconKind | undefined): kind is "CLAIM" | "SUNDRY" {
@@ -37,12 +43,14 @@ export function reconBase(kind: ReconKind): string {
   // JB315: Multi Engine's Sundry Claims.
   if (kind === "SUNDRY") return "/api/sundry-settlements/";
   if (kind === "LABOUR") return "/api/labour-statements/";
+  // JB356: 工时结算单 - apart from the rental statements.
+  if (kind === "OPERATOR") return "/api/operator-hours-statements/";
   return kind === "RENTAL" ? "/api/equipment-rental-statements/" : "/api/material-return-checks/";
 }
 
 /** `?kind=` for the material calls; the rental and labour ones need none. */
 function kindQuery(kind: ReconKind): Record<string, string> {
-  return kind === "RENTAL" || kind === "LABOUR" || isPackageKind(kind) ? {} : { kind };
+  return kind === "RENTAL" || isCompanyKeyKind(kind) || isPackageKind(kind) ? {} : { kind };
 }
 
 /** One line of 「已核对」: 核对编号｜供应商｜笔数｜日期｜核对人. */
@@ -215,6 +223,17 @@ export async function getPendingReturnSuppliers(
       })),
     };
   }
+  // JB356: the 工时结算单 companies, the same shape (`self` = 本公司, name "").
+  if (kind === "OPERATOR") {
+    const data = await getOperatorPendingCompanies(project);
+    return {
+      results: (data.rows ?? []).map((row) => ({
+        id: row.company_key,
+        name: row.company_name,
+        count: row.statements?.length ?? 0,
+      })),
+    };
+  }
   return api.get<{ results: PendingReturnSupplier[] }>(`${reconBase(kind)}get_pending_suppliers/`, {
     ...kindQuery(kind),
     ...(project ? { project } : {}),
@@ -249,13 +268,14 @@ export async function createReturnCheck(payload: {
   if (kind === "ISSUE") {
     body.append("kind", "ISSUE");
     body.append("company", payload.supplier);
-  } else if (kind === "LABOUR") {
-    // JB295: one 所属公司 per check (`<supplier uuid>`, `note:<text>` or `self`).
+  } else if (isCompanyKeyKind(kind)) {
+    // JB295: one 所属公司 per check (`<supplier uuid>`, `note:<text>` or `self`);
+    // JB356: one company per 工时结算单 check (`<supplier uuid>` or `self`).
     body.append("company_key", payload.supplier);
   } else {
     body.append("supplier", payload.supplier);
   }
-  const field = kind === "RENTAL" || kind === "LABOUR" ? "statements" : isPackageKind(kind) ? "claims" : "returns";
+  const field = kind === "RENTAL" || isCompanyKeyKind(kind) ? "statements" : isPackageKind(kind) ? "claims" : "returns";
   for (const id of payload.returns) body.append(field, id);
   if (isPackageKind(kind) && payload.amounts) body.append("amounts", JSON.stringify(payload.amounts));
   body.append("voucher_no", payload.voucherNo.trim());
@@ -269,6 +289,8 @@ export async function createReturnCheck(payload: {
       ? "/api/claim-settlements/create_check/"
       : kind === "LABOUR"
       ? "/api/labour-statements/create_check/"
+      : kind === "OPERATOR"
+      ? "/api/operator-hours-statements/create_check/"
       : kind === "RENTAL"
         ? "/api/equipment-rental-statements/create_check/"
         : "/api/material-return-checks/create_check/";
@@ -349,7 +371,7 @@ export async function createSettlement(payload: {
   files: readonly File[];
 }): Promise<Settlement> {
   const body = new FormData();
-  if (payload.kind !== "RENTAL" && payload.kind !== "LABOUR" && !isPackageKind(payload.kind)) body.append("kind", payload.kind);
+  if (payload.kind !== "RENTAL" && !isCompanyKeyKind(payload.kind) && !isPackageKind(payload.kind)) body.append("kind", payload.kind);
   for (const id of payload.checks) body.append("checks", id);
   body.append("voucher_no", payload.voucherNo.trim());
   if (payload.note.trim()) body.append("note", payload.note.trim());
@@ -361,6 +383,8 @@ export async function createSettlement(payload: {
       ? "/api/claim-settlements/create_settlement/"
       : payload.kind === "LABOUR"
       ? "/api/labour-statements/create_settlement/"
+      : payload.kind === "OPERATOR"
+      ? "/api/operator-hours-statements/create_settlement/"
       : payload.kind === "RENTAL"
         ? "/api/equipment-rental-statements/create_settlement/"
         : "/api/material-return-checks/create_settlement/";

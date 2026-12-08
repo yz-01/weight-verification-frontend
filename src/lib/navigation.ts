@@ -1009,6 +1009,16 @@ export const PORTAL_NAVIGATION = {
           "equipment",
           "equipment.manage",
         ),
+        // 操作人员工时结算 (JB356, 客户 12-07 事项 9: 「完善独立的操作人员工时结算」,
+        // 「以上全部在设备管理模块内完善」): the operators' own statements, beside
+        // the rental ones and apart from them.
+        child(
+          "6.2.4",
+          "jb356.menu",
+          "/operator-hours-statements",
+          "equipment",
+          "equipment.manage",
+        ),
       ],
     ),
     {
