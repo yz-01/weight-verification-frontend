@@ -92,19 +92,19 @@ export function RecyclerInventoryWorkspace() {
         <SummaryTile
           icon={PackagePlus}
           label={t("inventory.platform")}
-          value={inventory.data?.totals.PLATFORM ?? "0.000"}
+          value={inventory.data?.totals.platform_weight_kg ?? "0.000"}
           tone="text-info"
         />
         <SummaryTile
           icon={Boxes}
           label={t("inventory.private")}
-          value={inventory.data?.totals.PRIVATE ?? "0.000"}
+          value={inventory.data?.totals.private_weight_kg ?? "0.000"}
           tone="text-warning"
         />
         <SummaryTile
           icon={Scale}
           label={t("inventory.total")}
-          value={inventory.data?.totals.TOTAL ?? "0.000"}
+          value={inventory.data?.totals.total_weight_kg ?? "0.000"}
           tone="text-success"
         />
       </div>
