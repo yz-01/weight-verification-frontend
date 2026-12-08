@@ -43,7 +43,7 @@ function withQuery(path: string, params: Record<string, string | undefined>) {
  */
 export function cardHref(
   card: HeadquartersCard,
-  { project, date }: { project?: string; date: string },
+  { project, date, off }: { project?: string; date: string; off?: readonly string[] },
 ): string | null {
   switch (card) {
     case "projects":
@@ -63,7 +63,10 @@ export function cardHref(
     case "overdue_tasks":
       return withQuery("/field-tasks", { overdue: "1", project });
     case "on_site_now":
-      // 人员进场: its 当前现场总人数 is this figure (C21).
+      // 人员进场: its 当前现场总人数 is this figure (C21). With 人员进场 off
+      // the number stays (门岗 / 名册 count too) but opens nothing (JB381,
+      // 客户 12-07 事项 34 「操作入口全部同步关闭」).
+      if (off?.includes("attendance")) return null;
       return withQuery("/attendance", { project });
     case "waste_dispatches":
       // 废料订单 in 环保材料管理 (JB248).

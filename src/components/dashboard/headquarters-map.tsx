@@ -5,6 +5,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import { useAuth } from "@/components/providers/auth-provider";
 import {
   LocationMap,
   type LocationMapMarker,
@@ -275,7 +276,8 @@ function FigureLink({
   const figures = useTranslations("headquarters.figures");
   const format = useFormatter();
   const text = format.number(value);
-  const href = cardHref(field, { project: project.id, date });
+  const { user } = useAuth();
+  const href = cardHref(field, { project: project.id, date, off: user?.modules_off });
   if (!href) return <>{text}</>;
   return (
     <Link

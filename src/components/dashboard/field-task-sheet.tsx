@@ -31,6 +31,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import type { FieldTask } from "@/interfaces/contractor-ops";
+import { companyModulesOff } from "@/lib/company-modules";
 import { consultantAskType, consultantTaskTitle } from "@/lib/consultant-task-title";
 import { disposalTaskTitle } from "@/lib/field-task-title";
 import { useDateFormat } from "@/lib/dates";
@@ -150,7 +151,8 @@ export function FieldTaskSheet({ id, onClose }: { id: string; onClose: () => voi
   const linkedId = linkedKind ? row.linked_record_id : null;
   const photoTotal = row.photos.length + linkedPhotos.length;
   const gpsPhoto = [...row.photos, ...linkedPhotos].find((photo) => photo.latitude && photo.longitude);
-  const sentOn = row.consultant_application ?? null;
+  // JB381 (客户 12-07 事项 34): no way into 顾问申请 when the company does not have it.
+  const sentOn = companyModulesOff(user).has("consultant_applications") ? null : row.consultant_application ?? null;
   // 「这次要顾问看什么」 only on a consultant submission, and always in words
   // (JB215B, walk 11-17): a disposal run printed 「SITE_DISPOSAL_EXECUTION」
   // here, a photo filed into a site column its column's code.

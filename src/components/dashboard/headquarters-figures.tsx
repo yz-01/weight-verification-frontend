@@ -86,7 +86,7 @@ export function HeadquartersFigures({ data }: { data: HeadquartersOverview }) {
   const topBar = useCurrentProject();
   const everyProject = topBar.active && topBar.projectId ? ALL_PROJECTS_CHOICE : undefined;
   const href = (card: HeadquartersCard) =>
-    cardHref(card, { project: cardProject(data, card) ?? everyProject, date: data.date });
+    cardHref(card, { project: cardProject(data, card) ?? everyProject, date: data.date, off: data.modules_off });
 
   return (
     <>
