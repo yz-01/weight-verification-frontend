@@ -19,10 +19,12 @@ export function getRecyclerReport(
 export function exportRecyclerReport(
   filters: RecyclerReportFilters,
   format: "PDF" | "EXCEL",
+  /** W1-20: the file in the reader's words (`reportExportWords`). */
+  words?: Record<string, unknown>,
 ): Promise<void> {
   return download("/api/recycler-report-center/export_report/", {
     method: "POST",
-    body: { ...filters, format, title: filters.report_type },
+    body: { ...filters, format, title: filters.report_type, ...words },
     fallbackFilename: `${filters.report_type}.${format === "PDF" ? "pdf" : "xlsx"}`,
   });
 }

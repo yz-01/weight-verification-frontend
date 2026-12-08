@@ -43,7 +43,7 @@ import {
 } from "@/services/recycler-report.service";
 import { NOT_LIVE } from "@/lib/live-refresh";
 import { clickOpensRow } from "@/components/shared/inside-row-control";
-import { reportWord } from "@/lib/recycler-report-words";
+import { reportExportWords, reportWord } from "@/lib/recycler-report-words";
 
 function initialDates() {
   const today = new Date();
@@ -132,7 +132,8 @@ export function RecyclerReportCenter() {
   const archive = useReportArchive();
   const exporting = useMutation({
     mutationFn: (format: "PDF" | "EXCEL") =>
-      exportRecyclerReport(filters, format),
+      // W1-20: the file in the reader's words, filters as the screen shows them.
+      exportRecyclerReport(filters, format, reportExportWords(root, filters.report_type, filtersText())),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["recycler-reports", "exports"] });
     },
@@ -148,6 +149,27 @@ export function RecyclerReportCenter() {
     );
   }, [report.data?.rows, search]);
   const shownType = report.data?.report_type ?? filters.report_type;
+
+  /** The chosen filters in the screen's words: 「项目: P-1 - Tower · 状态: 已结算」 (W1-20). */
+  function filtersText() {
+    const data = options.data;
+    const parts: string[] = [];
+    const add = (label: string, value: string | undefined, name?: string) => {
+      if (value) parts.push(`${label}: ${name ?? value}`);
+    };
+    const project = data?.projects?.find((row) => row.id === filters.project);
+    add(t("filter.project"), filters.project, project && `${project.code} - ${project.name}`);
+    add(t("filter.material"), filters.material_type, filters.material_type && reportWord(root, filters.report_type, "category", filters.material_type));
+    add(t("filter.source"), filters.business_source, filters.business_source && t(`source.${filters.business_source}`));
+    const customer = data?.customers?.find((row) => row.id === filters.customer);
+    add(t("filter.customer"), filters.customer, customer && `${customer.customer_no} - ${customer.company_name}`);
+    add(t("filter.driver"), filters.driver, data?.drivers?.find((row) => row.id === filters.driver)?.full_name);
+    add(t("filter.vehicle"), filters.vehicle, data?.vehicles?.find((row) => row.id === filters.vehicle)?.plate_no);
+    const scale = data?.scales?.find((row) => row.id === filters.scale);
+    add(t("filter.scale"), filters.scale, scale && `${scale.code} - ${scale.name}`);
+    add(t("filter.status"), filters.state, filters.state && reportWord(root, filters.report_type, "status", filters.state));
+    return parts.join(" · ");
+  }
 
   const set = <K extends keyof RecyclerReportFilters>(
     key: K,

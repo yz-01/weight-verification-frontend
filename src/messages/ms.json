@@ -27754,5 +27754,21 @@
   },
   "jb358": {
     "trialEndedData": "Rekod anda disimpan; anda boleh menggunakannya semula selepas bayaran."
+  },
+  "w120": {
+    "exportInfo": {
+      "sheet": "Maklumat laporan",
+      "field": "Medan",
+      "value": "Nilai",
+      "company": "Pengitar semula",
+      "systemNo": "Nombor sistem",
+      "report": "Laporan",
+      "period": "Julat tarikh",
+      "filters": "Penapis",
+      "generatedAt": "Dijana pada",
+      "generatedBy": "Dijana oleh",
+      "none": "Tiada",
+      "empty": "Tiada data"
+    }
   }
 }

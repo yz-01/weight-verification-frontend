@@ -27754,5 +27754,21 @@
   },
   "jb358": {
     "trialEndedData": "资料都保留，付费后即可恢复使用。"
+  },
+  "w120": {
+    "exportInfo": {
+      "sheet": "报表资料",
+      "field": "资料",
+      "value": "内容",
+      "company": "回收商",
+      "systemNo": "系统编号",
+      "report": "报表",
+      "period": "日期范围",
+      "filters": "筛选条件",
+      "generatedAt": "生成时间",
+      "generatedBy": "生成人",
+      "none": "无",
+      "empty": "没有数据"
+    }
   }
 }
