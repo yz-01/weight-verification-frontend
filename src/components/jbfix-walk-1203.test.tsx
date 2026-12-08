@@ -35,7 +35,8 @@ describe("walk list 1", () => {
     expect(exported).toContain('key: "shown_status"');
     expect(exported).toContain('PAID: t("status.PAID")');
     expect(exported).not.toContain('key: "state"');
-    expect(office).toContain('options={(["SUBMITTED", "CONFIRMED", "PAID", "REJECTED", "CANCELLED"] as const)');
+    // JB372 (客户 12-07 事项25): 「待总部审批」 sits after 待处理.
+    expect(office).toContain('options={(["SUBMITTED", PENDING_HQ, "CONFIRMED", "PAID", "REJECTED", "CANCELLED"] as const)');
     // The report words the server's PAID in the module's own words.
     expect(src("lib/report-preview.ts")).toContain('sundry_claims: "sundryClaim.status"');
     for (const messages of [zh, zhTW, en, ms]) {
