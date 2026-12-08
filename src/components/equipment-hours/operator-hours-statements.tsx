@@ -39,6 +39,7 @@ import {
 } from "@/components/contractor-ops/return-checks";
 import {
   companyLabel,
+  DaySettledNote,
   ohMoney,
   OPERATOR_HOURS_PERMISSION,
   OperatorHoursTotalsPanel,
@@ -153,6 +154,7 @@ export function OperatorHoursStatementsPage() {
   const seesAmounts = useSeesAmounts();
   const refused = !officeMay(user, can, OPERATOR_HOURS_PERMISSION) ? "noManage" : !seesAmounts ? "noAmounts" : null;
   // The tab badges: each status's count for the project.
+  // query-failure: badges only - each tab's own list says when it fails.
   const counts = useQuery({
     queryKey: ["operator-hours", "statements", "counts", shownProject],
     queryFn: () => getOperatorStatements(shownProject ? { project: shownProject } : {}),
@@ -299,7 +301,8 @@ function PendingHours({
   });
   const query = {
     project,
-    supplier: company === ALL ? "" : company,
+    // Addendum 12-07 (B): the operator's employer, as the statements.
+    company: company === ALL ? "" : company,
     operator: operator === ALL ? "" : operator,
     date_from: from,
     date_to: to,
@@ -342,6 +345,7 @@ function PendingHours({
               ))}
             </SelectContent>
           </Select>
+          <QueryFailedNote query={options} what={t("col.company")} />
         </FilterField>
         <FilterField label={t("col.operator")} className="sm:w-48">
           <Select value={operator} onValueChange={setOperator} disabled={company === ALL}>
@@ -437,7 +441,7 @@ function PendingHours({
                   <TableCell>
                     <span className="font-medium">{row.site_no || row.equipment_code}</span> {row.equipment_name}
                   </TableCell>
-                  <TableCell>{row.supplier_name || t("company.self")}</TableCell>
+                  <TableCell>{companyLabel(t, row.company_key ?? "self", row.company_name ?? "")}</TableCell>
                   <TableCell>{row.operator_name || <span className="text-warning">{t("filter.noOperator")}</span>}</TableCell>
                   <TableCell className="tabular whitespace-nowrap">
                     {row.missing_start ? <StatusBadge label={t("pending.missingStart")} tone="warning" /> : df.dateTime(row.start_at)}
@@ -967,6 +971,7 @@ export function GenerateStatementDialog({
               </p>
             ) : null}
             <SkippedNote skipped={shown.skipped} />
+            <DaySettledNote settled={shown.day_settled} />
             <p className="text-sm text-muted-foreground">{t("statement.generatePin")}</p>
             <div className="flex justify-end">
               <Button

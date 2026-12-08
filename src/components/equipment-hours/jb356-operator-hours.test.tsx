@@ -48,6 +48,7 @@ vi.mock("@/components/providers/current-project-provider", () => ({
 
 const statements = await import("@/components/equipment-hours/operator-hours-statements");
 const shared = await import("@/components/equipment-hours/operator-hours-shared");
+const { DaySettledNote } = shared;
 const { leftUnmatched } = await import("@/components/equipment-hours/equipment-operator-hours");
 const { rentalPeriodDates } = await import("@/components/equipment-hours/rental-statements");
 const { reconBase, isCompanyKeyKind } = await import("@/services/return-check.service");
@@ -353,6 +354,29 @@ describe("JB356 the hours page and the rental statements", () => {
   });
 });
 
+describe("JB356 addendum 12-07 (B): the operator's employer, days up to yesterday", () => {
+  it("待结算工时 asks by the operator's employer and names it per row", () => {
+    const page = read("src/components/equipment-hours/operator-hours-statements.tsx");
+    const pending = page.slice(page.indexOf("function PendingHours("), page.indexOf("function StatementList("));
+    expect(pending).toContain('company: company === ALL ? "" : company,');
+    expect(pending).not.toContain("supplier: company");
+    expect(pending).toContain("companyLabel(t, row.company_key");
+  });
+
+  it("「其中 X 天已按日结算（号码）」 shows in both preview windows; 按月 is sent as such", () => {
+    expect(text(render(<DaySettledNote settled={{ days: 2, numbers: "OHS-HR-001-001" }} />))).toBe(
+      "其中 2 天已按日结算（OHS-HR-001-001），这次不再算。",
+    );
+    expect(render(<DaySettledNote settled={{ days: 0, numbers: "" }} />)).toBe("");
+    expect(read("src/components/equipment-hours/operator-hours-statements.tsx")).toContain(
+      "<DaySettledNote settled={shown.day_settled} />",
+    );
+    const rental = read("src/components/equipment-hours/rental-statements.tsx");
+    expect(rental).toContain("<DaySettledNote settled={shown.day_settled} />");
+    expect(rental).toContain("date_to: dateTo, period_kind: kind };");
+  });
+});
+
 describe("JB356 words", () => {
   const keys = (value: unknown, prefix = ""): string[] =>
     value && typeof value === "object"
@@ -369,6 +393,9 @@ describe("JB356 words", () => {
       "operator_rate_duplicate_date",
       "operator_statement_locked",
       "operator_check_other_company",
+      "period_not_over",
+      "statement_overlap",
+      "rental_statement_day_locked",
     ]) {
       for (const catalogue of [zh, zhTW, en, ms]) {
         expect((catalogue.errors.api as Record<string, string>)[code], code).toBeTruthy();

@@ -121,6 +121,8 @@ export interface EquipmentHoursQuery {
   date_to?: string;
   /** JB356 待结算工时: "1" = only the rows in no live 工时结算单. */
   pending?: string;
+  /** JB356 addendum: the operator's employer (`<uuid>`, `self`, `note:<name>`). */
+  company?: string;
 }
 
 function clean(query: object): Record<string, string> {

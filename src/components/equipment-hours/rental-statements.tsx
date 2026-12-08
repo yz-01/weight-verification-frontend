@@ -37,6 +37,7 @@ import {
   ReturnCheckWindow,
   SettlementWindow,
 } from "@/components/contractor-ops/return-checks";
+import { DaySettledNote } from "@/components/equipment-hours/operator-hours-shared";
 import { RentalTermsDialog, displayPieces, rentalMoney } from "@/components/equipment-hours/rental-fees";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useSeesAmounts } from "@/hooks/use-sees-amounts";
@@ -434,7 +435,7 @@ function GenerateStatementDialog({ onClose, onSaved }: { onClose: () => void; on
     queryFn: () => getRentalStatementCompanies(project || undefined),
     enabled: Boolean(project),
   });
-  const choices: RentalStatementChoices = { project, supplier, date_from: dateFrom, date_to: dateTo };
+  const choices: RentalStatementChoices = { project, supplier, date_from: dateFrom, date_to: dateTo, period_kind: kind };
   const ready = Boolean(project && supplier && dateFrom && dateTo);
   const preview = useMutation({ mutationFn: () => previewRentalStatement(choices) });
   const save = useMutation({
@@ -495,8 +496,8 @@ function GenerateStatementDialog({ onClose, onSaved }: { onClose: () => void; on
             </FieldWrapper>
           )}
         </div>
-        {/* JB356: 按日 / 按月 / 指定日期范围 - the months behind the dates are
-            still the confirmed ones (JB280), as before. */}
+        {/* JB356: 按日 / 按月 / 指定日期范围; days up to yesterday (addendum
+            12-07 B); 按月 leaves out the days already settled by day. */}
         <div role="radiogroup" aria-label={t356("period.label")} className="inline-flex flex-wrap self-start rounded-lg border bg-muted/40 p-1" data-slot="rental-period-kind">
           {(["DAY", "MONTH", "RANGE"] as const).map((each) => (
             <Button
@@ -548,6 +549,7 @@ function GenerateStatementDialog({ onClose, onSaved }: { onClose: () => void; on
                 </ul>
               </div>
             ) : null}
+            <DaySettledNote settled={shown.day_settled} />
             {shown.overlap ? (
               <p className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm" data-slot="statement-overlap">
                 {tr("overlap", { number: shown.overlap })}

@@ -117,7 +117,7 @@ export function RowAmount({
     <span className="flex flex-col items-end">
       <span className="font-semibold">{ohMoney(amount)}</span>
       {normalRate != null ? (
-        <span className="text-[11px] text-muted-foreground">
+        <span className="text-2xs text-muted-foreground">
           {t("rates.pair", { normal: ohMoney(normalRate), overtime: ohMoney(overtimeRate) })}
         </span>
       ) : null}
@@ -304,7 +304,7 @@ export function OperatorRatesDialog({ onClose }: { onClose: () => void }) {
                       <TableHead className="text-right">{t("rates.overtime")}</TableHead>
                       <TableHead>{t("rates.from")}</TableHead>
                       <TableHead>{t("rates.before")}</TableHead>
-                      <TableHead />
+                      <TableHead className="text-right" />
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -461,6 +461,7 @@ function OperatorRateForm({ onDone }: { onDone: () => void }) {
                 ))}
               </SelectContent>
             </Select>
+            <QueryFailedNote query={options} what={t("col.operator")} />
           </FieldWrapper>
         ) : (
           <FieldWrapper label={t("col.company")} required>
@@ -476,6 +477,7 @@ function OperatorRateForm({ onDone }: { onDone: () => void }) {
                 ))}
               </SelectContent>
             </Select>
+            <QueryFailedNote query={options} what={t("col.company")} />
           </FieldWrapper>
         )}
         <FieldWrapper label={t("rates.from")} required>
@@ -525,5 +527,16 @@ function OperatorRateForm({ onDone }: { onDone: () => void }) {
         </Button>
       </div>
     </section>
+  );
+}
+
+/** 按月 after 按日 (addendum 12-07 B): 「其中 X 天已按日结算（号码）」. */
+export function DaySettledNote({ settled }: { settled?: { days: number; numbers: string } }) {
+  const t = useTranslations("jb356");
+  if (!settled?.days) return null;
+  return (
+    <p className="rounded-lg border border-info/30 bg-info/10 p-3 text-base" data-slot="statement-day-settled">
+      {t("statement.daySettled", { count: settled.days, numbers: settled.numbers })}
+    </p>
   );
 }

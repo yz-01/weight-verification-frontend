@@ -234,6 +234,9 @@ export interface EquipmentHoursSession extends RecordedBy {
   amount?: string | null;
   /** JB356: the live 工时结算单 the row is in, or null. */
   operator_statement?: OperatorStatementTag | null;
+  /** JB356 addendum: the operator's employer - whose 工时结算单 the row goes on. */
+  company_key?: string;
+  company_name?: string;
 }
 
 /** One machine of the chosen supplier and its hours over the range (I4). */

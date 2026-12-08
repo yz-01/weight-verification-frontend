@@ -192,6 +192,8 @@ export interface OperatorStatementPreview extends OperatorStatementTotals {
   skipped: OperatorStatementSkipped;
   unpriced: { count: number; names: string[] };
   warnings: { code: string; count: number; names: string[] }[];
+  /** JB356 addendum: the days of a 按月 statement already settled by day (left out). */
+  day_settled?: { days: number; numbers: string };
 }
 
 export interface OperatorStatementFilterOptions {
