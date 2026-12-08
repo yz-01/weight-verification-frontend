@@ -463,6 +463,7 @@ function CorrectReceiptForm({
             <SelectField
               field={field as unknown as BoundField}
               label={t("receipts.field.unit")}
+              size="xs"
               options={unitOptions}
               required
             />
@@ -474,6 +475,7 @@ function CorrectReceiptForm({
               <SelectField
                 field={field as unknown as BoundField}
                 label={t("receipts.field.movementType")}
+                size="md"
                 options={(["ENTRY", "RETURN"] as const).map((value) => ({
                   value,
                   label: t(`receipts.movement.${value}`),
@@ -565,6 +567,7 @@ function CorrectReceiptForm({
             <TextField
               field={field as unknown as BoundField}
               label={t("receipts.field.vehiclePlate")}
+              size="sm"
               optional
             />
           )}
@@ -574,6 +577,7 @@ function CorrectReceiptForm({
             <TextField
               field={field as unknown as BoundField}
               label={t("receipts.field.deliveryNoteNo")}
+              size="md"
               optional
             />
           )}
@@ -599,6 +603,7 @@ function CorrectReceiptForm({
             <TextField
               field={field as unknown as BoundField}
               label={t("receipts.field.receivedBy")}
+              size="md"
               required
             />
           )}

@@ -1075,3 +1075,20 @@
     transform: none !important;
   }
 }
+
+/* One rhythm for every form (JB357-12, 客户 12-07 事项 10 第 12 点: 「减少不必
+ * 要的空白及栏目间距…请统一优化整个系统」). A form drawn with its own grid or
+ * stack of fields, rather than through `FormSection`, gets the same gaps
+ * `FormSection` has: 0.5rem between rows of fields, 0.75rem between columns.
+ * Only where the gap was the loose one (gap-4 and up, space-y-4 and up) and
+ * the children are fields - a grid of cards or a tighter form is left alone.
+ * Outside the layers on purpose, so it is said once over the forms' own
+ * utility classes. */
+.grid:is(.gap-4, .gap-5, .gap-6):has(> [data-slot="field"]) {
+  row-gap: 0.5rem;
+  column-gap: 0.75rem;
+}
+:is(.space-y-4, .space-y-5, .space-y-6):has(> [data-slot="field"]) > :not(:last-child) {
+  margin-block-start: 0;
+  margin-block-end: 0.75rem;
+}

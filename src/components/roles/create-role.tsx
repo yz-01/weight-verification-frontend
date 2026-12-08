@@ -240,6 +240,7 @@ export function CreateRole({ role }: { role?: Role }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("roles.field.name")}
+              size="lg"
               required
               // 公司管理员 is the system's: shown, not renamed (F6).
               disabled={role?.is_system}
@@ -260,6 +261,7 @@ export function CreateRole({ role }: { role?: Role }) {
                 field={field as unknown as BoundField}
                 label={t("roles.field.code")}
                 disabled
+                size="md"
                 hint={role?.is_system ? t("roles.systemHint") : undefined}
               />
             )}

@@ -106,6 +106,7 @@ export function CreateSupplier({ supplier }: { supplier?: Supplier }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("suppliers.field.code")}
+              size="sm"
               placeholder={isEdit ? undefined : t("suppliers.placeholder.code")}
               hint={isEdit ? undefined : t("suppliers.hint.codeAuto")}
               required={isEdit}
@@ -136,6 +137,7 @@ export function CreateSupplier({ supplier }: { supplier?: Supplier }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("suppliers.field.industry")}
+              size="md"
               placeholder={t("suppliers.placeholder.industry")}
               hint={missingProfile ? t("suppliers.hint.profileMissing") : undefined}
               required
@@ -205,6 +207,7 @@ export function CreateSupplier({ supplier }: { supplier?: Supplier }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("suppliers.field.contactPerson")}
+              size="md"
               optional
             />
           )}
@@ -227,6 +230,7 @@ export function CreateSupplier({ supplier }: { supplier?: Supplier }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("suppliers.field.contactEmail")}
+              size="lg"
               type="email"
               optional
               className="md:col-span-2"
@@ -251,6 +255,7 @@ export function CreateSupplier({ supplier }: { supplier?: Supplier }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("suppliers.field.city")}
+              size="md"
               optional
             />
           )}
@@ -261,6 +266,7 @@ export function CreateSupplier({ supplier }: { supplier?: Supplier }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("suppliers.field.state")}
+              size="md"
               optional
             />
           )}
@@ -271,6 +277,7 @@ export function CreateSupplier({ supplier }: { supplier?: Supplier }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("suppliers.field.registrationNo")}
+              size="md"
               optional
               className="md:col-span-2"
             />

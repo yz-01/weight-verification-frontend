@@ -115,6 +115,15 @@ describe("采用合理的双栏或三栏布局；减少不必要的空白及栏�
     expect(dialog).not.toContain("h-[calc(100dvh-2rem)]");
   });
 
+  it("a form with its own loose grid or stack of fields gets FormSection's gaps", () => {
+    const css = read("src/app/globals.css");
+    expect(css).toMatch(/\.grid:is\(\.gap-4, \.gap-5, \.gap-6\):has\(> \[data-slot="field"\]\) \{\s*row-gap: 0\.5rem;\s*column-gap: 0\.75rem;/);
+    expect(css).toMatch(/:is\(\.space-y-4, \.space-y-5, \.space-y-6\):has\(> \[data-slot="field"\]\) > :not\(:last-child\) \{\s*margin-block-start: 0;\s*margin-block-end: 0\.75rem;/);
+    // Outside the layers, so the forms' own gap-4 does not win over it.
+    const rule = css.indexOf('.grid:is(.gap-4');
+    expect(css.lastIndexOf("@layer", rule)).toBeLessThan(css.lastIndexOf("\n}", rule));
+  });
+
   it("the type stays the size it was: inputs text-sm on a computer, 16px on a phone", () => {
     expect(read("src/components/ui/input.tsx")).toMatch(/md:text-sm pointer-coarse:text-base/);
     expect(read("src/components/shared/page-primitives.tsx")).toMatch(/<Label className=\{cn\("text-sm font-medium"/);

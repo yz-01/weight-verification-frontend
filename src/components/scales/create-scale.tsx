@@ -182,6 +182,7 @@ export function CreateScale({ scale }: { scale?: Scale }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("scales.field.code")}
+              size="sm"
               required
             />
           )}
@@ -246,6 +247,7 @@ export function CreateScale({ scale }: { scale?: Scale }) {
             <SelectField
               field={field as unknown as BoundField}
               label={t("scales.field.protocol")}
+              size="md"
               required
               options={protocolOptions(scale?.protocol).map((value) => ({
                 value,
@@ -270,6 +272,7 @@ export function CreateScale({ scale }: { scale?: Scale }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("scales.field.modelNumber")}
+              size="md"
               optional
             />
           )}
@@ -279,6 +282,7 @@ export function CreateScale({ scale }: { scale?: Scale }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("scales.field.serialNumber")}
+              size="md"
               optional
             />
           )}
@@ -288,6 +292,7 @@ export function CreateScale({ scale }: { scale?: Scale }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("scales.field.capacityKg")}
+              size="sm"
               optional
               type="number"
             />
@@ -298,6 +303,7 @@ export function CreateScale({ scale }: { scale?: Scale }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("scales.field.divisionKg")}
+              size="sm"
               optional
               type="number"
               // The stability tolerance is judged against this, so an
@@ -314,6 +320,7 @@ export function CreateScale({ scale }: { scale?: Scale }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("scales.field.calibrationCertificateNo")}
+              size="md"
               optional
             />
           )}
@@ -323,6 +330,7 @@ export function CreateScale({ scale }: { scale?: Scale }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("scales.field.calibrationExpiry")}
+              size="sm"
               optional
               type="date"
               hint={t("scales.calibrationHint")}

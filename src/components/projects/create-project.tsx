@@ -351,6 +351,7 @@ export function CreateProject({ project }: { project?: Project }) {
             <SelectField
               field={field as unknown as BoundField}
               label={t("projects.field.projectLead")}
+              size="md"
               optional
               disabled={!mayHandOver}
               placeholder={t("projects.manager.placeholder")}
@@ -383,6 +384,7 @@ export function CreateProject({ project }: { project?: Project }) {
                 <TextField
                   field={field as unknown as BoundField}
                   label={t("projects.field.code")}
+                  size="sm"
                   required
                 />
               )}
@@ -392,6 +394,7 @@ export function CreateProject({ project }: { project?: Project }) {
                 <SelectField
                   field={field as unknown as BoundField}
                   label={t("projects.field.status")}
+                  size="md"
                   options={projectStatusOptions(project?.status ?? "ACTIVE").map((status) => ({
                     value: status,
                     label: t(`projects.status.${status}`),
@@ -418,6 +421,7 @@ export function CreateProject({ project }: { project?: Project }) {
             <SelectField
               field={field as unknown as BoundField}
               label={t("projects.field.state")}
+              size="md"
               options={[
                 ...(!MALAYSIA_STATES.some((state) => state === field.state.value)
                   && field.state.value
