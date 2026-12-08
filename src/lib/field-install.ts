@@ -358,32 +358,6 @@ export function readyPageView(input: {
 }
 
 /**
- * Where tapping the activation link AGAIN lands, in a tab already signed in
- * through it (JB362, 客户 12-07 事项 14 / 15: after the switch to 「ong 1」 the
- * phone was used in a browser page with its bars, not the full-screen icon).
- *
- * An iPhone opens every WhatsApp / SMS link in Safari, never in the Home
- * Screen icon. Since Lucas 2026-10-23 (workers tap the WhatsApp link again
- * every time) such a tap skips the PIN and went straight into the workspace -
- * in that browser tab, with nothing saying the icon was there. Now:
- *
- * - `open-icon`: a phone's browser tab whose account already has the Home
- *   Screen app (the server saw it, `has_home_screen_app`) - the page says in
- *   big words to open the MSE Trace icon, and how; the browser stays one
- *   small tap away (still no PIN).
- * - `workspace`: everything else, exactly as before - inside the icon itself,
- *   on a computer, or an account without the app.
- */
-export function linkTapLanding(input: {
-  standalone: boolean;
-  environment: InstallEnvironment;
-  hasHomeScreenApp: boolean;
-}): "open-icon" | "workspace" {
-  if (input.standalone || !isHandheldEnvironment(input.environment)) return "workspace";
-  return input.hasHomeScreenApp ? "open-icon" : "workspace";
-}
-
-/**
  * Which install help the ready page shows below its buttons.
  *
  * - `ios-steps`: iPhone Safari. iOS has no install prompt, so the numbered

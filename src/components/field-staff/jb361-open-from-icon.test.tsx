@@ -4,9 +4,14 @@
  * after it a browser page with its bars. An iPhone opens every WhatsApp link
  * in Safari, never in the Home Screen icon - and the icon he already has
  * carries on by itself after a move (JB342) or a deleted account's new one on
- * the same number (JB344). So every way a link lands in a phone's browser
- * says, in big words, 「请从主屏幕的 MSE Trace 图标打开」 and how; a new person
- * is told that an icon already on the phone signs in with this number + PIN.
+ * the same number (JB344).
+ *
+ * So the ready page after the PIN says in big words 「请从主屏幕的 MSE Trace 图标
+ * 打开」 and how, a new person is told that an icon already on the phone signs
+ * in with his number + PIN, and the workspace in a phone's browser keeps a
+ * reminder at the top with 【用主屏幕图标打开】. A second tap of the link goes
+ * straight to the workspace on every device, as Lucas set on 10-23 (JB18-1,
+ * kept 12-07: 「上面只多一条『用主屏幕图标打开』的提示」).
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -23,7 +28,7 @@ import zhTW from "@/messages/zh-TW.json";
 import { OpenFromIcon, OpenIconSteps } from "@/components/field-staff/open-from-icon";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { APPLE_TOUCH_ICON } from "@/lib/app-identity";
-import { linkTapLanding, type InstallEnvironment } from "@/lib/field-install";
+import { iphonePageBanner, type InstallEnvironment } from "@/lib/field-install";
 
 const CATALOGUES = { zh, "zh-TW": zhTW, en, ms } as const;
 const src = (file: string) =>
@@ -41,43 +46,41 @@ function render(node: React.ReactNode, locale: keyof typeof CATALOGUES = "zh") {
   );
 }
 
-describe("tapping the link again: a phone's browser is sent to the icon it already has", () => {
-  const PHONES: InstallEnvironment[] = ["ios-safari", "ios-chrome", "ios-other", "ios-in-app", "android"];
-
-  it("a phone's browser tab, the account's phone has the icon: the open-the-icon page", () => {
-    for (const environment of PHONES) {
-      expect(linkTapLanding({ standalone: false, environment, hasHomeScreenApp: true })).toBe("open-icon");
-    }
-  });
-
-  it("everything else goes straight to work, as before (Lucas 10-23: no PIN again)", () => {
-    for (const environment of PHONES) {
-      // No icon for this account yet: the workspace, whose banner offers 加到主屏幕.
-      expect(linkTapLanding({ standalone: false, environment, hasHomeScreenApp: false })).toBe("workspace");
-      // Inside the icon itself: nothing to say.
-      expect(linkTapLanding({ standalone: true, environment, hasHomeScreenApp: true })).toBe("workspace");
-    }
-    // A computer.
-    for (const environment of ["desktop-chromium", "other"] as InstallEnvironment[]) {
-      expect(linkTapLanding({ standalone: false, environment, hasHomeScreenApp: true })).toBe("workspace");
-    }
-  });
-
-  it("the link page asks the server, then shows the page or opens the workspace - never a PIN", () => {
+describe("tapping the link again: straight to the workspace, as Lucas set on 10-23 (JB18-1)", () => {
+  it("on every device - a phone whose account has the icon too: no extra page, no PIN", () => {
     const access = src("components/field-staff/field-access.tsx");
-    const effect = access.slice(access.indexOf("const [openIconPage, setOpenIconPage]"), access.indexOf("Try the hand-off this storage keeps"));
+    const effect = access.slice(
+      access.indexOf("if (!token || invitation.isLoading || !hasFieldSession()) return;"),
+      access.indexOf("Try the hand-off this storage keeps"),
+    );
     expect(effect).toContain("activationLinkSignedIn(");
-    expect(effect).toContain("getMe()");
-    expect(effect).toContain("me.has_home_screen_app === true");
-    expect(effect).toMatch(/if \(landing === "open-icon"\) setOpenIconPage\(true\);\s*else replacePage\(workspace\);/);
-    // The server could not say: straight to work, as before.
-    expect(effect).toMatch(/\.catch\(\(\) => \{\s*if \(!abandoned\) replacePage\(workspace\);/);
-    // No phone browser (the icon, a computer): no server call at all.
-    expect(effect).toMatch(/linkTapLanding\(\{ standalone, environment, hasHomeScreenApp: true \}\) === "workspace"\) \{\s*replacePage\(workspace\);/);
-    const page = access.slice(access.indexOf("if (openIconPage) {"), access.indexOf('if (view === "opening") {'));
-    expect(page).toContain("<OpenFromIcon>");
-    expect(page).toContain('{t("useInBrowser")}');
-    expect(page).toContain('replacePage(next ?? "/field-staff")');
+    expect(effect).toMatch(/setSignedIn\(true\);\s*replacePage\(next \?\? "\/field-staff"\);/);
+    // Nothing stops on the way: no question to the server, no page of its own.
+    for (const gone of ["getMe(", "has_home_screen_app", "OpenFromIcon", "openIconPage", "linkTapLanding"]) {
+      expect(access).not.toContain(gone);
+    }
+    expect(src("lib/field-install.ts")).not.toContain("linkTapLanding");
+  });
+});
+
+describe("the reminder in the workspace: 【用主屏幕图标打开】 at the top, in a phone's browser", () => {
+  const IPHONE_BROWSERS: InstallEnvironment[] = ["ios-safari", "ios-chrome", "ios-other", "ios-in-app"];
+
+  it("an iPhone browser page whose account has the icon gets it; the icon itself never does", () => {
+    for (const environment of IPHONE_BROWSERS) {
+      expect(iphonePageBanner({ environment, standalone: false, hasHomeScreenApp: true })).toBe("open-icon");
+      expect(iphonePageBanner({ environment, standalone: true, hasHomeScreenApp: true })).toBeNull();
+    }
+  });
+
+  it("sits at the top of the workspace: right under the top bar, before everything else", () => {
+    const shell = src("components/field-staff/field-staff-shell.tsx");
+    const header = shell.indexOf("</header>");
+    const banner = shell.indexOf("<FieldInstallBanner />");
+    expect(header).toBeGreaterThan(-1);
+    expect(banner).toBeGreaterThan(header);
+    expect(banner).toBeLessThan(shell.indexOf("<FieldAlertsHint />"));
+    expect(banner).toBeLessThan(shell.indexOf("<main", header));
   });
 });
 

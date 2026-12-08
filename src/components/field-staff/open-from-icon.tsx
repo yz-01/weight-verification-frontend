@@ -21,9 +21,10 @@ import { cn } from "@/lib/utils";
  * for, and 【用主屏幕图标打开】, which shows the three steps. A web page cannot
  * open the icon itself; the steps are all a page can give.
  *
- * Shown by the ready page (「已经装好」), by a second tap of the link in a
- * phone's browser (`linkTapLanding`), and - the steps only - by the Safari
- * page's banner in the workspace.
+ * Shown by the ready page (「已经装好」, right after the PIN) and - the steps
+ * only - by the Safari page's banner at the top of the workspace. A second
+ * tap of the link still goes straight to the workspace (JB18-1, Lucas 10-23,
+ * kept 12-07), where that banner is the reminder.
  */
 export function OpenFromIcon({
   body,
