@@ -13343,7 +13343,8 @@
       "permit_work_name": "施工事項名稱",
       "lorry_sheet": "車牌和簽名",
       "lorry_released": "門崗放行的車",
-      "expected_delivery_at": "預計送貨時間"
+      "expected_delivery_at": "預計送貨時間",
+      "contractor": "建築商"
     },
     "detailTitle": "我提交過的",
     "photos": "照片",

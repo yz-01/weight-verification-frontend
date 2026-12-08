@@ -13343,7 +13343,8 @@
       "permit_work_name": "Work name",
       "lorry_sheet": "Lorry plate and signatures",
       "lorry_released": "Lorry released at the gate",
-      "expected_delivery_at": "Expected delivery"
+      "expected_delivery_at": "Expected delivery",
+      "contractor": "Contractor"
     },
     "detailTitle": "What I sent",
     "photos": "Photographs",
