@@ -156,6 +156,19 @@ function DecisionBar({ onReview }: { onReview: () => void }) {
   );
 }
 
+/**
+ * Whether this reader decides the job now (JB363): the server's `may_approve`
+ * - a new request for the project's decider or head office, a 「待总部审批」
+ * one for head office only; an older server: JB282's rule.
+ */
+export function mayApproveDisposal(
+  row: { status: string; may_approve?: boolean },
+  can: (code: string) => boolean,
+): boolean {
+  if (row.may_approve !== undefined) return row.may_approve;
+  return can("disposal.manage") && row.status === "REQUESTED";
+}
+
 function DisposalDecision({ id, onDone }: { id: string; onDone: () => void }) {
   const { can, user } = useAuth();
   const [reviewing, setReviewing] = useState(false);
@@ -170,7 +183,7 @@ function DisposalDecision({ id, onDone }: { id: string; onDone: () => void }) {
   // Kept open once started: approving shows the temporary link once (D-217),
   // and the request is no longer REQUESTED by the time it does.
   // JB282: never on the phone (Lucas 11-26 「那个手机不应该出现审批才对」).
-  if (!reviewing && (!row || !can("disposal.manage") || user?.is_field_staff || row.status !== "REQUESTED")) {
+  if (!reviewing && (!row || user?.is_field_staff || !mayApproveDisposal(row, can))) {
     return null;
   }
   return (
@@ -203,11 +216,16 @@ function WasteOutgoingDecision({ id, onDone }: { id: string; onDone: () => void 
   const row = record.data;
   // The module's own rule: an approver who is also the delegate, or the
   // person it was handed to (waste-outgoing-workspace `mayDecide`).
+  // JB363: the server's `may_approve` (the project's 项目经理, head office, the
+  // person it was handed to; 「待总部审批」 head office only).
   const mayDecide =
     !!row &&
-    row.status === "PENDING_APPROVAL" &&
-    can("waste_outgoing.approve") &&
-    (can("waste_outgoing.delegate") || row.delegated_to === user?.id);
+    !user?.is_field_staff &&
+    (row.may_approve !== undefined
+      ? row.may_approve
+      : row.status === "PENDING_APPROVAL" &&
+        can("waste_outgoing.approve") &&
+        (can("waste_outgoing.delegate") || row.delegated_to === user?.id));
   if (!row || !mayDecide) return null;
   return (
     <>

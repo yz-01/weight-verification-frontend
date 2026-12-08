@@ -1314,6 +1314,8 @@ export interface MaterialOutgoing extends RecordedBy {
 
 export type DisposalRequestStatus =
   | "REQUESTED"
+  /** 「待总部审批」 (JB363): the project sent it on with 【提交总部审批】. */
+  | "PENDING_HQ"
   | "APPROVED"
   | "ASSIGNED"
   | "IN_PROGRESS"
@@ -1332,6 +1334,8 @@ export type DisposalEvidenceKind =
   | "DISPOSAL_DO"
   | "OTHER"
   | "DISPOSAL_PROOF"
+  /** 地磅单或处理收据 (JB363): the outside hauler's second required photo. */
+  | "DISPOSAL_RECEIPT"
   | "CONFIRMATION"
   /** A photograph of a reported problem (JB149): at least two per report. */
   | "ANOMALY";
@@ -1398,6 +1402,12 @@ export interface DisposalEvidence {
   device_id: string;
   client_event_id: string;
   submitted_by_name: string | null;
+  /**
+   * JB382 (客户 12-07 事项 35): who sent it from the outside hauler's link -
+   * their 手机号码 - and the hauler company the link belongs to; "" otherwise.
+   */
+  submitter_phone?: string;
+  submitter_company?: string;
   /** Which lorry load this photograph belongs to (X11); empty for the rest. */
   trip?: string | null;
   /** The reported problem it shows (JB149); empty for the rest. */
@@ -1422,6 +1432,8 @@ export interface DisposalTrip {
   note: string;
   submitted_at: string | null;
   submitted_by_name: string;
+  /** JB382: the 手机号码 of who sent this lorry from the hauler's link ("" otherwise). */
+  submitter_phone?: string;
   accepted_by_name: string | null;
   accepted_at: string | null;
   /** Q29.7: the office's corrections of this load, newest first. */
@@ -1594,6 +1606,17 @@ export interface DisposalRequest extends RecordedBy {
   settlement?: DisposalSettlementRef | null;
   /** 金额查看 off for the reader: the amounts above are null. */
   amounts_hidden?: boolean;
+  /**
+   * JB363 (spec round 42 contract, 客户 12-07 事项 19 / 23 / 26): what this
+   * reader may press - 【批准】 (or why it is locked) and 【提交总部审批】 -
+   * and who sent the job to head office. Absent from an older backend.
+   */
+  may_submit_to_head_office?: boolean;
+  may_approve?: boolean;
+  approve_blocked_reason?: string | null;
+  submitted_to_head_office_by_name?: string | null;
+  submitted_to_head_office_at?: string | null;
+  submitted_to_head_office_note?: string;
 }
 
 /** JB287: a 垃圾清运 job's 结算状态. */

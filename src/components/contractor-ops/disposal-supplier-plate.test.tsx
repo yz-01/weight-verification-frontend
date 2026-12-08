@@ -229,7 +229,8 @@ describe("the lorry's plate (I27-1, I27-4)", () => {
     expect(source).toMatch(/vehicle_plate: plateChanged \?\? undefined/);
   });
 
-  it("is an optional box with no star on the driver's link", () => {
+  // JB363 (客户 12-07 事项 19 三 「填写车辆车牌号码」): required on the link now.
+  it("is a required box with a star on the driver's link (JB363)", () => {
     const client = new QueryClient();
     client.setQueryData(["external-disposal", "tok"], {
       id: "d1",
@@ -246,9 +247,8 @@ describe("the lorry's plate (I27-1, I27-4)", () => {
       current_trip: { id: "t1", seq: 1 },
     });
     const html = render(<ExternalDisposalWorkspace token="tok" />, client);
-    expect(html).toContain(`>${zh.siteDisposal.external.field.vehiclePlate}</label>`);
-    expect(html).toContain(zh.siteDisposal.external.field.vehiclePlateHint);
-    expect(source).toMatch(/submitExternalDisposalTask\(token, \{ note, vehicle_plate: normalisePlate\(plate\) \}\)/);
+    expect(html).toContain(`>${zh.jb363.hauler.plate}<span class="ml-0.5 text-destructive`);
+    expect(source).toContain("plate_no: normalisePlate(plate)");
   });
 
   it("is an optional box with no star on the field form, beside the weight and DO", () => {

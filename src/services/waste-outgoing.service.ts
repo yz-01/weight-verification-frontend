@@ -223,6 +223,17 @@ export async function delegateWasteOutgoingReview(
   return row;
 }
 
+/**
+ * 【提交总部审批】 (JB363, 客户 12-07 事项 22 / 23 / 26): the same application
+ * becomes 「待总部审批」 and head office is told; it decides with
+ * `reviewWasteOutgoingRequest`.
+ */
+export async function submitWasteOutgoingToHeadOffice(id: string, note = ""): Promise<WasteOutgoingRecord> {
+  const row = await api.post<WasteOutgoingRecord>(`/api/waste-outgoing/${id}/submit_to_head_office/`, { note });
+  toastSuccess("jb363.submit.done");
+  return row;
+}
+
 export async function reviewWasteOutgoingRequest(
   id: string,
   decision: "APPROVED" | "RETURNED",

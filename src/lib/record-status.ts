@@ -53,6 +53,13 @@ export const RECORD_STATUSES: Record<string, readonly string[]> = {
 
 /** The kinds whose records can wait for head office (「待总部审批」, JB367-JB374). */
 export const HEAD_OFFICE_KINDS = ["MATERIAL_REQUEST", "MATERIAL_OUTGOING", "EQUIPMENT_MOVEMENT", "SUNDRY_CLAIM"] as const;
+/**
+ * JB363 (客户 12-07 事项 19 / 22 / 23): 「待总部审批」 of 垃圾清运 / 废料处理 and
+ * 环保材料出场申请 - one word, package D's own (`jb363.status.PENDING_HQ`),
+ * beside each module's other statuses.
+ */
+export const PENDING_HQ_KINDS: readonly string[] = ["DISPOSAL_REQUEST", "WASTE_OUTGOING"];
+const PENDING_HQ_KEY = "jb363.status.PENDING_HQ";
 
 type Translate = {
   (key: string, values?: Record<string, string | number>): string;
@@ -84,6 +91,9 @@ export function recordStatusLabel(
   }
   // 「待总部审批」 (JB367-JB374, 客户 12-07 事项23): the same words in every
   // module that hands a record to head office - MR, 材料出场, 设备退场, 杂费报销.
+  if (row.status === "PENDING_HQ" && PENDING_HQ_KINDS.includes(row.kind) && t.has(PENDING_HQ_KEY)) {
+    return t(PENDING_HQ_KEY);
+  }
   if (row.status === "PENDING_HQ" && t.has("jb369.status")) return t("jb369.status");
   // A 施工准证 is a HAZARD row: it reads in the permit's own words
   // (待审批 / 已退回 / 已批准), not a hazard's 待验收 (2026-10-10). A 材料领用
@@ -114,7 +124,7 @@ export function recordStatusWords(t: Translate): Record<string, string> {
     }
   }
   // 「待总部审批」 (JB367-JB374) in the modules that hand a record to head office.
-  for (const kind of HEAD_OFFICE_KINDS) {
+  for (const kind of [...HEAD_OFFICE_KINDS, ...PENDING_HQ_KINDS]) {
     words[`${kind}:PENDING_HQ`] = recordStatusLabel(t, { kind, status: "PENDING_HQ", status_label: "PENDING_HQ" });
   }
   // A permit's own words where it has them, else the hazard's.

@@ -3515,6 +3515,8 @@
     "impersonatedBy": "Bertindak melalui {name}",
     "noChanges": "Tiada perubahan ruangan direkodkan",
     "operation": {
+      "disposal_submitted_to_head_office": "Pelupusan tapak dihantar ke ibu pejabat",
+      "waste_outgoing_submitted_to_head_office": "Bahan alam sekitar keluar dihantar ke ibu pejabat",
       "material_outgoing_submitted_to_head_office": "Bahan keluar dihantar kepada ibu pejabat untuk kelulusan",
       "equipment_exit_submitted_to_head_office": "Pengeluaran peralatan dihantar kepada ibu pejabat untuk kelulusan",
       "sundry_claim_submitted_to_head_office": "Tuntutan pelbagai dihantar kepada ibu pejabat untuk kelulusan",
@@ -9241,11 +9243,15 @@
   },
   "errors": {
     "api": {
+      "disposal_link_phone_required": "Masukkan nombor telefon anda (contohnya 012-345 6789) sebelum mengambil foto atau menghantar.",
       "already_decided": "Rekod ini sudah diputuskan (diluluskan atau dikembalikan). Muat semula untuk melihat statusnya.",
       "record_not_waiting_for_project": "Rekod ini tidak lagi menunggu projek (mungkin sudah dihantar kepada ibu pejabat, diluluskan atau dikembalikan). Muat semula untuk melihat statusnya.",
       "submit_to_head_office_not_allowed": "Hanya pengurus projek yang mengendalikan rekod ini boleh menghantarnya kepada ibu pejabat.",
-      "approve_needs_permission": "Anda tiada kebenaran meluluskan bagi modul ini. Anda boleh menghantarnya kepada ibu pejabat.",
+      "approve_needs_permission": "Anda tidak boleh meluluskan rekod ini: ia menunggu ibu pejabat, atau akaun anda tiada kebenaran meluluskannya.",
       "no_head_office_approver": "Ibu pejabat belum ada sesiapa yang boleh meluluskan rekod projek ini. Minta pentadbir syarikat menetapkannya.",
+      "disposal_created_on_phone_only": "Permohonan pelupusan tapak dan bahan buangan dibuat oleh kakitangan tapak di telefon; pejabat tidak boleh menambahnya.",
+      "disposal_internal_choice_removed": "Pemohon ditetapkan sebagai susulan di tapak secara automatik; kakitangan lain tidak boleh dipilih lagi. Untuk pengangkut luar, jana pautan pengangkut luar.",
+      "disposal_link_photos_required": "Isikan nombor plat lori dan berat sebenar, dan ambil foto tapak pelupusan serta foto tiket timbang atau resit, kemudian hantar.",
       "sundry_payee_not_fillable": "{reference} tidak boleh diubah di sini: hanya pakej yang sudah diarkib, belum disemak dan masih ada tuntutan pelbagai untuk dibayar. Jumlah diluluskan yang sudah ada tidak diubah.",
       "sundry_payee_required": "{reference} tiada penerima bayaran. Isi penerima bayaran dahulu, kemudian semak.",
       "project_closed": "Projek ini telah tamat; ia tidak boleh diubah lagi.",
@@ -27031,6 +27037,74 @@
       "alignCenter": "Tengah",
       "alignRight": "Jajar kanan"
     }
+  },
+  "jb363": {
+    "status": {
+      "PENDING_HQ": "Menunggu ibu pejabat"
+    },
+    "action": {
+      "approve": "Luluskan",
+      "submitToHq": "Hantar ke ibu pejabat"
+    },
+    "submit": {
+      "title": "Hantar ke ibu pejabat untuk kelulusan",
+      "bodyDisposal": "Selepas dihantar, {reference} menjadi \"Menunggu ibu pejabat\" dan ibu pejabat dimaklumkan. Ibu pejabat meluluskan atau menolaknya; anda dan pemohon dimaklumkan keputusannya.",
+      "bodyWaste": "Selepas dihantar, {reference} menjadi \"Menunggu ibu pejabat\" dan ibu pejabat dimaklumkan. Ibu pejabat meluluskan atau memulangkannya; anda dan pemohon dimaklumkan keputusannya.",
+      "note": "Nota (pilihan)",
+      "notePlaceholder": "Contoh: banyak lori, ibu pejabat memutuskan",
+      "confirm": "Hantar ke ibu pejabat",
+      "cancel": "Batal",
+      "done": "Dihantar ke ibu pejabat"
+    },
+    "sent": {
+      "label": "Dihantar ke ibu pejabat",
+      "value": "{name} · {time}",
+      "note": "Nota: {note}"
+    },
+    "followUp": {
+      "label": "Susulan di tapak",
+      "help": "Ditetapkan secara automatik kepada pemohon, yang meneruskan langkah biasa di telefon."
+    },
+    "link": {
+      "button": "Jana pautan pengangkut luar",
+      "title": "Jana pautan pengangkut luar",
+      "description": "Susulan di tapak ialah pemohon, {name}. Untuk pengangkut luar, jana pautan untuk tugas ini sahaja di sini - tanpa log masuk - dan hantar kepada pengangkut.",
+      "descriptionNoName": "Untuk pengangkut luar, jana pautan untuk tugas ini sahaja di sini - tanpa log masuk - dan hantar kepada pengangkut."
+    },
+    "hauler": {
+      "sitePhoto": "Foto tapak pelupusan akhir",
+      "receiptPhoto": "Foto tiket timbang atau resit pelupusan",
+      "photosHelp": "Ambil kedua-dua foto: satu tapak pelupusan dan satu tiket timbang atau resit pelupusan. Masa dan lokasi ditambah pada setiap foto.",
+      "plate": "Nombor plat lori",
+      "weight": "Berat sebenar (kg)",
+      "submit": "Hantar keputusan pelupusan",
+      "needSite": "Ambil foto tapak pelupusan dahulu",
+      "needReceipt": "Ambil foto tiket timbang atau resit dahulu"
+    },
+    "evidenceKind": {
+      "DISPOSAL_RECEIPT": "Tiket timbang / resit pelupusan"
+    },
+    "timelineEvent": {
+      "SUBMITTED_TO_HQ": "Dihantar ke ibu pejabat untuk kelulusan",
+      "FOLLOW_UP_ASSIGNED": "Pemohon menjadi susulan di tapak",
+      "EVIDENCE_DISPOSAL_RECEIPT": "Foto tiket timbang / resit dimuat naik"
+    },
+    "settlement": {
+      "col": "Penyelesaian",
+      "confirm": "Sahkan selesai",
+      "confirmTitle": "Sahkan {number} selesai",
+      "confirmBody": "PIN betul. {number} daripada {supplier} ({trips} trip, {amount}, No. bayaran {paymentNo}). Selepas disahkan ia difailkan di bawah \"Selesai\" dan tidak boleh diubah lagi.",
+      "proofFirst": "Muat naik baucar bayaran dahulu, kemudian sahkan selesai."
+    }
+  },
+  "jb382": {
+    "phone": {
+      "label": "Nombor telefon bimbit anda",
+      "hint": "Setiap foto dan penghantaran membawa nombor ini dan \"{company}\". Telefon ini akan mengingatnya.",
+      "invalid": "Masukkan nombor telefon yang betul, contohnya 012-345 6789.",
+      "first": "Masukkan nombor telefon anda dahulu, kemudian ambil foto."
+    },
+    "submitter": "Dihantar oleh: {phone} ({company})"
   },
   "jb369": {
     "phoneWaiting": "Pengurus projek telah menghantarnya kepada ibu pejabat. Menunggu kelulusan ibu pejabat.",

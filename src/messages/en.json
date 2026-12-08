@@ -3515,6 +3515,8 @@
     "impersonatedBy": "Acting through {name}",
     "noChanges": "No field changes recorded",
     "operation": {
+      "disposal_submitted_to_head_office": "Site disposal sent to head office",
+      "waste_outgoing_submitted_to_head_office": "Environmental material outgoing sent to head office",
       "material_outgoing_submitted_to_head_office": "Material outgoing sent to head office for approval",
       "equipment_exit_submitted_to_head_office": "Equipment exit sent to head office for approval",
       "sundry_claim_submitted_to_head_office": "Sundry claim sent to head office for approval",
@@ -9241,11 +9243,15 @@
   },
   "errors": {
     "api": {
+      "disposal_link_phone_required": "Enter your mobile number (for example 012-345 6789) before taking photos or submitting.",
       "already_decided": "This record has already been decided (approved or returned). Refresh to see where it stands.",
       "record_not_waiting_for_project": "This record is no longer waiting for the project (it may have been sent to head office, approved or returned). Refresh to see where it stands.",
       "submit_to_head_office_not_allowed": "Only the project manager handling this record can submit it to head office.",
-      "approve_needs_permission": "You do not have this module's approve permission. You can submit it to head office.",
+      "approve_needs_permission": "You cannot approve this record: it is waiting for head office, or your account has no right to approve it.",
       "no_head_office_approver": "Head office has nobody who can approve this project's records yet. Ask the company administrator to set one up.",
+      "disposal_created_on_phone_only": "Site disposal and scrap disposal requests are raised by site staff on the phone; the office cannot add them.",
+      "disposal_internal_choice_removed": "The applicant is set as the on-site follow-up automatically; other field staff can no longer be chosen. To use an outside hauler, create an outside hauler link.",
+      "disposal_link_photos_required": "Fill in the lorry plate number and the actual weight, and take the photo of the disposal site and the photo of the weighbridge ticket or receipt, then submit.",
       "sundry_payee_not_fillable": "{reference} cannot be changed here: only an archived package not checked yet, with a sundry claim still to pay, can. An approved amount already there is not changed.",
       "sundry_payee_required": "{reference} has no payee. Fill in the payee first, then check it.",
       "project_closed": "This project has ended; it can no longer be changed.",
@@ -27031,6 +27037,74 @@
       "alignCenter": "Centre",
       "alignRight": "Align right"
     }
+  },
+  "jb363": {
+    "status": {
+      "PENDING_HQ": "Waiting for head office"
+    },
+    "action": {
+      "approve": "Approve",
+      "submitToHq": "Submit to head office"
+    },
+    "submit": {
+      "title": "Submit to head office for approval",
+      "bodyDisposal": "After you submit, {reference} becomes \"Waiting for head office\" and head office is told. Head office approves or rejects it; you and the applicant are told the result.",
+      "bodyWaste": "After you submit, {reference} becomes \"Waiting for head office\" and head office is told. Head office approves or returns it; you and the applicant are told the result.",
+      "note": "Note (optional)",
+      "notePlaceholder": "For example: many lorries, head office to decide",
+      "confirm": "Submit to head office",
+      "cancel": "Cancel",
+      "done": "Sent to head office"
+    },
+    "sent": {
+      "label": "Sent to head office",
+      "value": "{name} · {time}",
+      "note": "Note: {note}"
+    },
+    "followUp": {
+      "label": "On-site follow-up",
+      "help": "Set automatically to the applicant, who carries on with the usual steps on the phone."
+    },
+    "link": {
+      "button": "Create outside hauler link",
+      "title": "Create outside hauler link",
+      "description": "The on-site follow-up is the applicant, {name}. To use an outside hauler, create a link for this job only here - no login needed - and send it to the hauler.",
+      "descriptionNoName": "To use an outside hauler, create a link for this job only here - no login needed - and send it to the hauler."
+    },
+    "hauler": {
+      "sitePhoto": "Photo of the final disposal site",
+      "receiptPhoto": "Photo of the weighbridge ticket or disposal receipt",
+      "photosHelp": "Take both photos: one of the disposal site and one of the weighbridge ticket or disposal receipt. The time and place are added to each photo.",
+      "plate": "Lorry plate number",
+      "weight": "Actual weight (kg)",
+      "submit": "Submit disposal result",
+      "needSite": "Take the photo of the disposal site first",
+      "needReceipt": "Take the photo of the weighbridge ticket or receipt first"
+    },
+    "evidenceKind": {
+      "DISPOSAL_RECEIPT": "Weighbridge ticket / disposal receipt"
+    },
+    "timelineEvent": {
+      "SUBMITTED_TO_HQ": "Sent to head office for approval",
+      "FOLLOW_UP_ASSIGNED": "The applicant became the on-site follow-up",
+      "EVIDENCE_DISPOSAL_RECEIPT": "Weighbridge ticket / receipt photo uploaded"
+    },
+    "settlement": {
+      "col": "Settlement",
+      "confirm": "Confirm settled",
+      "confirmTitle": "Confirm {number} settled",
+      "confirmBody": "PIN correct. {number} of {supplier} ({trips} trips, {amount}, payment No. {paymentNo}). Once confirmed it is filed under \"Settled\" and can no longer change.",
+      "proofFirst": "Upload the payment voucher first, then confirm settled."
+    }
+  },
+  "jb382": {
+    "phone": {
+      "label": "Your mobile number",
+      "hint": "Every photo and the submission carry this number and \"{company}\". This phone remembers it next time.",
+      "invalid": "Enter a valid mobile number, for example 012-345 6789.",
+      "first": "Enter your mobile number first, then take the photos."
+    },
+    "submitter": "Sent by: {phone} ({company})"
   },
   "jb369": {
     "phoneWaiting": "The project manager sent it to head office. Waiting for head office to approve.",
