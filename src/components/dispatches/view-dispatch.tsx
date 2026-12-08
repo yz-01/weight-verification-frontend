@@ -552,7 +552,7 @@ export function ViewDispatch({
                     { label: t("settlements.field.outstanding"), value: execution.settlement.outstanding === null ? null : `${execution.settlement.currency} ${execution.settlement.outstanding}` },
                   ]}
                 />
-                {execution.settlement.deductions.length > 0 && (
+                {(execution.settlement.deductions ?? []).length > 0 && (
                   <div className="mt-3 divide-y border-y">
                     {execution.settlement.deductions.map((deduction) => (
                       <div key={deduction.id} className="py-2 text-sm">
@@ -562,7 +562,7 @@ export function ViewDispatch({
                     ))}
                   </div>
                 )}
-                {execution.settlement.payments.length > 0 && (
+                {(execution.settlement.payments ?? []).length > 0 && (
                   <div className="mt-3 divide-y border-y">
                     {execution.settlement.payments.map((payment) => (
                       <div key={payment.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
