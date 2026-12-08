@@ -27056,6 +27056,10 @@
         "INVENTORY_ADJUSTMENT": "庫存調整",
         "DEDUCTION_CONFIRMATION": "扣雜確認"
       }
+    },
+    "order": {
+      "descriptionArrange": "建築商發來了訂單 {order}。收運時間已經確認，請安排司機。",
+      "descriptionSent": "訂單 {order} 已派車。"
     }
   }
 }

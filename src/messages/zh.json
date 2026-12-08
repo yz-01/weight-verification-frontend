@@ -27056,6 +27056,10 @@
         "INVENTORY_ADJUSTMENT": "库存调整",
         "DEDUCTION_CONFIRMATION": "扣杂确认"
       }
+    },
+    "order": {
+      "descriptionArrange": "建筑商发来了订单 {order}。收运时间已经确认，请安排司机。",
+      "descriptionSent": "订单 {order} 已派车。"
     }
   }
 }

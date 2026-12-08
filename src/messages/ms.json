@@ -27056,6 +27056,10 @@
         "INVENTORY_ADJUSTMENT": "Pelarasan inventori",
         "DEDUCTION_CONFIRMATION": "Pengesahan potongan"
       }
+    },
+    "order": {
+      "descriptionArrange": "Pembina menghantar pesanan {order}. Masa kutipan telah dipersetujui - hantar pemandu.",
+      "descriptionSent": "Pemandu sedang dalam perjalanan untuk pesanan {order}."
     }
   }
 }

@@ -268,7 +268,9 @@ export function ViewDispatch({
   const canArrange =
     isRecycler &&
     can("task.assign") &&
-    (data.state === "ACCEPTED" || data.state === "PENDING_ACCEPTANCE");
+    (data.state === "ACCEPTED" || data.state === "PENDING_ACCEPTANCE") &&
+    // W1-03 (JB365 walk 12-07): no 【派车】 once a driver is out.
+    !data.driver_sent;
   // JB346c 「无须结算，结束订单」: a collected / weighed load with no
   // settlement that never will be settled (the server checks the rest).
   const canCloseUnsettled =

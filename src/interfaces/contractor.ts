@@ -1082,6 +1082,8 @@ export interface WasteDispatch {
   collection_plan_confirmed_at: string | null;
   collection_plan_confirmed_by: string | null;
   driver_assigned_at: string | null;
+  /** W1-03 (JB365): a trip is out for this order now (cleared when it is cancelled). */
+  driver_sent?: boolean;
   released_at: string | null;
   /** Only a draft is editable; after release the record is evidence. */
   is_editable: boolean;
