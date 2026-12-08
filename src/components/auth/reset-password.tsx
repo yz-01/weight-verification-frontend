@@ -26,6 +26,24 @@ import { resetPassword } from "@/services/auth.service";
  * an easy phrase is fine - one hint), an eye on both boxes, and a countdown
  * when the page is refused for too many tries.
  */
+/** Refusals that say why the link no longer works (客户 12-09 事项 7). */
+const LINK_REASONS = new Set([
+  "reset_link_replaced",
+  "reset_link_used",
+  "reset_link_expired",
+]);
+
+/** What the page says when the server refuses the new password. */
+export function resetRefusalText(
+  error: ApiError,
+  t: (key: string, values?: Record<string, string | number>) => string,
+): string {
+  const field = error.fieldError("new_password");
+  if (field) return field;
+  if (LINK_REASONS.has(error.code)) return t(`errors.api.${error.code}`, error.values ?? {});
+  return t("auth.reset.invalidToken");
+}
+
 export function ResetPassword({ portal }: { portal?: Portal }) {
   const t = useTranslations();
   const searchParams = useSearchParams();
@@ -48,9 +66,9 @@ export function ResetPassword({ portal }: { portal?: Portal }) {
       } catch (error) {
         if (countdown.startFrom(error)) return;
         if (error instanceof ApiError) {
-          setFormError(
-            error.fieldError("new_password") ?? t("auth.reset.invalidToken"),
-          );
+          // 客户 12-09 事项 7: say why the link stopped working - a newer
+          // mail (with its time), already used, or expired.
+          setFormError(resetRefusalText(error, t));
         }
       }
     },
