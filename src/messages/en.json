@@ -9237,10 +9237,11 @@
   },
   "errors": {
     "api": {
+      "disposal_link_phone_required": "Enter your mobile number (for example 012-345 6789) before taking photos or submitting.",
       "record_not_waiting_for_project": "This record is no longer waiting for the project. Refresh the page to see where it is now.",
       "submit_to_head_office_not_allowed": "Only this project's project manager can submit it to head office.",
       "approve_needs_permission": "You cannot approve this record: it is waiting for head office, or your account has no right to approve it.",
-      "head_office_approver_missing": "No head-office account of the company may approve this on this project yet, so nobody would receive it. Ask the company administrator to turn it on in user permissions first.",
+      "no_head_office_approver": "Head office has nobody who can approve this project's records yet. Ask the company administrator to set one up.",
       "disposal_created_on_phone_only": "Site disposal and scrap disposal requests are raised by site staff on the phone; the office cannot add them.",
       "disposal_internal_choice_removed": "The applicant is set as the on-site follow-up automatically; other field staff can no longer be chosen. To use an outside hauler, create an outside hauler link.",
       "disposal_link_photos_required": "Fill in the lorry plate number and the actual weight, and take the photo of the disposal site and the photo of the weighbridge ticket or receipt, then submit.",
@@ -27048,5 +27049,14 @@
       "confirmBody": "PIN correct. {number} of {supplier} ({trips} trips, {amount}, payment No. {paymentNo}). Once confirmed it is filed under \"Settled\" and can no longer change.",
       "proofFirst": "Upload the payment voucher first, then confirm settled."
     }
+  },
+  "jb382": {
+    "phone": {
+      "label": "Your mobile number",
+      "hint": "Every photo and the submission carry this number and \"{company}\". This phone remembers it next time.",
+      "invalid": "Enter a valid mobile number, for example 012-345 6789.",
+      "first": "Enter your mobile number first, then take the photos."
+    },
+    "submitter": "Sent by: {phone} ({company})"
   }
 }

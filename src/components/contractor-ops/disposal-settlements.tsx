@@ -887,7 +887,7 @@ export function ConfirmSettledButton({ row }: { row: DisposalSettlementRow }) {
       </Button>
     );
   }
-  const confirm = async () => {
+  const askForPin = async () => {
     setError("");
     setAsking(true);
     try {
@@ -901,7 +901,7 @@ export function ConfirmSettledButton({ row }: { row: DisposalSettlementRow }) {
   };
   return (
     <>
-      <Button size="sm" data-slot="settlement-confirm-settled" disabled={isAsking} onClick={() => void confirm()}>
+      <Button size="sm" data-slot="settlement-confirm-settled" disabled={isAsking} onClick={() => void askForPin()}>
         {isAsking ? <Loader2 className="animate-spin" /> : <HandCoins />}
         {w363("settlement.confirm")}
       </Button>

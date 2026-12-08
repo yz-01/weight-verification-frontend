@@ -102,7 +102,7 @@ describe("JB363 words", () => {
       "record_not_waiting_for_project",
       "submit_to_head_office_not_allowed",
       "approve_needs_permission",
-      "head_office_approver_missing",
+      "no_head_office_approver",
       "disposal_created_on_phone_only",
       "disposal_internal_choice_removed",
       "disposal_link_photos_required",
@@ -260,8 +260,8 @@ describe("事项19 三: the outside hauler's link", () => {
     expect(page).toContain('[normalisePlate(plate), w363("hauler.plate")]');
     expect(page).toContain('[haulerWeightOk(weight), w363("hauler.weight")]');
     expect(page).toContain('{w363("hauler.submit")}');
-    expect(page).toContain("submitExternalDisposalTask(token, { plate_no: normalisePlate(plate), actual_weight_kg: weight.trim(), note })");
-    expect(page).toContain("addExternalDisposalEvidence(token, { kind, slot, image, ...location, client_event_id: crypto.randomUUID() })");
+    expect(page).toContain("submitExternalDisposalTask(token, { plate_no: normalisePlate(plate), actual_weight_kg: weight.trim(), note, submitter_phone: phone.trim() })");
+    expect(page).toContain("addExternalDisposalEvidence(token, { kind, slot, image, submitter_phone: phone.trim(), ...location, client_event_id: crypto.randomUUID() })");
   });
 });
 

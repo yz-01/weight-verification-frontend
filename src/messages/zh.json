@@ -9237,10 +9237,11 @@
   },
   "errors": {
     "api": {
+      "disposal_link_phone_required": "请先填你的手机号码（例如 012-345 6789），再拍照或提交。",
       "record_not_waiting_for_project": "这笔记录已经不在等项目处理了，请刷新页面看最新状态。",
       "submit_to_head_office_not_allowed": "只有这个项目的项目经理可以提交总部审批。",
       "approve_needs_permission": "你不能批准这笔记录：它在等总部审批，或你的账号没有批准权限。",
-      "head_office_approver_missing": "这个项目还没有可以审批的总部账号，提交了也没有人收到。请公司管理员先在用户权限里打开。",
+      "no_head_office_approver": "总部还没有可以审批这个项目的人，请联系公司管理员开通。",
       "disposal_created_on_phone_only": "垃圾清运和废料处理的申请由现场工作人员在手机上提交，后台不能新增。",
       "disposal_internal_choice_removed": "现场跟进人员由系统自动设为申请人，不能再选内部工作人员。需要外部清运商时，请生成外部清运商链接。",
       "disposal_link_photos_required": "请填好车牌号码和实际重量，并拍好最终处理场地照片和地磅单或处理收据照片，再提交。",
@@ -27048,5 +27049,14 @@
       "confirmBody": "密码正确。{supplier} 的 {number}（共 {trips} 车，{amount}，付款编号 {paymentNo}）。确认以后自动归档到「结算完毕」，不能再改。",
       "proofFirst": "先上传付款凭证，再确认已结算。"
     }
+  },
+  "jb382": {
+    "phone": {
+      "label": "你的手机号码",
+      "hint": "每张照片和提交记录都会写上这个号码和「{company}」。这部手机下次会记住。",
+      "invalid": "请填正确的手机号码，例如 012-345 6789。",
+      "first": "先填你的手机号码，才能拍照。"
+    },
+    "submitter": "提交人：{phone}（{company}）"
   }
 }

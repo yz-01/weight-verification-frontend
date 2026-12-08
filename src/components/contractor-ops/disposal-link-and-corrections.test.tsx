@@ -236,7 +236,7 @@ function respond(status: number, body: unknown) {
 describe("the driver's page words each refusal (FABLE_AUDIT_B4 #9)", () => {
   it("carries the server's code, as every other failure in the app does", async () => {
     respond(409, { success: false, code: "disposal_all_trips_sent", message: "Every planned load has been sent.", errors: {} });
-    const refused = await submitExternalDisposalTask("tok", { plate_no: "WXY 1", actual_weight_kg: "900" }).catch(
+    const refused = await submitExternalDisposalTask("tok", { plate_no: "WXY 1", actual_weight_kg: "900", submitter_phone: "0123456789" }).catch(
       (error: unknown) => error,
     );
     expect(refused).toBeInstanceOf(ApiError);

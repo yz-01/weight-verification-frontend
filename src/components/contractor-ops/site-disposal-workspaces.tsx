@@ -104,6 +104,7 @@ import { DISPOSAL_CLEARANCE_KINDS } from "@/interfaces/contractor-ops";
 import type {
   DisposalAnomaly,
   DisposalAnomalyKind,
+  DisposalEvidence,
   DisposalClearanceKind,
   DisposalEvidenceKind,
   DisposalEvidenceStage,
@@ -1219,6 +1220,7 @@ export function DisposalTripsPanel({
 }) {
   const t = useTranslations("siteDisposal");
   const w363 = useTranslations("jb363");
+  const w382 = useTranslations("jb382");
   const df = useDateFormat();
   // 更正 is signed with the office PIN: never offered on the phone, where the
   // server always refuses it (「请在电脑后台操作」).
@@ -1264,6 +1266,12 @@ export function DisposalTripsPanel({
                 {[trip.submitted_by_name, df.dateTime(trip.submitted_at), trip.weight_kg ? `${trip.weight_kg} kg` : "", trip.do_no, trip.vehicle_plate].filter(Boolean).join(" · ")}
               </p>
             )}
+            {/* JB382: who sent this lorry from the hauler's link, and his company. */}
+            {haulerSubmitters(trip, row.collector_company_name).map((who) => (
+              <p key={`${who.phone}|${who.company}`} className="mt-1 text-xs font-medium" data-hauler-submitter>
+                {w382("submitter", { phone: who.phone, company: who.company || "—" })}
+              </p>
+            ))}
             {/* JB290: 车牌, both signatures and the 门岗放行 of this lorry. */}
             <LorrySignLines trip={trip} waiting={next?.id === trip.id} />
             {trip.evidence.length > 0 && (
@@ -2415,6 +2423,56 @@ export function haulerWeightOk(value: string): boolean {
   return value.trim() !== "" && Number.isFinite(number) && number > 0;
 }
 
+/**
+ * JB382 (客户 12-07 事项 35): 「系统必须识别并记录实际提交人的手机号码」. The
+ * hauler's link asks for the sender's 手机号码 - a Malaysian mobile, the
+ * server's rule - and this phone remembers it for the next load.
+ */
+export const HAULER_PHONE_KEY = "mse.haulerPhone";
+
+export function haulerPhoneOk(value: string): boolean {
+  // As the server's rule: 01 and 8-9 more digits, or +601 and 8-9 more.
+  const typed = value.replace(/[\s-]/g, "");
+  const local = typed.startsWith("+60") ? `0${typed.slice(3)}` : typed;
+  return /^01\d+$/.test(local) && (local.length === 10 || local.length === 11);
+}
+
+function rememberedHaulerPhone(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    return window.localStorage.getItem(HAULER_PHONE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function rememberHaulerPhone(value: string) {
+  try {
+    window.localStorage.setItem(HAULER_PHONE_KEY, value.trim());
+  } catch {
+    // A private window keeps nothing: the driver types it again next time.
+  }
+}
+
+/**
+ * 「提交人：<手机号码>（<清运公司>）」 for one lorry (JB382: 「确保每张照片都能够
+ * 追溯到实际提交人及所属公司」) - from its photographs, else the lorry's own
+ * phone with the link's company. Empty for a lorry sent in the app.
+ */
+export function haulerSubmitters(
+  trip: Pick<DisposalTrip, "submitter_phone"> & { evidence: Array<Pick<DisposalEvidence, "submitter_phone" | "submitter_company">> },
+  company: string,
+): Array<{ phone: string; company: string }> {
+  const seen = new Map<string, { phone: string; company: string }>();
+  for (const item of trip.evidence) {
+    if (item.submitter_phone) {
+      seen.set(`${item.submitter_phone}|${item.submitter_company ?? ""}`, { phone: item.submitter_phone, company: item.submitter_company || company });
+    }
+  }
+  if (!seen.size && trip.submitter_phone) seen.set(trip.submitter_phone, { phone: trip.submitter_phone, company });
+  return [...seen.values()];
+}
+
 function useLinkErrorText() {
   const tApi = useTranslations("errors.api");
   return (reason: unknown, fallback: string) =>
@@ -2426,11 +2484,19 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
   const site = useTranslations("siteDisposal");
   const tTrips = useTranslations("siteDisposal.trips");
   const w363 = useTranslations("jb363");
+  const w382 = useTranslations("jb382");
   const reasonText = useLinkErrorText();
   const qc = useQueryClient();
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState<DisposalEvidenceKind | null>(null);
   const [note, setNote] = useState("");
+  // JB382: the sender's 手机号码, remembered on this phone.
+  const [phone, setPhone] = useState(rememberedHaulerPhone);
+  const phoneOk = haulerPhoneOk(phone);
+  const changePhone = (value: string) => {
+    setPhone(value);
+    if (haulerPhoneOk(value)) rememberHaulerPhone(value);
+  };
   // JB363 (客户 12-07 事项 19 三): 「填写车辆车牌号码。填写实际重量（kg）。」 - both
   // required now (T-224 / D-116 had the office type the weight afterwards).
   // The plate is kept after a load is sent - the phone on this link is one
@@ -2454,7 +2520,7 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
   const start = useMutation({ mutationFn: () => startExternalDisposalTask(token), onSuccess: remember, onError: (reason) => setError(reasonText(reason, t("error.action"))) });
   const submit = useMutation({
     mutationFn: () =>
-      submitExternalDisposalTask(token, { plate_no: normalisePlate(plate), actual_weight_kg: weight.trim(), note }),
+      submitExternalDisposalTask(token, { plate_no: normalisePlate(plate), actual_weight_kg: weight.trim(), note, submitter_phone: phone.trim() }),
     onSuccess: (saved) => {
       setJustSent(load.current?.seq ?? null);
       setNote("");
@@ -2471,7 +2537,7 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
     setUploading(kind);
     try {
       const location = await getCoordinates();
-      await addExternalDisposalEvidence(token, { kind, slot, image, ...location, client_event_id: crypto.randomUUID() });
+      await addExternalDisposalEvidence(token, { kind, slot, image, submitter_phone: phone.trim(), ...location, client_event_id: crypto.randomUUID() });
       await taskQuery.refetch();
     } catch (reason) {
       setError(isLocationRefusal(reason) ? t("error.location") : reasonText(reason, t("error.action")));
@@ -2486,7 +2552,7 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
     setExitBusy(true);
     try {
       const location = await getCoordinates();
-      await addExternalDisposalSiteEvidence(token, { kind, image, ...location, client_event_id: crypto.randomUUID() });
+      await addExternalDisposalSiteEvidence(token, { kind, image, submitter_phone: phone.trim(), ...location, client_event_id: crypto.randomUUID() });
       await taskQuery.refetch();
     } catch (reason) {
       setError(isLocationRefusal(reason) ? t("error.location") : reasonText(reason, t("error.action")));
@@ -2509,6 +2575,20 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
   const sent = load.photos;
   const slots = haulerSlots(sent);
   const full = sent.length >= DISPOSAL_PHOTO_MAX;
+  // JB363's two labelled cameras; none before the 手机号码 (JB382).
+  const slotCamera = (slot: HaulerPhotoSlot, label: string) => {
+    const taken = slots[slot];
+    const last = taken[taken.length - 1];
+    return (
+      <FieldCamera
+        label={label}
+        fileCount={taken.length}
+        previewUrl={last ? (last.watermarked || last.image || undefined) : undefined}
+        disabled={uploading !== null || full || !phoneOk}
+        onCapture={(file) => void upload(slot, file)}
+      />
+    );
+  };
 
   return (
     <main className="mx-auto min-h-dvh max-w-xl bg-background px-4 py-5 pb-28">
@@ -2545,7 +2625,16 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
 
       {editable && !startable && !load.allSent && (
         <>
-          <SiteExitCapture shots={siteExitShots(current.evidence, load.current?.id)} busy={exitBusy || uploading !== null} onCapture={(kind, file) => void uploadExit(kind, file)} />
+          {/* JB382 (客户 12-07 事项 35): who is sending - on every photo's
+              watermark and on the lorry, with the hauler company. */}
+          <section className="surface-panel mt-4 space-y-2 rounded-xl p-4" data-hauler-phone>
+            <FieldWrapper label={w382("phone.label")} required>
+              <Input type="tel" inputMode="tel" autoComplete="tel" value={phone} placeholder="012-345 6789" onChange={(e) => changePhone(e.target.value)} />
+            </FieldWrapper>
+            <p className="text-xs text-muted-foreground">{w382("phone.hint", { company: current.collector_company_name || current.company_name })}</p>
+            {!phoneOk && <p className="text-sm font-medium text-warning">{phone.trim() ? w382("phone.invalid") : w382("phone.first")}</p>}
+          </section>
+          <SiteExitCapture shots={siteExitShots(current.evidence, load.current?.id)} busy={exitBusy || uploading !== null || !phoneOk} onCapture={(kind, file) => void uploadExit(kind, file)} />
           <section className="mt-6">
             {/* JB363 (客户 12-07 事项 19 三): 「必须至少拍摄两张照片，分别作为处理场地
                 及处理凭证的证据」 - two labelled cameras, each required, both
@@ -2553,21 +2642,14 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
             {load.current && <h2 className="mb-2 text-lg font-semibold">{tTrips("loadTitle", { seq: load.current.seq, total: load.total })}</h2>}
             <p className="text-sm text-muted-foreground">{w363("hauler.photosHelp")}</p>
             <div className="mt-2 grid gap-3" data-hauler-photo-slots>
-              {HAULER_SLOTS.map((slot) => {
-                const taken = slots[slot];
-                const last = taken[taken.length - 1];
-                return (
-                  <FieldWrapper key={slot} label={w363(slot === "site_photo" ? "hauler.sitePhoto" : "hauler.receiptPhoto")} required>
-                    <FieldCamera
-                      label={w363(slot === "site_photo" ? "hauler.sitePhoto" : "hauler.receiptPhoto")}
-                      fileCount={taken.length}
-                      previewUrl={last ? (last.watermarked || last.image || undefined) : undefined}
-                      disabled={uploading !== null || full}
-                      onCapture={(file) => void upload(slot, file)}
-                    />
-                  </FieldWrapper>
-                );
-              })}
+              {/* One wrapper per slot, each with its own label key, so the
+                  required-star check sees both fields the button demands. */}
+              <FieldWrapper label={w363("hauler.sitePhoto")} required>
+                {slotCamera("site_photo", w363("hauler.sitePhoto"))}
+              </FieldWrapper>
+              <FieldWrapper label={w363("hauler.receiptPhoto")} required>
+                {slotCamera("receipt_photo", w363("hauler.receiptPhoto"))}
+              </FieldWrapper>
             </div>
           </section>
           <section className="surface-panel mt-6 space-y-4 rounded-xl p-4">
@@ -2580,6 +2662,7 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
               className="h-14 w-full text-base"
               data-hauler-submit
               requires={[
+                [phoneOk, w382("phone.label")],
                 [slots.site_photo.length > 0, w363("hauler.sitePhoto")],
                 [slots.receipt_photo.length > 0, w363("hauler.receiptPhoto")],
                 [normalisePlate(plate), w363("hauler.plate")],

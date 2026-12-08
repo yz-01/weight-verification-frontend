@@ -1608,6 +1608,8 @@ export const addExternalDisposalEvidence = (
     kind: Exclude<DisposalEvidenceKind, "REQUEST" | "CONFIRMATION">;
     /** JB363: which of the link's two labelled cameras took it. */
     slot?: HaulerPhotoSlot;
+    /** JB382 (客户 12-07 事项 35): the sender's 手机号码 - required by the server. */
+    submitter_phone: string;
     image: File;
     note?: string;
     latitude?: string;
@@ -1633,6 +1635,8 @@ export const addExternalDisposalSiteEvidence = (
   token: string,
   payload: {
     kind: DisposalSiteEvidenceKind;
+    /** JB382: the sender's 手机号码 - required by the server. */
+    submitter_phone: string;
     image: File;
     latitude?: string;
     longitude?: string;
@@ -1656,7 +1660,8 @@ export const submitExternalDisposalTask = (
   // JB363 (客户 12-07 事项 19 三): 「填写车辆车牌号码。填写实际重量（kg）。」 -
   // both required now (T-224 had the office type the weight afterwards);
   // the two photographs are already on the lorry. A note stays optional.
-  payload: { plate_no: string; actual_weight_kg: string; note?: string },
+  // JB382 (客户 12-07 事项 35): and the sender's 手机号码, on the lorry too.
+  payload: { plate_no: string; actual_weight_kg: string; note?: string; submitter_phone: string },
 ) => externalDisposalFetch<ExternalDisposalTask>(token, { operation: "submit", ...payload });
 
 /**

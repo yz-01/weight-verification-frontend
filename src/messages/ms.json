@@ -9237,10 +9237,11 @@
   },
   "errors": {
     "api": {
+      "disposal_link_phone_required": "Masukkan nombor telefon anda (contohnya 012-345 6789) sebelum mengambil foto atau menghantar.",
       "record_not_waiting_for_project": "Rekod ini tidak lagi menunggu projek. Muat semula halaman untuk melihat statusnya sekarang.",
       "submit_to_head_office_not_allowed": "Hanya pengurus projek ini boleh menghantarnya ke ibu pejabat.",
       "approve_needs_permission": "Anda tidak boleh meluluskan rekod ini: ia menunggu ibu pejabat, atau akaun anda tiada kebenaran meluluskannya.",
-      "head_office_approver_missing": "Belum ada akaun ibu pejabat syarikat yang boleh meluluskannya untuk projek ini, jadi tiada siapa akan menerimanya. Minta pentadbir syarikat membukanya dalam kebenaran pengguna dahulu.",
+      "no_head_office_approver": "Ibu pejabat belum ada sesiapa yang boleh meluluskan rekod projek ini. Minta pentadbir syarikat menetapkannya.",
       "disposal_created_on_phone_only": "Permohonan pelupusan tapak dan bahan buangan dibuat oleh kakitangan tapak di telefon; pejabat tidak boleh menambahnya.",
       "disposal_internal_choice_removed": "Pemohon ditetapkan sebagai susulan di tapak secara automatik; kakitangan lain tidak boleh dipilih lagi. Untuk pengangkut luar, jana pautan pengangkut luar.",
       "disposal_link_photos_required": "Isikan nombor plat lori dan berat sebenar, dan ambil foto tapak pelupusan serta foto tiket timbang atau resit, kemudian hantar.",
@@ -27048,5 +27049,14 @@
       "confirmBody": "PIN betul. {number} daripada {supplier} ({trips} trip, {amount}, No. bayaran {paymentNo}). Selepas disahkan ia difailkan di bawah \"Selesai\" dan tidak boleh diubah lagi.",
       "proofFirst": "Muat naik baucar bayaran dahulu, kemudian sahkan selesai."
     }
+  },
+  "jb382": {
+    "phone": {
+      "label": "Nombor telefon bimbit anda",
+      "hint": "Setiap foto dan penghantaran membawa nombor ini dan \"{company}\". Telefon ini akan mengingatnya.",
+      "invalid": "Masukkan nombor telefon yang betul, contohnya 012-345 6789.",
+      "first": "Masukkan nombor telefon anda dahulu, kemudian ambil foto."
+    },
+    "submitter": "Dihantar oleh: {phone} ({company})"
   }
 }
