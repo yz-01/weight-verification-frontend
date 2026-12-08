@@ -27104,6 +27104,19 @@
       "alignRight": "Jajar kanan"
     }
   },
+  "jb361": {
+    "openIcon": {
+      "title": "Buka MSE Trace dari ikonnya di Skrin Utama",
+      "how": "Buka dengan ikon Skrin Utama",
+      "step1": "Tutup halaman web ini dan kembali ke Skrin Utama telefon anda.",
+      "step2": "Cari ikon MSE Trace ini.",
+      "step3": "Tekan untuk buka. Anda sudah log masuk - tidak perlu PIN lagi."
+    },
+    "newPerson": {
+      "haveIcon": "Sudah ada ikon MSE Trace di telefon ini? Bukanya. Jika diminta log masuk, masukkan nombor telefon anda dan PIN - tidak perlu tambah ikon lain.",
+      "noIcon": "Belum ada ikon? Tambah sekali dengan langkah di bawah, kemudian sentiasa buka MSE Trace dari ikon itu."
+    }
+  },
   "jb376": {
     "status": {
       "inside": "Di tapak (masuk {time})",

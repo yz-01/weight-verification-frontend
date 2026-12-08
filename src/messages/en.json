@@ -27104,6 +27104,19 @@
       "alignRight": "Align right"
     }
   },
+  "jb361": {
+    "openIcon": {
+      "title": "Open MSE Trace from its icon on the Home Screen",
+      "how": "Open with the Home Screen icon",
+      "step1": "Close this web page and go back to your phone's Home Screen.",
+      "step2": "Find this MSE Trace icon.",
+      "step3": "Tap it to open. You are already signed in - no PIN needed."
+    },
+    "newPerson": {
+      "haveIcon": "Already have the MSE Trace icon on this phone? Open it. If it asks you to sign in, enter your mobile number and the PIN - no need to add another one.",
+      "noIcon": "No icon yet? Add it once with the steps below, then always open MSE Trace from that icon."
+    }
+  },
   "jb376": {
     "status": {
       "inside": "On site (entered {time})",

@@ -199,6 +199,10 @@ export function FieldAccess() {
    * workers close the page and open the link from WhatsApp again every time).
    * Also when the link has since run out: the session here is what counts. A
    * browser signed in as someone else gets the form (`activationLinkSignedIn`).
+   *
+   * Kept as it is on every device, a phone with the Home Screen icon too
+   * (Lucas 12-07, JB361): in a phone's browser the workspace's own banner
+   * reminds him to use the icon, with 【用主屏幕图标打开】 and its steps.
    */
   useEffect(() => {
     if (!token || invitation.isLoading || !hasFieldSession()) return;

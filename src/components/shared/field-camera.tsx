@@ -453,14 +453,14 @@ export function FieldCamera({
           showCloseButton={false}
           className="max-h-[96dvh] overflow-y-auto p-4 sm:max-w-xl sm:p-6 max-sm:inset-0 max-sm:top-0 max-sm:bottom-0 max-sm:h-dvh max-sm:max-h-none max-sm:overflow-hidden max-sm:rounded-none max-sm:p-0 max-sm:pb-0 max-sm:ring-0"
         >
-          <DialogHeader className="relative pr-12 max-sm:absolute max-sm:inset-x-0 max-sm:top-0 max-sm:z-10 max-sm:bg-overlay max-sm:pb-3 max-sm:pl-4 max-sm:pt-[max(0.75rem,env(safe-area-inset-top))] max-sm:text-overlay-foreground">
+          <DialogHeader className="relative pr-12 max-sm:absolute max-sm:inset-x-0 max-sm:top-0 max-sm:z-10 max-sm:bg-overlay max-sm:pb-3 max-sm:pl-4 max-sm:pt-[max(0.75rem,var(--mse-safe-top))] max-sm:text-overlay-foreground">
             <DialogTitle>{label}</DialogTitle>
             <DialogDescription className="max-sm:text-overlay-foreground/80">{t("help")}</DialogDescription>
             <Button
               type="button"
               variant="ghost"
               size="icon-sm"
-              className="absolute right-0 top-0 max-sm:right-3 max-sm:top-[max(0.75rem,env(safe-area-inset-top))] max-sm:text-overlay-foreground"
+              className="absolute right-0 top-0 max-sm:right-3 max-sm:top-[max(0.75rem,var(--mse-safe-top))] max-sm:text-overlay-foreground"
               onClick={closeCamera}
             >
               <X />
@@ -509,7 +509,7 @@ export function FieldCamera({
                 wide={wide}
                 label={t("wide")}
                 onToggle={toggleWide}
-                className="max-sm:top-auto max-sm:right-4 max-sm:bottom-[calc(env(safe-area-inset-bottom)+9rem)]"
+                className="max-sm:top-auto max-sm:right-4 max-sm:bottom-[calc(var(--mse-safe-bottom)+9rem)]"
               />
             ) : null}
             {error ? (
@@ -521,7 +521,7 @@ export function FieldCamera({
               </div>
             ) : null}
           </div>
-          <DialogFooter className="grid grid-cols-[auto_1fr] gap-2 sm:grid-cols-[auto_1fr] max-sm:absolute max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-10 max-sm:m-0 max-sm:border-0 max-sm:bg-overlay max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <DialogFooter className="grid grid-cols-[auto_1fr] gap-2 sm:grid-cols-[auto_1fr] max-sm:absolute max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-10 max-sm:m-0 max-sm:border-0 max-sm:bg-overlay max-sm:pb-[max(1rem,var(--mse-safe-bottom))]">
             <p className="col-span-2 text-center text-xs text-muted-foreground max-sm:text-overlay-foreground/80">{t("stepBack")}</p>
             <Button
               type="button"

@@ -475,7 +475,9 @@ function FieldStaffWorkspaceContent({
   });
   const projectNames = (projects.data?.results ?? []).map((project) => project.name);
   return (
-    <div className="flex min-h-[calc(100dvh-4rem)] min-w-0 flex-col gap-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
+    // JB361: room below for the bottom bar - its height and, only in the Home
+    // Screen app, the home indicator (`--mse-safe-bottom`, 0 in a browser).
+    <div className="flex min-h-[calc(100dvh-4rem)] min-w-0 flex-col gap-4 pb-[calc(6.5rem+var(--mse-safe-bottom))]">
       <section className="-mx-4 -mt-5 border-b border-sidebar-border bg-card/60 px-4 py-5">
         <p className="text-xs font-medium text-muted-foreground">
           {t("today", { date: new Date().toLocaleDateString() })}
@@ -590,7 +592,15 @@ function FieldStaffWorkspaceContent({
         />
       )}
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-sidebar-border bg-background/95 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 shadow-panel backdrop-blur">
+      {/* JB361 (客户 12-07 事项 14): fixed to the bottom of what is visible -
+          right above Safari's / Chrome's toolbar in a tab, above the home
+          indicator in the Home Screen app (`--mse-safe-bottom`, 0 in a tab, so
+          never padded twice); put away while the keyboard is up, so it never
+          floats over the form or hides the box being typed. */}
+      <nav
+        data-field-nav
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-sidebar-border bg-background/95 pb-[max(var(--mse-safe-bottom),0.5rem)] pt-2 shadow-panel backdrop-blur keyboard:hidden"
+      >
         {/*
           Each phone its own buttons (JB104, 客户 11-05 事项 9): site staff the
           four they had and 沟通; the operator 设备操作 and 沟通; the guard 拍照

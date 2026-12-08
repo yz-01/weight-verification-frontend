@@ -116,8 +116,11 @@ describe("the phone viewfinder fills the screen (client 2026-11-09 item 7)", () 
       (await import("node:path")).join(process.cwd(), "src", "components", "shared", "field-camera.tsx"),
       "utf8",
     );
-    expect(source).toContain("max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]");
-    expect(source).toContain("max-sm:pt-[max(0.75rem,env(safe-area-inset-top))]");
+    // JB361 (客户 12-07 事项 14): through the phone's safe-area variables - the
+    // real insets in the Home Screen app, 0 in a browser tab, never doubled.
+    expect(source).toContain("max-sm:pb-[max(1rem,var(--mse-safe-bottom))]");
+    expect(source).toContain("max-sm:pt-[max(0.75rem,var(--mse-safe-top))]");
+    expect(source).toContain("max-sm:bottom-[calc(var(--mse-safe-bottom)+9rem)]");
     expect(source).toMatch(/<DialogContent\s+showCloseButton=\{false\}\s+className="[^"]*max-sm:inset-0[^"]*max-sm:h-dvh/);
     expect(render()).toContain(messages.common.close);
   });
