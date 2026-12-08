@@ -197,7 +197,7 @@ export function SundryClaimsOffice() {
         cell: ({ row }) => <p className="max-w-45 truncate">{row.original.project_name}</p>,
       },
     ],
-    [t, tRoot, df],
+    [t, tRoot, tHq, df],
   );
 
   const runExport = (format: "xlsx" | "pdf") =>

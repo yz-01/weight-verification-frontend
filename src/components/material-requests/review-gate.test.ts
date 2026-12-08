@@ -59,9 +59,12 @@ describe("who sees approve / return on a material request (D2)", () => {
       path.join(process.cwd(), "src/components/material-requests/material-requests-office.tsx"),
       "utf8",
     );
-    // The approve button sits under the gate's "decide" and nowhere else.
+    // The approve button sits under the gate's "decide" - and, since JB367
+    // (客户 12-07 事项26 「项目经理具有批准权限时，可以直接批准」), in the project
+    // manager's block, live only when the server says he may approve.
     expect(detail).toMatch(/reviewView === "decide" && \([\s\S]*?t\("action\.approve"\)/);
-    expect(detail.match(/t\("action\.approve"\)/g)).toHaveLength(1);
+    expect(detail.match(/t\("action\.approve"\)/g)).toHaveLength(2);
+    expect(detail).toMatch(/disabled=\{busy \|\| !row\.may_approve\}[\s\S]{0,200}t\("action\.approve"\)/);
     // The applicant reads 「等待审批」 instead.
     expect(detail).toMatch(/reviewView === "own" && \([\s\S]*?t\("ownRequestWaiting"\)/);
     // The permission is read once, into the gate, not straight into the JSX.
