@@ -39,13 +39,16 @@ export function readingFrom(
   timestamp: number,
 ): PresenceReading {
   const accuracy = coords.accuracy;
+  // A fix without a usable time (some browsers, the tests' fake) is "now",
+  // never a RangeError that loses the position itself.
+  const at = Number.isFinite(timestamp) ? timestamp : Date.now();
   sequence += 1;
   return {
     latitude: coords.latitude.toFixed(7),
     longitude: coords.longitude.toFixed(7),
     accuracy: typeof accuracy === "number" && Number.isFinite(accuracy) ? accuracy.toFixed(2) : null,
-    recorded_at: new Date(timestamp).toISOString(),
-    client_event_id: `r-${timestamp}-${sequence}`,
+    recorded_at: new Date(at).toISOString(),
+    client_event_id: `r-${at}-${sequence}`,
   };
 }
 
