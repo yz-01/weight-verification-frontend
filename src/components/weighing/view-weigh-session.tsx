@@ -69,6 +69,7 @@ import {
 } from "@/services/weighing.service";
 import { FileThumbs } from "@/components/shared/file-thumbs";
 import { RecordSendLog } from "@/components/shared/record-send-log";
+import { TestChip } from "@/components/weighing/test-chip";
 
 const VERDICT_TONE: Record<SessionVerdict, "positive" | "danger" | "warning"> = {
   VALID: "positive",
@@ -240,6 +241,7 @@ export function ViewWeighSession({ id }: { id: string }) {
           <h2 className="tabular text-base font-semibold text-foreground">
             {record.session_no}
           </h2>
+          <TestChip isTest={record.is_test} long />
           <TypeBadge label={t(`weighing.direction.${record.direction}`)} />
           <StatusBadge
             label={t(`weighing.verdict.${record.verdict}`)}

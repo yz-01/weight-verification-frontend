@@ -9,6 +9,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { CompanyLockedSettingsPanel } from "@/components/companies/company-locked-settings";
 import { CompanyMenuNamesPanel } from "@/components/companies/company-menu-names-panel";
 import { CompanyModulesPanel } from "@/components/companies/company-modules-panel";
+import { CompanyTestRecyclerPanel } from "@/components/companies/company-test-recycler-panel";
 import { CompanyOnboarding } from "@/components/companies/company-onboarding";
 import { PlatformReasonLine } from "@/components/platform-access/closed";
 import { CompanyAccessPanel } from "@/components/platform-access/company-access-panel";
@@ -347,6 +348,8 @@ export function ViewCompany({ id }: { id: string }) {
         <CompanyAccessPanel companyId={data.id} />
         {/* 业务模块 (JB250, 客户 11-24 事项 1): MSE switches modules per company. */}
         <CompanyModulesPanel companyId={data.id} />
+        {/* 测试用回收商 (JB365, 客户 12-07 事项 18): MSE's 测试称重 may weigh here. */}
+        <CompanyTestRecyclerPanel company={data} />
         {/* 菜单名称 (JB251, 客户 11-24 事项 2): MSE lets the company rename its menu. */}
         <CompanyMenuNamesPanel companyId={data.id} />
         {/* 锁起来的设定 (JB99): the contractor's own page no longer has them. */}

@@ -4130,7 +4130,9 @@
       "consultant_reassigned": "改派顧問",
       "application_withdrawn": "撤回顧問申請",
       "permit_withdrawn": "撤回準證申請",
-      "equipment_rental_terms_ended_on_exit": "設備退場確認，租賃條件結束"
+      "equipment_rental_terms_ended_on_exit": "設備退場確認，租賃條件結束",
+      "test_recycler_switch": "測試用回收商 開 / 關",
+      "test_weighing": "測試稱重"
     },
     "objectType": {
       "SignOffAssistant": "助理副密碼",
@@ -10009,7 +10011,16 @@
       "remedial_not_open": "這份申請現在不能開整改。只有審核中或「批准並要求整改」的申請可以開整改。",
       "permit_withdraw_not_allowed": "只有申請人或批准準證的人可以撤回 {incident_no}。",
       "permit_withdraw_reason_required": "請寫撤回的原因。",
-      "equipment_hours_month_confirmed": "{month} 的租賃金額已經確認，這個月的工時不能再改。請先在設備租賃費用按【取消確認】，再改工時。"
+      "equipment_hours_month_confirmed": "{month} 的租賃金額已經確認，這個月的工時不能再改。請先在設備租賃費用按【取消確認】，再改工時。",
+      "test_weighing_not_allowed": "只有 MSE 管理雲端稱重的人可以做測試稱重。",
+      "test_weighing_not_test_recycler": "這家回收商沒有標「測試用回收商」，不能做測試稱重。",
+      "test_weighing_scale_required": "請先選地磅。",
+      "test_weighing_scale_off": "這台地磅已停用。",
+      "test_weighing_scale_busy": "這台地磅還有一筆稱重沒結束，請稍後再試。",
+      "test_weighing_protocol_unsupported": "測試稱重不支援這台地磅的通訊協議。",
+      "test_weighing_no_waiting_order": "這台地磅門口沒有在等的訂單。請先讓回收商在「地磅門口」登記訂單。",
+      "test_weighing_weight_invalid": "重量不對，請輸入一個合理的重量（kg）。",
+      "test_recycler_not_recycler": "只有回收商可以標「測試用回收商」。"
     },
     "backToDashboard": "返回儀表板",
     "field": {
@@ -26989,6 +27000,42 @@
     "pendingSignups": {
       "line": "有 {count} 個新的註冊申請等待審核",
       "go": "去審核"
+    }
+  },
+  "jb365": {
+    "testRecycler": {
+      "title": "測試用回收商",
+      "help": "打開後，MSE 可以在「雲端稱重 › 當前稱重狀態」為這家回收商做測試稱重，用來走完整的對接流程（地磅單、結算單、付款）。測試稱重做出來的地磅單和結算單都標「測試」，不計入佣金賬單。真正的回收商不要打開。",
+      "switch": "測試用回收商（可以使用測試稱重）",
+      "saveFailed": "保存失敗，請再試一次。"
+    },
+    "testWeighing": {
+      "title": "測試稱重",
+      "help": "地磅還沒接上時，用這裡走完整的流程：回收商先在地磅門口登記訂單，你在這裡選回收商和地磅，輸入重量，按【開始測試稱重】。系統照真的地磅讀數一樣處理，做出來的地磅單和結算單都標「測試」，不計入佣金賬單。只能用在標了「測試用回收商」的公司。",
+      "recycler": "回收商",
+      "scale": "地磅",
+      "choose": "請選擇",
+      "grossKg": "毛重（kg）",
+      "tareKg": "皮重（kg）",
+      "weightPlaceholder": "例如 26000",
+      "waiting": "地磅門口在等：{order}（車牌 {plate}），這次稱{pass}。",
+      "passGross": "毛重",
+      "passTare": "皮重",
+      "noWaiting": "這台地磅門口沒有在等的訂單。請先讓回收商在「地磅門口」登記訂單。",
+      "noTestRecycler": "還沒有測試用回收商。請先在「公司管理」打開那家回收商的公司頁，打開「測試用回收商」。",
+      "chooseScale": "請先選地磅。",
+      "scaleOff": "這台地磅已停用。",
+      "scaleBusy": "這台地磅還有一筆稱重沒結束，請稍後再試。",
+      "typeWeight": "請輸入重量。",
+      "start": "開始測試稱重",
+      "done": "測試稱重完成，地磅單 {session}（測試）。",
+      "open": "打開地磅單",
+      "doneToast": "測試稱重完成：{session}",
+      "ticketLine": "測試稱重：這張地磅單來自 MSE 的測試稱重，不是地磅的真實讀數，不計入佣金賬單。"
+    },
+    "chip": {
+      "short": "測試",
+      "long": "測試（不計入佣金賬單）"
     }
   }
 }

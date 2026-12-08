@@ -21,6 +21,7 @@ import { useListQuery } from "@/hooks/use-list-query";
 import type { SessionVerdict, WeighSessionRow } from "@/interfaces/weighing";
 import { getWeighSessions, exportWeighSessions } from "@/services/weighing.service";
 import { useDateFormat } from "@/lib/dates";
+import { TestChip } from "@/components/weighing/test-chip";
 
 const FILTER_KEYS = ["verdict", "requires_review"];
 
@@ -60,6 +61,7 @@ export function WeighSessions() {
             <span className="tabular font-medium text-foreground">
               {row.original.session_no}
             </span>
+            <TestChip isTest={row.original.is_test} />
             {/* Attempts past the first are the point of requirement rule 8, so
                 they are visible in the list rather than buried in the detail. */}
             {row.original.attempt_no > 1 && (

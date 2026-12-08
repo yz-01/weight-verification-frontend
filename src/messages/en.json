@@ -4130,7 +4130,9 @@
       "consultant_reassigned": "Consultant changed",
       "application_withdrawn": "Consultant application withdrawn",
       "permit_withdrawn": "Permit application withdrawn",
-      "equipment_rental_terms_ended_on_exit": "Rental terms ended at the confirmed exit"
+      "equipment_rental_terms_ended_on_exit": "Rental terms ended at the confirmed exit",
+      "test_recycler_switch": "Test recycler on / off",
+      "test_weighing": "Test weighing"
     },
     "objectType": {
       "SignOffAssistant": "Assistant PIN",
@@ -10009,7 +10011,16 @@
       "remedial_not_open": "No remedial item can be raised on this application now. Only an application under review or approved with remedial works takes one.",
       "permit_withdraw_not_allowed": "Only the applicant or a permit approver can withdraw {incident_no}.",
       "permit_withdraw_reason_required": "Say why the application is withdrawn.",
-      "equipment_hours_month_confirmed": "The rental amounts of {month} are confirmed, so its hours cannot change. Cancel the month's confirmation in Equipment rental first, then change the hours."
+      "equipment_hours_month_confirmed": "The rental amounts of {month} are confirmed, so its hours cannot change. Cancel the month's confirmation in Equipment rental first, then change the hours.",
+      "test_weighing_not_allowed": "Only MSE staff who manage cloud weighing can run a test weighing.",
+      "test_weighing_not_test_recycler": "This recycler is not marked Test recycler, so it cannot have a test weighing.",
+      "test_weighing_scale_required": "Choose the weighbridge.",
+      "test_weighing_scale_off": "This weighbridge is switched off.",
+      "test_weighing_scale_busy": "A weighing is still open on this weighbridge. Try again shortly.",
+      "test_weighing_protocol_unsupported": "A test weighing cannot use this weighbridge's protocol.",
+      "test_weighing_no_waiting_order": "No order is waiting at this weighbridge. Ask the recycler to queue it at the weighbridge gate first.",
+      "test_weighing_weight_invalid": "The weight is not right. Type a sensible weight in kg.",
+      "test_recycler_not_recycler": "Only a recycler can be marked Test recycler."
     },
     "backToDashboard": "Back to dashboard",
     "field": {
@@ -26989,6 +27000,42 @@
     "pendingSignups": {
       "line": "{count, plural, one {# new sign-up is} other {# new sign-ups are}} waiting for review",
       "go": "Review"
+    }
+  },
+  "jb365": {
+    "testRecycler": {
+      "title": "Test recycler",
+      "help": "When on, MSE can run a test weighing for this recycler in Cloud Weighing › Live weighing, to walk the whole flow (weighbridge ticket, settlement, payment). Everything a test weighing makes is marked Test and is never in the commission bill. Leave it off for real recyclers.",
+      "switch": "Test recycler (test weighing allowed)",
+      "saveFailed": "Could not save. Please try again."
+    },
+    "testWeighing": {
+      "title": "Test weighing",
+      "help": "Before a weighbridge is connected, walk the whole flow here: the recycler queues the order at the weighbridge gate, you choose the recycler and weighbridge, type the weight and press Start test weighing. The system handles it like real weighbridge readings; the ticket and settlement are marked Test and are never in the commission bill. Only for companies marked Test recycler.",
+      "recycler": "Recycler",
+      "scale": "Weighbridge",
+      "choose": "Choose",
+      "grossKg": "Gross weight (kg)",
+      "tareKg": "Tare weight (kg)",
+      "weightPlaceholder": "e.g. 26000",
+      "waiting": "Waiting at the gate: {order} (plate {plate}), this pass weighs the {pass}.",
+      "passGross": "gross",
+      "passTare": "tare",
+      "noWaiting": "No order is waiting at this weighbridge. Ask the recycler to queue it at the weighbridge gate first.",
+      "noTestRecycler": "No test recycler yet. Open the recycler's company page in Companies and switch on Test recycler first.",
+      "chooseScale": "Choose the weighbridge first.",
+      "scaleOff": "This weighbridge is switched off.",
+      "scaleBusy": "A weighing is still open on this weighbridge. Try again shortly.",
+      "typeWeight": "Type the weight.",
+      "start": "Start test weighing",
+      "done": "Test weighing done: ticket {session} (test).",
+      "open": "Open the ticket",
+      "doneToast": "Test weighing done: {session}",
+      "ticketLine": "Test weighing: this ticket comes from MSE's test weighing, not a real weighbridge reading, and is not in the commission bill."
+    },
+    "chip": {
+      "short": "Test",
+      "long": "Test (not in the commission bill)"
     }
   }
 }
