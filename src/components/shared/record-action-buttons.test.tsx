@@ -173,7 +173,7 @@ describe("the screens put their buttons in one order", () => {
 
   it("a waste application's 取消 is the last button, no longer a ghost", () => {
     const source = read("components/contractor-ops/waste-outgoing-workspace.tsx");
-    const actions = slice(source, "const renderActions = (row: WasteOutgoingRecord) => (", "\n  return (");
+    const actions = slice(source, "const renderActions = (row: WasteOutgoingRecord) => {", "\n  return (");
     expect(actions.indexOf("setCancelling(row)")).toBeGreaterThan(actions.indexOf("<AddToPackageButton"));
     expect(actions).toMatch(/variant="outline-destructive" onClick=\{\(\) => setCancelling\(row\)\}/);
   });

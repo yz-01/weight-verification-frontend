@@ -82,7 +82,9 @@ function demanded(file: string, component: string) {
 /** The attributes of the FieldWrapper labelled `key` in a component. */
 function wrapper(file: string, component: string, key: string) {
   const body = componentBody(file, component);
-  const at = body.indexOf(`<FieldWrapper label={t("${key}")}`);
+  // The tag may wrap its attributes onto their own lines (JB349's 规格名称).
+  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const at = body.search(new RegExp(`<FieldWrapper\\s+label=\\{t\\("${escaped}"\\)\\}`));
   expect(at, `${component} has a field labelled ${key}`).toBeGreaterThan(-1);
   // Up to the tag's own `>`, not one inside an attribute's braces.
   let depth = 0;

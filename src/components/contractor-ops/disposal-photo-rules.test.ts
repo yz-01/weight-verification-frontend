@@ -55,7 +55,9 @@ describe("general waste photographs (L6 / B24)", () => {
   it("ExternalDisposalWorkspace wants both labelled photos, and no more than four", () => {
     const body = componentBody("ExternalDisposalWorkspace");
     expect(body).toMatch(/const full = sent\.length >= DISPOSAL_PHOTO_MAX;/);
-    expect(body).toContain("HAULER_SLOTS.map((slot)");
+    // JB382: one camera per slot, each with its own label.
+    expect(body).toContain('slotCamera("site_photo", w363("hauler.sitePhoto"))');
+    expect(body).toContain('slotCamera("receipt_photo", w363("hauler.receiptPhoto"))');
     expect(body).toContain('[slots.site_photo.length > 0, w363("hauler.sitePhoto")]');
     expect(body).toContain('[slots.receipt_photo.length > 0, w363("hauler.receiptPhoto")]');
     expect(body).not.toMatch(/EXECUTION_EVIDENCE\.map/);
