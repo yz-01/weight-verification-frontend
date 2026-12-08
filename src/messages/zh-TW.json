@@ -10020,7 +10020,8 @@
       "test_weighing_protocol_unsupported": "測試稱重不支援這台地磅的通訊協議。",
       "test_weighing_no_waiting_order": "這台地磅門口沒有在等的訂單。請先讓回收商在「地磅門口」登記訂單。",
       "test_weighing_weight_invalid": "重量不對，請輸入一個合理的重量（kg）。",
-      "test_recycler_not_recycler": "只有回收商可以標「測試用回收商」。"
+      "test_recycler_not_recycler": "只有回收商可以標「測試用回收商」。",
+      "settlement_payment_over_outstanding": "付款金額超過了還沒付的金額。這張結算單還欠 {currency} {outstanding}，請輸入不超過這個數的金額。"
     },
     "backToDashboard": "返回儀表板",
     "field": {

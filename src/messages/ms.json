@@ -10020,7 +10020,8 @@
       "test_weighing_protocol_unsupported": "Timbangan ujian tidak boleh menggunakan protokol jambatan timbang ini.",
       "test_weighing_no_waiting_order": "Tiada pesanan menunggu di jambatan timbang ini. Minta pengitar semula mendaftarkannya di pintu dahulu.",
       "test_weighing_weight_invalid": "Berat tidak betul. Taip berat yang munasabah dalam kg.",
-      "test_recycler_not_recycler": "Hanya pengitar semula boleh ditanda Pengitar semula ujian."
+      "test_recycler_not_recycler": "Hanya pengitar semula boleh ditanda Pengitar semula ujian.",
+      "settlement_payment_over_outstanding": "Bayaran ini melebihi baki yang belum dibayar. Penyelesaian ini masih berhutang {currency} {outstanding}; masukkan jumlah sehingga itu sahaja."
     },
     "backToDashboard": "Kembali ke papan pemuka",
     "field": {

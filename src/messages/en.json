@@ -10020,7 +10020,8 @@
       "test_weighing_protocol_unsupported": "A test weighing cannot use this weighbridge's protocol.",
       "test_weighing_no_waiting_order": "No order is waiting at this weighbridge. Ask the recycler to queue it at the weighbridge gate first.",
       "test_weighing_weight_invalid": "The weight is not right. Type a sensible weight in kg.",
-      "test_recycler_not_recycler": "Only a recycler can be marked Test recycler."
+      "test_recycler_not_recycler": "Only a recycler can be marked Test recycler.",
+      "settlement_payment_over_outstanding": "This payment is more than what is still owed. This settlement still owes {currency} {outstanding}; enter an amount up to that."
     },
     "backToDashboard": "Back to dashboard",
     "field": {

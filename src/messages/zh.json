@@ -10020,7 +10020,8 @@
       "test_weighing_protocol_unsupported": "测试称重不支持这台地磅的通讯协议。",
       "test_weighing_no_waiting_order": "这台地磅门口没有在等的订单。请先让回收商在「地磅门口」登记订单。",
       "test_weighing_weight_invalid": "重量不对，请输入一个合理的重量（kg）。",
-      "test_recycler_not_recycler": "只有回收商可以标「测试用回收商」。"
+      "test_recycler_not_recycler": "只有回收商可以标「测试用回收商」。",
+      "settlement_payment_over_outstanding": "付款金额超过了还没付的金额。这张结算单还欠 {currency} {outstanding}，请输入不超过这个数的金额。"
     },
     "backToDashboard": "返回仪表板",
     "field": {
