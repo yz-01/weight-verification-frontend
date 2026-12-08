@@ -59,6 +59,36 @@ const SCOPE_CODE = "project.view_all";
 
 export type Workplace = "head_office" | "project";
 
+/** The system's own 公司管理员 - not a role the company named 「公司管理员」 (JB387, 图3). */
+export function isBuiltInAdmin(role: Pick<Role, "code" | "is_system">): boolean {
+  return role.code === "company_admin" && role.is_system !== false;
+}
+
+/**
+ * One 常用权限 option (JB387, 客户 12-09 事项 4): the built-in 公司管理员 first
+ * and marked 「（系统内置）」, so a role the company named 「公司管理员」 beside
+ * it is never mistaken for it; greyed with 「（请公司管理员来给）」 when the
+ * editor may not give it - except the 公司管理员 the account that opened the
+ * company takes back for himself (``restoreId``).
+ */
+export function presetOptions(
+  presets: Role[],
+  name: (role: Role) => string,
+  words: { builtIn: string; notYours: string },
+  keep?: string | null,
+  restoreId?: string | null,
+): { value: string; label: string; disabled: boolean }[] {
+  const ordered = [...presets.filter(isBuiltInAdmin), ...presets.filter((role) => !isBuiltInAdmin(role))];
+  return ordered.map((role) => {
+    const mine = role.id === keep || (restoreId != null && role.id === restoreId);
+    const refused = role.can_give === false && !mine;
+    const label = `${name(role)}${isBuiltInAdmin(role) ? words.builtIn : ""}${
+      role.can_give === false && !(restoreId != null && role.id === restoreId) ? ` ${words.notYours}` : ""
+    }`;
+    return { value: role.id, label, disabled: refused };
+  });
+}
+
 /** The 常用权限 a place offers: 总部 - head-office roles (公司管理员 too); 项目 - project roles. */
 export function presetsFor(roles: Role[], workplace: Workplace | ""): Role[] {
   if (!workplace) return [];
@@ -177,7 +207,7 @@ export function InviteUser({
   const locale = useLocale();
   const finish = useFinishForm();
   const queryClient = useQueryClient();
-  const { user: me, can } = useAuth();
+  const { user: me, can, refresh } = useAuth();
 
   const catalogue = useQuery({
     queryKey: ["permissions", "catalogue"],
@@ -198,6 +228,9 @@ export function InviteUser({
   const [chosen, setChosen] = useState<Set<string>>(() => new Set(initial?.chosen ?? []));
   // A 公司管理员's own permissions are a 公司管理员's to change (JB219): shown.
   const readOnly = Boolean(member?.switches.admin_account);
+  // JB387 (客户 12-09 事项 4): the account that opened the company, editing
+  // himself while not 公司管理员, may take the built-in one back (his PIN).
+  const restoreAdmin = member?.switches.restore_admin_role ?? null;
   const [more, setMore] = useState(false);
   const [placeError, setPlaceError] = useState("");
   const [projectsError, setProjectsError] = useState("");
@@ -300,6 +333,8 @@ export function InviteUser({
         const body = invitePayload(value, workplace, presetId, off, allProjects, chosen);
         if (member) {
           await editMember(member.user.id, body);
+          // JB387: 公司管理员 again - his own menus and buttons follow at once.
+          if (restoreAdmin && presetId === restoreAdmin) await refresh();
         } else {
           await inviteUser(body, inviteEmailCopy(t, locale));
         }
@@ -515,14 +550,24 @@ export function InviteUser({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">{t("jb242.presetNone")}</SelectItem>
-                  {presets.map((role) => (
-                    <SelectItem key={role.id} value={role.id} disabled={role.can_give === false && role.id !== initial?.presetId}>
-                      {roleName(role, t)}
-                      {role.can_give === false ? ` ${t("users.field.roleNotYours")}` : ""}
+                  {presetOptions(
+                    presets,
+                    (role) => roleName(role, t),
+                    { builtIn: t("jb387.builtIn"), notYours: t("users.field.roleNotYours") },
+                    initial?.presetId,
+                    restoreAdmin,
+                  ).map((option) => (
+                    <SelectItem key={option.value} value={option.value} disabled={option.disabled}>
+                      {option.label}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
+              {restoreAdmin && presetId !== restoreAdmin ? (
+                <p className="text-sm font-medium text-foreground" data-restore-admin-hint>
+                  {t("jb387.restoreHint")}
+                </p>
+              ) : null}
               <p className="text-sm text-muted-foreground">
                 {presetId
                   ? t("jb242.presetHelp")

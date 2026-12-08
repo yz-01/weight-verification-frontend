@@ -3711,6 +3711,7 @@
       "user_removed": "Unused user removed",
       "user_status_changed": "User status changed",
       "user_updated": "User details updated",
+      "company_admin_restored": "Company Administrator role restored",
       "version_changelog_added": "Release note entry added",
       "version_created": "System version created",
       "version_updated": "System version updated",
@@ -22632,6 +22633,7 @@
       "role_update": "Change a role's permissions",
       "role_delete": "Remove a role",
       "user_change_role": "Change a user's role",
+      "user_restore_admin": "Restore your own Company Administrator role",
       "user_change_status": "Suspend, reinstate or delete an account",
       "consultant_review": "Sign a consultant decision",
       "consultant_link_document": "Add archive files to a consultant application",
@@ -27773,5 +27775,9 @@
       "none": "None",
       "empty": "No data"
     }
+  },
+  "jb387": {
+    "builtIn": " (built-in)",
+    "restoreHint": "You opened this company's account, so you can make yourself Company Administrator again: choose “Head office” above, choose “Company Administrator (built-in)” here, press “Save”, then enter your own six-digit sign-off PIN."
   }
 }

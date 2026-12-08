@@ -3711,6 +3711,7 @@
       "user_removed": "移除未使用用戶",
       "user_status_changed": "變更用戶狀態",
       "user_updated": "修改用戶資料",
+      "company_admin_restored": "恢復公司管理員身份",
       "version_changelog_added": "新增版本說明",
       "version_created": "建立系統版本",
       "version_updated": "修改系統版本",
@@ -22632,6 +22633,7 @@
       "role_update": "修改角色權限",
       "role_delete": "刪除角色",
       "user_change_role": "修改用戶角色",
+      "user_restore_admin": "恢復自己的公司管理員身份",
       "user_change_status": "停用、恢復或刪除帳號",
       "consultant_review": "顧問審批簽核",
       "consultant_link_document": "把文件管理的檔案加進顧問申請",
@@ -27773,5 +27775,9 @@
       "none": "無",
       "empty": "沒有資料"
     }
+  },
+  "jb387": {
+    "builtIn": "（系統內置）",
+    "restoreHint": "你是開這個公司帳號的人，可以把自己改回公司管理員：上面選「總部」，這裡選「公司管理員（系統內置）」，按「保存」，再輸入你自己的六位數簽核密碼。"
   }
 }

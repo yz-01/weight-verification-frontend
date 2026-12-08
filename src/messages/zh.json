@@ -3711,6 +3711,7 @@
       "user_removed": "移除未使用用户",
       "user_status_changed": "变更用户状态",
       "user_updated": "修改用户资料",
+      "company_admin_restored": "恢复公司管理员身份",
       "version_changelog_added": "新增版本说明",
       "version_created": "建立系统版本",
       "version_updated": "修改系统版本",
@@ -22632,6 +22633,7 @@
       "role_update": "修改角色权限",
       "role_delete": "删除角色",
       "user_change_role": "修改用户角色",
+      "user_restore_admin": "恢复自己的公司管理员身份",
       "user_change_status": "停用、恢复或删除账号",
       "consultant_review": "顾问审批签核",
       "consultant_link_document": "把文件管理的文件加进顾问申请",
@@ -27773,5 +27775,9 @@
       "none": "无",
       "empty": "没有数据"
     }
+  },
+  "jb387": {
+    "builtIn": "（系统内置）",
+    "restoreHint": "你是开这个公司账号的人，可以把自己改回公司管理员：上面选「总部」，这里选「公司管理员（系统内置）」，按「保存」，再输入你自己的六位数签核密码。"
   }
 }

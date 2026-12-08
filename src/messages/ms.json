@@ -3711,6 +3711,7 @@
       "user_removed": "Pengguna belum digunakan dibuang",
       "user_status_changed": "Status pengguna diubah",
       "user_updated": "Butiran pengguna dikemas kini",
+      "company_admin_restored": "Peranan Pentadbir Syarikat dipulihkan",
       "version_changelog_added": "Catatan keluaran ditambah",
       "version_created": "Versi sistem dicipta",
       "version_updated": "Versi sistem dikemas kini",
@@ -22632,6 +22633,7 @@
       "role_update": "Ubah kebenaran peranan",
       "role_delete": "Padam peranan",
       "user_change_role": "Ubah peranan pengguna",
+      "user_restore_admin": "Pulihkan peranan Pentadbir Syarikat anda sendiri",
       "user_change_status": "Gantung, aktifkan semula atau padam akaun",
       "consultant_review": "Tandatangani keputusan perunding",
       "consultant_link_document": "Tambah fail arkib ke permohonan perunding",
@@ -27773,5 +27775,9 @@
       "none": "Tiada",
       "empty": "Tiada data"
     }
+  },
+  "jb387": {
+    "builtIn": " (terbina dalam)",
+    "restoreHint": "Anda yang membuka akaun syarikat ini, jadi anda boleh menjadi Pentadbir Syarikat semula: pilih “Ibu pejabat” di atas, pilih “Pentadbir Syarikat (terbina dalam)” di sini, tekan “Simpan”, kemudian masukkan PIN pengesahan enam digit anda sendiri."
   }
 }
