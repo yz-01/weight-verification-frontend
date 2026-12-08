@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { LOCALE_LABELS, resolveLocale } from "@/i18n/config";
 import type { CompanyStatus } from "@/interfaces/company";
 import { getCompany } from "@/services/companies.service";
+import { companyStatusKey, statusRepeatsTrial } from "@/lib/company-status";
 import { useDateFormat } from "@/lib/dates";
 import { companyAccountsOpen, companyViewOpen } from "@/lib/platform-access";
 
@@ -148,10 +149,13 @@ export function ViewCompany({ id }: { id: string }) {
         <div className="flex flex-wrap items-center gap-3 px-6 py-5">
           <h2 className="text-base font-semibold text-foreground">{data.name}</h2>
           <TypeBadge label={t(`companies.type.${data.type}`)} />
-          <StatusBadge
-            label={t(`companies.status.${data.status}`)}
-            tone={STATUS_TONE[data.status]}
-          />
+          {/* JB358: a stopped trial owes nothing - its trial badge says 「试用已结束」. */}
+          {!statusRepeatsTrial(data) && (
+            <StatusBadge
+              label={t(companyStatusKey(data))}
+              tone={STATUS_TONE[data.status]}
+            />
+          )}
           <StatusBadge
             label={t(`companies.reviewStatus.${data.review_status}`)}
             tone={data.review_status === "APPROVED" ? "positive" : data.review_status === "REJECTED" ? "danger" : "warning"}

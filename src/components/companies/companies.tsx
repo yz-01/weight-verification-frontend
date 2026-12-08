@@ -24,6 +24,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useListQuery } from "@/hooks/use-list-query";
 import type { CompanyRow, CompanyStatus } from "@/interfaces/company";
+import { companyStatusKey } from "@/lib/company-status";
 import { useDateFormat } from "@/lib/dates";
 import { MALAYSIA_STATES } from "@/lib/malaysia";
 import {
@@ -198,7 +199,8 @@ export function Companies({
         ),
         cell: ({ row }) => (
           <StatusBadge
-            label={t(`companies.status.${row.original.status}`)}
+            // JB358: a stopped trial owes nothing - 「试用已结束」, not 「欠费」.
+            label={t(companyStatusKey(row.original))}
             tone={STATUS_TONE[row.original.status]}
           />
         ),

@@ -2,17 +2,19 @@
 
 import { useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
-import { KeyRound, Loader2, Save, X } from "lucide-react";
+import { KeyRound, Loader2, Mail, Save, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { useAuth } from "@/components/providers/auth-provider";
 import {
+  PasswordField,
   SelectField,
   TextField,
   type BoundField,
 } from "@/components/shared/form-fields";
+import { EmailChangeDialog } from "@/components/profile/email-change-dialog";
 import { SignOffAssistantsSettings } from "@/components/profile/sign-off-assistants";
 import { SignOffPinSettings } from "@/components/profile/sign-off-pin-settings";
 import { AvatarUpload } from "@/components/shared/avatar-upload";
@@ -21,6 +23,7 @@ import { ListHeader, ReadField, TypeBadge } from "@/components/shared/page-primi
 import { Button } from "@/components/ui/button";
 import { LOCALES, LOCALE_LABELS, resolveLocale, type Locale } from "@/i18n/config";
 import { ApiError } from "@/interfaces/api";
+import { PASSWORD_MIN_LENGTH } from "@/lib/password-rule";
 import { changePassword, updateProfile } from "@/services/auth.service";
 import { useRoleLabel } from "@/lib/role-labels";
 
@@ -37,6 +40,9 @@ export function Profile() {
   const router = useRouter();
   const { user, refresh } = useAuth();
   const [passwordError, setPasswordError] = useState<string | null>(null);
+  // JB357 (客户 12-07 事项 10 第 5 点): 【更换登录邮箱】 - office accounts only;
+  // a phone account signs in by link + PIN.
+  const [changingEmail, setChangingEmail] = useState(false);
 
   const profileMutation = useMutation({
     mutationFn: (values: {
@@ -162,7 +168,26 @@ export function Profile() {
               )}
             </profileForm.Field>
 
-            <ReadField label={t("users.field.email")} value={user.email} />
+            <ReadField
+              label={t("users.field.email")}
+              value={
+                <span className="flex flex-wrap items-center gap-2">
+                  <span className="[overflow-wrap:anywhere]">{user.email}</span>
+                  {!user.is_field_staff && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      data-email-change-open
+                      onClick={() => setChangingEmail(true)}
+                    >
+                      <Mail className="size-4" />
+                      {t("jb357.emailChange.button")}
+                    </Button>
+                  )}
+                </span>
+              }
+            />
             <ReadField
               label={t("users.field.role")}
               value={roleOf(null, user.role_name)}
@@ -249,11 +274,10 @@ export function Profile() {
               validators={{ onSubmit: required(t("validation.required")) }}
             >
               {(field) => (
-                <TextField
+                <PasswordField
                   field={field as unknown as BoundField}
                   label={t("auth.changePassword.current")}
                   required
-                  type="password"
                   autoComplete="current-password"
                   className="md:col-span-2"
                 />
@@ -263,15 +287,16 @@ export function Profile() {
             <passwordForm.Field
               name="new_password"
               validators={{
-                onSubmit: minLength(10, t("validation.passwordTooShort")),
+                // JB357 (事项 10 第 9 点): at least 8, a phrase is fine.
+                onSubmit: minLength(PASSWORD_MIN_LENGTH, t("errors.field.password_too_short")),
               }}
             >
               {(field) => (
-                <TextField
+                <PasswordField
                   field={field as unknown as BoundField}
                   label={t("auth.changePassword.new")}
                   required
-                  type="password"
+                  hint={t("jb357.password.hint")}
                   autoComplete="new-password"
                 />
               )}
@@ -282,11 +307,10 @@ export function Profile() {
               validators={{ onSubmit: required(t("validation.required")) }}
             >
               {(field) => (
-                <TextField
+                <PasswordField
                   field={field as unknown as BoundField}
                   label={t("auth.changePassword.confirm")}
                   required
-                  type="password"
                   autoComplete="new-password"
                 />
               )}
@@ -306,6 +330,9 @@ export function Profile() {
       {!user.is_field_staff && <SignOffPinSettings />}
       {/* 助理副密码 (JB56): up to two assistants, each with their own PIN. */}
       {!user.is_field_staff && <SignOffAssistantsSettings />}
+      {!user.is_field_staff && (
+        <EmailChangeDialog open={changingEmail} onClose={() => setChangingEmail(false)} />
+      )}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import { FieldWrapper } from "@/components/shared/page-primitives";
+import { PasswordInput } from "@/components/shared/password-input";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -86,6 +87,41 @@ export function TextField({
         max={max}
         step={step}
         placeholder={placeholder}
+        aria-invalid={error ? true : undefined}
+        value={field.state.value ?? ""}
+        onBlur={field.handleBlur}
+        onChange={(event) => field.handleChange(event.target.value)}
+      />
+    </FieldWrapper>
+  );
+}
+
+/**
+ * A password box bound to a form field, with the eye that shows what was
+ * typed (JB357, 客户 12-07 事项 10 第 9 点) - 修改密码, 重设密码 and the
+ * invitation's set-password.
+ */
+export function PasswordField({
+  field,
+  label,
+  required,
+  hint,
+  autoComplete,
+  className,
+}: {
+  field: BoundField;
+  label: string;
+  required?: boolean;
+  hint?: string;
+  autoComplete?: "current-password" | "new-password";
+  className?: string;
+}) {
+  const error = firstError(field);
+  return (
+    <FieldWrapper label={label} required={required} error={error} hint={hint} className={className}>
+      <PasswordInput
+        id={field.name}
+        autoComplete={autoComplete}
         aria-invalid={error ? true : undefined}
         value={field.state.value ?? ""}
         onBlur={field.handleBlur}

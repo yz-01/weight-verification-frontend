@@ -13,6 +13,8 @@ import { ContactMse } from "@/components/platform-status/contact-mse";
 import { MaintenanceNotice } from "@/components/platform-status/maintenance-banner";
 import { required, requiredEmail } from "@/components/shared/form-shell";
 import { BrandIcon } from "@/components/shared/brand-icon";
+import { PasswordInput } from "@/components/shared/password-input";
+import { TooManyTriesLine, tooManyText } from "@/components/shared/too-many-tries";
 import { useAuth } from "@/components/providers/auth-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,6 +31,7 @@ import { canRemember, dropSession, rememberAccount } from "@/lib/known-accounts"
 import { APP_VERSION } from "@/lib/app-version";
 import { cn } from "@/lib/utils";
 import { usePlatformStatus } from "@/hooks/use-platform-status";
+import { useRetryCountdown } from "@/hooks/use-retry-countdown";
 import { checkClientVersion } from "@/services/platform-status.service";
 import {
   firstAllowedDashboardPath,
@@ -54,6 +57,11 @@ export function Login({
   const router = useRouter();
   const { setUser } = useAuth();
   const [formError, setFormError] = useState<string | null>(null);
+  // JB357 (客户 12-07 事项 10 第 8 点): 「尝试次数太多」 counts down to the next try.
+  const countdown = useRetryCountdown();
+  // JB358 (客户 12-07 事项 11 「保留原有资料，付费后即可恢复使用」): said under an
+  // ended trial's refusal.
+  const [trialEnded, setTrialEnded] = useState(false);
   // JB211: a refusal MSE has to sort out (停用 / 到期 / 系统维护) shows MSE's
   // phone and email right under it.
   const [askMse, setAskMse] = useState(false);
@@ -79,6 +87,7 @@ export function Login({
     onSubmit: async ({ value }) => {
       setFormError(null);
       setAskMse(false);
+      setTrialEnded(false);
       try {
         const result = await authService.login(value.email, value.password, portal);
         setUser(result.user);
@@ -118,8 +127,10 @@ export function Login({
         router.prefetch(destination);
         redirectWithFallback(router, destination, 1_200);
       } catch (error) {
+        if (countdown.startFrom(error)) return;
         setFormError(messageFor(error, t));
         setAskMse(refusalForMse(error));
+        setTrialEnded(error instanceof ApiError && error.code === TRIAL_ENDED);
       }
     },
   });
@@ -234,9 +245,9 @@ export function Login({
                         {t("auth.login.forgot")}
                       </Link>
                     </div>
-                    <Input
+                    {/* JB357 (事项 10 第 9 点): the eye shows what was typed. */}
+                    <PasswordInput
                       id="password"
-                      type="password"
                       autoComplete="current-password"
                       placeholder={t("auth.login.passwordPlaceholder")}
                       value={field.state.value}
@@ -280,14 +291,24 @@ export function Login({
                   {askMse ? (
                     <ContactMse contact={status.data?.contact} className="mt-2" />
                   ) : null}
+                  {trialEnded ? (
+                    <p className="mt-2 font-medium text-foreground" data-testid="trial-ended-data">
+                      {t("jb358.trialEndedData")}
+                    </p>
+                  ) : null}
                 </div>
               )}
+
+              <TooManyTriesLine secondsLeft={countdown.secondsLeft} />
 
               <form.Subscribe selector={(state) => state.isSubmitting}>
                 {(isSubmitting) => (
                   <Button
                     type="submit"
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || countdown.secondsLeft > 0}
+                    disabledReason={
+                      countdown.secondsLeft > 0 ? tooManyText(t, countdown.secondsLeft) : undefined
+                    }
                     className="w-full"
                   >
                     {isSubmitting ? (

@@ -277,9 +277,12 @@ function ApplicationDialog({
 }) {
   const t = useTranslations("jb339.admin");
   const common = useTranslations("common");
+  const root = useTranslations();
   const df = useDateFormat();
   const [mode, setMode] = useState<"view" | "approve" | "reject">("view");
   const empty = common("emptyValue");
+  // JB357 (客户 12-07 事项 10 第 10 点 「保留客户同意时间及条款版本记录」).
+  const agreedAt = df.dateTime(application.agreed_terms_at);
   const count = (value: number | null) => (value === null ? empty : String(value));
 
   return (
@@ -308,7 +311,14 @@ function ApplicationDialog({
           <ReadField label={t("field.projectCount")} value={count(application.project_count)} />
           <ReadField label={t("field.staffCount")} value={count(application.staff_count)} />
           <ReadField label={t("field.submittedAt")} value={application.submitted_at ? df.dateTime(application.submitted_at) : empty} />
-          <ReadField label={t("field.agreedAt")} value={df.dateTime(application.agreed_terms_at)} />
+          <ReadField
+            label={t("field.agreedAt")}
+            value={
+              application.terms_version
+                ? root("jb357.admin.agreedValue", { time: agreedAt, version: application.terms_version })
+                : agreedAt
+            }
+          />
           <ReadField label={t("field.decision")} value={<DecisionLine row={application} />} />
           {application.company && (
             <ReadField

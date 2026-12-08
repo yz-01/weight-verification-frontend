@@ -10,18 +10,19 @@ import type { Locale } from "@/i18n/config";
 import type { Paginated, ListQuery } from "@/interfaces/api";
 import { api, toastSuccess } from "@/services/api-client";
 
+/**
+ * Step 1. JB358 (客户 12-07 事项 11): the page sends only the four details, the
+ * terms tick and the terms version it showed (JB357); the server still
+ * takes the older optional fields from a page loaded before.
+ */
 export interface SignupForm {
   company_name: string;
-  registration_no: string;
   contact_name: string;
-  designation: string;
   phone: string;
   email: string;
-  address: string;
-  state: string;
-  project_count: number | null;
-  staff_count: number | null;
   agree_terms: boolean;
+  /** The 使用条款及隐私声明 version shown (`src/lib/terms-version.ts`). */
+  terms_version: string;
   language: Locale;
 }
 
@@ -81,6 +82,8 @@ export interface SignupApplication {
   project_count: number | null;
   staff_count: number | null;
   agreed_terms_at: string;
+  /** JB357: the terms version agreed to ("" for sign-ups before versions). */
+  terms_version?: string;
   language: string;
   status: SignupStatus;
   possible_duplicate: boolean;

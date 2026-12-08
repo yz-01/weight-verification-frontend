@@ -9,7 +9,10 @@ import { useState } from "react";
 import { AuthCard } from "@/components/auth/auth-card";
 import { TextField, type BoundField } from "@/components/shared/form-fields";
 import { requiredEmail } from "@/components/shared/form-shell";
+import { TooManyTriesLine, tooManyText } from "@/components/shared/too-many-tries";
 import { Button } from "@/components/ui/button";
+import { useRetryCountdown } from "@/hooks/use-retry-countdown";
+import { ApiError } from "@/interfaces/api";
 import type { Portal } from "@/interfaces/auth";
 import { portalLoginPath } from "@/lib/portal";
 import { forgotPassword } from "@/services/auth.service";
@@ -17,22 +20,31 @@ import { forgotPassword } from "@/services/auth.service";
 export function ForgotPassword({ portal }: { portal?: Portal }) {
   const t = useTranslations();
   const [sent, setSent] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  // JB357 (客户 12-07 事项 10 第 8 点): 「尝试次数太多」 counts down to the next try.
+  const countdown = useRetryCountdown();
 
   const form = useForm({
     defaultValues: { email: "" },
     onSubmit: async ({ value }) => {
+      setFormError(null);
       // The service never rejects on an unknown address, and the response is
       // identical either way: a different answer for a missing account turns
       // this endpoint into a way to enumerate who is registered.
-      await forgotPassword(
-        value.email,
-        {
-          subject: t("email.reset.subject"),
-          body: t("email.reset.body"),
-        },
-        portal,
-      );
-      setSent(true);
+      try {
+        await forgotPassword(
+          value.email,
+          {
+            subject: t("email.reset.subject"),
+            body: t("email.reset.body"),
+          },
+          portal,
+        );
+        setSent(true);
+      } catch (error) {
+        if (countdown.startFrom(error)) return;
+        setFormError(error instanceof ApiError && error.message ? error.message : t("common.unknownError"));
+      }
     },
   });
 
@@ -84,11 +96,21 @@ export function ForgotPassword({ portal }: { portal?: Portal }) {
             )}
           </form.Field>
 
+          {formError && (
+            <p role="alert" className="rounded-lg border border-destructive/25 bg-destructive/8 px-3 py-2.5 text-sm text-destructive">
+              {formError}
+            </p>
+          )}
+          <TooManyTriesLine secondsLeft={countdown.secondsLeft} />
+
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(isSubmitting) => (
               <Button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={isSubmitting || countdown.secondsLeft > 0}
+                disabledReason={
+                  countdown.secondsLeft > 0 ? tooManyText(t, countdown.secondsLeft) : undefined
+                }
                 className="w-full"
               >
                 {isSubmitting ? (

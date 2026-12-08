@@ -119,6 +119,8 @@ export interface SubscriptionPlan {
 }
 
 export interface CompanyRow {
+  /** JB339: 「试用中 / 试用已结束 / 正式 / 已停用」 (the list sends it too). */
+  trial_state?: "TRIAL" | "TRIAL_ENDED" | "PAID" | "STOPPED";
   id: string;
   code: string;
   name: string;
