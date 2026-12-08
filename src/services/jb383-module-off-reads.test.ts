@@ -88,7 +88,8 @@ const GATED: ReadonlyArray<[string, string]> = [
   ["components/shared/record-filed-documents.tsx", "documents"],
   ["components/projects/view-project.tsx", "material_receipts"],
   ["components/suppliers/supplier-return-badge.tsx", "material_outgoing"],
-  ["components/users/employer-company-field.tsx", "site_workers"],
+  // employer-company-field.tsx is not here: since JB379 it reads
+  // field-access get_employer_options (劳务分包商), which no module switches off.
 ];
 
 describe("a page never reads a module the company does not have", () => {
