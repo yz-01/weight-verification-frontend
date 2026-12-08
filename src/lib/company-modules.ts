@@ -38,6 +38,8 @@ export const REPORT_SOURCE_MODULES: Readonly<Record<string, readonly string[]>> 
   // 材料数量报表 / 材料成本报表 read 材料进场's deliveries.
   material_quantity: ["material_receipts"],
   material_cost: ["material_receipts"],
+  // 杂费报销 is a page of 类别管理 (JB389).
+  sundry_claims: ["project_categories"],
 };
 
 /** The report's source modules when every one of them is off, else `null`. */
