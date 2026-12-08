@@ -267,6 +267,8 @@ export interface CompanyDetail {
     total_weight_kg: number | string;
     commission_status: "NOT_APPLICABLE" | "OUTSTANDING" | "SETTLED";
   } | null;
+  /** JB365: 「测试用回收商」 - MSE may run a 测试称重 on its weighbridges. */
+  is_test_recycler?: boolean;
   created_at: string;
   updated_at: string;
   /** JB220, MSE callers only: what the customer has opened, and until when. */

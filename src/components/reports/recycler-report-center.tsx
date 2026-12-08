@@ -43,6 +43,7 @@ import {
 } from "@/services/recycler-report.service";
 import { NOT_LIVE } from "@/lib/live-refresh";
 import { clickOpensRow } from "@/components/shared/inside-row-control";
+import { reportWord } from "@/lib/recycler-report-words";
 
 function initialDates() {
   const today = new Date();
@@ -99,6 +100,8 @@ const REPORT_TYPES: RecyclerReportType[] = [
 
 export function RecyclerReportCenter() {
   const t = useTranslations("recyclerReports");
+  // W1-05: every code column in the reader's words (src/lib/recycler-report-words.ts).
+  const root = useTranslations();
   const archiveT = useTranslations("reportArchive");
   const common = useTranslations("common");
   const dates = useMemo(() => initialDates(), []);
@@ -144,6 +147,7 @@ export function RecyclerReportCenter() {
       ),
     );
   }, [report.data?.rows, search]);
+  const shownType = report.data?.report_type ?? filters.report_type;
 
   const set = <K extends keyof RecyclerReportFilters>(
     key: K,
@@ -312,7 +316,7 @@ export function RecyclerReportCenter() {
                 { value: "all", label: t("filter.all") },
                 ...(options.data?.states_by_report?.[filters.report_type] ?? []).map((value) => ({
                   value,
-                  label: value,
+                  label: reportWord(root, filters.report_type, "status", value),
                 })),
               ]}
             />
@@ -375,9 +379,9 @@ export function RecyclerReportCenter() {
                     <TableRow key={`${row.reference}-${index}`}>
                       <TableCell className="font-medium tabular-nums">{row.reference}</TableCell>
                       <TableCell className="whitespace-nowrap tabular-nums">{row.date}</TableCell>
-                      <TableCell>{displayCategory(row.category, t)}</TableCell>
-                      <TableCell>{row.party}</TableCell>
-                      <TableCell><StatusBadge label={displayStatus(row.status, t)} /></TableCell>
+                      <TableCell>{reportWord(root, shownType, "category", row.category)}</TableCell>
+                      <TableCell>{reportWord(root, shownType, "party", row.party)}</TableCell>
+                      <TableCell><StatusBadge label={reportWord(root, shownType, "status", row.status)} /></TableCell>
                       <TableCell className="text-right tabular-nums">{row.quantity || "-"}</TableCell>
                       <TableCell className="max-w-72 whitespace-normal break-words">{row.detail || "-"}</TableCell>
                     </TableRow>
@@ -393,11 +397,11 @@ export function RecyclerReportCenter() {
                       <p className="break-words text-sm font-semibold">{row.reference}</p>
                       <p className="mt-0.5 text-xs text-muted-foreground">{row.date}</p>
                     </div>
-                    <StatusBadge label={displayStatus(row.status, t)} />
+                    <StatusBadge label={reportWord(root, shownType, "status", row.status)} />
                   </div>
-                  <p className="text-sm">{row.party}</p>
+                  <p className="text-sm">{reportWord(root, shownType, "party", row.party)}</p>
                   <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                    <span>{displayCategory(row.category, t)}</span>
+                    <span>{reportWord(root, shownType, "category", row.category)}</span>
                     {row.quantity && <span>{row.quantity}</span>}
                     {row.detail && <span className="break-all">{row.detail}</span>}
                   </div>
@@ -459,16 +463,6 @@ function formatMetric(value: string | number, unit: "count" | "kg" | "money") {
   if (unit === "kg") return `${formatted} kg`;
   if (unit === "money") return `MYR ${formatted}`;
   return formatted;
-}
-
-function displayStatus(value: string, t: ReturnType<typeof useTranslations>): string {
-  const key = `dispatches.state.${value}`;
-  return t.has(key) ? t(key) : value;
-}
-
-function displayCategory(value: string, t: ReturnType<typeof useTranslations>): string {
-  const key = `dispatches.wasteType.${value}`;
-  return t.has(key) ? t(key) : value;
 }
 
 function SelectFilter({

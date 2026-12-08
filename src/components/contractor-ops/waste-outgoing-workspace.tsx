@@ -119,6 +119,7 @@ import {
 } from "@/services/waste-outgoing.service";
 import { SubmitToHeadOfficeDialog } from "@/components/contractor-ops/submit-to-head-office";
 import { LIST_FITS } from "@/lib/list-fits";
+import { TestChip } from "@/components/weighing/test-chip";
 
 /** The eleven stages of 8.2.12, in the order the customer lists them. */
 const MILESTONE_ORDER: MilestoneKey[] = [
@@ -1858,7 +1859,7 @@ function TrackingDialog({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-sm font-semibold">{t("weighing.title")}</p>
-                    <p className="text-xs text-muted-foreground">{data.weighing.session_no}</p>
+                    <p className="text-xs text-muted-foreground">{data.weighing.session_no} <TestChip isTest={data.weighing.is_test} /></p>
                   </div>
                   <PrintTicketButton sessionId={data.weighing.session_id} sessionNo={data.weighing.session_no} />
                 </div>
@@ -1904,7 +1905,7 @@ function TrackingDialog({
               <div className="rounded-lg border bg-muted/30 p-3">
                 <p className="text-sm font-semibold">{t("settlement.title")}</p>
                 <dl className="mt-2 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
-                  <div><dt className="text-muted-foreground">{t("settlement.number")}</dt><dd className="font-medium">{data.settlement.settlement_no}</dd></div>
+                  <div><dt className="text-muted-foreground">{t("settlement.number")}</dt><dd className="font-medium">{data.settlement.settlement_no} <TestChip isTest={data.settlement.is_test} long /></dd></div>
                   <div><dt className="text-muted-foreground">{t("settlement.state")}</dt><dd className="font-medium">{data.settlement.state
                     ? tRoot.has(`settlements.state.${data.settlement.state}`)
                       ? tRoot(`settlements.state.${data.settlement.state}`)

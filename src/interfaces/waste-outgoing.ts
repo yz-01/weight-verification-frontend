@@ -214,6 +214,8 @@ export interface WasteWeighing {
   requires_review: boolean;
   anomalies: string[];
   weighed_at: string | null;
+  /** JB365: weighed by MSE's 测试称重. */
+  is_test?: boolean;
 }
 
 export interface WasteTaskPhoto {
@@ -254,6 +256,8 @@ export interface WasteCollectionTask {
 export interface WasteSettlementSummary {
   id?: string;
   settlement_no?: string;
+  /** JB365: settled from a 测试称重 - 「测试（不计入佣金账单）」. */
+  is_test?: boolean;
   state?: string;
   net_weight_kg: string | null;
   deduction_weight_kg: string | null;

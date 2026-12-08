@@ -43,6 +43,7 @@ import { isRouteAllowed } from "@/lib/navigation";
 import { exportTransactions, getSettlements } from "@/services/recycler.service";
 import { FileThumbs, pictureByName } from "@/components/shared/file-thumbs";
 import { RecordSendLog } from "@/components/shared/record-send-log";
+import { TestChip } from "@/components/weighing/test-chip";
 
 export function PaymentProofs() {
   const t = useTranslations();
@@ -73,7 +74,7 @@ export function PaymentProofs() {
         cell: ({ row }) => (
           <div className="min-w-0">
             <p className="tabular font-medium text-foreground">
-              {row.original.settlement_no}
+              {row.original.settlement_no} <TestChip isTest={row.original.is_test} />
             </p>
             <p className="tabular text-xs text-muted-foreground">
               {row.original.dispatch_no}

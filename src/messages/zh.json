@@ -4158,7 +4158,9 @@
       "consultant_reassigned": "改派顾问",
       "application_withdrawn": "撤回顾问申请",
       "permit_withdrawn": "撤回准证申请",
-      "equipment_rental_terms_ended_on_exit": "设备退场确认，租赁条件结束"
+      "equipment_rental_terms_ended_on_exit": "设备退场确认，租赁条件结束",
+      "test_recycler_switch": "测试用回收商 开 / 关",
+      "test_weighing": "测试称重"
     },
     "objectType": {
       "SignOffAssistant": "助理副密码",
@@ -6667,7 +6669,7 @@
         "DISPOSAL_REQUEST": "垃圾清运",
         "FIELD_TASK": "现场任务",
         "WASTE_OUTGOING": "环保材料出场申请",
-        "MATERIAL_REQUEST": "MR / Other Request",
+        "MATERIAL_REQUEST": "MR / 其他申请",
         "EQUIPMENT_MOVEMENT": "设备进退场申请",
         "MATERIAL_OUTGOING": "材料出场 / 退场申请",
         "SUNDRY_CLAIM": "杂费报销"
@@ -10070,6 +10072,16 @@
       "permit_withdraw_not_allowed": "只有申请人或批准准证的人可以撤回 {incident_no}。",
       "permit_withdraw_reason_required": "请写撤回的原因。",
       "equipment_hours_month_confirmed": "{month} 的租赁金额已经确认，这个月的工时不能再改。请先在设备租赁费用按【取消确认】，再改工时。",
+      "test_weighing_not_allowed": "只有 MSE 管理云端称重的人可以做测试称重。",
+      "test_weighing_not_test_recycler": "这家回收商没有标「测试用回收商」，不能做测试称重。",
+      "test_weighing_scale_required": "请先选地磅。",
+      "test_weighing_scale_off": "这台地磅已停用。",
+      "test_weighing_scale_busy": "这台地磅还有一笔称重没结束，请稍后再试。",
+      "test_weighing_protocol_unsupported": "测试称重不支持这台地磅的通讯协议。",
+      "test_weighing_no_waiting_order": "这台地磅门口没有在等的订单。请先让回收商在「地磅门口」登记订单。",
+      "test_weighing_weight_invalid": "重量不对，请输入一个合理的重量（kg）。",
+      "test_recycler_not_recycler": "只有回收商可以标「测试用回收商」。",
+      "settlement_payment_over_outstanding": "付款金额超过了还没付的金额。这张结算单还欠 {currency} {outstanding}，请输入不超过这个数的金额。",
       "geofence_name_taken": "这个项目已经有一个叫「{name}」的围栏（停用的也算），请换一个名字。",
       "geofence_invalid_shape": "{problem, select, centre {圆形范围要有圆心：在地图上点一下，或填写纬度和经度。} radius {圆形范围要有半径（米）。} points {多点范围至少要 3 个边界点，请在地图上继续加点。} too_many_points {多点范围最多 {max} 个边界点，请去掉一些点。} other {围栏的范围还没画好，请检查地图。}}",
       "geofence_primary_conflict": "刚刚有另一个围栏被设为主要区域。请关掉这个窗口，重新打开再保存。",
@@ -27618,6 +27630,68 @@
     "pendingSignups": {
       "line": "有 {count} 个新的注册申请等待审核",
       "go": "去审核"
+    }
+  },
+  "jb365": {
+    "testRecycler": {
+      "title": "测试用回收商",
+      "help": "打开后，MSE 可以在「云端称重 › 当前称重状态」为这家回收商做测试称重，用来走完整的对接流程（地磅单、结算单、付款）。测试称重做出来的地磅单和结算单都标「测试」，不计入佣金账单。真正的回收商不要打开。",
+      "switch": "测试用回收商（可以使用测试称重）",
+      "saveFailed": "保存失败，请再试一次。"
+    },
+    "testWeighing": {
+      "title": "测试称重",
+      "help": "地磅还没接上时，用这里走完整的流程：回收商先在地磅门口登记订单，你在这里选回收商和地磅，输入重量，按【开始测试称重】。系统照真的地磅读数一样处理，做出来的地磅单和结算单都标「测试」，不计入佣金账单。只能用在标了「测试用回收商」的公司。",
+      "recycler": "回收商",
+      "scale": "地磅",
+      "choose": "请选择",
+      "grossKg": "毛重（kg）",
+      "tareKg": "皮重（kg）",
+      "weightPlaceholder": "例如 26000",
+      "waiting": "地磅门口在等：{order}（车牌 {plate}），这次称{pass}。",
+      "passGross": "毛重",
+      "passTare": "皮重",
+      "noWaiting": "这台地磅门口没有在等的订单。请先让回收商在「地磅门口」登记订单。",
+      "noTestRecycler": "还没有测试用回收商。请先在「公司管理」打开那家回收商的公司页，打开「测试用回收商」。",
+      "chooseScale": "请先选地磅。",
+      "scaleOff": "这台地磅已停用。",
+      "scaleBusy": "这台地磅还有一笔称重没结束，请稍后再试。",
+      "typeWeight": "请输入重量。",
+      "start": "开始测试称重",
+      "done": "测试称重完成，地磅单 {session}（测试）。",
+      "open": "打开地磅单",
+      "doneToast": "测试称重完成：{session}",
+      "ticketLine": "测试称重：这张地磅单来自 MSE 的测试称重，不是地磅的真实读数，不计入佣金账单。"
+    },
+    "chip": {
+      "short": "测试",
+      "long": "测试（不计入佣金账单）"
+    },
+    "report": {
+      "status": {
+        "SUMMARY": "合计",
+        "RECORDED": "已记录",
+        "ACTIVE": "启用",
+        "INACTIVE": "停用"
+      },
+      "customerType": {
+        "PLATFORM": "平台客户",
+        "PRIVATE": "私人客户"
+      },
+      "exception": {
+        "WEIGHING_ANOMALY": "称重异常",
+        "REWEIGH": "重新过磅",
+        "VOIDED_TICKET": "作废的地磅单",
+        "INVENTORY_ADJUSTMENT": "库存调整",
+        "DEDUCTION_CONFIRMATION": "扣杂确认"
+      }
+    },
+    "order": {
+      "descriptionArrange": "建筑商发来了订单 {order}。收运时间已经确认，请安排司机。",
+      "descriptionSent": "订单 {order} 已派车。"
+    },
+    "tare": {
+      "recorded": "皮重已记录"
     }
   },
   "jb357": {

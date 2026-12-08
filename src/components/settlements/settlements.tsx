@@ -16,6 +16,7 @@ import { useListQuery } from "@/hooks/use-list-query";
 import type { Settlement, SettlementState } from "@/interfaces/recycler";
 import { useDateFormat } from "@/lib/dates";
 import { getSettlements } from "@/services/recycler.service";
+import { TestChip } from "@/components/weighing/test-chip";
 
 export const SETTLEMENT_STATE_TONE: Record<
   SettlementState,
@@ -54,8 +55,11 @@ export function Settlements() {
           />
         ),
         cell: ({ row }) => (
-          <span className="tabular font-medium text-foreground">
-            {row.original.settlement_no}
+          <span className="inline-flex items-center gap-2">
+            <span className="tabular font-medium text-foreground">
+              {row.original.settlement_no}
+            </span>
+            <TestChip isTest={row.original.is_test} />
           </span>
         ),
       },

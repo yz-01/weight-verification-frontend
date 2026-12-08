@@ -353,7 +353,10 @@ export function NotificationButton() {
               >
                 {countFailed
                   ? t("notifications.countFailed")
-                  : t("notifications.outstandingSplit", {
+                  : // W1-15 (JB365 walk 12-07): not 「0 项」 before the count arrives.
+                    countQuery.isLoading
+                    ? t("common.loading")
+                    : t("notifications.outstandingSplit", {
                       today: todayCount,
                       earlier: earlierCount,
                     })}
@@ -482,6 +485,12 @@ export function NotificationButton() {
               <p className="text-sm text-destructive">
                 {t("notifications.listFailed")}
               </p>
+            </div>
+          ) : listQuery.isLoading ? (
+            // W1-15 (JB365 walk 12-07): it said 「目前没有未完成的事项」 while
+            // the list was still on its way.
+            <div className="px-4 py-10 text-center" data-bell-loading="">
+              <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
             </div>
           ) : (listQuery.data?.results ?? []).length === 0 ? (
             <div className="px-4 py-10 text-center">

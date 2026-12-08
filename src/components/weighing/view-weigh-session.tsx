@@ -55,6 +55,7 @@ import { ApiError } from "@/interfaces/api";
 import type {
   SessionVerdict,
   WeighSessionAttachment,
+  WeighSessionDetail,
 } from "@/interfaces/weighing";
 import { useDateFormat } from "@/lib/dates";
 import { getDeviceMedia } from "@/services/integration.service";
@@ -69,6 +70,8 @@ import {
 } from "@/services/weighing.service";
 import { FileThumbs } from "@/components/shared/file-thumbs";
 import { RecordSendLog } from "@/components/shared/record-send-log";
+import { TestChip } from "@/components/weighing/test-chip";
+import { ticketStatusKey } from "@/lib/weigh-ticket-words";
 
 const VERDICT_TONE: Record<SessionVerdict, "positive" | "danger" | "warning"> = {
   VALID: "positive",
@@ -117,7 +120,12 @@ export function ViewWeighSession({ id }: { id: string }) {
     mutationFn: () => verifySessionChain(id),
   });
 
-  const refreshSession = () => {
+  const refreshSession = (ticket?: WeighSessionDetail) => {
+    // W1-10 (JB365 walk 12-07): after 【确认地磅单】 the open window kept
+    // 「待操作员确认」 and all three buttons, and a person pressed again. The
+    // server answers with the ticket as it now is: show that at once, then
+    // reload everything around it.
+    if (ticket) queryClient.setQueryData(["weigh-sessions", "detail", id], ticket);
     void queryClient.invalidateQueries({
       queryKey: ["weigh-sessions", "detail", id],
     });
@@ -126,18 +134,18 @@ export function ViewWeighSession({ id }: { id: string }) {
 
   const confirmMutation = useMutation({
     mutationFn: () => confirmWeighTicket(id, note),
-    onSuccess: () => {
+    onSuccess: (ticket) => {
       setConfirmOpen(false);
       setNote("");
-      refreshSession();
+      refreshSession(ticket);
     },
   });
   const voidMutation = useMutation({
     mutationFn: () => voidWeighTicket(id, reason),
-    onSuccess: () => {
+    onSuccess: (ticket) => {
       setVoidOpen(false);
       setReason("");
-      refreshSession();
+      refreshSession(ticket);
     },
   });
   const reweighMutation = useMutation({
@@ -240,13 +248,14 @@ export function ViewWeighSession({ id }: { id: string }) {
           <h2 className="tabular text-base font-semibold text-foreground">
             {record.session_no}
           </h2>
+          <TestChip isTest={record.is_test} long />
           <TypeBadge label={t(`weighing.direction.${record.direction}`)} />
           <StatusBadge
             label={t(`weighing.verdict.${record.verdict}`)}
             tone={VERDICT_TONE[record.verdict]}
           />
           <StatusBadge
-            label={t(`weighing.ticketStatus.${record.ticket_status}`)}
+            label={t(ticketStatusKey(record))}
             tone={
               record.ticket_status === "CONFIRMED"
                 ? "positive"
@@ -304,7 +313,7 @@ export function ViewWeighSession({ id }: { id: string }) {
           <FormSection title={t("weighing.section.outcome")}>
             <ReadField
               label={t("weighing.field.ticketStatus")}
-              value={t(`weighing.ticketStatus.${record.ticket_status}`)}
+              value={t(ticketStatusKey(record))}
             />
             <ReadField
               label={t("weighing.field.grossWeight")}

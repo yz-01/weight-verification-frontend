@@ -63,6 +63,7 @@ function RecordExportButtons({
   blockedReason,
   layout = "buttons",
   platformCompany,
+  noHistory = false,
 }: {
   kind: RecordPdfKind;
   recordId: string | null | undefined;
@@ -79,11 +80,17 @@ function RecordExportButtons({
   layout?: "buttons" | "menu";
   /** JB220: on an MSE screen, the customer the record belongs to (`X-MSE-Company`). */
   platformCompany?: string;
+  /**
+   * W2-05 (JB365 walk 12-07): printed as a kind whose corrections are another
+   * record's (a 施工准证 prints as HAZARD) - no 修改前原单 to look for; asking
+   * was a 404 on every open.
+   */
+  noHistory?: boolean;
 }) {
   const t = useTranslations("fileActions");
   // The same history the detail's 修改记录 reads (one cached request): a
   // corrected record also offers its original (J1-21, Q1-6).
-  const versioned = Boolean(recordId) && VERSIONED.has(kind);
+  const versioned = Boolean(recordId) && VERSIONED.has(kind) && !noHistory;
   // query-failure: without the history the latest PDF is still offered; only the original is left out
   const history = useQuery({
     // `recordCorrectionsKey`, written out: importing it would close a

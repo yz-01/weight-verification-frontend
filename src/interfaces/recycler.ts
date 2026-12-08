@@ -698,6 +698,8 @@ export interface PaymentProof {
 export interface Settlement {
   id: string;
   settlement_no: string;
+  /** JB365: settled from a 测试称重 - 「测试（不计入佣金账单）」. */
+  is_test?: boolean;
   state: SettlementState;
   is_locked: boolean;
   is_editable: boolean;

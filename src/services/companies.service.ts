@@ -60,6 +60,14 @@ export interface CompanyModules {
   not_in_plan: string[];
 }
 
+/** 「测试用回收商」 (JB365): only MSE switches it; only a recycler. */
+export function setTestRecycler(
+  id: string,
+  enabled: boolean,
+): Promise<{ id: string; is_test_recycler: boolean }> {
+  return api.post(`/api/companies/${id}/set_test_recycler/`, { enabled });
+}
+
 export function getCompanyModules(id: string): Promise<CompanyModules> {
   return api.get<CompanyModules>(`/api/companies/${id}/get_modules/`);
 }

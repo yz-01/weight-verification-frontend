@@ -49,6 +49,7 @@ import {
 } from "@/services/recycler.service";
 import { localToday } from "@/lib/local-date";
 import { TraceLink } from "@/components/shared/trace-link";
+import { TestChip } from "@/components/weighing/test-chip";
 
 /**
  * One load's money, from both ends.
@@ -119,6 +120,7 @@ export function ViewSettlement({ id }: { id: string }) {
           <h2 className="tabular text-base font-semibold text-foreground">
             {data.settlement_no}
           </h2>
+          <TestChip isTest={data.is_test} long />
           <StatusBadge
             label={t(`settlements.state.${data.state}`)}
             tone={SETTLEMENT_STATE_TONE[data.state]}

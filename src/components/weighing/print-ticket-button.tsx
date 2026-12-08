@@ -68,6 +68,8 @@ function ticketLabels(t: Translate): Record<string, string> {
     footer: t("ticket.footer"),
     evidenceNote: t("ticket.evidenceNote"),
     voidWeightsNote: t("ticket.voidWeightsNote"),
+    // JB365: the line a 测试称重 ticket opens with (the server adds it only then).
+    testWeighing: t("jb365.testWeighing.ticketLine"),
   };
 
   for (const key of [

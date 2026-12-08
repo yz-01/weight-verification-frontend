@@ -299,6 +299,8 @@ export interface WeighSessionRow {
   net_weight_kg: string | null;
   reading_count: number;
   anomaly_count?: number;
+  /** JB365: weighed by MSE's 测试称重, not a weighbridge - shown 「测试」. */
+  is_test?: boolean;
   /**
    * JB220, MSE callers only: the customer has not opened 「允许 MSE 查看」, so
    * its fields (plate, names, notes, project, dispatch; attachments on the

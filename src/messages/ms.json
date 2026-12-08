@@ -4158,7 +4158,9 @@
       "consultant_reassigned": "Perunding ditukar",
       "application_withdrawn": "Permohonan perunding ditarik balik",
       "permit_withdrawn": "Permohonan permit ditarik balik",
-      "equipment_rental_terms_ended_on_exit": "Syarat sewaan tamat semasa keluar disahkan"
+      "equipment_rental_terms_ended_on_exit": "Syarat sewaan tamat semasa keluar disahkan",
+      "test_recycler_switch": "Pengitar semula ujian hidup / mati",
+      "test_weighing": "Timbangan ujian"
     },
     "objectType": {
       "SignOffAssistant": "PIN pembantu",
@@ -10070,6 +10072,16 @@
       "permit_withdraw_not_allowed": "Hanya pemohon atau pelulus permit boleh menarik balik {incident_no}.",
       "permit_withdraw_reason_required": "Nyatakan sebab permohonan ditarik balik.",
       "equipment_hours_month_confirmed": "Jumlah sewaan {month} telah disahkan, jadi jam bulan itu tidak boleh diubah. Batalkan pengesahan bulan itu di Sewaan peralatan dahulu, kemudian ubah jam.",
+      "test_weighing_not_allowed": "Hanya kakitangan MSE yang mengurus timbangan awan boleh membuat timbangan ujian.",
+      "test_weighing_not_test_recycler": "Pengitar semula ini tidak bertanda Pengitar semula ujian, jadi tiada timbangan ujian.",
+      "test_weighing_scale_required": "Pilih jambatan timbang.",
+      "test_weighing_scale_off": "Jambatan timbang ini dimatikan.",
+      "test_weighing_scale_busy": "Satu timbangan masih terbuka di jambatan timbang ini. Cuba sebentar lagi.",
+      "test_weighing_protocol_unsupported": "Timbangan ujian tidak boleh menggunakan protokol jambatan timbang ini.",
+      "test_weighing_no_waiting_order": "Tiada pesanan menunggu di jambatan timbang ini. Minta pengitar semula mendaftarkannya di pintu dahulu.",
+      "test_weighing_weight_invalid": "Berat tidak betul. Taip berat yang munasabah dalam kg.",
+      "test_recycler_not_recycler": "Hanya pengitar semula boleh ditanda Pengitar semula ujian.",
+      "settlement_payment_over_outstanding": "Bayaran ini melebihi baki yang belum dibayar. Penyelesaian ini masih berhutang {currency} {outstanding}; masukkan jumlah sehingga itu sahaja.",
       "geofence_name_taken": "Projek ini sudah ada pagar bernama “{name}” (pagar yang dimatikan juga dikira). Pilih nama lain.",
       "geofence_invalid_shape": "{problem, select, centre {Sempadan bulat perlu titik tengah: ketik pada peta, atau isi latitud dan longitud.} radius {Sempadan bulat perlu radius dalam meter.} points {Sempadan berbilang titik perlu sekurang-kurangnya 3 titik sempadan. Teruskan menambah titik pada peta.} too_many_points {Sempadan berbilang titik paling banyak {max} titik. Buang sebahagian.} other {Pagar belum dilukis lagi. Semak pada peta.}}",
       "geofence_primary_conflict": "Satu pagar lain baru sahaja dijadikan zon utama. Tutup tetingkap ini, buka semula dan simpan.",
@@ -27618,6 +27630,68 @@
     "pendingSignups": {
       "line": "{count} pendaftaran baharu menunggu semakan",
       "go": "Semak"
+    }
+  },
+  "jb365": {
+    "testRecycler": {
+      "title": "Pengitar semula ujian",
+      "help": "Apabila dihidupkan, MSE boleh membuat timbangan ujian untuk pengitar semula ini di Timbangan Awan › Timbangan semasa, untuk menjalani seluruh aliran (tiket jambatan timbang, penyelesaian, bayaran). Semua yang dihasilkan ditanda Ujian dan tidak pernah masuk bil komisen. Biarkan tutup untuk pengitar semula sebenar.",
+      "switch": "Pengitar semula ujian (timbangan ujian dibenarkan)",
+      "saveFailed": "Tidak dapat disimpan. Sila cuba lagi."
+    },
+    "testWeighing": {
+      "title": "Timbangan ujian",
+      "help": "Sebelum jambatan timbang disambung, jalani seluruh aliran di sini: pengitar semula mendaftar pesanan di pintu jambatan timbang, anda pilih pengitar semula dan jambatan timbang, taip berat dan tekan Mula timbangan ujian. Sistem mengendalikannya seperti bacaan sebenar; tiket dan penyelesaian ditanda Ujian dan tidak masuk bil komisen. Hanya untuk syarikat bertanda Pengitar semula ujian.",
+      "recycler": "Pengitar semula",
+      "scale": "Jambatan timbang",
+      "choose": "Pilih",
+      "grossKg": "Berat kasar (kg)",
+      "tareKg": "Berat tara (kg)",
+      "weightPlaceholder": "cth. 26000",
+      "waiting": "Menunggu di pintu: {order} (plat {plate}), kali ini menimbang {pass}.",
+      "passGross": "berat kasar",
+      "passTare": "berat tara",
+      "noWaiting": "Tiada pesanan menunggu di jambatan timbang ini. Minta pengitar semula mendaftarkannya di pintu jambatan timbang dahulu.",
+      "noTestRecycler": "Belum ada pengitar semula ujian. Buka halaman syarikat pengitar semula itu di Syarikat dan hidupkan Pengitar semula ujian dahulu.",
+      "chooseScale": "Pilih jambatan timbang dahulu.",
+      "scaleOff": "Jambatan timbang ini dimatikan.",
+      "scaleBusy": "Satu timbangan masih terbuka di jambatan timbang ini. Cuba sebentar lagi.",
+      "typeWeight": "Taip berat.",
+      "start": "Mula timbangan ujian",
+      "done": "Timbangan ujian selesai: tiket {session} (ujian).",
+      "open": "Buka tiket",
+      "doneToast": "Timbangan ujian selesai: {session}",
+      "ticketLine": "Timbangan ujian: tiket ini daripada timbangan ujian MSE, bukan bacaan jambatan timbang sebenar, dan tidak dikira dalam bil komisen."
+    },
+    "chip": {
+      "short": "Ujian",
+      "long": "Ujian (tidak dalam bil komisen)"
+    },
+    "report": {
+      "status": {
+        "SUMMARY": "Jumlah",
+        "RECORDED": "Direkodkan",
+        "ACTIVE": "Aktif",
+        "INACTIVE": "Tidak aktif"
+      },
+      "customerType": {
+        "PLATFORM": "Pelanggan platform",
+        "PRIVATE": "Pelanggan persendirian"
+      },
+      "exception": {
+        "WEIGHING_ANOMALY": "Anomali timbangan",
+        "REWEIGH": "Timbang semula",
+        "VOIDED_TICKET": "Tiket dibatalkan",
+        "INVENTORY_ADJUSTMENT": "Pelarasan inventori",
+        "DEDUCTION_CONFIRMATION": "Pengesahan potongan"
+      }
+    },
+    "order": {
+      "descriptionArrange": "Pembina menghantar pesanan {order}. Masa kutipan telah dipersetujui - hantar pemandu.",
+      "descriptionSent": "Pemandu sedang dalam perjalanan untuk pesanan {order}."
+    },
+    "tare": {
+      "recorded": "Berat tara direkodkan"
     }
   },
   "jb357": {
