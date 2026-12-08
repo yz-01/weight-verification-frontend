@@ -9,7 +9,7 @@ export type CompanyType = "CONTRACTOR" | "RECYCLER";
 export type CompanyStatus =
   "ACTIVE" | "TRIAL" | "SUSPENDED" | "OVERDUE" | "CLOSED";
 
-export type CompanyReviewStatus = "PENDING" | "APPROVED" | "REJECTED";
+export type CompanyReviewStatus = "NOT_REQUIRED" | "PENDING" | "APPROVED" | "REJECTED";
 export type VerificationStatus = "PENDING" | "VERIFIED" | "REJECTED";
 export type CompanyDocumentType =
   | "SSM_CERTIFICATE"

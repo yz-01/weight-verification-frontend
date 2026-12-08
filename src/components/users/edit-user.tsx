@@ -60,7 +60,8 @@ function EditMember({ user }: { user: UserDetail }) {
     queryFn: () => getPermissionSwitches(user.id),
   });
   if (state.isLoading) return <FormSkeleton sections={4} />;
-  if (state.isError || !state.data) {
+  // M2: a failed background refetch keeps the open form.
+  if (state.isLoadingError || !state.data) {
     return <LoadErrorCard backHref="/users" backLabel={t("users.title")} />;
   }
   return <InviteUser member={{ user, switches: state.data }} />;

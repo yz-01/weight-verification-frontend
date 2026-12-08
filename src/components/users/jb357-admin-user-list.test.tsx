@@ -4,7 +4,7 @@
  * 「目前字体太小、列表过宽，需要不断左右拖动才能查看用户名称、邮箱及操作按钮，非常不方便。
  * 请优化字体大小、栏目宽度，并固定用户名称及右侧操作按钮，方便查找及操作。」
  *
- * Larger type (15 px rows, 14 px headings, outranking the fitted table's
+ * Larger type (16 px rows, 14 px headings, outranking the fitted table's
  * 13 px), the 姓名 column (name over e-mail) sticky on the left at every
  * width, the 操作 column pinned on the right (shared I39 rule), a long e-mail
  * wrapping with the whole address on hover - on MSE Admin's list only.
@@ -27,7 +27,7 @@ const read = (file: string) => readFileSync(path.join(process.cwd(), file), "utf
 
 describe("MSE Admin 用户管理 list", () => {
   it("reads larger than the fitted 13 px", () => {
-    expect(ADMIN_USERS_TABLE).toContain("[&_[data-slot=table]>tbody>tr>td]:text-[15px]!");
+    expect(ADMIN_USERS_TABLE).toContain("[&_[data-slot=table]>tbody>tr>td]:text-base!");
     expect(ADMIN_USERS_TABLE).toContain("[&_[data-slot=table]>thead>tr>th]:text-sm!");
     expect(read("src/app/globals.css")).toMatch(/\[data-slot="table"\]\[data-fit\] > tbody > tr > td \{[^}]*font-size: 13px;/);
   });

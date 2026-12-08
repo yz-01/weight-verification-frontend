@@ -73,7 +73,7 @@ type PendingAction =
 export type UserManagementSection = "management";
 
 /**
- * MSE Admin's 用户管理 list (JB357-11): 15 px rows and 14 px headings - the
+ * MSE Admin's 用户管理 list (JB357-11): 16 px rows and 14 px headings - the
  * fitted table's 13 px (`globals.css` `[data-fit]`) is outranked with `!` -
  * and the 姓名 column sticky on the left on every width, over the card's
  * colour, with a line beside it; the 操作 column is pinned on the right as
@@ -81,7 +81,7 @@ export type UserManagementSection = "management";
  */
 export const ADMIN_USERS_TABLE = [
   "flex min-h-0 flex-1 flex-col",
-  "[&_[data-slot=table]>tbody>tr>td]:text-[15px]!",
+  "[&_[data-slot=table]>tbody>tr>td]:text-base!",
   "[&_[data-slot=table]>thead>tr>th]:text-sm!",
   "[&_[data-slot=table]>tbody>tr>td:first-child]:sticky",
   "[&_[data-slot=table]>tbody>tr>td:first-child]:left-0",

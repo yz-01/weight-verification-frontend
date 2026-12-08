@@ -29,6 +29,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { ApiError } from "@/interfaces/api";
 import { pinDigits } from "@/lib/pin-digits";
 import { SIGN_OFF_CODES } from "@/lib/sign-off";
@@ -90,58 +91,67 @@ export function useSignOffFallback() {
   const notSet = asked?.code === SIGN_OFF_CODES.notSet;
   const locked = asked?.code === SIGN_OFF_CODES.locked;
   const window = asked ? (
-    <Dialog open onOpenChange={(open) => !open && answer(null)}>
-      <DialogContent className="sm:max-w-md" data-sign-off-fallback>
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <KeyRound className="size-4 text-primary" aria-hidden />
-            {notSet ? t("signOff.setupTitle") : t("signOff.title")}
-          </DialogTitle>
-          <DialogDescription>{words(asked.code, asked.values)}</DialogDescription>
-        </DialogHeader>
-        {notSet ? (
-          <p className="text-sm text-muted-foreground">
-            {t("signOff.setupHelp")}{" "}
-            <Link href="/profile#sign-off-pin" className="font-medium text-primary underline-offset-4 hover:underline">
-              {t("signOff.profileTitle")}
-            </Link>
-          </p>
-        ) : locked ? null : (
-          <form
-            id="sign-off-fallback-form"
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (pin.length === 6) answer(pin);
-            }}
-          >
-            <label className="mb-1 block text-sm font-medium" htmlFor="sign-off-fallback-pin">
-              {t("signOff.pin")}
-            </label>
-            <Input
-              id="sign-off-fallback-pin"
-              type="password"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              autoFocus
-              maxLength={6}
-              value={pin}
-              onChange={(event) => setPin(pinDigits(event.target.value))}
-            />
-            <p className="mt-1 text-xs text-muted-foreground">{t("signOff.enterHelp")}</p>
-          </form>
-        )}
-        <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => answer(null)}>
-            {notSet || locked ? t("signOff.close") : t("signOff.cancel")}
-          </Button>
-          {notSet || locked ? null : (
-            <Button type="submit" form="sign-off-fallback-form" disabled={pin.length !== 6}>
-              {t("signOff.confirm")}
-            </Button>
+    // Its own tooltip provider, as SignOffDialog: the greyed 【确认】 explains
+    // itself in a tooltip and this window sits outside the page's provider.
+    <TooltipProvider delayDuration={300}>
+      <Dialog open onOpenChange={(open) => !open && answer(null)}>
+        <DialogContent className="sm:max-w-md" data-sign-off-fallback>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <KeyRound className="size-4 text-primary" aria-hidden />
+              {notSet ? t("signOff.setupTitle") : t("signOff.title")}
+            </DialogTitle>
+            <DialogDescription>{words(asked.code, asked.values)}</DialogDescription>
+          </DialogHeader>
+          {notSet ? (
+            <p className="text-sm text-muted-foreground">
+              {t("signOff.setupHelp")}{" "}
+              <Link href="/profile#sign-off-pin" className="font-medium text-primary underline-offset-4 hover:underline">
+                {t("signOff.profileTitle")}
+              </Link>
+            </p>
+          ) : locked ? null : (
+            <form
+              id="sign-off-fallback-form"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (pin.length === 6) answer(pin);
+              }}
+            >
+              <label className="mb-1 block text-sm font-medium" htmlFor="sign-off-fallback-pin">
+                {t("signOff.pin")}
+              </label>
+              <Input
+                id="sign-off-fallback-pin"
+                type="password"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                autoFocus
+                maxLength={6}
+                value={pin}
+                onChange={(event) => setPin(pinDigits(event.target.value))}
+              />
+              <p className="mt-1 text-xs text-muted-foreground">{t("signOff.enterHelp")}</p>
+            </form>
           )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => answer(null)}>
+              {notSet || locked ? t("signOff.close") : t("signOff.cancel")}
+            </Button>
+            {notSet || locked ? null : (
+              <Button
+                type="submit"
+                form="sign-off-fallback-form"
+                disabled={pin.length !== 6}
+                disabledReason={t("signOff.enterHelp")}
+              >
+                {t("signOff.confirm")}
+              </Button>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </TooltipProvider>
   ) : null;
 
   return { ask, window };

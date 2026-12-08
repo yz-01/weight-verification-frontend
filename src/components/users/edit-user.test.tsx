@@ -21,6 +21,9 @@ import messages from "@/messages/zh.json";
 vi.mock("@/components/users/create-user", () => ({
   CreateUser: ({ user }: { user: { email: string } }) => <form data-testid="user-form">{user.email}</form>,
 }));
+// JB359: the loader asks who is signed in (a builder's back office goes to
+// 新增用户's page); nobody here, so the shared form answers.
+vi.mock("@/components/providers/auth-provider", () => ({ useAuth: () => ({ user: null, can: () => false }) }));
 vi.mock("@/services/users.service", () => ({
   getUser: vi.fn(() => Promise.reject(new Error("network"))),
 }));

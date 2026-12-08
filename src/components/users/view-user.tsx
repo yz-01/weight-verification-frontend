@@ -16,6 +16,7 @@ import {
 } from "@/components/shared/form-shell";
 import {
   DetailHeader,
+  QueryFailedNote,
   ReadField,
   StatusBadge,
   TypeBadge,
@@ -196,6 +197,9 @@ function MemberBlocks({ user }: { user: UserDetail }) {
           tSwitches={tSwitches}
         />
       ) : null}
+      {/* Never a silent gap: a failed read says so (catalogue gives the switch names). */}
+      <QueryFailedNote query={switches} what={t("users.section.access")} />
+      <QueryFailedNote query={catalogue} what={t("users.section.access")} />
     </>
   );
 }
