@@ -229,7 +229,9 @@ export function Signup() {
           <FieldWrapper label={t("field.companyName")} required error={fieldErrors.company_name}>
             <Input value={form.company_name} onChange={set("company_name")} autoComplete="organization" autoFocus />
           </FieldWrapper>
-          <BusinessLineChoice value={line} onChange={setLine} error={fieldErrors.business_line} />
+          <FieldWrapper label={root("jb385.field")} required hint={root("jb385.hint")} error={fieldErrors.business_line}>
+            <BusinessLineChoice value={line} onChange={setLine} />
+          </FieldWrapper>
           <FieldWrapper label={t("field.contactName")} required error={fieldErrors.contact_name}>
             <Input value={form.contact_name} onChange={set("contact_name")} autoComplete="name" />
           </FieldWrapper>
@@ -382,47 +384,43 @@ export function Signup() {
 export function BusinessLineChoice({
   value,
   onChange,
-  error,
 }: {
   value: BusinessLine | "";
   onChange: (value: BusinessLine) => void;
-  error?: string;
 }) {
   const t = useTranslations("jb385");
   return (
-    <FieldWrapper label={t("field")} required hint={t("hint")} error={error}>
-      <div role="radiogroup" aria-label={t("field")} className="grid gap-2" data-business-line-choice>
-        {BUSINESS_LINES.map((option) => {
-          const chosen = value === option;
-          return (
-            <button
-              key={option}
-              type="button"
-              role="radio"
-              aria-checked={chosen}
-              data-business-line={option}
-              onClick={() => onChange(option)}
-              className={`min-h-12 rounded-lg border px-3 py-2.5 text-left transition-colors ${
-                chosen
-                  ? "border-primary bg-primary/8 ring-1 ring-primary"
-                  : "border-panel-border hover:bg-muted/40"
-              }`}
-            >
-              <span className="flex items-center gap-2 text-sm font-medium text-foreground">
-                <span
-                  aria-hidden
-                  className={`inline-flex size-4 shrink-0 rounded-full border ${
-                    chosen ? "border-primary bg-primary shadow-[inset_0_0_0_3px_var(--background)]" : "border-muted-foreground/50"
-                  }`}
-                />
-                {t(`line.${option}`)}
-              </span>
-              <span className="mt-1 block pl-6 text-xs text-muted-foreground">{t(`opens.${option}`)}</span>
-            </button>
-          );
-        })}
-      </div>
-    </FieldWrapper>
+    <div role="radiogroup" aria-label={t("field")} className="grid gap-2" data-business-line-choice>
+      {BUSINESS_LINES.map((option) => {
+        const chosen = value === option;
+        return (
+          <button
+            key={option}
+            type="button"
+            role="radio"
+            aria-checked={chosen}
+            data-business-line={option}
+            onClick={() => onChange(option)}
+            className={`min-h-12 rounded-lg border px-3 py-2.5 text-left transition-colors ${
+              chosen
+                ? "border-primary bg-primary/8 ring-1 ring-primary"
+                : "border-panel-border hover:bg-muted/40"
+            }`}
+          >
+            <span className="flex items-center gap-2 text-sm font-medium text-foreground">
+              <span
+                aria-hidden
+                className={`inline-flex size-4 shrink-0 rounded-full border ${
+                  chosen ? "border-primary bg-primary shadow-[inset_0_0_0_3px_var(--background)]" : "border-muted-foreground/50"
+                }`}
+              />
+              {t(`line.${option}`)}
+            </span>
+            <span className="mt-1 block pl-6 text-xs text-muted-foreground">{t(`opens.${option}`)}</span>
+          </button>
+        );
+      })}
+    </div>
   );
 }
 

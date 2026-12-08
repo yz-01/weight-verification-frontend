@@ -64,7 +64,7 @@ describe("事项 2: 「客户申请试用账号时，必须选择业务类型」
     expect(zh.jb385.line.CONSTRUCTION).toBe("建筑工程管理（Construction Management）");
     expect(zh.jb385.line.PROPERTY).toBe("物业管理（Property Management）");
     const html = render(<BusinessLineChoice value="" onChange={() => undefined} />);
-    expect(html).toContain("业务类型");
+    expect(html).toContain('aria-label="业务类型"');
     expect(html).toContain('role="radiogroup"');
     expect(html).toContain("建筑工程管理（Construction Management）");
     expect(html).toContain("物业管理（Property Management）");
@@ -74,19 +74,22 @@ describe("事项 2: 「客户申请试用账号时，必须选择业务类型」
     expect(html).not.toContain('aria-checked="true"');
   });
 
-  it("marks the chosen one and names the field when the server refuses", () => {
-    const html = render(
-      <BusinessLineChoice value="PROPERTY" onChange={() => undefined} error="此项为必填" />,
-    );
+  it("marks the chosen one", () => {
+    const html = render(<BusinessLineChoice value="PROPERTY" onChange={() => undefined} />);
     expect(html).toMatch(/aria-checked="true"[^>]*data-business-line="PROPERTY"/);
-    expect(html).toContain("此项为必填");
+    expect(html.match(/aria-checked="true"/g)).toHaveLength(1);
   });
 
   it("is on step 1 of the page, required, and sent with the details", async () => {
     const page = render(<Signup />);
     expect(page).toContain("data-business-line-choice");
     const source = read("src/components/auth/signup.tsx");
-    expect(source).toContain("<BusinessLineChoice value={line} onChange={setLine} error={fieldErrors.business_line} />");
+    // Required, with the server's refusal under it (errors.business_line).
+    expect(source).toContain(
+      '<FieldWrapper label={root("jb385.field")} required hint={root("jb385.hint")} error={fieldErrors.business_line}>',
+    );
+    expect(source).toContain("<BusinessLineChoice value={line} onChange={setLine} />");
+    expect(page).toContain("选你公司做的业务");
     expect(source).toContain('[line, root("jb385.field")]');
     expect(source).toContain("business_line: line,");
     await startSignup({
