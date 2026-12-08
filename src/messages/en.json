@@ -10012,6 +10012,10 @@
       "permit_withdraw_not_allowed": "Only the applicant or a permit approver can withdraw {incident_no}.",
       "permit_withdraw_reason_required": "Say why the application is withdrawn.",
       "equipment_hours_month_confirmed": "The rental amounts of {month} are confirmed, so its hours cannot change. Cancel the month's confirmation in Equipment rental first, then change the hours.",
+      "company_required_field": "Some required opening details are still empty. Fill in the boxes marked in red.",
+      "company_admin_email_taken": "This customer administrator login e-mail already has an account. Use another e-mail.",
+      "bank_account_invalid": "An account number is digits only (spaces or - are fine), {min_digits} to {max_digits} digits.",
+      "employer_not_labour": "Only your own company or a labour subcontractor. Type the name if it is not on the list.",
       "email_change_taken": "This e-mail is already another account's login e-mail. Use another one.",
       "email_change_same": "This is already your login e-mail.",
       "email_change_password_incorrect": "The password is not right. Type it again.",
@@ -10072,7 +10076,10 @@
       "link_expiry_past": "This time has already passed. Choose a time later than now.",
       "supplier_inactive": "This supplier is switched off. Choose another supplier.",
       "trip_number_recorded": "Already recorded - use Correct to change it",
-      "archived_final": "This record has been archived. Nobody can change or delete it any more."
+      "archived_final": "This record has been archived. Nobody can change or delete it any more.",
+      "company_admin_email_taken": "This e-mail already has an account. Use another e-mail.",
+      "bank_account_invalid": "An account number is digits only (spaces or - are fine), 5 to 20 digits.",
+      "employer_not_labour": "Only your own company or a labour subcontractor. Type the name below if it is not on the list."
     },
     "forbidden": "You do not have access to this.",
     "forbiddenBody": "Ask your administrator if you need it.",
@@ -26987,6 +26994,49 @@
       "alignLeft": "Align left",
       "alignCenter": "Centre",
       "alignRight": "Align right"
+    }
+  },
+  "jb379": {
+    "employer": {
+      "label": "Employer",
+      "hint": "Empty = your own company. Used only for labour costs and monthly labour statements; it does not change which company the account belongs to.",
+      "noteLabel": "An employer not on the list (type it in)",
+      "noteHint": "Only when it is not on the list. Both empty = your own company.",
+      "listHint": "The list shows your own company and the companies ticked 「Labour subcontractor」 in Suppliers.",
+      "noMatch": "This company is not on the list. Type it in below.",
+      "save": "Save employer",
+      "saved": "Employer saved.",
+      "onCard": "Employer: {name}"
+    },
+    "labourSubcontractor": "Labour subcontractor",
+    "labourHint": "Field staff's 「Employer」 and the roster's 「Company」 list only companies marked 「Labour subcontractor」.",
+    "rosterListHint": "The list shows only the companies ticked 「Labour subcontractor」 in Suppliers."
+  },
+  "jb377": {
+    "opening": {
+      "title": "Opening details (required)",
+      "hint": "These alone open the company, its administrator account and the subscription (from today)."
+    },
+    "details": {
+      "title": "Company details (all optional)",
+      "hint": "You can leave these empty and add them later.",
+      "expand": "Show",
+      "collapse": "Hide",
+      "registrationTitle": "Registration details",
+      "contactTitle": "Other contacts",
+      "subscriptionTitle": "Subscription settings",
+      "documentsTitle": "Company certificates",
+      "openedForError": "A box under Company details needs a change. It is open now."
+    },
+    "field": {
+      "companyType": "Company type",
+      "companyPhone": "Company phone",
+      "adminEmail": "Customer administrator login e-mail",
+      "certificateOther": "Other company document",
+      "planNeedsType": "Choose the company type first"
+    },
+    "onboarding": {
+      "later": "The company is open. These can be added later:"
     }
   },
   "jb348": {

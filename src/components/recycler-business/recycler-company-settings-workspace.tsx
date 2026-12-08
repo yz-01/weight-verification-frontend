@@ -53,6 +53,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import type { RecyclerSettings } from "@/interfaces/recycler";
+import { bankNumberError } from "@/lib/bank-account";
 import { DRIVER_LINK_CLOSE_RULES, type DriverLinkCloseRule } from "@/lib/driver-link";
 import type { ContractorCompanyProfile } from "@/interfaces/site-access";
 import type { CompanyBankAccount, CompanyBankAccountPayload } from "@/interfaces/company";
@@ -372,7 +373,7 @@ function BankAccountDialog({ account, onClose, onSaved }: { account: CompanyBank
     <FieldWrapper label={t("bank.bankName")} required><Input value={draft.bank_name} onChange={(event) => set("bank_name", event.target.value)} /></FieldWrapper>
     <FieldWrapper label={t("bank.branch")}><Input value={draft.branch ?? ""} onChange={(event) => set("branch", event.target.value)} /></FieldWrapper>
     <FieldWrapper label={t("bank.accountName")} required><Input value={draft.account_name} onChange={(event) => set("account_name", event.target.value)} /></FieldWrapper>
-    <FieldWrapper label={t("bank.accountNumber")} required={!account} hint={account ? t("bank.numberKeep") : undefined}><Input inputMode="numeric" value={draft.account_number} onChange={(event) => set("account_number", event.target.value)} /></FieldWrapper>
+    <FieldWrapper label={t("bank.accountNumber")} required={!account} hint={account ? t("bank.numberKeep") : undefined} error={bankNumberError(save.error)}><Input inputMode="numeric" value={draft.account_number} onChange={(event) => set("account_number", event.target.value)} /></FieldWrapper>
     <FieldWrapper label={t("bank.accountType")}><select className="native-control" value={draft.account_type} onChange={(event) => set("account_type", event.target.value)}><option value="CURRENT">{t("bank.type.CURRENT")}</option><option value="SAVINGS">{t("bank.type.SAVINGS")}</option></select></FieldWrapper>
     <FieldWrapper label={t("bank.currency")}><Input maxLength={3} value={draft.currency ?? "MYR"} onChange={(event) => set("currency", event.target.value.toUpperCase())} /></FieldWrapper>
     <FieldWrapper className="sm:col-span-2" label={t("bank.swift")}><Input value={draft.swift_code ?? ""} onChange={(event) => set("swift_code", event.target.value.toUpperCase())} /></FieldWrapper>

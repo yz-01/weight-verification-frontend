@@ -1,13 +1,15 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Pencil, UserPlus } from "lucide-react";
+import { LayoutGrid, Pencil, UserPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { useState } from "react";
 
 import { useAuth } from "@/components/providers/auth-provider";
 import { CompanyLockedSettingsPanel } from "@/components/companies/company-locked-settings";
 import { CompanyMenuNamesPanel } from "@/components/companies/company-menu-names-panel";
+import { CompanyModulesDialog } from "@/components/companies/company-modules-dialog";
 import { CompanyModulesPanel } from "@/components/companies/company-modules-panel";
 import { CompanyOnboarding } from "@/components/companies/company-onboarding";
 import { PlatformReasonLine } from "@/components/platform-access/closed";
@@ -43,6 +45,9 @@ const STATUS_TONE: Record<
 
 export function ViewCompany({ id }: { id: string }) {
   const t = useTranslations();
+  // JB357-2 (客户 12-07 事项10 第 2 点 「业务模块独立配置入口仍未看到」): the
+  // company's own page says it at the top, as 订阅管理's 「⋮」 does (JB319).
+  const [modulesOpen, setModulesOpen] = useState(false);
   const df = useDateFormat();
   const { can } = useAuth();
 
@@ -132,6 +137,17 @@ export function ViewCompany({ id }: { id: string }) {
                 </Button>
               )
             ) : null}
+            {can("company.view") ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setModulesOpen(true)}
+                data-company-modules-entry
+              >
+                <LayoutGrid className="h-4 w-4" />
+                {t("jb319.modulesMenu")}
+              </Button>
+            ) : null}
             {can("company.update") ? (
               <Button asChild size="sm">
                 <Link href={`/companies/${data.id}/edit`}>
@@ -142,6 +158,10 @@ export function ViewCompany({ id }: { id: string }) {
             ) : null}
           </div>
         }
+      />
+      <CompanyModulesDialog
+        company={modulesOpen ? { id: data.id, name: data.name } : null}
+        onClose={() => setModulesOpen(false)}
       />
 
       {can("user.create") && accountsClosed && <PlatformReasonLine text={t("mseAccess.reason.accounts")} />}

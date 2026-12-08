@@ -172,7 +172,11 @@ export interface Supplier {
 }
 
 /** What a company on the supplier list is to the contractor (I10, ID7). */
-export type SupplierCompanyType = "SUPPLIER" | "SUBCONTRACTOR";
+/**
+ * 公司类型 (I10, ID7). JB379 (客户 12-07 事项32): 劳务分包商 - the only
+ * companies 「人员所属雇主」 lists.
+ */
+export type SupplierCompanyType = "SUPPLIER" | "SUBCONTRACTOR" | "LABOUR_SUBCONTRACTOR";
 
 export interface SupplierPayload {
   code: string;

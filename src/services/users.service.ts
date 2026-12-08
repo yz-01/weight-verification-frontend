@@ -54,6 +54,8 @@ export function getUser(id: string): Promise<UserDetail> {
 export async function createUser(
   payload: UserPayload & { company?: string },
   emailCopy?: EmailCopy,
+  /** JB357-3: the PIN the page's own window took, when the shared one did not. */
+  options: { signOffPin?: string } = {},
 ): Promise<UserDetail> {
   const user = await api.post<UserDetail & { invitation_sent?: boolean }>(
     "/api/users/create_user/",
@@ -61,6 +63,7 @@ export async function createUser(
       ...payload,
       ...(emailCopy ? { email_copy: emailCopy } : {}),
     },
+    options.signOffPin ? { signOffPin: options.signOffPin } : undefined,
   );
   if (user.invitation_sent === false) warnNotSent("users.toast.createdNotSent");
   else toastSuccess("users.toast.created");
@@ -93,11 +96,12 @@ export async function inviteUser(
 export async function updateUser(
   id: string,
   payload: Partial<UserPayload>,
-  options: { quiet?: boolean } = {},
+  options: { quiet?: boolean; signOffPin?: string } = {},
 ): Promise<UserDetail> {
   const user = await api.patch<UserDetail>(
     `/api/users/${id}/update_user/`,
     payload,
+    options.signOffPin ? { signOffPin: options.signOffPin } : undefined,
   );
   // Quiet when the edit dialog saves the 权限开关 next: one toast at the end,
   // not 「用户已更新」 while the PIN for the switches is still being asked.
@@ -108,6 +112,24 @@ export async function updateUser(
 /** 权限开关 (J17): what one back-office person may do, switch by switch. */
 export function getPermissionSwitches(id: string): Promise<PermissionSwitchState> {
   return api.get<PermissionSwitchState>(`/api/users/${id}/get_permission_switches/`);
+}
+
+/**
+ * 编辑用户 in 新增用户's one page (JB359, 客户 12-07 事项12): the same body as
+ * 邀请用户 - fields, 总部 / 项目, the 常用权限 it starts from, switches and
+ * projects - checked by the same rules; the PIN where the old pages asked it
+ * (the API client's dialog). A refusal changes nothing.
+ */
+export async function editMember(
+  id: string,
+  payload: InvitePayload,
+): Promise<UserDetail & { permission_switches?: PermissionSwitchState }> {
+  const user = await api.post<UserDetail & { permission_switches?: PermissionSwitchState }>(
+    `/api/users/${id}/edit_member/`,
+    payload,
+  );
+  toastSuccess("users.toast.updated");
+  return user;
 }
 
 /** Saves the switches; the server asks for the editor's sign-off PIN. */

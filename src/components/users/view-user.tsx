@@ -16,16 +16,20 @@ import {
 } from "@/components/shared/form-shell";
 import {
   DetailHeader,
+  QueryFailedNote,
   ReadField,
   StatusBadge,
   TypeBadge,
 } from "@/components/shared/page-primitives";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { memberStateOf } from "@/components/users/invite-user";
+import { SwitchSections } from "@/components/users/permission-switches";
 import { LOCALE_LABELS, resolveLocale } from "@/i18n/config";
-import type { UserDetail, UserStatus } from "@/interfaces/auth";
+import type { PermissionSwitchState, UserDetail, UserStatus } from "@/interfaces/auth";
+import { getPermissionCatalogue } from "@/services/auth.service";
 import { resetUserSignOffPin } from "@/services/sign-off.service";
-import { getUser } from "@/services/users.service";
+import { getPermissionSwitches, getUser } from "@/services/users.service";
 import { useDateFormat } from "@/lib/dates";
 import { accountWritesClosed } from "@/lib/platform-access";
 import { useRoleLabel } from "@/lib/role-labels";
@@ -56,6 +60,9 @@ export function ViewUser({ id }: { id: string }) {
 
   // JB220 (客户 11-18): a customer's account waits for its 「允许 MSE 管理账号」.
   const accountsReason = accountWritesClosed(me, data) ? t("mseAccess.reason.accounts") : undefined;
+  // JB359 (客户 12-07 事项12): a builder's own back-office person is shown in
+  // 新增用户's blocks, read only - the same blocks 编辑用户 edits.
+  const asMember = me?.portal === "MSE_TRACE" && Boolean(data.permission_switches?.switchable);
 
   return (
     <div className="space-y-4">
@@ -96,6 +103,7 @@ export function ViewUser({ id }: { id: string }) {
         </div>
 
         <div className="divide-y border-t">
+          {asMember ? <MemberBlocks user={data} /> : <>
           <FormSection title={t("users.section.identity")}>
             {/* A phone account's email is an internal placeholder (JB164). */}
             {!isPlaceholderEmail(data.email) && <ReadField label={t("users.field.email")} value={data.email} />}
@@ -121,6 +129,7 @@ export function ViewUser({ id }: { id: string }) {
           </FormSection>
 
           {data.projects && <UserProjectsSection projects={data.projects} />}
+          </>}
 
           {data.sign_off_pin && !data.sign_off_pin.exempt && (
             <SignOffPinSection user={data} canReset={can("user.update")} closedReason={accountsReason} />
@@ -147,6 +156,112 @@ export function ViewUser({ id }: { id: string }) {
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * 查看用户 in 新增用户's blocks, read only (JB359, 客户 12-07 事项12: 「编辑及查看
+ * 页面必须准确显示用户现有的资料和权限」): 基本资料, 这个人在哪里工作, 所属项目,
+ * 从常用权限开始 and every 权限 as the server holds them (``get_user``,
+ * ``get_permission_switches``, read through ``memberStateOf`` - the same
+ * reading 编辑用户 starts from).
+ */
+function MemberBlocks({ user }: { user: UserDetail }) {
+  const t = useTranslations();
+  const tSwitches = useTranslations("users.switches");
+  const roleOf = useRoleLabel();
+  const catalogue = useQuery({
+    queryKey: ["permissions", "catalogue"],
+    queryFn: getPermissionCatalogue,
+    staleTime: 60 * 60_000,
+  });
+  const switches = useQuery({
+    queryKey: ["users", "permission-switches", user.id],
+    queryFn: () => getPermissionSwitches(user.id),
+  });
+  return (
+    <>
+      <FormSection title={t("users.section.identity")}>
+        {!isPlaceholderEmail(user.email) && <ReadField label={t("users.field.email")} value={user.email} />}
+        <ReadField label={t("users.field.phone")} value={user.phone} />
+        <ReadField label={t("users.field.language")} value={LOCALE_LABELS[resolveLocale(user.language)]} />
+        <ReadField label={t("users.field.timezone")} value={user.timezone.replace("_", " ")} />
+      </FormSection>
+      {switches.data ? (
+        <MemberAccess
+          user={user}
+          switches={switches.data}
+          catalogue={catalogue.data}
+          roleName={user.role_name ? roleOf(user.role_code, user.role_name) : ""}
+          t={t}
+          tSwitches={tSwitches}
+        />
+      ) : null}
+      {/* Never a silent gap: a failed read says so (catalogue gives the switch names). */}
+      <QueryFailedNote query={switches} what={t("users.section.access")} />
+      <QueryFailedNote query={catalogue} what={t("users.section.access")} />
+    </>
+  );
+}
+
+/** The four blocks under 基本资料, read only (JB359). */
+export function MemberAccess({
+  user,
+  switches,
+  catalogue,
+  roleName,
+  t,
+  tSwitches,
+}: {
+  user: UserDetail;
+  switches: PermissionSwitchState;
+  catalogue?: Parameters<typeof SwitchSections>[0]["catalogue"];
+  roleName: string;
+  t: ReturnType<typeof useTranslations>;
+  tSwitches: ReturnType<typeof useTranslations>;
+}) {
+  const state = memberStateOf(user, switches);
+  const projectUser = state.workplace === "project";
+  return (
+    <>
+      <FormSection title={t("jb242.workplaceTitle")}>
+        <p className="text-sm md:col-span-2" data-member-workplace={state.workplace}>
+          <span className="font-semibold text-foreground">
+            {t(projectUser ? "jb242.project" : "jb242.headOffice")}
+          </span>{" "}
+          <span className="text-muted-foreground">
+            {t(projectUser ? "jb242.projectHelp" : "jb242.headOfficeHelp")}
+          </span>
+        </p>
+      </FormSection>
+      {user.projects && <UserProjectsSection projects={user.projects} />}
+      <FormSection title={t("jb242.presetTitle")}>
+        <p className="text-sm md:col-span-2" data-member-preset>
+          {state.presetId && roleName ? roleName : t("jb242.presetNone")}
+        </p>
+      </FormSection>
+      <FormSection title={t("users.section.access")}>
+        <div className="space-y-4 md:col-span-2 xl:col-span-3" data-member-switches>
+          <p className="text-xs text-muted-foreground tabular-nums">
+            {tSwitches("countOn", {
+              on: switches.on.length,
+              total: switches.on.length + switches.off.length,
+            })}
+          </p>
+          {catalogue ? (
+            <SwitchSections
+              catalogue={catalogue}
+              projectUser={projectUser}
+              isOn={(code) => !state.off.has(code)}
+              turn={() => undefined}
+              locked={() => true}
+              t={tSwitches}
+              tRoot={t}
+            />
+          ) : null}
+        </div>
+      </FormSection>
+    </>
   );
 }
 

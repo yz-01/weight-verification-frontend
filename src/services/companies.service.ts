@@ -23,7 +23,17 @@ function companyBody(payload: Partial<CompanyPayload>): Partial<CompanyPayload> 
   const body = new FormData();
   for (const [key, value] of Object.entries(payload)) {
     if (value === undefined || value === null || value === "") continue;
-    body.append(key, value instanceof File ? value : String(value));
+    // JB377: an object (the invitation's wording, `owner_email_copy`) goes
+    // as JSON. `String()` made it 「[object Object]」, and 新增公司 with a
+    // 公司标志 answered 500 - 「出了点问题」.
+    body.append(
+      key,
+      value instanceof File
+        ? value
+        : typeof value === "object"
+          ? JSON.stringify(value)
+          : String(value),
+    );
   }
   return body;
 }

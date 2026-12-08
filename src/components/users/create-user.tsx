@@ -23,18 +23,14 @@ import {
   requiredEmail,
 } from "@/components/shared/form-shell";
 import { QueryFailedNote } from "@/components/shared/page-primitives";
-import {
-  EmployerCompanyField,
-  employerDraftOf,
-  employerKeyOf,
-  type EmployerDraft,
-} from "@/components/users/employer-company-field";
+import { useSignOffFallback } from "@/components/shared/sign-off-fallback";
 import { LOCALES, LOCALE_LABELS } from "@/i18n/config";
 import { inviteEmailCopy } from "@/lib/invite-email";
 import { roleName } from "@/lib/role-labels";
 import { ApiError } from "@/interfaces/api";
 import type { Role, UserDetail, UserPayload } from "@/interfaces/auth";
 import { saveRefusalLine } from "@/lib/save-refusal";
+import { SIGN_OFF_CANCELLED, isSignOffCancelled } from "@/lib/sign-off";
 import { toastSuccess } from "@/services/api-client";
 import { createUser, getRoles, updateUser } from "@/services/users.service";
 
@@ -171,11 +167,9 @@ export function CreateUser({
   const { user: me } = useAuth();
   const isEdit = user !== undefined;
   const [formError, setFormError] = useState<string | null>(null);
-  // JB295: 「所属公司」 of a builder's account (empty = 本公司), on 编辑用户.
-  const showsEmployer = isEdit && me?.portal === "MSE_TRACE";
-  const [employer, setEmployer] = useState<EmployerDraft>(() =>
-    employerDraftOf(user?.employer_company_key, user?.employer_company_name),
-  );
+  // JB379 / JB380 (客户 12-07 事项32, 33 「不要混在后台用户账号管理中」): JB295's
+  // 「所属公司」 is 「人员所属雇主」 in 现场人员管理 now, not on this page. A value
+  // already stored is kept (this page never sends it).
 
   // Platform staff manage a named tenant's users; a tenant admin manages their
   // own. Either way the roles offered must come from the same company as the
@@ -207,17 +201,37 @@ export function CreateUser({
   const roles = rolesQuery.data;
 
   const mutation = useMutation({
-    mutationFn: (values: UserPayload) =>
+    mutationFn: ({ values, pin }: { values: UserPayload; pin?: string }) =>
       isEdit
-        ? updateUser(user.id, values, { quiet: Boolean(saveAfter) })
+        ? updateUser(user.id, values, { quiet: Boolean(saveAfter), signOffPin: pin })
         : createUser(
             { ...values, ...(companyId ? { company: companyId } : {}) },
             inviteEmailCopy(t, locale),
+            { signOffPin: pin },
           ),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["users"] });
     },
   });
+  // JB357-3 (客户 12-07 事项10 第 3 点, 11-30 事项 10): 【新增用户】 always gets
+  // the PIN window. The shared dialog answers the refusal; one that still
+  // reaches the page is answered by the page's own window, and the same
+  // request goes again with the PIN - never only a red line.
+  const signOff = useSignOffFallback();
+  const send = async (values: UserPayload) => {
+    let pin: string | undefined;
+    for (;;) {
+      try {
+        return await mutation.mutateAsync({ values, pin });
+      } catch (error) {
+        const asked = signOff.ask(error);
+        if (asked === undefined) throw error;
+        const typed = await asked;
+        if (typed === null) throw new ApiError("", 403, {}, SIGN_OFF_CANCELLED);
+        pin = typed;
+      }
+    }
+  };
   const [savingAfter, setSavingAfter] = useState(false);
 
   const form = useForm({
@@ -240,10 +254,9 @@ export function CreateUser({
       try {
         const saved = await saveUserThenAfter({
           saveUser: () =>
-            mutation.mutateAsync({
+            send({
               ...value,
               role: value.role || null,
-              ...(showsEmployer ? { employer_company_key: employerKeyOf(employer) } : {}),
             } as UserPayload),
           saveAfter: saveAfter
             ? async () => {
@@ -271,6 +284,8 @@ export function CreateUser({
           );
         }
       } catch (error) {
+        // The PIN window closed: nothing saved, nothing to say.
+        if (isSignOffCancelled(error)) return;
         if (error instanceof ApiError && error.isValidation && Object.keys(error.errors).length > 0) {
           const leftover = applyServerErrors(
             error.errors,
@@ -320,6 +335,10 @@ export function CreateUser({
   const roleRequired = builder && !isEdit;
 
   return (
+    <>
+    {/* JB357-3: the page's own PIN window - opened only when the shared
+        dialog did not answer the refusal. */}
+    {signOff.window}
     <FormShell
       backHref={companyReturnHref ?? userListHref}
       backLabel={
@@ -387,7 +406,6 @@ export function CreateUser({
             />
           )}
         </form.Field>
-        {showsEmployer ? <EmployerCompanyField draft={employer} onChange={setEmployer} /> : null}
       </FormSection>
 
       <FormSection title={t("users.section.access")}>
@@ -468,5 +486,6 @@ export function CreateUser({
         </form.Field>
       </FormSection>
     </FormShell>
+    </>
   );
 }

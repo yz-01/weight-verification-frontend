@@ -171,11 +171,12 @@ export function CreateSupplier({ supplier }: { supplier?: Supplier }) {
             <FieldWrapper
               label={t("suppliers.companyTypes.label")}
               required
-              hint={t("suppliers.companyTypes.hint")}
+              hint={`${t("suppliers.companyTypes.hint")} ${t("jb379.labourHint")}`}
               error={field.state.meta.errors[0] ? String(field.state.meta.errors[0]) : undefined}
             >
               <div className="flex flex-wrap gap-4">
-                {(["SUPPLIER", "SUBCONTRACTOR"] as const).map((type) => (
+                {/* JB379: 劳务分包商 - whose workers 「人员所属雇主」 may name. */}
+                {(["SUPPLIER", "SUBCONTRACTOR", "LABOUR_SUBCONTRACTOR"] as const).map((type) => (
                   <label key={type} className="flex min-h-10 items-center gap-2 text-sm">
                     <Checkbox
                       checked={field.state.value.includes(type)}
@@ -187,7 +188,9 @@ export function CreateSupplier({ supplier }: { supplier?: Supplier }) {
                         )
                       }
                     />
-                    {t(`suppliers.companyTypes.${type}`)}
+                    {type === "LABOUR_SUBCONTRACTOR"
+                      ? t("jb379.labourSubcontractor")
+                      : t(`suppliers.companyTypes.${type}`)}
                   </label>
                 ))}
               </div>
