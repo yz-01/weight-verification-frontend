@@ -134,7 +134,9 @@ import {
   reassignMaterialRequestToMe,
   confirmMaterialRequestCompletion,
   startMaterialRequestExecution,
+  submitMaterialRequestToHeadOffice,
   reviewMaterialRequest, getRequestTypes } from "@/services/material-request.service";
+import { PENDING_HQ, approveBlockedText } from "@/lib/head-office-approval";
 import { LIST_FITS } from "@/lib/list-fits";
 
 const TONE: Record<MaterialRequestStatus, "warning" | "positive" | "neutral"> = {
@@ -159,6 +161,21 @@ export function ExecutionBadge({ status }: { status?: MaterialRequestExecutionSt
   const t = useTranslations("materialRequest");
   if (!status) return <span className="text-muted-foreground">—</span>;
   return <StatusBadge label={t(`execution.${status}`)} tone={EXECUTION_TONE[status]} />;
+}
+
+/**
+ * The request's status as it shows (JB367, 客户 12-07 事项23): 「待总部审批」
+ * once its project manager pressed 【提交总部审批】, its stored status otherwise.
+ */
+export function MaterialRequestStatusBadge({
+  row,
+}: {
+  row: Pick<MaterialRequest, "status"> & Partial<Pick<MaterialRequest, "shown_status">>;
+}) {
+  const t = useTranslations("materialRequest");
+  const tHq = useTranslations("jb369");
+  if (row.shown_status === PENDING_HQ) return <StatusBadge label={tHq("status")} tone="warning" />;
+  return <StatusBadge label={t(`status.${row.status}`)} tone={TONE[row.status]} />;
 }
 
 type Tab = "requests" | "totals";
@@ -211,6 +228,7 @@ export function MaterialRequestsOffice() {
 function RequestsTab() {
   const locale = useLocale();
   const t = useTranslations("materialRequest");
+  const tHq = useTranslations("jb369");
   // JB324: the PDF prints the unit's name, never its code.
   const unitValues = useUnitExportValues();
   const tRoot = useTranslations();
@@ -366,7 +384,7 @@ function RequestsTab() {
         // list fits 1366 px and still says 「已批准」 is not 「已完成」.
         cell: ({ row }) => (
           <span className="inline-flex flex-col items-start gap-1">
-            <StatusBadge label={t(`status.${row.original.status}`)} tone={TONE[row.original.status]} />
+            <MaterialRequestStatusBadge row={row.original} />
             {row.original.status === "APPROVED" && row.original.execution_status ? (
               <ExecutionBadge status={row.original.execution_status} />
             ) : null}
@@ -500,7 +518,11 @@ function RequestsTab() {
               list={list}
               param="status"
               allLabel={tRoot("moduleTable.allStatuses")}
-              options={MATERIAL_REQUEST_STATUSES.map((status) => ({ value: status, label: t(`status.${status}`) }))}
+              options={[
+                ...MATERIAL_REQUEST_STATUSES.map((status) => ({ value: status, label: t(`status.${status}`) })),
+                // 「待总部审批」 (JB367): sent on with 【提交总部审批】.
+                { value: PENDING_HQ, label: tHq("status") },
+              ]}
             />
             <FilterSelect
               list={list}
@@ -619,6 +641,7 @@ export function MaterialRequestDetail({
   onRaiseAgain: (prefill: MaterialRequestPrefill) => void;
 }) {
   const t = useTranslations("materialRequest");
+  const tHq = useTranslations("jb369");
   const tLinked = useTranslations("jb279.records");
   const tFile = useTranslations("fileActions");
   const df = useDateFormat();
@@ -650,10 +673,13 @@ export function MaterialRequestDetail({
           ? { suppliers: chosenSuppliers, manufacturer: chosenManufacturer }
           : undefined,
       ),
-    onSuccess: () => {
+    onSuccess: (row) => {
       setReturnArmed(false);
       setReason("");
       setError("");
+      // The answer is the request as decided (walk W2-08): shown at once,
+      // never 「待审批」 with a live 【批准】 while the list reloads.
+      qc.setQueryData(["material-requests", "detail", id], row);
       void qc.invalidateQueries({ queryKey: ["material-requests"] });
       // Deciding closes the request's conversation (C05): refetch so the
       // composer is replaced by the reason without a reload.
@@ -798,7 +824,7 @@ export function MaterialRequestDetail({
           // 审批状态 and 执行状态 apart (JB231, 「审批与事项完成分开」).
           {
             label: execution ? t("field.approvalStatus") : t("field.status"),
-            value: <StatusBadge label={t(`status.${row.status}`)} tone={TONE[row.status]} />,
+            value: <MaterialRequestStatusBadge row={row} />,
           },
           ...(execution ? [{ label: t("field.executionStatus"), value: <ExecutionBadge status={execution} /> }] : []),
           { label: t("field.requestType"), value: requestTypeName(row, t) },
@@ -868,13 +894,14 @@ export function MaterialRequestDetail({
           ...(forwards.length
             ? [
                 {
-                  label: t("field.forwardHistory"),
+                  // 「X 于 时间 提交总部审批」 (JB367, spec C 3).
+                  label: tHq("historyLabel"),
                   wide: true,
                   value: (
                     <ul className="space-y-0.5">
                       {forwards.map((entry) => (
                         <li key={entry.id}>
-                          {t("forwarded", {
+                          {tHq("history", {
                             by: entry.decided_by_name ?? "—",
                             at: df.dateTime(entry.decided_at),
                           })}
@@ -1096,10 +1123,13 @@ export function MaterialRequestDetail({
             )}
             {reviewView === "manager" && (
               <ManagerForward
-                requestId={row.id}
-                project={row.project}
-                onDone={() => {
+                row={row}
+                approving={review.isPending}
+                onApprove={() => decide("APPROVED")}
+                onDone={(updated) => {
                   setError("");
+                  // The record as it now stands, at once (walk W2-08).
+                  if (updated) qc.setQueryData(["material-requests", "detail", id], updated);
                   void qc.invalidateQueries({ queryKey: ["material-requests"] });
                   void qc.invalidateQueries({ queryKey: recordConversationKey("MATERIAL_REQUEST", id) });
                 }}
@@ -1258,68 +1288,105 @@ export function ExecutionLines({ lines }: { lines: MaterialRequestExecutionLine[
 
 /** The request's type in the reader's words: the project's own name, or the old kind (I16). */
 /**
- * The project manager's part (I12, ID29): 「提交总部审批」 - choose who at
- * head office approves, and send it on (same request, same number) - or
- * return it, behind its switch like every return.
+ * The project manager's two buttons (JB367; 客户 12-07 事项26 「统一设置两个
+ * 操作按钮：「批准」「提交总部审批」」): 【批准】 when he holds 「批准或退回 MR」 -
+ * greyed with why otherwise - and 【提交总部审批】 to the head-office approver
+ * chosen here (「选总部审批人」; one on the list is chosen for him). 退回 stays
+ * behind its switch. When the manager it was sent to is gone, the page says
+ * so and another project manager acts.
  */
 function ManagerForward({
-  requestId,
-  project,
+  row,
+  approving,
+  onApprove,
   onDone,
   onError,
 }: {
-  requestId: string;
-  project: string;
-  onDone: () => void;
+  row: MaterialRequest;
+  approving: boolean;
+  onApprove: () => void;
+  onDone: (updated?: MaterialRequest) => void;
   onError: (message: string) => void;
 }) {
   const t = useTranslations("materialRequest");
-  // The project manager's own list is head office's (`stage` HEAD_OFFICE).
+  const tHq = useTranslations("jb369");
+  const tRoot = useTranslations();
+  // 「提交总部审批」 goes to head office only (`forward`), never to another
+  // project manager holding 「批准或退回 MR」.
   const options = useQuery({
-    queryKey: ["material-request-reviewers", project],
-    queryFn: () => getMaterialRequestReviewerOptions(project),
+    queryKey: ["material-request-reviewers", row.project, "forward"],
+    queryFn: () => getMaterialRequestReviewerOptions(row.project, { forward: true }),
   });
-  const rows = (options.data ?? []).filter((row) => row.stage !== "MANAGER");
+  const rows = (options.data ?? []).filter((option) => option.stage !== "MANAGER");
   const [chosen, setChosen] = useState("");
   const target = chosenReviewer(rows, chosen);
   const [returnArmed, setReturnArmed] = useState(false);
   const [reason, setReason] = useState("");
-  const decide = useMutation({
-    mutationFn: (decision: "FORWARD" | "RETURNED") =>
-      managerDecideMaterialRequest(requestId, decision, {
-        assignedReviewer: target,
-        note: decision === "RETURNED" ? reason.trim() : "",
-      }),
+  const send = useMutation({
+    mutationFn: () => submitMaterialRequestToHeadOffice(row.id, { assignedReviewer: target }),
     onSuccess: onDone,
     onError: (failure) => onError(failure instanceof ApiError ? failure.message : t("failed")),
   });
+  const decide = useMutation({
+    mutationFn: () => managerDecideMaterialRequest(row.id, "RETURNED", { note: reason.trim() }),
+    onSuccess: onDone,
+    onError: (failure) => onError(failure instanceof ApiError ? failure.message : t("failed")),
+  });
+  const busy = send.isPending || decide.isPending || approving;
+  const blocked = approveBlockedText(row, tRoot);
+  const noHeadOffice = options.isSuccess && rows.length === 0;
   return (
-    <div className="space-y-2">
-      <p className="rounded-md border border-warning/25 bg-warning/5 px-2 py-1.5 text-xs">{t("managerHelp")}</p>
+    <div className="space-y-2" data-slot="mr-manager-decision">
+      {row.assigned_reviewer_gone && (
+        <p className="rounded-md border border-warning/25 bg-warning/5 px-2 py-1.5 text-xs" data-slot="mr-manager-gone">
+          {tHq(row.assigned_reviewer_gone === "off_project" ? "gone.offProject" : "gone.inactive", {
+            name: row.assigned_reviewer_name ?? "—",
+          })}
+        </p>
+      )}
+      <p className="rounded-md border border-warning/25 bg-warning/5 px-2 py-1.5 text-xs">{tHq("mr.managerHelp")}</p>
       <FieldWrapper label={t("field.headOfficeReviewer")} required>
         <Select value={target || undefined} onValueChange={setChosen}>
           <SelectTrigger className="w-full" aria-label={t("field.headOfficeReviewer")}>
             <SelectValue placeholder={t("form.chooseReviewer")} />
           </SelectTrigger>
           <SelectContent position="popper">
-            {rows.map((row) => (
-              <SelectItem key={row.id} value={row.id}>
-                {row.full_name}
+            {rows.map((option) => (
+              <SelectItem key={option.id} value={option.id}>
+                {option.full_name}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
         <QueryFailedNote query={options} what={t("field.headOfficeReviewer")} />
+        {noHeadOffice && <p className="mt-1 text-xs text-muted-foreground">{tRoot("errors.api.no_head_office_approver")}</p>}
       </FieldWrapper>
-      <Button
-        size="sm"
-        requires={[[target, t("field.headOfficeReviewer")]]}
-        disabled={decide.isPending}
-        onClick={() => decide.mutate("FORWARD")}
-      >
-        <Send />
-        {t("action.forward")}
-      </Button>
+      {/* Side by side (事项24/25/26): 【批准】 then 【提交总部审批】. */}
+      <div className="flex flex-wrap items-center gap-2" data-slot="mr-two-buttons">
+        <Button
+          size="sm"
+          disabled={busy || !row.may_approve}
+          disabledReason={blocked}
+          onClick={onApprove}
+          data-slot="mr-manager-approve"
+        >
+          <Check />
+          {t("action.approve")}
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          requires={[[target, t("field.headOfficeReviewer")]]}
+          disabled={busy || noHeadOffice}
+          disabledReason={noHeadOffice ? tRoot("errors.api.no_head_office_approver") : undefined}
+          onClick={() => send.mutate()}
+          data-slot="mr-submit-to-head-office"
+        >
+          <Send />
+          {tHq("submit")}
+        </Button>
+      </div>
+      {blocked && <p className="text-xs text-muted-foreground">{blocked}</p>}
       <label className="flex items-center gap-2 rounded-md border px-2 py-1.5">
         <Switch
           checked={returnArmed}
@@ -1339,8 +1406,8 @@ function ManagerForward({
             className="mt-2"
             variant="outline-destructive"
             requires={[[reason.trim(), t("field.returnReason")]]}
-            disabled={decide.isPending}
-            onClick={() => decide.mutate("RETURNED")}
+            disabled={busy}
+            onClick={() => decide.mutate()}
           >
             <XCircle />
             {t("action.return")}

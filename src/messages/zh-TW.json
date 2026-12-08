@@ -3515,6 +3515,9 @@
     "impersonatedBy": "由 {name} 代為操作",
     "noChanges": "未記錄字段變更",
     "operation": {
+      "material_outgoing_submitted_to_head_office": "材料出場提交總部審批",
+      "equipment_exit_submitted_to_head_office": "設備退場提交總部審批",
+      "sundry_claim_submitted_to_head_office": "雜費報銷提交總部審批",
       "sundry_claim_payee_filled": "Sundry Claim 填寫付款對象 / 批准金額",
       "CREATE": "建立訂閱",
       "DOWNGRADE": "套餐降級",
@@ -9238,6 +9241,11 @@
   },
   "errors": {
     "api": {
+      "already_decided": "這一筆已經處理過了（已批准或已退回），請重新整理看最新狀態。",
+      "record_not_waiting_for_project": "這一筆已經不在等項目處理（可能已提交總部、已批准或已退回）。請重新整理看最新狀態。",
+      "submit_to_head_office_not_allowed": "只有負責這一筆的項目經理可以提交總部審批。",
+      "approve_needs_permission": "你沒有這個模組的批准權限，只能提交總部審批。",
+      "no_head_office_approver": "總部還沒有可以審批這個項目的人，請聯絡公司管理員開通。",
       "sundry_payee_not_fillable": "{reference} 不能在這裡改：只有已歸檔、還沒核對、還有雜費報銷要付款的資料包可以；已有批准金額的不能再改金額。",
       "sundry_payee_required": "{reference} 沒有付款對象，請先填寫付款對象，再核對。",
       "project_closed": "這個項目已經結束，不能再改動。",
@@ -27022,6 +27030,31 @@
       "alignLeft": "靠左",
       "alignCenter": "置中",
       "alignRight": "靠右"
+    }
+  },
+  "jb369": {
+    "phoneWaiting": "項目經理已提交總部審批，等總部批准。",
+    "confirm": "這一筆會交給總部審批：同一筆記錄，不用重新建單。總部批准或退回後，會通知你和提交的人。",
+    "note": "備註（選填）",
+    "cancel": "取消",
+    "failed": "沒有提交成功，請再試一次。",
+    "waiting": "{by} 於 {at} 提交總部審批，等待總部審批。",
+    "waitingNoName": "已提交總部審批，等待總部審批。",
+    "noteShown": "備註：{note}",
+    "status": "待總部審批",
+    "submit": "提交總部審批",
+    "toast": {
+      "submitted": "已提交總部審批。"
+    },
+    "gone": {
+      "inactive": "原來交給的 {name} 帳號已停用，你可以處理。",
+      "offProject": "原來交給的 {name} 已經不在這個項目，你可以處理。"
+    },
+    "history": "{by} 於 {at} 提交總部審批",
+    "historyLabel": "提交總部審批記錄",
+    "mr": {
+      "siteHint": "現場人員的申請先交項目經理：項目經理可以直接批准，或提交總部審批。",
+      "managerHelp": "現場人員交給你的申請：有批准權限就直接按「批准」；要總部審批就選總部審批人，按「提交總部審批」；不對就退回。"
     }
   },
   "jb367b": {

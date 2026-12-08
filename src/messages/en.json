@@ -3515,6 +3515,9 @@
     "impersonatedBy": "Acting through {name}",
     "noChanges": "No field changes recorded",
     "operation": {
+      "material_outgoing_submitted_to_head_office": "Material outgoing sent to head office for approval",
+      "equipment_exit_submitted_to_head_office": "Equipment exit sent to head office for approval",
+      "sundry_claim_submitted_to_head_office": "Sundry claim sent to head office for approval",
       "sundry_claim_payee_filled": "Sundry Claim payee / approved amount filled in",
       "CREATE": "Subscription created",
       "DOWNGRADE": "Package downgraded",
@@ -9238,6 +9241,11 @@
   },
   "errors": {
     "api": {
+      "already_decided": "This record has already been decided (approved or returned). Refresh to see where it stands.",
+      "record_not_waiting_for_project": "This record is no longer waiting for the project (it may have been sent to head office, approved or returned). Refresh to see where it stands.",
+      "submit_to_head_office_not_allowed": "Only the project manager handling this record can submit it to head office.",
+      "approve_needs_permission": "You do not have this module's approve permission. You can submit it to head office.",
+      "no_head_office_approver": "Head office has nobody who can approve this project's records yet. Ask the company administrator to set one up.",
       "sundry_payee_not_fillable": "{reference} cannot be changed here: only an archived package not checked yet, with a sundry claim still to pay, can. An approved amount already there is not changed.",
       "sundry_payee_required": "{reference} has no payee. Fill in the payee first, then check it.",
       "project_closed": "This project has ended; it can no longer be changed.",
@@ -27022,6 +27030,31 @@
       "alignLeft": "Align left",
       "alignCenter": "Centre",
       "alignRight": "Align right"
+    }
+  },
+  "jb369": {
+    "phoneWaiting": "The project manager sent it to head office. Waiting for head office to approve.",
+    "confirm": "This record goes to head office for approval - the same record, nothing to file again. You and the person who sent it are told when head office approves or returns it.",
+    "note": "Note (optional)",
+    "cancel": "Cancel",
+    "failed": "Not sent. Please try again.",
+    "waiting": "{by} sent it to head office for approval at {at}. Waiting for head office.",
+    "waitingNoName": "Sent to head office for approval. Waiting for head office.",
+    "noteShown": "Note: {note}",
+    "status": "Waiting for head office",
+    "submit": "Submit to head office",
+    "toast": {
+      "submitted": "Sent to head office for approval."
+    },
+    "gone": {
+      "inactive": "{name}, who this was sent to, can no longer sign in. You can handle it.",
+      "offProject": "{name}, who this was sent to, is no longer on this project. You can handle it."
+    },
+    "history": "{by} sent it to head office for approval · {at}",
+    "historyLabel": "Sent to head office",
+    "mr": {
+      "siteHint": "Site staff send requests to the project manager first: he approves them himself or submits them to head office.",
+      "managerHelp": "A request from site staff: approve it if you have the approve permission, or choose a head-office approver and press Submit to head office. Return it if it is wrong."
     }
   },
   "jb367b": {

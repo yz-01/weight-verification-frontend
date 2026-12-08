@@ -166,6 +166,8 @@ export function MaterialRequestForm({
   multiLine?: boolean;
 }) {
   const t = useTranslations("materialRequest");
+  // 「项目经理可以直接批准，或提交总部审批」 (JB367, 客户 12-07 事项26; walk W2-06).
+  const tHq = useTranslations("jb369");
   const linesText = useTranslations("materialLines");
   const jb = useTranslations("jb367b");
   const common = useTranslations("common");
@@ -429,7 +431,7 @@ export function MaterialRequestForm({
         // for head office in the list.
         hint={
           reviewerRows[0]?.stage === "MANAGER"
-            ? t("form.assignedReviewerManagerHint")
+            ? tHq("mr.siteHint")
             : t("form.assignedReviewerHint")
         }
       >

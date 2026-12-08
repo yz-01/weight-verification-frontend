@@ -73,12 +73,17 @@ import {
   getSundryClaim,
   getSundryClaims,
   reviewSundryClaim,
+  submitSundryClaimToHeadOffice,
 } from "@/services/sundry-claim.service";
 import { LIST_FITS } from "@/lib/list-fits";
 import { useMoneyStep } from "@/lib/money-steps";
+import { PENDING_HQ } from "@/lib/head-office-approval";
+import { PendingHeadOfficeNote, SubmitToHeadOfficeButton } from "@/components/shared/submit-to-head-office";
 
 const TONE: Record<SundryClaimStatus, "neutral" | "positive" | "warning" | "danger" | "info"> = {
   SUBMITTED: "warning",
+  // 「待总部审批」 (JB372).
+  PENDING_HQ: "warning",
   CONFIRMED: "info",
   REJECTED: "danger",
   CANCELLED: "neutral",
@@ -87,6 +92,7 @@ const TONE: Record<SundryClaimStatus, "neutral" | "positive" | "warning" | "dang
 
 export function SundryClaimsOffice() {
   const t = useTranslations("sundryClaim");
+  const tHq = useTranslations("jb369");
   const tRoot = useTranslations();
   const df = useDateFormat();
   const { can } = useAuth();
@@ -130,7 +136,7 @@ export function SundryClaimsOffice() {
           const status = sundryStatus(row.original);
           return (
             <div className="min-w-0">
-              <StatusBadge label={t(`status.${status}`)} tone={TONE[status]} />
+              <StatusBadge label={status === PENDING_HQ ? tHq("status") : t(`status.${status}`)} tone={TONE[status]} />
               {status === "REJECTED" && row.original.review_note ? (
                 <p className="mt-1 max-w-64 truncate text-xs font-medium text-destructive">{row.original.review_note}</p>
               ) : null}
@@ -191,7 +197,7 @@ export function SundryClaimsOffice() {
         cell: ({ row }) => <p className="max-w-45 truncate">{row.original.project_name}</p>,
       },
     ],
-    [t, tRoot, df],
+    [t, tRoot, tHq, df],
   );
 
   const runExport = (format: "xlsx" | "pdf") =>
@@ -219,6 +225,7 @@ export function SundryClaimsOffice() {
           label: t("field.status"),
           values: {
             SUBMITTED: t("status.SUBMITTED"),
+            PENDING_HQ: tHq("status"),
             CONFIRMED: t("status.CONFIRMED"),
             REJECTED: t("status.REJECTED"),
             CANCELLED: t("status.CANCELLED"),
@@ -263,9 +270,9 @@ export function SundryClaimsOffice() {
               list={list}
               param="state"
               allLabel={tRoot("moduleTable.allStatuses")}
-              options={(["SUBMITTED", "CONFIRMED", "PAID", "REJECTED", "CANCELLED"] as const).map((state) => ({
+              options={(["SUBMITTED", PENDING_HQ, "CONFIRMED", "PAID", "REJECTED", "CANCELLED"] as const).map((state) => ({
                 value: state,
-                label: t(`status.${state}`),
+                label: state === PENDING_HQ ? tHq("status") : t(`status.${state}`),
               }))}
             />
             <FilterSelect
@@ -303,6 +310,7 @@ export function SundryClaimsOffice() {
 export function SundryClaimDetail({ id, onClose }: { id: string; onClose: () => void }) {
   const t = useTranslations("sundryClaim");
   const t297 = useTranslations("jb297");
+  const tHq = useTranslations("jb369");
   const t315 = useTranslations("jb315");
   const ops = useTranslations("contractorOps");
   const df = useDateFormat();
@@ -392,7 +400,12 @@ export function SundryClaimDetail({ id, onClose }: { id: string; onClose: () => 
         // 记录人 (E8): who recorded it, with a number to call.
         recorder={<RecordRecorder record={claim} />}
         facts={[
-          { label: t("field.status"), value: <StatusBadge label={t(`status.${status}`)} tone={TONE[status]} /> },
+          {
+            label: t("field.status"),
+            value: (
+              <StatusBadge label={status === PENDING_HQ ? tHq("status") : t(`status.${status}`)} tone={TONE[status]} />
+            ),
+          },
           { label: t("field.project"), value: claim.project_name },
           // Filed before 2026-10 (B1): the old category, shown as it was.
           ...(claim.category_name
@@ -488,6 +501,9 @@ export function SundryClaimDetail({ id, onClose }: { id: string; onClose: () => 
             {claim.state === "SUBMITTED" && claim.review_route === "HQ_FALLBACK" && (
               <p className="rounded-md border px-2 py-1.5 text-xs text-muted-foreground">{t297("fallback")}</p>
             )}
+            {/* 「待总部审批」 (JB372): who sent it to head office and when, on
+                both sides. */}
+            {status === PENDING_HQ && <PendingHeadOfficeNote row={claim} />}
             {claim.state === "SUBMITTED" && can("sundry_claim.review") && claim.can_review === false && (
               <p className="rounded-md border px-2 py-1.5 text-xs text-muted-foreground">
                 {/* Your own claim is decided by someone else (I12-6); sent to
@@ -514,6 +530,17 @@ export function SundryClaimDetail({ id, onClose }: { id: string; onClose: () => 
                     <Check />
                     {t("action.confirm")}
                   </Button>
+                  {/* 事项25 「确认按钮的旁边加一个提交总部审批按钮」 (JB372): the
+                      project manager sends the same claim to head office. */}
+                  {claim.may_submit_to_head_office && (
+                    <SubmitToHeadOfficeButton
+                      disabled={review.isPending}
+                      onSubmit={async (note) => {
+                        await submitSundryClaimToHeadOffice(claim.id, note);
+                        refresh();
+                      }}
+                    />
+                  )}
                   {/* 【改正】 (I30): category, amount, description - only
                       before the claim is decided. */}
                   <RecordCorrectionButton kind="SUNDRY_CLAIM" recordId={claim.id} onCorrected={refresh} />

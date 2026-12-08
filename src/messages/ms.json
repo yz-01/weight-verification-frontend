@@ -3515,6 +3515,9 @@
     "impersonatedBy": "Bertindak melalui {name}",
     "noChanges": "Tiada perubahan ruangan direkodkan",
     "operation": {
+      "material_outgoing_submitted_to_head_office": "Bahan keluar dihantar kepada ibu pejabat untuk kelulusan",
+      "equipment_exit_submitted_to_head_office": "Pengeluaran peralatan dihantar kepada ibu pejabat untuk kelulusan",
+      "sundry_claim_submitted_to_head_office": "Tuntutan pelbagai dihantar kepada ibu pejabat untuk kelulusan",
       "sundry_claim_payee_filled": "Penerima bayaran / jumlah diluluskan Sundry Claim diisi",
       "CREATE": "Langganan dicipta",
       "DOWNGRADE": "Pakej diturun taraf",
@@ -9238,6 +9241,11 @@
   },
   "errors": {
     "api": {
+      "already_decided": "Rekod ini sudah diputuskan (diluluskan atau dikembalikan). Muat semula untuk melihat statusnya.",
+      "record_not_waiting_for_project": "Rekod ini tidak lagi menunggu projek (mungkin sudah dihantar kepada ibu pejabat, diluluskan atau dikembalikan). Muat semula untuk melihat statusnya.",
+      "submit_to_head_office_not_allowed": "Hanya pengurus projek yang mengendalikan rekod ini boleh menghantarnya kepada ibu pejabat.",
+      "approve_needs_permission": "Anda tiada kebenaran meluluskan bagi modul ini. Anda boleh menghantarnya kepada ibu pejabat.",
+      "no_head_office_approver": "Ibu pejabat belum ada sesiapa yang boleh meluluskan rekod projek ini. Minta pentadbir syarikat menetapkannya.",
       "sundry_payee_not_fillable": "{reference} tidak boleh diubah di sini: hanya pakej yang sudah diarkib, belum disemak dan masih ada tuntutan pelbagai untuk dibayar. Jumlah diluluskan yang sudah ada tidak diubah.",
       "sundry_payee_required": "{reference} tiada penerima bayaran. Isi penerima bayaran dahulu, kemudian semak.",
       "project_closed": "Projek ini telah tamat; ia tidak boleh diubah lagi.",
@@ -27022,6 +27030,31 @@
       "alignLeft": "Jajar kiri",
       "alignCenter": "Tengah",
       "alignRight": "Jajar kanan"
+    }
+  },
+  "jb369": {
+    "phoneWaiting": "Pengurus projek telah menghantarnya kepada ibu pejabat. Menunggu kelulusan ibu pejabat.",
+    "confirm": "Rekod ini dihantar kepada ibu pejabat untuk kelulusan - rekod yang sama, tiada apa perlu difailkan semula. Anda dan penghantar akan dimaklumkan apabila ibu pejabat meluluskan atau mengembalikannya.",
+    "note": "Catatan (pilihan)",
+    "cancel": "Batal",
+    "failed": "Tidak dihantar. Sila cuba lagi.",
+    "waiting": "{by} menghantarnya kepada ibu pejabat untuk kelulusan pada {at}. Menunggu ibu pejabat.",
+    "waitingNoName": "Dihantar kepada ibu pejabat untuk kelulusan. Menunggu ibu pejabat.",
+    "noteShown": "Catatan: {note}",
+    "status": "Menunggu ibu pejabat",
+    "submit": "Hantar kepada ibu pejabat",
+    "toast": {
+      "submitted": "Dihantar kepada ibu pejabat untuk kelulusan."
+    },
+    "gone": {
+      "inactive": "{name}, penerima asal, tidak boleh log masuk lagi. Anda boleh menguruskannya.",
+      "offProject": "{name}, penerima asal, tiada lagi dalam projek ini. Anda boleh menguruskannya."
+    },
+    "history": "{by} menghantarnya kepada ibu pejabat untuk kelulusan · {at}",
+    "historyLabel": "Dihantar kepada ibu pejabat",
+    "mr": {
+      "siteHint": "Permohonan kakitangan tapak dihantar kepada pengurus projek dahulu: dia meluluskannya sendiri atau menghantarnya kepada ibu pejabat.",
+      "managerHelp": "Permohonan daripada kakitangan tapak: luluskan jika anda ada kebenaran meluluskan, atau pilih pelulus ibu pejabat dan tekan Hantar kepada ibu pejabat. Kembalikan jika salah."
     }
   },
   "jb367b": {

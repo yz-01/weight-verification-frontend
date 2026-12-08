@@ -734,6 +734,8 @@ export interface EquipmentPayload {
  */
 export type EquipmentMovementStatus =
   | "PENDING"
+  // 「待总部审批」 (JB373, 客户 12-07 事项22、26): an exit application the project sent to head office.
+  | "PENDING_HQ"
   | "APPROVED"
   | "RETURNED"
   | "COMPLETED"
@@ -765,6 +767,13 @@ export interface EquipmentMovement extends RecordedBy {
   direction: "ENTRY" | "EXIT";
   /** Movements recorded before 10-02 are all COMPLETED. */
   status?: EquipmentMovementStatus;
+  /** 「批准」+「提交总部审批」 on an exit application (JB373): what the reader may press. */
+  may_submit_to_head_office?: boolean;
+  may_approve?: boolean;
+  approve_blocked_reason?: string | null;
+  submitted_to_head_office_by_name?: string | null;
+  submitted_to_head_office_at?: string | null;
+  submitted_to_head_office_note?: string;
   request_note?: string;
   requested_by_name?: string | null;
   approved_by_name?: string | null;
@@ -1249,7 +1258,15 @@ export interface MaterialOutgoing extends RecordedBy {
    * 现场实际退场 (PROCESSED, 待后台确认) → 后台确认 (COMPLETED).
    * RELEASED is the pre-D-211 ending; rows in it still render.
    */
-  status: "PENDING" | "APPROVED" | "REJECTED" | "PROCESSED" | "COMPLETED" | "RELEASED";
+  status: "PENDING" | "PENDING_HQ" | "APPROVED" | "REJECTED" | "PROCESSED" | "COMPLETED" | "RELEASED";
+  /** 「批准」+「提交总部审批」 (JB371, 客户 12-07 事项24): what the reader may press. */
+  may_submit_to_head_office?: boolean;
+  may_approve?: boolean;
+  approve_blocked_reason?: string | null;
+  /** Who sent it to head office, when, with what note (「X 于 时间 提交总部审批」). */
+  submitted_to_head_office_by_name?: string | null;
+  submitted_to_head_office_at?: string | null;
+  submitted_to_head_office_note?: string;
   captured_at: string;
   latitude: string | null;
   longitude: string | null;

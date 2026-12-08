@@ -77,9 +77,31 @@ export async function reviewMaterialRequest(
   return row;
 }
 
-/** 「提交给」 (D2): who may approve a request on this project, never the reader. */
-export const getMaterialRequestReviewerOptions = (project: string) =>
-  api.get<MaterialRequestReviewerOption[]>("/api/material-requests/reviewer_options/", { project });
+/**
+ * 「提交给」 (D2): who may approve a request on this project, never the reader.
+ * `forward`: 「选总部审批人」 for 【提交总部审批】 - head office only (JB367).
+ */
+export const getMaterialRequestReviewerOptions = (project: string, { forward = false }: { forward?: boolean } = {}) =>
+  api.get<MaterialRequestReviewerOption[]>("/api/material-requests/reviewer_options/", {
+    project,
+    ...(forward ? { forward: "1" } : {}),
+  });
+
+/**
+ * 【提交总部审批】 (JB367, 客户 12-07 事项20、23): the same request becomes head
+ * office's - 「待总部审批」 - and the chosen head-office approver is asked.
+ */
+export async function submitMaterialRequestToHeadOffice(
+  id: string,
+  { assignedReviewer = "", note = "" }: { assignedReviewer?: string; note?: string } = {},
+) {
+  const row = await api.post<MaterialRequest>(`/api/material-requests/${id}/submit_to_head_office/`, {
+    note,
+    ...(assignedReviewer ? { assigned_reviewer: assignedReviewer } : {}),
+  });
+  toastSuccess("jb369.toast.submitted");
+  return row;
+}
 
 /** 「改派给我」 (D2): another approver takes a waiting request over; the history keeps it. */
 /**
