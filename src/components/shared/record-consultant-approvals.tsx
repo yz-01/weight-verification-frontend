@@ -12,7 +12,9 @@
 
 import { useQuery } from "@tanstack/react-query";
 
+import { useAuth } from "@/components/providers/auth-provider";
 import { ConsultantApprovalsList } from "@/components/receipts/consultant-approvals-panel";
+import { companyModulesOff } from "@/lib/company-modules";
 import { getRecordConsultantApprovals } from "@/services/consultant-workflow.service";
 
 /** The record kinds whose evidence a consultant application links (not 材料进场: its own panel). */
@@ -26,14 +28,18 @@ export const CONSULTANT_LINKED_KINDS: ReadonlySet<string> = new Set([
 ]);
 
 export function RecordConsultantApprovals({ kind, recordId }: { kind: string; recordId: string }) {
+  const { user } = useAuth();
+  // JB383 (客户 12-07 事项 36): a company without 顾问申请 never asks - the
+  // refusal popped up 「你们公司没有开通这个模块」 on a 垃圾清运 record (图39).
+  const consultantOff = companyModulesOff(user).has("consultant_applications");
   // query-failure: a reader without 顾问申请 sees no block, as before.
   const query = useQuery({
     queryKey: ["record-consultant-approvals", kind, recordId],
     queryFn: () => getRecordConsultantApprovals(kind, recordId),
-    enabled: CONSULTANT_LINKED_KINDS.has(kind),
+    enabled: CONSULTANT_LINKED_KINDS.has(kind) && !consultantOff,
     retry: false,
   });
   const rows = query.data ?? [];
-  if (!rows.length) return null;
+  if (consultantOff || !rows.length) return null;
   return <ConsultantApprovalsList rows={rows} />;
 }

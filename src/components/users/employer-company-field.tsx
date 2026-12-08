@@ -18,7 +18,9 @@ import { useState } from "react";
 import { OptionCombobox } from "@/components/material-requests/option-combobox";
 import { FieldWrapper, QueryFailedNote } from "@/components/shared/page-primitives";
 import { Input } from "@/components/ui/input";
+import { useAuth } from "@/components/providers/auth-provider";
 import { useDebounce } from "@/hooks/use-debounce";
+import { companyModulesOff } from "@/lib/company-modules";
 import { getWorkerCompanyOptions } from "@/services/site-workers.service";
 
 const SELF = "__self__";
@@ -59,9 +61,13 @@ export function EmployerCompanyField({
   const common = useTranslations("common");
   const [term, setTerm] = useState("");
   const search = useDebounce(term.trim(), 300);
+  const { user } = useAuth();
   const companies = useQuery({
     queryKey: ["users", "employer-options", search],
     queryFn: () => getWorkerCompanyOptions(search ? { search } : {}),
+    // JB383 (客户 12-07 事项 36): the companies are 工人名册's - a company
+    // without it is not asked (the refusal popped up on 编辑用户).
+    enabled: !companyModulesOff(user).has("site_workers"),
     placeholderData: keepPreviousData,
     staleTime: 60_000,
   });
