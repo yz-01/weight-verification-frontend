@@ -27037,6 +27037,25 @@
     "chip": {
       "short": "Ujian",
       "long": "Ujian (tidak dalam bil komisen)"
+    },
+    "report": {
+      "status": {
+        "SUMMARY": "Jumlah",
+        "RECORDED": "Direkodkan",
+        "ACTIVE": "Aktif",
+        "INACTIVE": "Tidak aktif"
+      },
+      "customerType": {
+        "PLATFORM": "Pelanggan platform",
+        "PRIVATE": "Pelanggan persendirian"
+      },
+      "exception": {
+        "WEIGHING_ANOMALY": "Anomali timbangan",
+        "REWEIGH": "Timbang semula",
+        "VOIDED_TICKET": "Tiket dibatalkan",
+        "INVENTORY_ADJUSTMENT": "Pelarasan inventori",
+        "DEDUCTION_CONFIRMATION": "Pengesahan potongan"
+      }
     }
   }
 }

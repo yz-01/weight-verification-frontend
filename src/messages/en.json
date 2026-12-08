@@ -27037,6 +27037,25 @@
     "chip": {
       "short": "Test",
       "long": "Test (not in the commission bill)"
+    },
+    "report": {
+      "status": {
+        "SUMMARY": "Total",
+        "RECORDED": "Recorded",
+        "ACTIVE": "Active",
+        "INACTIVE": "Inactive"
+      },
+      "customerType": {
+        "PLATFORM": "Platform customer",
+        "PRIVATE": "Private customer"
+      },
+      "exception": {
+        "WEIGHING_ANOMALY": "Weighing anomaly",
+        "REWEIGH": "Reweigh",
+        "VOIDED_TICKET": "Voided ticket",
+        "INVENTORY_ADJUSTMENT": "Inventory adjustment",
+        "DEDUCTION_CONFIRMATION": "Deduction confirmation"
+      }
     }
   }
 }

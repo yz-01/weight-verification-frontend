@@ -27037,6 +27037,25 @@
     "chip": {
       "short": "測試",
       "long": "測試（不計入佣金賬單）"
+    },
+    "report": {
+      "status": {
+        "SUMMARY": "合計",
+        "RECORDED": "已記錄",
+        "ACTIVE": "啟用",
+        "INACTIVE": "停用"
+      },
+      "customerType": {
+        "PLATFORM": "平台客戶",
+        "PRIVATE": "私人客戶"
+      },
+      "exception": {
+        "WEIGHING_ANOMALY": "稱重異常",
+        "REWEIGH": "重新過磅",
+        "VOIDED_TICKET": "作廢的地磅單",
+        "INVENTORY_ADJUSTMENT": "庫存調整",
+        "DEDUCTION_CONFIRMATION": "扣雜確認"
+      }
     }
   }
 }
