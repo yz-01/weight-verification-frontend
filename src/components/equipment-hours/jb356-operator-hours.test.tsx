@@ -375,6 +375,16 @@ describe("JB356 addendum 12-07 (B): the operator's employer, days up to yesterda
     expect(rental).toContain("<DaySettledNote settled={shown.day_settled} />");
     expect(rental).toContain("date_to: dateTo, period_kind: kind };");
   });
+
+  it("E2 leftover: the 设备租赁月结单 window says it too, under its facts", () => {
+    const rental = read("src/components/equipment-hours/rental-statements.tsx");
+    const window = rental.slice(rental.indexOf('data-slot="statement-facts"'));
+    expect(window).toContain("<DaySettledNote settled={data.day_settled} />");
+    expect(window.indexOf("<DaySettledNote settled={data.day_settled} />")).toBeLessThan(window.indexOf("ReconciliationVouchers"));
+    const service = read("src/services/rental-statement.service.ts");
+    const detail = service.slice(service.indexOf("export interface RentalStatement extends"), service.indexOf("export interface RentalStatementPreview"));
+    expect(detail).toContain("day_settled?: { days: number; numbers: string };");
+  });
 });
 
 describe("JB356 words", () => {

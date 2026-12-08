@@ -793,6 +793,8 @@ export function RentalStatementWindow({ id, onClose }: { id: string; onClose: ()
                 </div>
               ) : null}
             </dl>
+            {/* E2 leftover: 「其中 X 天已按日结算（号码）」, the preview's words. */}
+            <DaySettledNote settled={data.day_settled} />
             {/* JB308 (客户 11-28k): the 核对 / 结算 vouchers on the statement itself. */}
             {data.check ? <ReconciliationVouchers links={{ ...data.check, kind: "RENTAL" }} /> : null}
             <section className="space-y-2">

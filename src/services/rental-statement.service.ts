@@ -82,6 +82,8 @@ export interface RentalStatement extends RentalStatementRow {
   check: (RentalStatementLinks & Partial<RecordReconciliation>) | null;
   check_voucher_no: string;
   settlement_voucher_no: string;
+  /** E2 leftover: the days this 按月 statement left out, settled by day, and their statements. */
+  day_settled?: { days: number; numbers: string };
 }
 
 export interface RentalStatementPreview extends RentalAmounts {
