@@ -531,6 +531,7 @@ export function CreateCompany({
             <SelectField
               field={field as unknown as BoundField}
               label={t("jb377.field.companyType")}
+              size="md"
               required
               // A contractor's projects and a recycler's weigh sessions do not
               // interchange, so the backend refuses to change this after
@@ -572,6 +573,7 @@ export function CreateCompany({
             <TextField
               field={field as unknown as BoundField}
               label={t("companies.field.contactPerson")}
+              size="md"
               required
             />
           )}
@@ -605,6 +607,7 @@ export function CreateCompany({
               <TextField
                 field={field as unknown as BoundField}
                 label={t("jb377.field.adminEmail")}
+                size="lg"
                 required
                 type="email"
                 autoComplete="off"
@@ -652,6 +655,7 @@ export function CreateCompany({
                       <SelectField
                         field={field as unknown as BoundField}
                         label={t("companies.field.plan")}
+                        size="lg"
                         required
                         hint={
                           plansLoading
@@ -711,6 +715,7 @@ export function CreateCompany({
                     <SelectField
                       field={field as unknown as BoundField}
                       label={t("companies.field.subscriptionMonths")}
+                      size="md"
                       required
                       // On a free trial the paid term does not start today:
                       // it starts once 续期 converts the trial (JB213 walk
@@ -760,6 +765,7 @@ export function CreateCompany({
               <TextField
                 field={field as unknown as BoundField}
                 label={t("companies.field.registrationNo")}
+                size="md"
                 optional
               />
             )}
@@ -770,6 +776,7 @@ export function CreateCompany({
               <TextField
                 field={field as unknown as BoundField}
                 label={t("companies.field.ssmNewRegistrationNo")}
+                size="md"
                 optional
               />
             )}
@@ -812,6 +819,7 @@ export function CreateCompany({
               <TextField
                 field={field as unknown as BoundField}
                 label={t("companies.field.businessType")}
+                size="md"
                 optional
               />
             )}
@@ -822,6 +830,7 @@ export function CreateCompany({
               <TextField
                 field={field as unknown as BoundField}
                 label={t("companies.field.industryCode")}
+                size="sm"
                 optional
               />
             )}
@@ -832,6 +841,7 @@ export function CreateCompany({
               <TextField
                 field={field as unknown as BoundField}
                 label={t("companies.field.taxId")}
+                size="md"
                 optional
                 hint={t("companies.taxIdHint")}
               />
@@ -843,6 +853,7 @@ export function CreateCompany({
               <TextField
                 field={field as unknown as BoundField}
                 label={t("companies.field.sstNo")}
+                size="md"
                 optional
               />
             )}
@@ -879,6 +890,7 @@ export function CreateCompany({
               <TextField
                 field={field as unknown as BoundField}
                 label={t("companies.field.website")}
+                size="lg"
                 optional
                 type="url"
               />
@@ -924,6 +936,7 @@ export function CreateCompany({
               <TextField
                 field={field as unknown as BoundField}
                 label={t("companies.field.city")}
+                size="md"
                 optional
               />
             )}
@@ -934,6 +947,7 @@ export function CreateCompany({
               <SelectField
                 field={field as unknown as BoundField}
                 label={t("companies.field.state")}
+                size="md"
                 optional
                 options={MALAYSIA_STATES.map((state) => ({
                   value: state,
@@ -948,6 +962,7 @@ export function CreateCompany({
               <TextField
                 field={field as unknown as BoundField}
                 label={t("companies.field.postcode")}
+                size="xs"
                 optional
               />
             )}
@@ -958,6 +973,7 @@ export function CreateCompany({
               <TextField
                 field={field as unknown as BoundField}
                 label={t("companies.field.country")}
+                size="md"
                 optional
               />
             )}
@@ -998,6 +1014,7 @@ export function CreateCompany({
               <TextField
                 field={field as unknown as BoundField}
                 label={t("companies.field.contactDesignation")}
+                size="md"
                 optional
               />
             )}
@@ -1011,6 +1028,7 @@ export function CreateCompany({
               <TextField
                 field={field as unknown as BoundField}
                 label={t("companies.field.contactEmail")}
+                size="lg"
                 optional
                 type="email"
               />
@@ -1025,6 +1043,7 @@ export function CreateCompany({
               <TextField
                 field={field as unknown as BoundField}
                 label={t("companies.field.billingEmail")}
+                size="lg"
                 optional
                 type="email"
               />
@@ -1036,6 +1055,7 @@ export function CreateCompany({
               <TextField
                 field={field as unknown as BoundField}
                 label={t("companies.field.financeContactPerson")}
+                size="md"
                 optional
               />
             )}
@@ -1220,6 +1240,7 @@ export function CreateCompany({
               <SelectField
                 field={field as unknown as BoundField}
                 label={t("companies.field.defaultLanguage")}
+                size="md"
                 hint={t("companies.languageHint")}
                 options={LOCALES.map((locale) => ({
                   value: locale,
@@ -1234,6 +1255,7 @@ export function CreateCompany({
               <SelectField
                 field={field as unknown as BoundField}
                 label={t("companies.field.timezone")}
+                size="md"
                 options={TIMEZONES.map((zone) => ({
                   value: zone,
                   label: zone.replace("_", " "),

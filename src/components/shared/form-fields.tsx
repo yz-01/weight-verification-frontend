@@ -2,7 +2,10 @@
 
 import { useTranslations } from "next-intl";
 
-import { FieldWrapper } from "@/components/shared/page-primitives";
+import {
+  FieldWrapper,
+  type FieldSize,
+} from "@/components/shared/page-primitives";
 import { PasswordInput } from "@/components/shared/password-input";
 import { Input } from "@/components/ui/input";
 import {
@@ -52,6 +55,7 @@ export function TextField({
   min,
   max,
   step,
+  size,
 }: {
   field: BoundField;
   label: string;
@@ -66,6 +70,8 @@ export function TextField({
   min?: string | number;
   max?: string | number;
   step?: string | number;
+  /** How wide the box is (JB357-12) - see `FieldWrapper`. */
+  size?: FieldSize;
 }) {
   const t = useTranslations();
   const error = firstError(field);
@@ -77,6 +83,7 @@ export function TextField({
       error={error}
       hint={hint}
       className={className}
+      size={size}
     >
       <Input
         id={field.name}
@@ -108,6 +115,7 @@ export function PasswordField({
   hint,
   autoComplete,
   className,
+  size,
 }: {
   field: BoundField;
   label: string;
@@ -115,10 +123,11 @@ export function PasswordField({
   hint?: string;
   autoComplete?: "current-password" | "new-password";
   className?: string;
+  size?: FieldSize;
 }) {
   const error = firstError(field);
   return (
-    <FieldWrapper label={label} required={required} error={error} hint={hint} className={className}>
+    <FieldWrapper label={label} required={required} error={error} hint={hint} className={className} size={size}>
       <PasswordInput
         id={field.name}
         autoComplete={autoComplete}
@@ -140,6 +149,7 @@ export function TextAreaField({
   hint,
   rows = 3,
   className,
+  size = "full",
 }: {
   field: BoundField;
   label: string;
@@ -153,6 +163,11 @@ export function TextAreaField({
   hint?: string;
   rows?: number;
   className?: string;
+  /**
+   * Long text takes the whole row of a form's grid (JB357-12: 「采用合理的双栏
+   * 或三栏布局」 - the short fields sit side by side, 备注 under them).
+   */
+  size?: FieldSize;
 }) {
   const t = useTranslations();
   const error = firstError(field);
@@ -164,6 +179,7 @@ export function TextAreaField({
       hint={hint}
       error={error}
       className={className}
+      size={size}
     >
       <Textarea
         id={field.name}
@@ -194,6 +210,7 @@ export function SelectField({
   hint,
   disabled,
   className,
+  size,
 }: {
   field: BoundField;
   label: string;
@@ -204,6 +221,7 @@ export function SelectField({
   hint?: string;
   disabled?: boolean;
   className?: string;
+  size?: FieldSize;
 }) {
   const t = useTranslations();
   const error = firstError(field);
@@ -215,6 +233,7 @@ export function SelectField({
       error={error}
       hint={hint}
       className={className}
+      size={size}
     >
       {/*
         `?? ""` rather than `|| undefined`. Radix reads an empty string as

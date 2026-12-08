@@ -59,8 +59,13 @@ function FormDialogFrame({ children }: { children: React.ReactNode }) {
        * the whole dialog - otherwise the submit button sits below the fold on
        * a long form and the person has to scroll to it, which is the complaint
        * this task exists to answer.
+       *
+       * As tall as its fields, up to the window (JB357-12, 客户 12-07 事项 10
+       * 第 12 点: 「减少不必要的空白」): a short form no longer opens a
+       * full-height dialog with half of it blank. A column of header, fields
+       * (the one part that scrolls) and footer, the window's height at most.
        */}
-      <DialogContent className="h-[calc(100dvh-2rem)] max-h-none grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden sm:max-w-[min(96vw,80rem)]">
+      <DialogContent data-form-dialog className="flex flex-col overflow-hidden sm:max-w-[min(96vw,80rem)]">
         {children}
       </DialogContent>
     </Dialog>

@@ -215,7 +215,7 @@ export function SubscriptionActionDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 py-2">
+        <div className="space-y-3">
           {mode === "plan" && (
             <>
               <FieldWrapper label={t("field.plan")} required>

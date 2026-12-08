@@ -160,11 +160,15 @@ export function QueryFailedNote({
 /** Section heading inside a card. */
 export function SectionHeader({ title }: { title: string }) {
   return (
-    <h3 className="panel-title mb-4">
+    // One step tighter (JB357-12): the same gap a form section's title has.
+    <h3 className="panel-title mb-2">
       {title}
     </h3>
   );
 }
+
+/** How wide a field's box is - see `FieldWrapper`'s `size`. */
+export type FieldSize = "xs" | "sm" | "md" | "lg" | "full";
 
 /** Label, control and error message for an editable field. */
 export function FieldWrapper({
@@ -175,6 +179,7 @@ export function FieldWrapper({
   hint,
   children,
   className,
+  size,
 }: {
   label: string;
   /**
@@ -192,10 +197,19 @@ export function FieldWrapper({
   hint?: string;
   children: React.ReactNode;
   className?: string;
+  /**
+   * How wide the box is, by what is typed into it (JB357-12, 客户 12-07 事项
+   * 10 第 12 点: 「合理缩短输入框，按照实际资料长度设置宽度」): `xs` a code,
+   * postcode or percent; `sm` a date, amount or quantity; `md` a phone or a
+   * short name; `lg` an e-mail; `full` the whole row (备注, addresses). Left
+   * out, a date / time / number / phone box is still kept short by its type
+   * (`globals.css`, `[data-slot="field"]`) and anything else fills its cell.
+   */
+  size?: FieldSize;
 }) {
   return (
     // Tight label-to-input spacing (T-371): every form in the system uses this.
-    <div className={cn("space-y-1", className)}>
+    <div data-slot="field" data-size={size} className={cn("space-y-1", className)}>
       <Label className={cn("text-sm font-medium", error && "text-destructive")}>
         {label}
         {/* No red star on a phone (J13-2, Q13-3): the button says what is missing. */}

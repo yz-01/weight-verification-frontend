@@ -731,6 +731,38 @@
   .prose-measure {
     max-width: 72ch;
   }
+
+  /* A field's box as wide as what is typed into it (JB357-12, 客户 12-07
+   * 事项 10 第 12 点: 「合理缩短输入框，按照实际资料长度设置宽度」).
+   * `FieldWrapper` is `data-slot="field"`; its label, hint and error keep the
+   * cell's full width, only the control is held back.
+   *
+   * By type, for every form at once: a date, a time, a month or a number is
+   * never wider than 12rem; a phone number or a date with time 16rem. */
+  [data-slot="field"]:not([data-size]) > :is(input[type="date"], input[type="time"], input[type="month"], input[type="number"]) {
+    max-width: 12rem;
+  }
+  [data-slot="field"]:not([data-size]) > :is(input[type="tel"], input[type="datetime-local"]) {
+    max-width: 16rem;
+  }
+  /* By the form's own say (`size` on the field): xs a code / postcode /
+   * percent, sm a date / amount / quantity, md a phone / short name, lg an
+   * e-mail or a name; `full` takes the whole row (备注, addresses). */
+  [data-slot="field"][data-size="xs"] > :not(label, p) {
+    max-width: 8rem;
+  }
+  [data-slot="field"][data-size="sm"] > :not(label, p) {
+    max-width: 12rem;
+  }
+  [data-slot="field"][data-size="md"] > :not(label, p) {
+    max-width: 16rem;
+  }
+  [data-slot="field"][data-size="lg"] > :not(label, p) {
+    max-width: 24rem;
+  }
+  [data-slot="field"][data-size="full"] {
+    grid-column: 1 / -1;
+  }
 }
 
 /* Phone safe areas: the field app's bars clear the notch and home indicator. */

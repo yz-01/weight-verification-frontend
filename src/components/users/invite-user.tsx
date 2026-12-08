@@ -347,7 +347,7 @@ export function InviteUser({
       <FormSection title={t("users.section.identity")}>
         <form.Field name="full_name" validators={{ onSubmit: required(t("validation.required")) }}>
           {(field) => (
-            <TextField field={field as unknown as BoundField} label={t("users.field.fullName")} required />
+            <TextField field={field as unknown as BoundField} label={t("users.field.fullName")} required size="lg" />
           )}
         </form.Field>
         <form.Field
@@ -358,6 +358,7 @@ export function InviteUser({
             <TextField
               field={field as unknown as BoundField}
               label={t("users.field.email")}
+              size="lg"
               required
               type="email"
               autoComplete="off"
@@ -387,12 +388,13 @@ export function InviteUser({
                 <SelectField
                   field={field as unknown as BoundField}
                   label={t("users.field.language")}
+                  size="md"
                   options={LOCALES.map((value) => ({ value, label: LOCALE_LABELS[value] }))}
                 />
               )}
             </form.Field>
             <form.Field name="timezone">
-              {(field) => <TextField field={field as unknown as BoundField} label={t("users.field.timezone")} />}
+              {(field) => <TextField field={field as unknown as BoundField} label={t("users.field.timezone")} size="md" />}
             </form.Field>
           </>
         ) : null}

@@ -370,6 +370,7 @@ export function CreateUser({
             <TextField
               field={field as unknown as BoundField}
               label={t("users.field.fullName")}
+              size="lg"
               required
             />
           )}
@@ -388,6 +389,7 @@ export function CreateUser({
             <TextField
               field={field as unknown as BoundField}
               label={t("users.field.email")}
+              size="lg"
               required
               type="email"
               autoComplete="off"
@@ -421,6 +423,7 @@ export function CreateUser({
               <SelectField
                 field={field as unknown as BoundField}
                 label={t("users.field.role")}
+                size="lg"
                 required={roleRequired}
                 options={roleOptions}
                 disabled={adminAccount}
@@ -468,6 +471,7 @@ export function CreateUser({
             <SelectField
               field={field as unknown as BoundField}
               label={t("users.field.language")}
+              size="md"
               options={LOCALES.map((locale) => ({
                 value: locale,
                 label: LOCALE_LABELS[locale],
@@ -481,6 +485,7 @@ export function CreateUser({
             <TextField
               field={field as unknown as BoundField}
               label={t("users.field.timezone")}
+              size="md"
             />
           )}
         </form.Field>
