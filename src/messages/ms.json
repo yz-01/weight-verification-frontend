@@ -3919,6 +3919,7 @@
       "record_pdf_exported": "PDF rekod dieksport",
       "rectification_assigned": "Pembetulan ditugaskan",
       "rectification_more_work": "Pembetulan dikembalikan untuk kerja tambahan",
+      "hazard_acceptance_photos": "Foto selepas pembetulan",
       "rectification_reassigned": "Pembetulan ditugaskan semula",
       "rectification_submitted": "Pembetulan dihantar",
       "recycle_order_cancelled": "Pesanan kitar semula dibatalkan",
@@ -9801,6 +9802,7 @@
       "project_archive_use_action": "Diarkibkan tidak boleh dipilih di sini. Tukar status kepada Selesai dan simpan, kemudian tekan Arkib projek di halaman projek.",
       "project_status_move_refused": "Projek tidak boleh terus bertukar daripada status semasa kepada status yang dipilih. Buka halaman sunting semula dan pilih daripada senarai status.",
       "hazard_not_awaiting_check": "Seseorang telah menguruskan perkara ini, jadi ia tidak lagi menunggu semakan. Muat semula halaman untuk melihat keadaan terkini.",
+      "hazard_acceptance_photo_required": "Ambil sekurang-kurangnya satu foto selepas pembetulan, kemudian tekan Simpan foto.",
       "hazard_confirmed_by_other": "{incident_no} disemak atau dipulangkan oleh orang yang mengesahkannya {confirmer}. Anda boleh membacanya tetapi tidak boleh bertindak; hubungi mereka jika perlu.",
       "visitor_host_required": "Pilih orang yang ingin ditemui pelawat, kemudian tekan sahkan.",
       "visitor_host_not_on_project": "Orang itu tidak bekerja di projek ini. Pilih orang daripada projek ini dalam senarai.",
@@ -27779,5 +27781,15 @@
   "jb387": {
     "builtIn": " (terbina dalam)",
     "restoreHint": "Anda yang membuka akaun syarikat ini, jadi anda boleh menjadi Pentadbir Syarikat semula: pilih “Ibu pejabat” di atas, pilih “Pentadbir Syarikat (terbina dalam)” di sini, tekan “Simpan”, kemudian masukkan PIN pengesahan enam digit anda sendiri."
+  },
+  "jb388": {
+    "takePhotos": "Foto selepas pembetulan",
+    "confirm": "Sahkan pembetulan selesai",
+    "photo": "Foto selepas pembetulan",
+    "note": "Catatan",
+    "photoDescription": "Ambil foto {incident} selepas pembetulan. Foto kekal dalam perkara ini untuk dilihat semua. Kemudian tekan Sahkan pembetulan selesai.",
+    "save": "Simpan foto",
+    "saved": "Foto disimpan ke perkara ini.",
+    "waitHint": "Selepas pembetul menekan Hantar pembetulan, anda boleh mengambil foto selepas pembetulan dan mengesahkannya selesai di sini."
   }
 }

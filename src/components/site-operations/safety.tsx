@@ -125,6 +125,7 @@ import { getProjectCategories } from "@/services/contractor-ops.service";
 import { CategoryOptionItems } from "@/components/shared/category-options";
 import { getProjectAssignments } from "@/services/contractor.service";
 import {
+  addHazardAcceptancePhotos,
   assignSafetyRectification,
   exportSafetyIncidents,
   getSafetyIncident,
@@ -353,6 +354,7 @@ export function Safety({
   const [assigning, setAssigning] = useState<SafetyIncident | null>(null);
   const [submitting, setSubmitting] = useState<SafetyIncident | null>(null);
   const [reviewing, setReviewing] = useState<SafetyIncident | null>(null);
+  const [photographing, setPhotographing] = useState<SafetyIncident | null>(null);
   // 调整负责人 (I2): while it is 待处理 with somebody on it.
   const [reassigning, setReassigning] = useState<SafetyIncident | null>(null);
   // 「建筑商后台也是需要改」: the console takes part in the same conversation
@@ -873,9 +875,22 @@ export function Safety({
               {/* The confirm entry follows the confirmer to the end they use
                   (B21): a worker named to confirm does it from here. */}
               {incident.can_confirm && (
-                <div className="px-4 pb-4">
-                  <Button className="w-full min-h-11" onClick={() => setReviewing(incident)}><CheckCircle2 />{t(isPermit(incident) ? "ehs.permit.approve" : "ehs.phone.confirm")}</Button>
-                </div>
+                isPermit(incident) ? (
+                  <div className="px-4 pb-4">
+                    <Button className="w-full min-h-11" onClick={() => setReviewing(incident)}><CheckCircle2 />{t("ehs.permit.approve")}</Button>
+                  </div>
+                ) : (
+                  /* JB388 (客户 12-09 事项 5): 「原发起人的手机端缺少「整改后拍照」
+                     及「确认整改完成」按钮」 - both, on his card, once it waits for him. */
+                  <div className="grid gap-2 px-4 pb-4" data-testid="hazard-acceptance-actions">
+                    <Button variant="outline" className="w-full min-h-11" onClick={() => setPhotographing(incident)}><Camera />{t("jb388.takePhotos")}</Button>
+                    <Button className="w-full min-h-11" onClick={() => setReviewing(incident)}><CheckCircle2 />{t("jb388.confirm")}</Button>
+                  </div>
+                )
+              )}
+              {/* 待处理 and he confirms it: say when his two buttons come (图5). */}
+              {!incident.can_confirm && waitsForRectifier(incident, user?.id) && (
+                <p className="px-4 pb-4 text-sm text-muted-foreground" data-testid="hazard-acceptance-wait">{t("jb388.waitHint")}</p>
               )}
             </article>
           ))}
@@ -911,6 +926,7 @@ export function Safety({
       {assigning && <SafetyAssignDialog incident={assigning} onClose={() => setAssigning(null)} />}
       {submitting && <SafetySubmitDialog incident={submitting} onClose={() => setSubmitting(null)} />}
       {reviewing && <SafetyReviewDialog incident={reviewing} onClose={() => setReviewing(null)} />}
+      {photographing && <HazardAcceptancePhotoDialog incident={photographing} onClose={() => setPhotographing(null)} />}
       {reassigning && <SafetyReassignDialog incident={reassigning} onClose={() => setReassigning(null)} />}
       {/*
         Two buttons, and D-213 is why there are only two.
@@ -1396,6 +1412,93 @@ export function SafetySubmitDialog({ incident, onClose }: { incident: SafetyInci
 }
 
 /**
+ * Whether ``userId`` confirms this hazard and it still waits for its 整改人
+ * (待处理): his 【整改后拍照】 / 【确认整改完成】 come once it is submitted
+ * (JB388, 图5 had a 待处理 card with nothing on it and nothing saying why).
+ */
+export function waitsForRectifier(incident: SafetyIncident, userId: string | undefined): boolean {
+  return (
+    userId !== undefined &&
+    !isPermit(incident) &&
+    (incident.confirmer ?? incident.created_by) === userId &&
+    incident.responsible_person !== userId &&
+    ["ASSIGNED", "RETURNED"].includes(incident.status)
+  );
+}
+
+/**
+ * 【整改后拍照】 (JB388, 客户 12-09 事项 5): the one who confirms it photographs
+ * the fix on the same item while it waits for him. The photos join its
+ * 整改后 and its room; the status stays 待验收 until 【确认整改完成】.
+ */
+export function HazardAcceptancePhotoDialog({ incident, onClose }: { incident: SafetyIncident; onClose: () => void }) {
+  const t = useTranslations("jb388");
+  const tr = useTranslations("safetyRectification");
+  const commonT = useTranslations("common");
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  const fieldMode = Boolean(user?.is_field_staff);
+  const [images, setImages] = useState<File[]>([]);
+  const [note, setNote] = useState("");
+  const [location, setLocation] = useState<LocationValue | null>(null);
+  // One id per dialog: a retried press never adds the photos twice.
+  const [clientEventId] = useState(() => crypto.randomUUID());
+  const save = useMutation({
+    mutationFn: () =>
+      addHazardAcceptancePhotos(incident.id, {
+        images,
+        note,
+        captured_at: new Date().toISOString(),
+        latitude: location?.latitude,
+        longitude: location?.longitude,
+        accuracy_m: location?.accuracy,
+        device_id: fieldMode ? getOrCreateFieldDeviceId() : undefined,
+        client_event_id: clientEventId,
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["safety"] });
+      void qc.invalidateQueries({ queryKey: ["hazard-conversation", incident.id] });
+      onClose();
+    },
+  });
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{t("takePhotos")}</DialogTitle>
+          <DialogDescription>{t("photoDescription", { incident: incident.incident_no })}</DialogDescription>
+        </DialogHeader>
+        <FieldWrapper label={t("photo")} required>
+          <FieldCamera
+            label={t("photo")}
+            fileCount={images.length}
+            onCapture={(image) => setImages((current) => [...current, image])}
+            onClear={() => setImages([])}
+          />
+        </FieldWrapper>
+        <LocationField
+          label={tr("field.location")}
+          readyLabel={tr("action.locationReady")}
+          value={location}
+          onChange={setLocation}
+          allowMissing
+        />
+        <FieldWrapper label={t("note")} optional={commonT("optional")}>
+          <Textarea value={note} onChange={(event) => setNote(event.target.value)} />
+        </FieldWrapper>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>{tr("action.cancel")}</Button>
+          <Button requires={[[images.length >= 1, t("photo")]]} disabled={save.isPending} onClick={() => save.mutate()}>
+            <Camera />
+            {t("save")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/**
  * Confirming a rectification. There is no "return" here, and that is D-213.
  *
  * 「隐患后台**只保留【沟通】和【验收确认】**…后台认为整改不可接受就用【沟通】
@@ -1415,9 +1518,13 @@ export function SafetyReviewDialog({ incident, onClose }: { incident: SafetyInci
   const t = useTranslations("safetyRectification");
   const tf = useTranslations("taskFlow");
   const te = useTranslations("ehs");
+  const tj = useTranslations("jb388");
   const qc = useQueryClient();
   const [note, setNote] = useState("");
   const permit = isPermit(incident);
+  const { user } = useAuth();
+  // JB388: on the phone the press reads as the button that opened it.
+  const verifyLabel = permit ? te("permit.approve") : user?.is_field_staff ? tj("confirm") : t("action.verify");
   const save = useMutation({ mutationFn: () => reviewSafetyRectification(incident.id, { decision: "VERIFIED", note }), onSuccess: () => { void qc.invalidateQueries({ queryKey: ["safety"] }); void qc.invalidateQueries({ queryKey: ["hazard-conversation", incident.id] }); onClose(); } });
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -1441,7 +1548,7 @@ export function SafetyReviewDialog({ incident, onClose }: { incident: SafetyInci
           <Button variant="outline" onClick={onClose}>{t("action.cancel")}</Button>
           <Button disabled={save.isPending} onClick={() => save.mutate()}>
             <CheckCircle2 />
-            {permit ? te("permit.approve") : t("action.verify")}
+            {verifyLabel}
           </Button>
         </DialogFooter>
       </DialogContent>

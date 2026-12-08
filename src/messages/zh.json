@@ -3919,6 +3919,7 @@
       "record_pdf_exported": "导出记录 PDF",
       "rectification_assigned": "指派整改",
       "rectification_more_work": "整改退回补做",
+      "hazard_acceptance_photos": "整改后拍照",
       "rectification_reassigned": "整改改派",
       "rectification_submitted": "提交整改",
       "recycle_order_cancelled": "取消回收单",
@@ -9801,6 +9802,7 @@
       "project_archive_use_action": "「已归档」不能在修改里选。请先把状态改成「已完工」并保存，再在项目页按【归档项目】。",
       "project_status_move_refused": "项目现在的状态不能直接改成你选的状态。请重新打开修改页面，从状态列表里选。",
       "hazard_not_awaiting_check": "这一项已经有人处理过了，现在不是等验收的状态。请刷新页面，看最新的情况。",
+      "hazard_acceptance_photo_required": "请先拍至少一张整改后的照片，再按【保存照片】。",
       "hazard_confirmed_by_other": "{incident_no} 由负责确认的人 {confirmer} 来验收或退回。你可以查看，但不能操作；需要的话请联系他。",
       "visitor_host_required": "请先选访客要找的人，再按确认。",
       "visitor_host_not_on_project": "这个人不在这个项目里。请从名单里选这个项目的人。",
@@ -27779,5 +27781,15 @@
   "jb387": {
     "builtIn": "（系统内置）",
     "restoreHint": "你是开这个公司账号的人，可以把自己改回公司管理员：上面选「总部」，这里选「公司管理员（系统内置）」，按「保存」，再输入你自己的六位数签核密码。"
+  },
+  "jb388": {
+    "takePhotos": "整改后拍照",
+    "confirm": "确认整改完成",
+    "photo": "整改后照片",
+    "note": "备注",
+    "photoDescription": "拍下 {incident} 整改后的现场。照片会保存在这条整改里，大家都看得到。拍完再按【确认整改完成】。",
+    "save": "保存照片",
+    "saved": "照片已保存到这条整改。",
+    "waitHint": "等整改人按【提交整改】后，你在这里按【整改后拍照】和【确认整改完成】。"
   }
 }

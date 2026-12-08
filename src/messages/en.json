@@ -3919,6 +3919,7 @@
       "record_pdf_exported": "Record PDF exported",
       "rectification_assigned": "Rectification assigned",
       "rectification_more_work": "Rectification sent back for more work",
+      "hazard_acceptance_photos": "Photos after rectification",
       "rectification_reassigned": "Rectification reassigned",
       "rectification_submitted": "Rectification submitted",
       "recycle_order_cancelled": "Recycling order cancelled",
@@ -9801,6 +9802,7 @@
       "project_archive_use_action": "Archived cannot be chosen here. Set the status to Completed and save, then press Archive project on the project page.",
       "project_status_move_refused": "The project cannot move straight from its current status to the one chosen. Open the edit page again and choose from the status list.",
       "hazard_not_awaiting_check": "Someone has already dealt with this item, so it is no longer waiting to be checked. Refresh the page to see where it is now.",
+      "hazard_acceptance_photo_required": "Take at least one photo of the finished rectification, then press Save photos.",
       "hazard_confirmed_by_other": "{incident_no} is checked or returned by the person who confirms it {confirmer}. You can read it but not act on it; contact them if needed.",
       "visitor_host_required": "Choose who the visitor is here to see, then press confirm.",
       "visitor_host_not_on_project": "That person does not work on this project. Choose someone from this project in the list.",
@@ -27779,5 +27781,15 @@
   "jb387": {
     "builtIn": " (built-in)",
     "restoreHint": "You opened this company's account, so you can make yourself Company Administrator again: choose “Head office” above, choose “Company Administrator (built-in)” here, press “Save”, then enter your own six-digit sign-off PIN."
+  },
+  "jb388": {
+    "takePhotos": "Photos after rectification",
+    "confirm": "Confirm rectification done",
+    "photo": "Photos after rectification",
+    "note": "Note",
+    "photoDescription": "Photograph {incident} after the rectification. The photos stay on this item for everyone to see. Then press Confirm rectification done.",
+    "save": "Save photos",
+    "saved": "Photos saved to this item.",
+    "waitHint": "When the rectifier presses Submit rectification, you can take photos after rectification and confirm it done here."
   }
 }

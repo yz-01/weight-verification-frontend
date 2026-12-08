@@ -34,9 +34,11 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { HazardConversationPanel } from "@/components/site-operations/hazard-conversation";
 import {
   confirmerLabel,
+  HazardAcceptancePhotoDialog,
   isPermit,
   SafetyReviewDialog,
   SafetySubmitDialog,
+  waitsForRectifier,
 } from "@/components/site-operations/safety";
 import { hazardStage, STAGE_TONE } from "@/lib/task-stages";
 import { StatusBadge } from "@/components/shared/page-primitives";
@@ -66,6 +68,7 @@ export function FieldHazardsPanel({
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [photographing, setPhotographing] = useState(false);
   /*
    * The item's own state, for the two things the room alone cannot offer:
    * the rectifier's 【提交整改】 and the confirmer's 【确认完成】 (B21). A
@@ -152,11 +155,24 @@ export function FieldHazardsPanel({
             </Button>
           ) : (
             incident.can_confirm && (
-              <Button className="w-full min-h-11" onClick={() => setConfirming(true)}>
-                <CheckCircle2 />
-                {t("ehs.phone.confirm")}
-              </Button>
+              /* JB388 (客户 12-09 事项 5): 「原发起人的手机端缺少「整改后拍照」及
+                 「确认整改完成」按钮」 - both here, while it waits for him. */
+              <div className="grid gap-2" data-testid="hazard-acceptance-actions">
+                <Button variant="outline" className="w-full min-h-11" onClick={() => setPhotographing(true)}>
+                  <Camera />
+                  {t("jb388.takePhotos")}
+                </Button>
+                <Button className="w-full min-h-11" onClick={() => setConfirming(true)}>
+                  <CheckCircle2 />
+                  {t("jb388.confirm")}
+                </Button>
+              </div>
             )
+          )}
+          {!incident.can_confirm && waitsForRectifier(incident, user?.id) && (
+            <p className="text-sm text-muted-foreground" data-testid="hazard-acceptance-wait">
+              {t("jb388.waitHint")}
+            </p>
           )}
         </div>
       )}
@@ -166,6 +182,9 @@ export function FieldHazardsPanel({
       )}
       {confirming && incident && (
         <SafetyReviewDialog incident={incident} onClose={() => setConfirming(false)} />
+      )}
+      {photographing && incident && (
+        <HazardAcceptancePhotoDialog incident={incident} onClose={() => setPhotographing(false)} />
       )}
     </section>
   );

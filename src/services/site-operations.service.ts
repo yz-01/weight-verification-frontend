@@ -221,6 +221,33 @@ export async function submitSafetyRectification(
   return incident;
 }
 
+/**
+ * 【整改后拍照】 (JB388, 客户 12-09 事项 5): the one who confirms it photographs
+ * the fix on the same item while it waits for him. The status does not move;
+ * 【确认整改完成】 is still its own press.
+ */
+export async function addHazardAcceptancePhotos(
+  id: string,
+  payload: {
+    images: File[];
+    note?: string;
+    captured_at: string;
+    latitude?: string;
+    longitude?: string;
+    accuracy_m?: string;
+    device_id?: string;
+    client_event_id: string;
+  },
+): Promise<SafetyIncident> {
+  const data = multipart(payload as unknown as Record<string, unknown>);
+  const incident = await api.post<SafetyIncident>(
+    `/api/safety-incidents/${id}/add_acceptance_photos/`,
+    data,
+  );
+  toastSuccess("jb388.saved");
+  return incident;
+}
+
 export async function reviewSafetyRectification(
   id: string,
   payload: {
