@@ -72,6 +72,42 @@ export async function deleteSite(id: string): Promise<void> {
   toastSuccess("sites.toast.removed");
 }
 
+/** 测试称重 (JB365): a test recycler's weighbridge and the order at its 地磅门口. */
+export interface TestWeighingScale {
+  id: string;
+  code: string;
+  name: string;
+  site_name: string;
+  is_active: boolean;
+  busy: boolean;
+  waiting: {
+    dispatch: string;
+    dispatch_no: string;
+    direction: "GROSS" | "TARE";
+    vehicle_plate: string;
+    expires_at: string;
+  } | null;
+}
+
+export interface TestWeighingRecycler {
+  id: string;
+  code: string;
+  name: string;
+  scales: TestWeighingScale[];
+}
+
+export async function getTestWeighingOptions(): Promise<TestWeighingRecycler[]> {
+  const data = await api.get<{ results: TestWeighingRecycler[] }>("/api/scales/get_test_weighing_options/");
+  return data.results;
+}
+
+/** 【开始测试称重】: the engine weighs the waiting order; answers with the 地磅单. */
+export async function runTestWeighing(scale: string, weightKg: string): Promise<WeighSessionRow> {
+  const row = await api.post<WeighSessionRow>("/api/scales/run_test_weighing/", { scale, weight_kg: weightKg });
+  toastSuccess("jb365.testWeighing.doneToast", { session: row.session_no });
+  return row;
+}
+
 export function getScales(query: ListQuery): Promise<Paginated<Scale>> {
   return api.list<Scale>("/api/scales/get_scales/", query);
 }

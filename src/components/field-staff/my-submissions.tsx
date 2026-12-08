@@ -66,7 +66,12 @@ function submissionStatusText(
     return `${base} · ${t(`materialRequest.execution.${row.execution_status}`)}`;
   }
   if (row.kind !== "EQUIPMENT_MOVEMENT" || !row.movement_status) return base;
-  return `${base} · ${t(`contractorOps.${movementStatusKey(row.status, row.movement_status)}`)}`;
+  // 「待总部审批」 (JB373): an exit application the project sent to head office.
+  const movement =
+    row.movement_status === "PENDING_HQ"
+      ? t("jb369.status")
+      : t(`contractorOps.${movementStatusKey(row.status, row.movement_status)}`);
+  return `${base} · ${movement}`;
 }
 
 /**

@@ -43,6 +43,7 @@ import {
 } from "@/services/recycler-report.service";
 import { NOT_LIVE } from "@/lib/live-refresh";
 import { clickOpensRow } from "@/components/shared/inside-row-control";
+import { reportExportWords, reportWord } from "@/lib/recycler-report-words";
 
 function initialDates() {
   const today = new Date();
@@ -99,6 +100,8 @@ const REPORT_TYPES: RecyclerReportType[] = [
 
 export function RecyclerReportCenter() {
   const t = useTranslations("recyclerReports");
+  // W1-05: every code column in the reader's words (src/lib/recycler-report-words.ts).
+  const root = useTranslations();
   const archiveT = useTranslations("reportArchive");
   const common = useTranslations("common");
   const dates = useMemo(() => initialDates(), []);
@@ -129,7 +132,8 @@ export function RecyclerReportCenter() {
   const archive = useReportArchive();
   const exporting = useMutation({
     mutationFn: (format: "PDF" | "EXCEL") =>
-      exportRecyclerReport(filters, format),
+      // W1-20: the file in the reader's words, filters as the screen shows them.
+      exportRecyclerReport(filters, format, reportExportWords(root, filters.report_type, filtersText())),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["recycler-reports", "exports"] });
     },
@@ -144,6 +148,28 @@ export function RecyclerReportCenter() {
       ),
     );
   }, [report.data?.rows, search]);
+  const shownType = report.data?.report_type ?? filters.report_type;
+
+  /** The chosen filters in the screen's words: 「项目: P-1 - Tower · 状态: 已结算」 (W1-20). */
+  function filtersText() {
+    const data = options.data;
+    const parts: string[] = [];
+    const add = (label: string, value: string | undefined, name?: string) => {
+      if (value) parts.push(`${label}: ${name ?? value}`);
+    };
+    const project = data?.projects?.find((row) => row.id === filters.project);
+    add(t("filter.project"), filters.project, project && `${project.code} - ${project.name}`);
+    add(t("filter.material"), filters.material_type, filters.material_type && reportWord(root, filters.report_type, "category", filters.material_type));
+    add(t("filter.source"), filters.business_source, filters.business_source && t(`source.${filters.business_source}`));
+    const customer = data?.customers?.find((row) => row.id === filters.customer);
+    add(t("filter.customer"), filters.customer, customer && `${customer.customer_no} - ${customer.company_name}`);
+    add(t("filter.driver"), filters.driver, data?.drivers?.find((row) => row.id === filters.driver)?.full_name);
+    add(t("filter.vehicle"), filters.vehicle, data?.vehicles?.find((row) => row.id === filters.vehicle)?.plate_no);
+    const scale = data?.scales?.find((row) => row.id === filters.scale);
+    add(t("filter.scale"), filters.scale, scale && `${scale.code} - ${scale.name}`);
+    add(t("filter.status"), filters.state, filters.state && reportWord(root, filters.report_type, "status", filters.state));
+    return parts.join(" · ");
+  }
 
   const set = <K extends keyof RecyclerReportFilters>(
     key: K,
@@ -312,7 +338,7 @@ export function RecyclerReportCenter() {
                 { value: "all", label: t("filter.all") },
                 ...(options.data?.states_by_report?.[filters.report_type] ?? []).map((value) => ({
                   value,
-                  label: value,
+                  label: reportWord(root, filters.report_type, "status", value),
                 })),
               ]}
             />
@@ -375,9 +401,9 @@ export function RecyclerReportCenter() {
                     <TableRow key={`${row.reference}-${index}`}>
                       <TableCell className="font-medium tabular-nums">{row.reference}</TableCell>
                       <TableCell className="whitespace-nowrap tabular-nums">{row.date}</TableCell>
-                      <TableCell>{displayCategory(row.category, t)}</TableCell>
-                      <TableCell>{row.party}</TableCell>
-                      <TableCell><StatusBadge label={displayStatus(row.status, t)} /></TableCell>
+                      <TableCell>{reportWord(root, shownType, "category", row.category)}</TableCell>
+                      <TableCell>{reportWord(root, shownType, "party", row.party)}</TableCell>
+                      <TableCell><StatusBadge label={reportWord(root, shownType, "status", row.status)} /></TableCell>
                       <TableCell className="text-right tabular-nums">{row.quantity || "-"}</TableCell>
                       <TableCell className="max-w-72 whitespace-normal break-words">{row.detail || "-"}</TableCell>
                     </TableRow>
@@ -393,11 +419,11 @@ export function RecyclerReportCenter() {
                       <p className="break-words text-sm font-semibold">{row.reference}</p>
                       <p className="mt-0.5 text-xs text-muted-foreground">{row.date}</p>
                     </div>
-                    <StatusBadge label={displayStatus(row.status, t)} />
+                    <StatusBadge label={reportWord(root, shownType, "status", row.status)} />
                   </div>
-                  <p className="text-sm">{row.party}</p>
+                  <p className="text-sm">{reportWord(root, shownType, "party", row.party)}</p>
                   <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                    <span>{displayCategory(row.category, t)}</span>
+                    <span>{reportWord(root, shownType, "category", row.category)}</span>
                     {row.quantity && <span>{row.quantity}</span>}
                     {row.detail && <span className="break-all">{row.detail}</span>}
                   </div>
@@ -459,16 +485,6 @@ function formatMetric(value: string | number, unit: "count" | "kg" | "money") {
   if (unit === "kg") return `${formatted} kg`;
   if (unit === "money") return `MYR ${formatted}`;
   return formatted;
-}
-
-function displayStatus(value: string, t: ReturnType<typeof useTranslations>): string {
-  const key = `dispatches.state.${value}`;
-  return t.has(key) ? t(key) : value;
-}
-
-function displayCategory(value: string, t: ReturnType<typeof useTranslations>): string {
-  const key = `dispatches.wasteType.${value}`;
-  return t.has(key) ? t(key) : value;
 }
 
 function SelectFilter({

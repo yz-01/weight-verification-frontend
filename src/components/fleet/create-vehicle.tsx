@@ -121,6 +121,7 @@ export function VehicleForm({ vehicle }: { vehicle: Vehicle }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("vehicles.field.plateNo")}
+              size="sm"
               required
             />
           )}
@@ -130,6 +131,7 @@ export function VehicleForm({ vehicle }: { vehicle: Vehicle }) {
             <SelectField
               field={field as unknown as BoundField}
               label={t("vehicles.field.vehicleType")}
+              size="md"
               options={VEHICLE_TYPES.map((type) => ({
                 value: type,
                 label: t(`vehicles.type.${type}`),
@@ -143,6 +145,7 @@ export function VehicleForm({ vehicle }: { vehicle: Vehicle }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("vehicles.field.brand")}
+              size="md"
               optional
             />
           )}
@@ -152,6 +155,7 @@ export function VehicleForm({ vehicle }: { vehicle: Vehicle }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("vehicles.field.model")}
+              size="md"
               optional
             />
           )}

@@ -22,6 +22,8 @@ export const WASTE_UNITS: WasteUnit[] = [
 export type WasteOutgoingStatus =
   | "DRAFT"
   | "PENDING_APPROVAL"
+  /** 「待总部审批」 (JB363): the project manager sent it on with 【提交总部审批】. */
+  | "PENDING_HQ"
   | "RETURNED"
   | "APPROVED"
   | "ORDERED"
@@ -160,6 +162,17 @@ export interface WasteOutgoingRecord extends RecordedBy {
   photos: WasteOutgoingPhoto[];
   created_at: string;
   updated_at: string;
+  /**
+   * JB363 (spec round 42 contract, 客户 12-07 事项 22 / 23 / 26): 【批准】 (or why
+   * it is locked) and 【提交总部审批】 for this reader, and who sent it on.
+   * Absent from an older backend.
+   */
+  may_submit_to_head_office?: boolean;
+  may_approve?: boolean;
+  approve_blocked_reason?: string | null;
+  submitted_to_head_office_by_name?: string | null;
+  submitted_to_head_office_at?: string | null;
+  submitted_to_head_office_note?: string;
 }
 
 /** The twelve stages of 8.2.12, in the order the customer lists them. */
@@ -201,6 +214,8 @@ export interface WasteWeighing {
   requires_review: boolean;
   anomalies: string[];
   weighed_at: string | null;
+  /** JB365: weighed by MSE's 测试称重. */
+  is_test?: boolean;
 }
 
 export interface WasteTaskPhoto {
@@ -241,6 +256,8 @@ export interface WasteCollectionTask {
 export interface WasteSettlementSummary {
   id?: string;
   settlement_no?: string;
+  /** JB365: settled from a 测试称重 - 「测试（不计入佣金账单）」. */
+  is_test?: boolean;
   state?: string;
   net_weight_kg: string | null;
   deduction_weight_kg: string | null;

@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { useAuth } from "@/components/providers/auth-provider";
-import { FieldWrapper, QueryFailedNote, StatusBadge, TypeBadge } from "@/components/shared/page-primitives";
+import { FieldWrapper, QueryFailedNote, StatusBadge, TypeBadge, type FieldSize } from "@/components/shared/page-primitives";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -301,7 +301,7 @@ export function PlanManager() {
       </div>
 
       <Dialog open={editing !== undefined} onOpenChange={(open) => !open && setEditing(undefined)}>
-        <DialogContent className="sm:max-w-4xl">
+        <DialogContent className="sm:max-w-[min(96vw,72rem)]">
           <DialogHeader>
             <DialogTitle>{t(editing ? "plans.edit" : "plans.create")}</DialogTitle>
             <DialogDescription>{t("plans.formDescription")}</DialogDescription>
@@ -311,16 +311,16 @@ export function PlanManager() {
           )}
           <QueryFailedNote query={defaults} what={t("what.planDefaults")} />
 
-          <div className="grid grid-cols-1 gap-4 py-2 md:grid-cols-2">
-            <FieldWrapper label={t("field.code")} required><Input value={form.code} disabled={Boolean(editing)} onChange={(event) => setForm((current) => ({ ...current, code: event.target.value }))} /></FieldWrapper>
+          <div className="grid grid-cols-1 gap-x-3 gap-y-2 md:grid-cols-2 lg:grid-cols-3">
+            <FieldWrapper label={t("field.code")} required size="md"><Input value={form.code} disabled={Boolean(editing)} onChange={(event) => setForm((current) => ({ ...current, code: event.target.value }))} /></FieldWrapper>
             <FieldWrapper label={t("field.name")} required><Input value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} /></FieldWrapper>
-            <FieldWrapper label={t("field.description")} optional={common("optional")} className="md:col-span-2">
+            <FieldWrapper label={t("field.description")} optional={common("optional")} size="full">
               <Textarea value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} />
             </FieldWrapper>
             <SelectField label={t("field.audience")} value={form.audience} disabled={Boolean(editing)} options={["CONTRACTOR", "RECYCLER"]} labelFor={(value) => t(`audience.${value}`)} onChange={(value) => setAudience(value as CompanyType)} />
             <SelectField label={t("field.tier")} value={form.tier} options={form.audience === "CONTRACTOR" ? ["SUBSCRIPTION"] : ["PARTNER", "STANDARD"]} labelFor={(value) => t(`tier.${value}`)} onChange={(value) => setTier(value as PlanTier)} />
             <SelectField label={t("field.billingCycle")} value={form.billing_cycle} hint={t("hint.billingCycle")} options={["MONTHLY", "QUARTERLY", "HALF_YEARLY", "YEARLY"]} labelFor={(value) => t(`billingCycle.${value}`)} onChange={(value) => setForm((current) => ({ ...current, billing_cycle: value as BillingCycle }))} />
-            <TextField label={t("field.currency")} value={form.currency} onChange={(currency) => setForm((current) => ({ ...current, currency: currency.toUpperCase() }))} />
+            <TextField size="xs" label={t("field.currency")} value={form.currency} onChange={(currency) => setForm((current) => ({ ...current, currency: currency.toUpperCase() }))} />
             <NumberField label={t("field.monthlyFee")} value={form.monthly_fee} disabled={form.tier === "PARTNER"} decimal onChange={(monthly_fee) => setForm((current) => ({ ...current, monthly_fee }))} />
             <NumberField label={t("field.yearlyFee")} value={form.yearly_fee} disabled={form.tier === "PARTNER"} decimal onChange={(yearly_fee) => setForm((current) => ({ ...current, yearly_fee }))} />
             <NumberField label={t("field.setupFee")} value={form.setup_fee} decimal hint={form.tier === "PARTNER" ? t("hint.partnerServiceFee") : undefined} onChange={(setup_fee) => setForm((current) => ({ ...current, setup_fee }))} />
@@ -331,7 +331,7 @@ export function PlanManager() {
             <NumberField label={t("field.maxScales")} value={form.max_scales} optional disabled={form.audience !== "RECYCLER"} hint={form.audience === "RECYCLER" ? t("hint.maxScales") : t("hint.contractorNoSiteLimit")} onChange={(max_scales) => setForm((current) => ({ ...current, max_scales }))} />
             <NumberField label={t("field.commissionRate")} value={form.commission_rate_override} optional decimal disabled={form.tier !== "PARTNER"} onChange={(commission_rate_override) => setForm((current) => ({ ...current, commission_rate_override }))} />
             <NumberField label={t("field.sortOrder")} value={form.sort_order} onChange={(sort_order) => setForm((current) => ({ ...current, sort_order }))} />
-            <FieldWrapper label={t("field.features")} optional={common("optional")} className="md:col-span-2" hint={t("hint.features")}>
+            <FieldWrapper label={t("field.features")} optional={common("optional")} size="full" hint={t("hint.features")}>
               <PlanFeatureChecklist
                 value={form.feature_flags}
                 choices={defaults.data?.feature_choices[form.audience] ?? []}
@@ -362,8 +362,8 @@ export function PlanManager() {
   );
 }
 
-function TextField({ label, value, onChange, disabled }: { label: string; value: string; onChange: (value: string) => void; disabled?: boolean }) {
-  return <FieldWrapper label={label} required><Input value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)} /></FieldWrapper>;
+function TextField({ label, value, onChange, disabled, size }: { label: string; value: string; onChange: (value: string) => void; disabled?: boolean; size?: FieldSize }) {
+  return <FieldWrapper label={label} required size={size}><Input value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)} /></FieldWrapper>;
 }
 
 function NumberField<T extends number | string | null>({ label, value, onChange, optional, decimal, disabled, hint }: { label: string; value: T; onChange: (value: T) => void; optional?: boolean; decimal?: boolean; disabled?: boolean; hint?: string }) {
@@ -388,7 +388,7 @@ function NumberField<T extends number | string | null>({ label, value, onChange,
 function SelectField({ label, value, options, labelFor, onChange, disabled, hint }: { label: string; value: string; options: string[]; labelFor: (value: string) => string; onChange: (value: string) => void; disabled?: boolean; hint?: string }) {
   return (
     <FieldWrapper label={label} required hint={hint}>
-      <select className="native-control" value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)}>
+      <select className="native-control max-w-64" value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)}>
         {options.map((option) => <option key={option} value={option}>{labelFor(option)}</option>)}
       </select>
     </FieldWrapper>

@@ -172,7 +172,11 @@ export interface Supplier {
 }
 
 /** What a company on the supplier list is to the contractor (I10, ID7). */
-export type SupplierCompanyType = "SUPPLIER" | "SUBCONTRACTOR";
+/**
+ * 公司类型 (I10, ID7). JB379 (客户 12-07 事项32): 劳务分包商 - the only
+ * companies 「人员所属雇主」 lists.
+ */
+export type SupplierCompanyType = "SUPPLIER" | "SUBCONTRACTOR" | "LABOUR_SUBCONTRACTOR";
 
 export interface SupplierPayload {
   code: string;
@@ -1082,6 +1086,8 @@ export interface WasteDispatch {
   collection_plan_confirmed_at: string | null;
   collection_plan_confirmed_by: string | null;
   driver_assigned_at: string | null;
+  /** W1-03 (JB365): a trip is out for this order now (cleared when it is cancelled). */
+  driver_sent?: boolean;
   released_at: string | null;
   /** Only a draft is editable; after release the record is evidence. */
   is_editable: boolean;

@@ -172,7 +172,8 @@ describe("JB346 follow-up (coordinator for Lucas 12-04)", () => {
     expect(src("services/consultant-workflow.service.ts")).toContain('"/api/consultant-applications/record_approvals/"');
     expect(src("services/document-workflow.service.ts")).toContain('"/api/documents/filed_in/"');
     const approvals = src("components/shared/record-consultant-approvals.tsx");
-    expect(approvals).toContain("if (!rows.length) return null;");
+    // JB383: also nothing (and no read) when the company has no 顾问申请.
+    expect(approvals).toContain("if (consultantOff || !rows.length) return null;");
     for (const messages of [zh, zhTW, en, ms]) {
       for (const key of ["withdraw", "withdrawHelp", "withdrawReason", "withdrawnNotice", "withdrawnToast", "openHours", "openAttendance", "openRecord", "dailyReports", "filedIn"]) {
         expect((messages.jb346 as Record<string, string>)[key]).toBeTruthy();

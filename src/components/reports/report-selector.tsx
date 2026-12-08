@@ -37,8 +37,10 @@ import {
   visibleNavigation,
   type FeatureNavChild,
 } from "@/lib/navigation";
+import { reportSourcesOff } from "@/lib/company-modules";
 import {
   PROGRESS_MENU,
+  contractorReportType,
   everyPage,
   levelRowName,
   materialMenuEntries,
@@ -80,32 +82,38 @@ export function ReportSelector({ summary }: { summary?: string }) {
   const [open, setOpen] = useState(false);
 
   const reports = useMemo(() => {
-    const entry = visibleNavigation(
+    const items = visibleNavigation(
       user?.portal,
       user?.features,
       user?.permissions,
       user?.is_superuser,
-    )
-      .flatMap((group) => group.items)
-      .find((item) => item.feature === "report_center");
-    return navLeaves(entry?.children);
-  }, [user?.features, user?.is_superuser, user?.permissions, user?.portal]);
-  // 工程进度's own reports (I8): the ones this reader may open.
-  const progressEntries = useMemo(
-    () =>
-      user
-        ? PROGRESS_MENU.filter((entry) =>
-            isRouteAllowed(
-              user.portal,
-              user.features,
-              entry.href,
-              user.permissions,
-              user.is_superuser,
-            ),
-          )
-        : [],
-    [user],
-  );
+      // JB381: a report of only closed modules is not offered.
+      user?.modules_off,
+    ).flatMap((group) => group.items);
+    const entry = items.find((item) => item.feature === "report_center");
+    if (entry) return navLeaves(entry.children);
+    // JB381: with 报表中心 off, 材料数量报表 / 材料成本报表 (modules of their
+    // own, still ticked) are entries of their own; the picker still offers them.
+    return items
+      .flatMap((item) => navLeaves(item.children))
+      .filter((page) => page.href.startsWith("/reports/"));
+  }, [user?.features, user?.is_superuser, user?.modules_off, user?.permissions, user?.portal]);
+  // 工程进度's own reports (I8): the ones this reader may open - and, as in
+  // 报表中心 (JB381), not one whose records' module the company does not have.
+  const progressEntries = useMemo(() => {
+    if (!user) return [];
+    const off = new Set(user.modules_off ?? []);
+    return PROGRESS_MENU.filter(
+      (entry) =>
+        isRouteAllowed(
+          user.portal,
+          user.features,
+          entry.href,
+          user.permissions,
+          user.is_superuser,
+        ) && reportSourcesOff(contractorReportType(entry.href) ?? "", off) === null,
+    );
+  }, [user]);
 
   if (reports.length === 0) return null;
 

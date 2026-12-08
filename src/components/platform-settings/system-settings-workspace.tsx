@@ -128,6 +128,8 @@ const EDITORS: Record<string, Editor> = {
 /** One plain sentence under a row's name: what it does once saved. */
 const HELP: Record<string, string> = {
   "commission.enabled": "help.commission_enabled",
+  // JB357 (客户 12-07 事项 10 第 13 点 「MSE 应能够自行设置及修改接收通知的邮箱」).
+  "signup.notify_emails": "help.signup_notify_emails",
   "notification.enabled_types": "notificationTypes.hint",
   "notification.automatic_rules": "reminderDays.hint",
   "qr.anomaly_rules": "duplicateWindow.hint",

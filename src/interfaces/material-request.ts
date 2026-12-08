@@ -9,6 +9,8 @@ export type MaterialRequestType = "MATERIAL" | "OTHER";
 
 /** Pending, then one of two ends. Returned is finished, never "waiting" (Q1). */
 export type MaterialRequestStatus = "SUBMITTED" | "APPROVED" | "RETURNED";
+/** The status a request shows: 「待总部审批」 besides the stored ones (JB367). */
+export type MaterialRequestShownStatus = MaterialRequestStatus | "PENDING_HQ";
 
 export const MATERIAL_REQUEST_STATUSES: readonly MaterialRequestStatus[] = [
   "SUBMITTED",
@@ -211,6 +213,21 @@ export interface MaterialRequest extends RecordedBy {
    * it names nobody.
    */
   assigned_reviewer_active?: boolean | null;
+  /**
+   * 「待总部审批」 (JB367, 客户 12-07 事项23): `PENDING_HQ` once the project
+   * manager pressed 【提交总部审批】, the stored `status` otherwise.
+   */
+  shown_status?: MaterialRequestShownStatus;
+  /** What the reader may press at the project's stage (detail only; JB367). */
+  may_submit_to_head_office?: boolean;
+  may_approve?: boolean;
+  /** Why 【批准】 is greyed: an error code worded under `errors.api`. */
+  approve_blocked_reason?: string | null;
+  /** Who pressed 【提交总部审批】 and when. */
+  submitted_to_head_office_by_name?: string | null;
+  submitted_to_head_office_at?: string | null;
+  /** At the manager's stage: why the manager it was sent to cannot act any more. */
+  assigned_reviewer_gone?: "inactive" | "off_project" | null;
   decided_by_name: string | null;
   decided_at: string | null;
   decision_note: string;
@@ -259,6 +276,19 @@ export interface MaterialRequestExecutionLine {
    * deliveries before linking existed, counted by material - not a link.
    */
   legacy_quantity?: string;
+  /**
+   * JB349 (客户 12-07 事项 2): where the line stands against its material's
+   * 允许偏差 - received in full once `received ≥ lower_bound`; the figures
+   * stay as received (「保留实际收货数量及超量、不足的差额」).
+   */
+  tolerance_percent?: string;
+  lower_bound?: string;
+  upper_bound?: string;
+  /** received − approved, signed: 「-1.500」 short, 「1.000」 over. */
+  difference?: string;
+  within_tolerance?: boolean;
+  line_complete?: boolean;
+  over_tolerance?: boolean;
 }
 
 /** One group of the totals (C04): approved and pending are never added. */

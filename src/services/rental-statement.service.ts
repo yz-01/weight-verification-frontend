@@ -82,6 +82,8 @@ export interface RentalStatement extends RentalStatementRow {
   check: (RentalStatementLinks & Partial<RecordReconciliation>) | null;
   check_voucher_no: string;
   settlement_voucher_no: string;
+  /** E2 leftover: the days this 按月 statement left out, settled by day, and their statements. */
+  day_settled?: { days: number; numbers: string };
 }
 
 export interface RentalStatementPreview extends RentalAmounts {
@@ -96,6 +98,8 @@ export interface RentalStatementPreview extends RentalAmounts {
   overlap: string;
   /** The machines' months 【生成月结单】 confirms in the same step (QA3, audit #10). */
   will_confirm?: Array<{ equipment: string; equipment_no: string; equipment_name: string; month: string }>;
+  /** JB356 addendum: the days of a 按月 statement already settled by day (left out). */
+  day_settled?: { days: number; numbers: string };
 }
 
 export interface RentalStatementChoices {
@@ -103,6 +107,8 @@ export interface RentalStatementChoices {
   supplier: string;
   date_from: string;
   date_to: string;
+  /** JB356 addendum: MONTH leaves out the days already settled by day. */
+  period_kind?: "DAY" | "MONTH" | "RANGE";
 }
 
 const BASE = "/api/equipment-rental-statements/";

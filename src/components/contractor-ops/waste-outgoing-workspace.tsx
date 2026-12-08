@@ -12,6 +12,7 @@ import {
   Plus,
   Recycle,
   Repeat,
+  Send,
   SendHorizonal,
   Scale,
   Truck,
@@ -114,8 +115,11 @@ import {
   getWasteOutgoingDelegateOptions,
   reviewWasteOutgoingRequest,
   submitWasteCollectionRequest,
+  submitWasteOutgoingToHeadOffice,
 } from "@/services/waste-outgoing.service";
+import { SubmitToHeadOfficeDialog } from "@/components/contractor-ops/submit-to-head-office";
 import { LIST_FITS } from "@/lib/list-fits";
+import { TestChip } from "@/components/weighing/test-chip";
 
 /** The eleven stages of 8.2.12, in the order the customer lists them. */
 const MILESTONE_ORDER: MilestoneKey[] = [
@@ -132,12 +136,51 @@ const MILESTONE_ORDER: MilestoneKey[] = [
   "SETTLED",
 ];
 
+/**
+ * An application's status in words (JB363): 「待总部审批」 is package D's own
+ * word (`jb363.status.PENDING_HQ`); the others stay `wasteOutgoing.status`.
+ */
+export function wasteStatusText(
+  t: (key: string) => string,
+  w: (key: string) => string,
+  status: WasteOutgoingStatus,
+): string {
+  return status === "PENDING_HQ" ? w("status.PENDING_HQ") : t(`status.${status}`);
+}
+
+/**
+ * Which of 【批准】 and 【提交总部审批】 this reader is offered on one
+ * application (JB363, 客户 12-07 事项 22 / 23 / 26), as the server says
+ * (`may_approve`, `approve_blocked_reason`, `may_submit_to_head_office`).
+ * An older server sends none of them: D-064's rule then - head office
+ * (「转交」 holders) or the person it was handed to - as before.
+ */
+export function wasteDecisionButtons(
+  row: Pick<WasteOutgoingRecord, "status" | "delegated_to"> &
+    Partial<Pick<WasteOutgoingRecord, "may_approve" | "approve_blocked_reason" | "may_submit_to_head_office">>,
+  may: { approve: boolean; delegate: boolean; userId?: string | null },
+): { approve: "open" | "locked" | null; reason: string | null; submitToHq: boolean } {
+  const waiting = row.status === "PENDING_APPROVAL" || row.status === "PENDING_HQ";
+  if (!waiting) return { approve: null, reason: null, submitToHq: false };
+  if (row.may_approve === undefined) {
+    const decides = row.status === "PENDING_APPROVAL" && may.approve && (may.delegate || row.delegated_to === may.userId);
+    return { approve: decides ? "open" : null, reason: null, submitToHq: false };
+  }
+  return {
+    approve: row.may_approve ? "open" : row.approve_blocked_reason ? "locked" : null,
+    reason: row.may_approve ? null : (row.approve_blocked_reason ?? null),
+    submitToHq: row.status === "PENDING_APPROVAL" && Boolean(row.may_submit_to_head_office),
+  };
+}
+
 const STATUS_TONE: Record<
   WasteOutgoingStatus,
   "neutral" | "info" | "warning" | "positive" | "danger"
 > = {
   DRAFT: "neutral",
   PENDING_APPROVAL: "warning",
+  // JB363: 「待总部审批」 - waiting on head office.
+  PENDING_HQ: "warning",
   RETURNED: "danger",
   APPROVED: "positive",
   ORDERED: "info",
@@ -148,6 +191,7 @@ const STATUS_TONE: Record<
 
 export function WasteOutgoingWorkspace() {
   const t = useTranslations("wasteOutgoing");
+  const w363 = useTranslations("jb363");
   // JB324: the PDF prints the unit's name, never its code.
   const unitValues = useUnitExportValues();
   // The cumulative-totals labels are shared across every module that has a
@@ -224,6 +268,7 @@ export function WasteOutgoingWorkspace() {
           values: {
             DRAFT: t("status.DRAFT"),
             PENDING_APPROVAL: t("status.PENDING_APPROVAL"),
+            PENDING_HQ: w363("status.PENDING_HQ"),
             RETURNED: t("status.RETURNED"),
             APPROVED: t("status.APPROVED"),
             ORDERED: t("status.ORDERED"),
@@ -270,7 +315,7 @@ export function WasteOutgoingWorkspace() {
       header: sortable(t("export.status")),
       cell: ({ row }) => (
         <div className="min-w-0">
-          <StatusBadge label={t(`status.${row.original.status}`)} tone={STATUS_TONE[row.original.status]} />
+          <StatusBadge label={wasteStatusText(t, w363, row.original.status)} tone={STATUS_TONE[row.original.status]} />
           {/* The next step, so 安排回收商 is not a button nobody finds (2026-10-09). */}
           {row.original.status === "APPROVED" ? (
             <p className="mt-1 text-xs font-medium text-warning">{t("hint.awaitingRecycler")}</p>
@@ -419,7 +464,7 @@ export function WasteOutgoingWorkspace() {
               allLabel={t("filter.allStatuses")}
               options={(Object.keys(STATUS_TONE) as WasteOutgoingStatus[]).map((key) => ({
                 value: key,
-                label: t(`status.${key}`),
+                label: wasteStatusText(t, w363, key),
               }))}
             />
             {can("report.export") && <ExportButton onExport={runExport} disabled={!rows.length} />}
@@ -473,11 +518,14 @@ function WasteOutgoingRecordWindow({
   onClose: () => void;
 }) {
   const t = useTranslations("wasteOutgoing");
+  const w363 = useTranslations("jb363");
   const tRoot = useTranslations();
   const { can, user } = useAuth();
   const df = useDateFormat();
   const qc = useQueryClient();
   const [assigning, setAssigning] = useState<WasteOutgoingRecord | null>(null);
+  // JB363: 【提交总部审批】's window.
+  const [sendingOn, setSendingOn] = useState<WasteOutgoingRecord | null>(null);
   const [reassigning, setReassigning] = useState<WasteOutgoingRecord | null>(
     null,
   );
@@ -485,12 +533,10 @@ function WasteOutgoingRecordWindow({
   const [handingOver, setHandingOver] = useState<WasteOutgoingRecord | null>(
     null,
   );
-  // Head office decides everything by default and keeps that authority over
-  // what it has handed on; everybody else decides exactly what was handed to
-  // them. The API enforces this — showing the button to somebody who would be
-  // refused is the part this line prevents.
-  const mayDecide = (row: WasteOutgoingRecord) =>
-    can("waste_outgoing.delegate") || row.delegated_to === user?.id;
+  // Whose desk an application is on - head office's, the person it handed
+  // one to (D-064), the project's 项目经理 and, once sent on, head office
+  // alone (JB363) - is the server's answer (`may_approve`); the API enforces
+  // it too. `wasteDecisionButtons` reads it.
   const [tracking, setTracking] = useState<WasteOutgoingRecord | null>(null);
   const [confirming, setConfirming] = useState<WasteOutgoingRecord | null>(null);
   const [cancelling, setCancelling] = useState<WasteOutgoingRecord | null>(null);
@@ -520,16 +566,35 @@ function WasteOutgoingRecordWindow({
     list; the list is a table now (图 4, T-370) and the record opens on the
     shared shell, so this is where they moved - not a second copy.
   */
-  const renderActions = (row: WasteOutgoingRecord) => (
+  const renderActions = (row: WasteOutgoingRecord) => {
+    // JB363 (客户 12-07 事项 22 / 23 / 26 / 27): 【批准】 and 【提交总部审批】 side
+    // by side for the project's 项目经理; head office's 【批准】 on one sent to
+    // it. 批准 opens the approval sheet (批准 / 退回, PIN) as 【审批】 did.
+    const decision = wasteDecisionButtons(row, {
+      approve: can("waste_outgoing.approve") && !user?.is_field_staff,
+      delegate: can("waste_outgoing.delegate"),
+      userId: user?.id,
+    });
+    return (
     <div className="flex flex-wrap items-center gap-2">
-      {row.status === "PENDING_APPROVAL" &&
-        can("waste_outgoing.approve") &&
-        mayDecide(row) && (
-          <Button size="sm" variant="outline" onClick={() => setReviewing(row)}>
-            <CheckCircle2 />
-            {t("action.review")}
-          </Button>
-        )}
+      {decision.approve === "open" && (
+        <Button size="sm" data-waste-approve onClick={() => setReviewing(row)}>
+          <CheckCircle2 />
+          {w363("action.approve")}
+        </Button>
+      )}
+      {decision.approve === "locked" && (
+        <Button size="sm" data-waste-approve-locked disabled disabledReason={decision.reason ?? undefined} showReason>
+          <CheckCircle2 />
+          {w363("action.approve")}
+        </Button>
+      )}
+      {decision.submitToHq && (
+        <Button size="sm" variant="outline" data-waste-submit-hq onClick={() => setSendingOn(row)}>
+          <Send />
+          {w363("action.submitToHq")}
+        </Button>
+      )}
       {row.status === "PENDING_APPROVAL" && can("waste_outgoing.delegate") && (
         <Button size="sm" variant="outline" onClick={() => setHandingOver(row)}>
           <UserRoundCheck />
@@ -617,7 +682,8 @@ function WasteOutgoingRecordWindow({
           </Button>
         )}
     </div>
-  );
+    );
+  };
 
   return (
     <>
@@ -670,8 +736,26 @@ function WasteOutgoingRecordWindow({
           facts={[
             {
               label: t("export.status"),
-              value: <StatusBadge label={t(`status.${shown.status}`)} tone={STATUS_TONE[shown.status]} />,
+              value: <StatusBadge label={wasteStatusText(t, w363, shown.status)} tone={STATUS_TONE[shown.status]} />,
             },
+            // JB363: 「X 于 时间 提交总部审批」 on the same record.
+            ...(shown.submitted_to_head_office_at
+              ? [
+                  {
+                    label: w363("sent.label"),
+                    value: [
+                      w363("sent.value", {
+                        name: shown.submitted_to_head_office_by_name ?? "",
+                        time: df.dateTime(shown.submitted_to_head_office_at),
+                      }),
+                      shown.submitted_to_head_office_note ? w363("sent.note", { note: shown.submitted_to_head_office_note }) : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" · "),
+                    wide: true,
+                  },
+                ]
+              : []),
             { label: t("field.project"), value: shown.project_name },
             { label: t("field.category"), value: shown.category_name },
             {
@@ -784,6 +868,18 @@ function WasteOutgoingRecordWindow({
           onClose={() => setHandingOver(null)}
           onSaved={() => {
             setHandingOver(null);
+            refresh();
+          }}
+        />
+      )}
+      {sendingOn && (
+        <SubmitToHeadOfficeDialog
+          reference={sendingOn.reference_no}
+          module="waste"
+          submit={(note) => submitWasteOutgoingToHeadOffice(sendingOn.id, note)}
+          onClose={() => setSendingOn(null)}
+          onSaved={() => {
+            setSendingOn(null);
             refresh();
           }}
         />
@@ -1763,7 +1859,7 @@ function TrackingDialog({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-sm font-semibold">{t("weighing.title")}</p>
-                    <p className="text-xs text-muted-foreground">{data.weighing.session_no}</p>
+                    <p className="text-xs text-muted-foreground">{data.weighing.session_no} <TestChip isTest={data.weighing.is_test} /></p>
                   </div>
                   <PrintTicketButton sessionId={data.weighing.session_id} sessionNo={data.weighing.session_no} />
                 </div>
@@ -1809,7 +1905,7 @@ function TrackingDialog({
               <div className="rounded-lg border bg-muted/30 p-3">
                 <p className="text-sm font-semibold">{t("settlement.title")}</p>
                 <dl className="mt-2 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
-                  <div><dt className="text-muted-foreground">{t("settlement.number")}</dt><dd className="font-medium">{data.settlement.settlement_no}</dd></div>
+                  <div><dt className="text-muted-foreground">{t("settlement.number")}</dt><dd className="font-medium">{data.settlement.settlement_no} <TestChip isTest={data.settlement.is_test} long /></dd></div>
                   <div><dt className="text-muted-foreground">{t("settlement.state")}</dt><dd className="font-medium">{data.settlement.state
                     ? tRoot.has(`settlements.state.${data.settlement.state}`)
                       ? tRoot(`settlements.state.${data.settlement.state}`)

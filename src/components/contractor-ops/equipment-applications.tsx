@@ -18,7 +18,10 @@ import {
   reviewEquipmentEntry,
   reviewEquipmentExit,
   reviewEquipmentExitApplication,
+  submitEquipmentExitToHeadOffice,
 } from "@/services/contractor-ops.service";
+import { PendingHeadOfficeNote, SubmitToHeadOfficeButton } from "@/components/shared/submit-to-head-office";
+import { PENDING_HQ } from "@/lib/head-office-approval";
 
 /**
  * Equipment in and out, the office's side.
@@ -124,7 +127,11 @@ export function ExitApplicationActions({
       </p>
     );
   }
-  if (movement.status !== "PENDING") return null;
+  // 「待总部审批」 (JB373, 客户 12-07 事项22、26): head office decides it on this
+  // same page; the project sees who sent it and when.
+  const atHeadOffice = movement.status === PENDING_HQ;
+  if (movement.status !== "PENDING" && !atHeadOffice) return null;
+  if (atHeadOffice && !movement.may_approve) return <PendingHeadOfficeNote row={movement} />;
   if (!can("equipment.manage")) {
     return <p className="text-sm font-medium text-warning">{t("equipmentExit.status.PENDING")}</p>;
   }
@@ -134,7 +141,11 @@ export function ExitApplicationActions({
       <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
         {t("equipmentExit.office.applicationTitle")}
       </h3>
-      <p className="text-sm font-medium text-warning">{t("equipmentExit.status.PENDING")}</p>
+      {atHeadOffice ? (
+        <PendingHeadOfficeNote row={movement} />
+      ) : (
+        <p className="text-sm font-medium text-warning">{t("equipmentExit.status.PENDING")}</p>
+      )}
       {error && (
         <p role="alert" className="rounded-md bg-destructive/10 px-2 py-1.5 text-xs text-destructive">
           {error}
@@ -155,6 +166,18 @@ export function ExitApplicationActions({
           <Check />
           {t("action.approve")}
         </Button>
+        {/* 「批准」旁边「提交总部审批」 (事项26): the project's decider sends the
+            same application to head office. */}
+        {!atHeadOffice && movement.may_submit_to_head_office && (
+          <SubmitToHeadOfficeButton
+            disabled={decide.isPending}
+            onSubmit={async (note) => {
+              const row = await submitEquipmentExitToHeadOffice(movement.id, note);
+              refresh();
+              onDone(row);
+            }}
+          />
+        )}
       </div>
       <label className="flex items-center gap-2 rounded-md border px-2 py-1.5">
         <Switch
@@ -211,6 +234,7 @@ export function ExitApplicationActions({
 }
 
 export function movementTone(status?: string) {
+  // 「待总部审批」 (JB373) waits like 待批准: the default warning.
   if (status === "COMPLETED") return "positive" as const;
   if (status === "RETURNED" || status === "REJECTED") return "danger" as const;
   if (status === "APPROVED") return "info" as const;

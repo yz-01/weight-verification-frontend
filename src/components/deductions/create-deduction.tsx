@@ -120,6 +120,7 @@ export function CreateDeduction() {
               <SelectField
                 field={field as unknown as BoundField}
                 label={t("deductions.field.dispatchNo")}
+                size="md"
                 required
                 options={(loads.data?.results ?? []).map((load) => ({
                   value: load.id,
@@ -158,6 +159,7 @@ export function CreateDeduction() {
             <SelectField
               field={field as unknown as BoundField}
               label={t("deductions.field.kind")}
+              size="md"
               required
               options={DEDUCTION_KINDS.map((kind) => ({
                 value: kind,
@@ -207,6 +209,7 @@ export function CreateDeduction() {
             <TextField
               field={field as unknown as BoundField}
               label={t("deductions.field.inspectedBy")}
+              size="md"
               required
             />
           )}

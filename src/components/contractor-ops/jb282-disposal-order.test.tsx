@@ -85,8 +85,9 @@ describe("JB282 / JB283: the approval is the office computer's", () => {
   it("an office account without the permission sees 审批 locked, saying why (图 34 showed nothing)", () => {
     expect(disposalSteps(job("REQUESTED"), { manage: false, confirm: false, phone: false }).review).toBe("locked");
     const source = here("site-disposal-workspaces.tsx");
-    expect(source).toContain('steps.review === "locked" && <Button size="sm" data-disposal-review-locked disabled disabledReason={w("reviewLocked")} showReason>');
-    expect(source).toContain('steps.review === "open" && <Button size="sm" onClick={() => onStep("reviewing")}>');
+    // JB363: the button is 【批准】 now, the reason the server's when it gives one.
+    expect(source).toContain('steps.review === "locked" && <Button size="sm" data-disposal-review-locked disabled disabledReason={steps.reviewReason ?? w("reviewLocked")} showReason>');
+    expect(source).toContain('steps.review === "open" && <Button size="sm" data-disposal-approve onClick={() => onStep("reviewing")}>');
     // The only way to the approval sheet is the open step.
     expect(source.match(/onStep\("reviewing"\)/g)).toHaveLength(1);
     expect(zh.jb282.reviewLocked).toContain("审核及安排垃圾清运");
@@ -94,7 +95,7 @@ describe("JB282 / JB283: the approval is the office computer's", () => {
 
   it("总部's approval list does not decide on the phone either", () => {
     const opener = readFileSync(path.join(__dirname, "../dashboard/approval-opener.tsx"), "utf8");
-    expect(opener).toContain('!can("disposal.manage") || user?.is_field_staff || row.status !== "REQUESTED"');
+    expect(opener).toContain("user?.is_field_staff || !mayApproveDisposal(row, can)");
   });
 
   it("the phone is not offered 更正 or 更换供应商, which only the office may sign", () => {
@@ -116,7 +117,8 @@ describe("JB284: the outside company's form marks the refused field", () => {
 
   it("every field of the dialog shows the server's words under it", () => {
     const source = here("site-disposal-workspaces.tsx");
-    for (const field of ["collector_supplier", "collector_contact_name", "collector_phone", "collector_email", "expires_at", "assigned_staff"]) {
+    // JB363: the 内部工作人员 half (assigned_staff) is gone.
+    for (const field of ["collector_supplier", "collector_contact_name", "collector_phone", "collector_email", "expires_at"]) {
       expect(source).toContain(`serverFieldError(save.error, "${field}")`);
     }
     expect(source).toContain('min={nowLinkInput()}');

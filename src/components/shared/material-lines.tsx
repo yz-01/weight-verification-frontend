@@ -29,6 +29,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useUnitName } from "@/hooks/use-material-units";
 import { useDateFormat } from "@/lib/dates";
 import { categoryManagementLink, isOtherMaterial, materialOption, offeredSpecs } from "@/lib/material-catalogue";
+import type { RequestLineField } from "@/lib/material-request-errors";
 import {
   changesWhatIsPriced,
   emptyLine,
@@ -203,6 +204,8 @@ export function MaterialLinesEditor({
   storedIds = [],
   readOnlyFirst = false,
   receipt,
+  serverErrors,
+  typedWordsOptional = false,
 }: {
   project: string;
   lines: readonly MaterialLineDraft[];
@@ -217,6 +220,14 @@ export function MaterialLinesEditor({
   readOnlyFirst?: boolean;
   /** The delivery these lines are on: its day decides the unit prices shown (JB275). */
   receipt?: string;
+  /**
+   * The server's refusals, line by line (JB367-2): shown under the box they
+   * name - a box the line does not show takes its neighbour - and the line's
+   * own (`""`) under its title. ``requestLineErrors`` makes it.
+   */
+  serverErrors?: Record<number, Partial<Record<RequestLineField | "", string>>>;
+  /** An MR: the typed name / specification are asked, not required (JB152, JB367-2). */
+  typedWordsOptional?: boolean;
 }) {
   const t = useTranslations("materialLines");
   const unitName = useUnitName();
@@ -264,9 +275,23 @@ export function MaterialLinesEditor({
         // untouched line is not shouted at).
         const started = Boolean(line.id || line.category || line.quantity || line.material_name);
         const problems = new Set<Problem>(
-          showProblems || started ? lineProblems(line, materials, { stored }) : [],
+          showProblems || started ? lineProblems(line, materials, { stored, typedWordsOptional }) : [],
         );
-        const message = (problem: Problem) => (problems.has(problem) ? t("needed") : undefined);
+        // What the server said about this line wins over 「请填写」 (JB367-2). A
+        // typed name or specification the line does not show is said on its
+        // material / specification box.
+        const refused = serverErrors?.[index] ?? {};
+        const showsName = isOtherMaterial(resolved.material) || (!line.category && Boolean(line.material_name));
+        const showsSpecName = resolved.typedSpec && Boolean(line.category);
+        const said: Partial<Record<Problem, string>> = {
+          material: refused.material ?? (showsName ? undefined : refused.materialName),
+          materialName: showsName ? refused.materialName : undefined,
+          specification: refused.specification ?? (showsSpecName ? undefined : refused.specificationName),
+          specificationName: showsSpecName ? refused.specificationName : undefined,
+          quantity: refused.quantity,
+          unit: refused.unit,
+        };
+        const message = (problem: Problem) => said[problem] ?? (problems.has(problem) ? t("needed") : undefined);
         const materialOptions: ComboOption[] = materials.map(materialOption);
         if (line.category && !materials.some((row) => row.id === line.category) && line.known_material) {
           materialOptions.push({ value: line.category, label: line.known_material });
@@ -306,6 +331,11 @@ export function MaterialLinesEditor({
                   <span className="ml-2 text-xs font-normal text-muted-foreground">{t("firstLine")}</span>
                 )}
               </p>
+              {refused[""] && (
+                <p data-field-error className="mr-auto text-xs font-medium text-destructive">
+                  {refused[""]}
+                </p>
+              )}
               {!(keepFirst && index === 0) && lines.length > 1 && (
                 <Button
                   type="button"
@@ -360,7 +390,12 @@ export function MaterialLinesEditor({
                 />
               </FieldWrapper>
               {(isOtherMaterial(resolved.material) || (!line.category && line.material_name)) && (
-                <FieldWrapper label={t("materialName")} error={message("materialName")} hint={t("otherMaterialHint")}>
+                <FieldWrapper
+                  label={t("materialName")}
+                  optional={typedWordsOptional ? t("optional") : undefined}
+                  error={message("materialName")}
+                  hint={t("otherMaterialHint")}
+                >
                   <Input
                     value={line.material_name}
                     maxLength={150}
@@ -371,6 +406,7 @@ export function MaterialLinesEditor({
               {resolved.typedSpec && line.category && (
                 <FieldWrapper
                   label={t("specificationName")}
+                  optional={typedWordsOptional ? t("optional") : undefined}
                   error={message("specificationName")}
                   hint={t("otherSpecHint")}
                 >

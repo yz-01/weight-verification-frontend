@@ -147,50 +147,11 @@ export function FormShell({
   }
 
   return (
-    <div className="space-y-4">
-      <DetailHeader
-        backHref={backHref}
-        backLabel={backLabel}
-        action={
-          <>
-            <Button
-              asChild
-              variant="outline"
-            >
-              <Link href={backHref}>
-                <X className="h-4 w-4" />
-                {t("common.cancel")}
-              </Link>
-            </Button>
-            <Button
-              type="submit"
-              form="mse-form"
-              disabled={isSubmitting || Boolean(submitDisabledReason)}
-              disabledReason={submitDisabledReason}
-              showReason={Boolean(submitDisabledReason)}
-            >
-              {isSubmitting ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <SubmitIcon className="h-4 w-4" />
-              )}
-              {submitLabel}
-            </Button>
-          </>
-        }
-      />
-      {footerError ? (
-        <p
-          role="alert"
-          data-form-footer-error
-          className="rounded-lg bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive"
-        >
-          {footerError}
-        </p>
-      ) : null}
+    <div className="space-y-3">
+      <DetailHeader backHref={backHref} backLabel={backLabel} />
 
       <div className="surface-panel rounded-xl">
-        <div className="px-4 py-4 sm:px-6">
+        <div className="px-4 py-3 sm:px-6">
           <h2 className="text-base font-semibold text-foreground">{title}</h2>
           {description && (
             <p className="mt-0.5 text-sm text-muted-foreground">
@@ -210,6 +171,43 @@ export function FormShell({
         </form>
       </div>
       {after ? <div className="surface-panel rounded-xl p-4 sm:p-6">{after}</div> : null}
+
+      {/*
+       * 取消 and 保存 in one bar at the bottom, held there while the fields
+       * scroll (JB357-12, 客户 12-07 事项 10 第 12 点: 「保存、提交及取消按钮固定
+       * 在方便操作的位置」) - the same place, order and look as a dialog's
+       * footer, so a form opened either way has its buttons where the last one
+       * had them. A refusal about the whole form sits beside them (JB170).
+       */}
+      <div
+        data-form-actions
+        className="sticky bottom-0 z-10 flex flex-col-reverse gap-2 rounded-xl border border-panel-border bg-muted/95 p-3 shadow-panel backdrop-blur-sm sm:flex-row sm:items-center sm:justify-end"
+      >
+        <Button
+          asChild
+          variant="outline"
+        >
+          <Link href={backHref}>
+            <X className="h-4 w-4" />
+            {t("common.cancel")}
+          </Link>
+        </Button>
+        <Button
+          type="submit"
+          form="mse-form"
+          disabled={isSubmitting || Boolean(submitDisabledReason)}
+          disabledReason={submitDisabledReason}
+          showReason={Boolean(submitDisabledReason)}
+        >
+          {isSubmitting ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <SubmitIcon className="h-4 w-4" />
+          )}
+          {submitLabel}
+        </Button>
+        <FormFooterError message={footerError} />
+      </div>
     </div>
   );
 }
@@ -253,14 +251,19 @@ export function FormSection({
   // rather than form by form - tighter padding everywhere, and a third column
   // on a wide screen so a long form spreads across instead of down.
   return (
-    <section id={id} className={cn("scroll-mt-20 rounded-lg", surface === "dialog" ? "px-4 py-3" : "px-4 py-3 sm:px-6")}>
-      <h3 className="panel-title mb-2">
+    //
+    // JB357-12 (客户 12-07 事项 10 第 12 点: 「采用合理的双栏或三栏布局；减少
+    // 不必要的空白及栏目间距」): one step tighter again, and three columns
+    // from 1280 px in a dialog as well - the form dialog is as wide as the
+    // page there. One column under 768 px.
+    <section id={id} data-form-section className={cn("scroll-mt-20 rounded-lg", surface === "dialog" ? "px-4 py-2.5" : "px-4 py-2.5 sm:px-6")}>
+      <h3 className="panel-title mb-1.5">
         {title}
       </h3>
       <div
+        data-form-grid
         className={cn(
-          "grid grid-cols-1 gap-x-3 gap-y-2 md:grid-cols-2",
-          surface !== "dialog" && "xl:grid-cols-3",
+          "grid grid-cols-1 gap-x-3 gap-y-2 md:grid-cols-2 xl:grid-cols-3",
           className,
         )}
       >
@@ -277,11 +280,11 @@ export function FormSkeleton({ sections = 3 }: { sections?: number }) {
   const body = (
     <div className="divide-y">
       {Array.from({ length: sections }).map((_, index) => (
-        <div key={index} className="px-6 py-5">
-          <Skeleton className="mb-4 h-3 w-24" />
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div key={index} className="px-4 py-2.5 sm:px-6">
+          <Skeleton className="mb-1.5 h-3 w-24" />
+          <div className="grid grid-cols-1 gap-x-3 gap-y-2 md:grid-cols-2 xl:grid-cols-3">
             {Array.from({ length: 4 }).map((__, field) => (
-              <div key={field} className="space-y-1.5">
+              <div key={field} className="space-y-1">
                 <Skeleton className="h-4 w-24" />
                 <Skeleton className="h-10 w-full" />
               </div>
@@ -311,16 +314,16 @@ export function FormSkeleton({ sections = 3 }: { sections?: number }) {
     <div className="space-y-4">
       <Skeleton className="h-8 w-40" />
       <div className="surface-panel rounded-xl">
-        <div className="px-6 py-5">
+        <div className="px-4 py-3 sm:px-6">
           <Skeleton className="h-5 w-48" />
         </div>
         <div className="divide-y border-t">
           {Array.from({ length: sections }).map((_, index) => (
-            <div key={index} className="px-6 py-5">
-              <Skeleton className="mb-4 h-3 w-24" />
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div key={index} className="px-4 py-2.5 sm:px-6">
+              <Skeleton className="mb-1.5 h-3 w-24" />
+              <div className="grid grid-cols-1 gap-x-3 gap-y-2 md:grid-cols-2 xl:grid-cols-3">
                 {Array.from({ length: 4 }).map((__, field) => (
-                  <div key={field} className="space-y-1.5">
+                  <div key={field} className="space-y-1">
                     <Skeleton className="h-4 w-24" />
                     <Skeleton className="h-10 w-full" />
                   </div>

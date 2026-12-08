@@ -1,7 +1,11 @@
 /**
  * JB295 (Lucas 11-27 final 「客户的意思是app账号的人员也做，因为是自动打卡所以会
- * 自动计算」): 编辑用户 gets 「所属公司」 - a company from the list or a typed
- * name; empty = 本公司. It is sent as `employer_company_key`.
+ * 自动计算」): 「所属公司」 - a company from the list or a typed name; empty =
+ * 本公司. It is sent as `employer_company_key`.
+ *
+ * JB379 / JB380 (客户 12-07 事项32, 33): renamed 「人员所属雇主」 and moved off
+ * 编辑用户 into 现场人员管理 (``jb379-employer.test.tsx``); the key keeps the
+ * same convention.
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -37,7 +41,7 @@ const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " "
 
 function render(node: React.ReactNode) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
-  client.setQueryData(["users", "employer-options", ""], [
+  client.setQueryData(["field-access", "employer-options", "", ""], [
     { value: "s-hh", label: "HH machinery sb", kind: "SUPPLIER" },
     { value: "note:abc", label: "abc", kind: "TYPED" },
   ]);
@@ -64,20 +68,20 @@ describe("编辑用户 · 所属公司", () => {
     const out = text(
       render(<EmployerCompanyField draft={{ supplier: "", supplierName: "", note: "" }} onChange={() => undefined} />),
     );
-    expect(out).toContain(zh.jb295.employer.label);
+    expect(out).toContain(zh.jb379.employer.label);
     expect(out).toContain("不填 = 本公司");
     expect(out).toContain(zh.jb295.employer.self);
-    expect(out).toContain(zh.jb295.employer.noteLabel);
+    expect(out).toContain(zh.jb379.employer.noteLabel);
     const chosen = text(
       render(
         <EmployerCompanyField draft={{ supplier: "s-hh", supplierName: "HH machinery sb", note: "" }} onChange={() => undefined} />,
       ),
     );
     expect(chosen).toContain("HH machinery sb");
-    expect(chosen).not.toContain(zh.jb295.employer.noteLabel);
+    expect(chosen).not.toContain(zh.jb379.employer.noteLabel);
   });
 
-  it("is on 编辑用户 (not on 新增), and the saved user's company opens in it", () => {
+  it("is no longer on 编辑用户 or 新增 (JB380: 「不要混在后台用户账号管理中」)", () => {
     const user = {
       id: "u-ong",
       email: "ong@site.test",
@@ -91,11 +95,17 @@ describe("编辑用户 · 所属公司", () => {
       employer_company_name: "HH machinery sb",
     };
     const edit = text(render(<CreateUser user={user as never} />));
-    expect(edit).toContain(zh.jb295.employer.label);
-    expect(edit).toContain("HH machinery sb");
+    expect(edit).not.toContain(zh.jb295.employer.label);
+    expect(edit).not.toContain(zh.jb379.employer.label);
+    expect(edit).not.toContain("HH machinery sb");
     const create = text(render(<CreateUser />));
-    expect(create).not.toContain(zh.jb295.employer.hint);
+    expect(create).not.toContain(zh.jb379.employer.hint);
     const source = readFileSync(path.join(process.cwd(), "src/components/users/create-user.tsx"), "utf8");
-    expect(source).toContain("employer_company_key: employerKeyOf(employer)");
+    expect(source).not.toContain("employer_company_key");
+    const fieldStaff = readFileSync(
+      path.join(process.cwd(), "src/components/field-staff/field-access-management.tsx"),
+      "utf8",
+    );
+    expect(fieldStaff).toContain("employer_company_key: employerKeyOf(employer)");
   });
 });

@@ -23,7 +23,17 @@ function companyBody(payload: Partial<CompanyPayload>): Partial<CompanyPayload> 
   const body = new FormData();
   for (const [key, value] of Object.entries(payload)) {
     if (value === undefined || value === null || value === "") continue;
-    body.append(key, value instanceof File ? value : String(value));
+    // JB377: an object (the invitation's wording, `owner_email_copy`) goes
+    // as JSON. `String()` made it 「[object Object]」, and 新增公司 with a
+    // 公司标志 answered 500 - 「出了点问题」.
+    body.append(
+      key,
+      value instanceof File
+        ? value
+        : typeof value === "object"
+          ? JSON.stringify(value)
+          : String(value),
+    );
   }
   return body;
 }
@@ -48,6 +58,14 @@ export interface CompanyModules {
   disabled: string[];
   /** Left out by the company's package (JB213-12): off whatever is ticked here. */
   not_in_plan: string[];
+}
+
+/** 「测试用回收商」 (JB365): only MSE switches it; only a recycler. */
+export function setTestRecycler(
+  id: string,
+  enabled: boolean,
+): Promise<{ id: string; is_test_recycler: boolean }> {
+  return api.post(`/api/companies/${id}/set_test_recycler/`, { enabled });
 }
 
 export function getCompanyModules(id: string): Promise<CompanyModules> {

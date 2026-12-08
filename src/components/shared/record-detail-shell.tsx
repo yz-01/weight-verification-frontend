@@ -1062,6 +1062,8 @@ export interface RecordDetailHeaderProps {
     href?: string;
     /** JB25: not yet confirmed - preview only, with this reason. */
     blockedReason?: string;
+    /** W2-05: no correction history to ask for (`RecordExportButton.noHistory`). */
+    noHistory?: boolean;
   } | null;
 }
 
@@ -1138,6 +1140,7 @@ function RecordDetailHeading({
             reference={exportRecord.reference}
             href={exportRecord.href}
             blockedReason={exportRecord.blockedReason}
+            noHistory={exportRecord.noHistory}
           />
         ) : null}
       </div>

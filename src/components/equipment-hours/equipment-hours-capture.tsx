@@ -1,9 +1,9 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, CloudOff, Keyboard, Loader2, Play, ScanLine, Send, Square, X } from "lucide-react";
+import { CheckCircle2, CloudOff, Keyboard, Loader2, Play, ScanLine, Send, Square, Truck, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { FieldStaffRecords, OperatorTodayRecords } from "@/components/equipment-hours/equipment-phone-records";
 import { useAuth } from "@/components/providers/auth-provider";
@@ -25,7 +25,7 @@ import { photoTakenAt } from "@/lib/photo-meta";
 import { isSystemMachineQr, matchScanned, squashCode } from "@/lib/machine-scan";
 import { cn } from "@/lib/utils";
 import { getDriverMachines, getDriverMyRecords } from "@/services/driver-clock.service";
-import { getOperatorToday, loadEquipmentHoursMachines } from "@/services/equipment-hours.service";
+import { getOperatorMode, getOperatorToday, loadEquipmentHoursMachines } from "@/services/equipment-hours.service";
 import { submitEquipmentHoursPhotoOfflineAware } from "@/services/offline-sync.service";
 
 /**
@@ -222,7 +222,20 @@ async function loadDriverMachines(token: string, device: string): Promise<Equipm
     status: "",
     open_since: row.open_since,
     unclosed_since: row.unclosed_since,
+    qualified: row.qualified,
   }));
+}
+
+/**
+ * JB355 (客户 12-07 事项 8): how a driver phone clocks. 固定绑定 - his bound
+ * machines as buttons, no QR scan (「无须扫描二维码」); the scan way (扫码操作模式,
+ * 预备司机) - the QR of the machine he drives today, which the server reads.
+ */
+export type ClockWay = "fixed" | "scan" | "standby";
+
+export function clockWay(mode: string | undefined | null, isStandby: boolean | undefined): ClockWay {
+  if (isStandby) return "standby";
+  return mode === "SCAN" ? "scan" : "fixed";
 }
 
 /**
@@ -286,11 +299,20 @@ export function EquipmentHoursCapture({
   /**
    * A driver's own clock-in link (J26): no account and no project to pick -
    * the link's machines, the link's endpoint, its own offline queue, and a
-   * GPS fix inside the site's fence required (item 125-4).
+   * GPS fix inside the site's fence required (item 125-4). JB355: his
+   * 管理模式 and 操作资格 from the link.
    */
-  driver?: { token: string; device: string };
+  driver?: {
+    token: string;
+    device: string;
+    mode?: string;
+    isStandby?: boolean;
+    qualifications?: string[];
+  };
 }) {
   const t = useTranslations("equipmentHours");
+  const tWay = useTranslations("jb355.phone");
+  const tRoot = useTranslations();
   const df = useDateFormat();
   const { user } = useAuth();
   // Whose queue a photo waits in: the account's, or the link's.
@@ -309,6 +331,28 @@ export function EquipmentHoursCapture({
   const [typing, setTyping] = useState(false);
   const [typed, setTyped] = useState("");
   const [last, setLast] = useState<LastSent | null>(null);
+  // JB355 扫码操作 / 预备司机: what the machine's QR said (or the number typed).
+  const [scannedText, setScannedText] = useState("");
+  // A fixed driver with one machine: opened on it once, when the page loads.
+  const [opened, setOpened] = useState(false);
+
+  // JB355: the operator account's own 管理模式 (a driver's link brings his).
+  // Until it is read - or offline, or from an older server - the fixed way,
+  // as before; the server checks the way on every clock-in either way.
+  // query-failure: an older server or a failed read keeps the fixed way, as before
+  const operatorMode = useQuery({
+    queryKey: ["equipment-hours", "operator-mode"],
+    queryFn: getOperatorMode,
+    enabled: operator,
+    staleTime: 60_000,
+  });
+  const way: ClockWay | null = driver
+    ? clockWay(driver.mode, driver.isStandby)
+    : operator
+      ? clockWay(operatorMode.data?.mode, operatorMode.data?.is_standby)
+      : null;
+  const scanWay = way === "scan" || way === "standby";
+  const kinds = (driver ? driver.qualifications : operatorMode.data?.qualifications) ?? [];
 
   const machines = useQuery({
     queryKey: ["equipment-hours", "machines", project, driver?.token ?? ""],
@@ -319,8 +363,10 @@ export function EquipmentHoursCapture({
   const rows = machines.data ?? [];
   // JB227 (客户 11-19 事项 7): a driver phone - the operator's 设备操作 or a
   // driver's link - is offered only the machines bound to it; with none it
-  // cannot clock, and says whom to ask.
+  // cannot clock, and says whom to ask. JB355: in the scan way he is bound to
+  // none and is offered every working machine of the project instead.
   const bound = Boolean(driver || operator);
+  const fixedWay = bound && !scanWay;
   const notBound = bound && machines.isSuccess && rows.length === 0;
   // Audit F1: a machine he started that the office has since unbound him
   // from is not on his list, so a scan never reaches the server's refusal -
@@ -337,8 +383,17 @@ export function EquipmentHoursCapture({
   });
   const stranded = bound && machines.isSuccess ? strandedRecords(own.data?.rows ?? [], rows) : [];
 
-  const pick = (found: EquipmentHoursMachine) => {
+  /** ``scanned``: what was scanned or typed for it - kept as it is when not given. */
+  const pick = (found: EquipmentHoursMachine, scanned?: string) => {
+    // JB355: 「预备司机可以直接扫描符合操作资格的设备二维码」 - a machine outside
+    // his 操作资格 is said here (the server refuses it too).
+    if (scanWay && found.qualified === false) {
+      setError(tWay("notQualified", { kind: found.name }));
+      setTyping(false);
+      return;
+    }
     setMachine(found);
+    if (scanned !== undefined) setScannedText(scanned);
     setKind(nextKind(found));
     setShot(undefined);
     setSignature(undefined);
@@ -351,9 +406,36 @@ export function EquipmentHoursCapture({
     }
   };
 
+  // 「固定绑定」with one machine: his link opens straight on it (no scan, no
+  // pick) - once, when it first loads; set while rendering, React's way for
+  // state that follows other state.
+  const single = fixedWay && machines.isSuccess && rows.length === 1 ? rows[0] : null;
+  if (single && !opened && !machine) {
+    setOpened(true);
+    setMachine(single);
+    setKind(nextKind(single));
+    setRound((value) => value + 1);
+  }
+  // A photo of it still waiting in this phone's queue decides 开工 / 收工 first,
+  // as for a machine picked by hand (kindToTake).
+  const openedOn = opened && single ? single.id : "";
+  useEffect(() => {
+    if (!openedOn || !ownerId) return;
+    let live = true;
+    void waitingPhotos(ownerId).then((waiting) => {
+      const shown = rows.find((row) => row.id === openedOn);
+      if (live && shown) setKind(kindToTake(shown, waiting));
+    });
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the machine opened by itself
+  }, [openedOn, ownerId]);
+
   /** Back to the scan button, ready for the next machine. */
   const reset = () => {
     setMachine(null);
+    setScannedText("");
     setShot(undefined);
     setSignature(undefined);
     setRound((value) => value + 1);
@@ -379,16 +461,22 @@ export function EquipmentHoursCapture({
     });
   };
 
+  // JB355: in the scan way his list is the whole site, so a miss is a machine
+  // that is not on this project's site (the server's own words).
+  const notOnSite = () => tRoot("errors.api.machine_not_on_site", { known: "no", equipment: "" });
   const typedMatch = typed.trim() ? matchTypedMachine(typed, rows) : null;
   const takeTyped = () => {
+    // 「二维码损坏，可输入固定设备编号」: the number stands for the scan.
+    setScannedText(typed.trim());
     if (typedMatch) pick(typedMatch);
     else
       missed(
         (list) => matchTypedMachine(typed, list),
-        () => t(bound ? "phone.notYourMachine" : "phone.typedNoMatch"),
+        () => (scanWay ? notOnSite() : t(bound ? "phone.notYourMachine" : "phone.typedNoMatch")),
       );
   };
   const sayScanMiss = (text: string) => {
+    if (scanWay) return notOnSite();
     const kind = scanMissKind(text, bound);
     if (kind === "notYourMachine") return t("phone.notYourMachine");
     if (kind === "qrUnknown") return t("phone.qrUnknown", { text: text.slice(0, 60) });
@@ -409,6 +497,8 @@ export function EquipmentHoursCapture({
         longitude: fix?.longitude,
         locationAccuracyM: fix?.accuracy,
         ...(driver ? { driverLink: driver } : {}),
+        // JB355 扫码操作 / 预备司机: the server reads the machine from its QR.
+        ...(scanWay && scannedText ? { scanned: scannedText } : {}),
       });
     },
     onSuccess: (result) => {
@@ -469,7 +559,8 @@ export function EquipmentHoursCapture({
 
       {last && <LastSentNote last={last} />}
 
-      {!machine && stranded.length > 0 ? (
+      {/* Also over a machine opened by itself (JB355, one bound machine). */}
+      {stranded.length > 0 ? (
         <p
           role="status"
           data-testid="hours-no-longer-bound"
@@ -485,7 +576,7 @@ export function EquipmentHoursCapture({
         </p>
       ) : null}
 
-      {!machine && notBound ? (
+      {!machine && notBound && !scanWay ? (
         <p
           role="status"
           data-testid="hours-not-bound"
@@ -493,12 +584,42 @@ export function EquipmentHoursCapture({
         >
           {t("phone.notBound")}
         </p>
+      ) : !machine && fixedWay ? (
+        // JB355 固定绑定: 「使用司机专属链接，现场拍摄对应设备、签名及完成开工、收工
+        // 打卡，无须扫描二维码」 - his bound machines, one press each.
+        <section className="space-y-3" data-testid="hours-fixed-machines">
+          <p className="text-sm leading-5 text-muted-foreground">{tWay("fixedHowTo")}</p>
+          <div className="grid gap-2">
+            {rows.map((row) => (
+              <Button
+                key={row.id}
+                type="button"
+                variant="outline"
+                className="h-16 w-full justify-start gap-3 text-base"
+                data-testid="hours-fixed-machine"
+                onClick={() => pick(row, "")}
+              >
+                <Truck className="size-6 shrink-0 text-primary" />
+                <span className="min-w-0 flex-1 truncate text-left font-semibold">
+                  {t("phone.machineLine", { number: machineNumber(row), name: row.name })}
+                </span>
+                <span className="shrink-0 text-sm text-muted-foreground">{t(`kind.${nextKind(row)}`)}</span>
+              </Button>
+            ))}
+          </div>
+          {machines.isLoading ? <Loader2 className="mx-auto size-6 animate-spin text-primary" /> : null}
+          {machines.isError ? <FieldLoadNote query={machines} what={t("phone.machines")} /> : null}
+          {error && <p className="text-sm text-destructive">{error}</p>}
+        </section>
       ) : !machine ? (
         <section className="space-y-3">
-          <p className="text-sm leading-5 text-muted-foreground">{t("phone.howTo")}</p>
-          {bound && rows.length > 0 ? (
-            <p data-testid="hours-bound-machines" className="text-sm font-medium">
-              {boundMachinesLine(rows, t)}
+          <p className="text-sm leading-5 text-muted-foreground">
+            {/* JB355: the scan way says what to scan; 预备司机 also that the regular driver clocks out first. */}
+            {way === "standby" ? tWay("standbyHowTo") : way === "scan" ? tWay("scanHowTo") : t("phone.howTo")}
+          </p>
+          {scanWay && kinds.length > 0 ? (
+            <p data-testid="hours-kinds" className="text-sm font-medium">
+              {tWay("kindsLine", { kinds: kinds.join(tRoot("common.listSeparator")) })}
             </p>
           ) : null}
           <Button
@@ -539,7 +660,7 @@ export function EquipmentHoursCapture({
               </div>
               {typed.trim() && machines.isSuccess && !typedMatch ? (
                 <p className="text-xs font-medium text-destructive" aria-live="polite">
-                  {t(bound ? "phone.notYourMachine" : "phone.typedNoMatch")}
+                  {scanWay ? notOnSite() : t(bound ? "phone.notYourMachine" : "phone.typedNoMatch")}
                 </p>
               ) : null}
             </div>
@@ -661,6 +782,9 @@ export function EquipmentHoursCapture({
         onClose={() => setScanning(false)}
         onDetected={(text) => {
           setScanning(false);
+          // JB355: the scan itself goes with the 开工 / 收工 - the server reads
+          // the machine from it (扫码操作 / 预备司机).
+          setScannedText(text);
           const found = matchScannedMachine(text, rows);
           if (!found) {
             missed((list) => matchScannedMachine(text, list), () => sayScanMiss(text));

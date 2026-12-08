@@ -44,6 +44,8 @@ export interface EquipmentHoursPhotoUpload {
   latitude?: string;
   longitude?: string;
   locationAccuracyM?: string;
+  /** JB355 扫码操作 / 预备司机: the machine's QR as scanned (or its typed number). */
+  scanned?: string;
 }
 
 /** The site's working machines: number, name, plate, supplier (no categories, F3). */
@@ -100,9 +102,22 @@ export function uploadEquipmentHoursPhoto(
   if (upload.locationAccuracyM) {
     data.append("location_accuracy_m", upload.locationAccuracyM);
   }
+  if (upload.scanned) data.append("scanned", upload.scanned);
   return api.post<EquipmentHoursUpload>("/api/equipment-hours/upload_photo/", data, {
     silent: true,
   });
+}
+
+/** JB355: how this operator account clocks - 固定绑定 or the scan way. */
+export interface OperatorMode {
+  mode: "FIXED" | "SCAN";
+  is_standby: boolean;
+  qualifications: string[];
+  is_active: boolean;
+}
+
+export function getOperatorMode(): Promise<OperatorMode> {
+  return api.get<OperatorMode>("/api/equipment-hours/operator_mode/");
 }
 
 /**
@@ -113,10 +128,16 @@ export interface EquipmentHoursQuery {
   project?: string;
   equipment?: string;
   supplier?: string;
+  /** JB356: 操作人员 - his name (any case). */
+  operator?: string;
   /** 车牌 / 设备编号 / 现场编号 search. */
   q?: string;
   date_from?: string;
   date_to?: string;
+  /** JB356 待结算工时: "1" = only the rows in no live 工时结算单. */
+  pending?: string;
+  /** JB356 addendum: the operator's employer (`<uuid>`, `self`, `note:<name>`). */
+  company?: string;
 }
 
 function clean(query: object): Record<string, string> {
@@ -130,14 +151,24 @@ export function getEquipmentHoursDays(query: EquipmentHoursQuery): Promise<Equip
   return api.get<EquipmentHoursSessions>("/api/equipment-hours/get_days/", clean(query));
 }
 
-/** The 设备 and 供应商 lists of the filter bar: what has hours here. */
+/**
+ * The 供应商, 设备 and 操作人员 lists of the filter bar (JB356 「双向联动」):
+ * each narrowed by the other choices and the dates (`from` / `to`), never by
+ * its own.
+ */
+export interface EquipmentHoursOptionsQuery {
+  project?: string;
+  supplier?: string;
+  equipment?: string;
+  operator?: string;
+  from?: string;
+  to?: string;
+}
+
 export function getEquipmentHoursFilterOptions(
-  project?: string,
+  query: EquipmentHoursOptionsQuery = {},
 ): Promise<EquipmentHoursFilterOptions> {
-  return api.get<EquipmentHoursFilterOptions>(
-    "/api/equipment-hours/filter_options/",
-    project ? { project } : undefined,
-  );
+  return api.get<EquipmentHoursFilterOptions>("/api/equipment-hours/filter_options/", clean(query));
 }
 
 /** Per machine for a month; no month means the month of the newest record. */

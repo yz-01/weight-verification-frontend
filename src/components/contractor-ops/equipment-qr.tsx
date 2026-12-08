@@ -44,9 +44,16 @@ export function stickerNumber(machine: Pick<SiteEquipment, "site_no" | "code">):
 export function EquipmentQrDialog({
   machine,
   onClose,
+  note,
 }: {
   machine: SiteEquipment;
   onClose: () => void;
+  /**
+   * JB355 (客户 12-07 事项 8): from a machine's record, what the sticker is
+   * for - 「使用固定绑定模式的设备，也必须打印并粘贴设备二维码，供预备司机接替
+   * 操作」, and that no second code is made.
+   */
+  note?: React.ReactNode;
 }) {
   const t = useTranslations("contractorOps");
   const image = useQuery({
@@ -113,6 +120,11 @@ export function EquipmentQrDialog({
           </dl>
         </div>
         <p className="text-xs text-muted-foreground">{t("equipmentQr.siteNoHint")}</p>
+        {note ? (
+          <p className="rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-xs" data-slot="equipment-qr-note">
+            {note}
+          </p>
+        ) : null}
         <DialogFooter className="flex-col gap-2 sm:flex-col">
           {/* The A4 sticker - 预览 · 打印 · 导出 · 发送, the PDF rule. */}
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">

@@ -14,21 +14,27 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { DocumentInPlace } from "@/components/document-workflow/documents";
+import { useAuth } from "@/components/providers/auth-provider";
 import { ShellPanel } from "@/components/shared/record-detail-shell";
+import { companyModulesOff } from "@/lib/company-modules";
 import { getFiledIn } from "@/services/document-workflow.service";
 
 export function RecordFiledDocuments({ kind, recordId }: { kind: string; recordId: string }) {
   const t = useTranslations();
+  const { user } = useAuth();
+  // JB383 (客户 12-07 事项 36): a company without 文档档案 never asks.
+  const documentsOff = companyModulesOff(user).has("documents");
   // query-failure: a reader without 文件档案 sees no block, as before.
   const query = useQuery({
     queryKey: ["documents", "filed-in", kind, recordId],
     queryFn: () => getFiledIn(kind, recordId),
+    enabled: !documentsOff,
     retry: false,
   });
   // Opened over this window, never leaving the page (Lucas 10-30 「不要跳转页面」).
   const [opened, setOpened] = useState<string | null>(null);
   const rows = query.data ?? [];
-  if (!rows.length) return null;
+  if (documentsOff || !rows.length) return null;
   return (
     <ShellPanel title={t("jb346.filedIn")} data-record-filed-in>
       <ul className="space-y-2">

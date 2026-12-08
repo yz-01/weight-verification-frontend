@@ -658,6 +658,16 @@ export async function reviewEquipmentExitApplication(
 }
 
 /**
+ * 【提交总部审批】 on an exit application (JB373, 客户 12-07 事项22、26): the same
+ * application becomes 「待总部审批」 and head office's approvers are told.
+ */
+export async function submitEquipmentExitToHeadOffice(id: string, note = "") {
+  const row = await api.post<EquipmentMovement>(`/api/site-equipment/${id}/submit_to_head_office/`, { note });
+  toastSuccess("jb369.toast.submitted");
+  return row;
+}
+
+/**
  * 现场实际退场 of an approved exit (I13 step 3): photos, DO, this machine's QR
  * as scanned (`scanned_equipment`, checked again on the server), the
  * supplier's QR if any, both signatures and GPS.
@@ -1196,6 +1206,16 @@ export const reviewMaterialOutgoing = async (id: string, status: MaterialOutgoin
   return row;
 };
 
+/**
+ * 【提交总部审批】 (JB371, 客户 12-07 事项24): the same 材料出场 becomes 「待总部审批」
+ * and head office's approvers are told; head office approves it on this page.
+ */
+export const submitMaterialOutgoingToHeadOffice = async (id: string, note = "") => {
+  const row = await api.post<MaterialOutgoing>(`/api/material-outgoing/${id}/submit_to_head_office/`, { note });
+  toastSuccess("jb369.toast.submitted");
+  return row;
+};
+
 export const getDisposalRequests = (query: ListQuery = {}): Promise<Paginated<DisposalRequest>> =>
   api.list<DisposalRequest>("/api/site-disposals/get_requests/", query);
 
@@ -1268,6 +1288,16 @@ export async function reviewDisposalRequest(
     ...(decision === "APPROVED" && plannedTrips ? { planned_trips: plannedTrips } : {}),
   });
   toastSuccess("siteDisposal.toast.reviewed");
+  return row;
+}
+
+/**
+ * 【提交总部审批】 (JB363, 客户 12-07 事项 19 / 23): the same job becomes
+ * 「待总部审批」 and head office is told; it decides with `reviewDisposalRequest`.
+ */
+export async function submitDisposalToHeadOffice(id: string, note = "") {
+  const row = await api.post<DisposalRequest>(`/api/site-disposals/${id}/submit_to_head_office/`, { note });
+  toastSuccess("jb363.submit.done");
   return row;
 }
 
@@ -1596,6 +1626,10 @@ export const addExternalDisposalEvidence = (
   token: string,
   payload: {
     kind: Exclude<DisposalEvidenceKind, "REQUEST" | "CONFIRMATION">;
+    /** JB363: which of the link's two labelled cameras took it. */
+    slot?: HaulerPhotoSlot;
+    /** JB382 (客户 12-07 事项 35): the sender's 手机号码 - required by the server. */
+    submitter_phone: string;
     image: File;
     note?: string;
     latitude?: string;
@@ -1621,6 +1655,8 @@ export const addExternalDisposalSiteEvidence = (
   token: string,
   payload: {
     kind: DisposalSiteEvidenceKind;
+    /** JB382: the sender's 手机号码 - required by the server. */
+    submitter_phone: string;
     image: File;
     latitude?: string;
     longitude?: string;
@@ -1636,12 +1672,16 @@ export const addExternalDisposalSiteEvidence = (
   return externalDisposalFetch<{ evidence: DisposalEvidence }>(token, data);
 };
 
+/** JB363 (客户 12-07 事项 19 三): the link's two required photographs. */
+export type HaulerPhotoSlot = "site_photo" | "receipt_photo";
+
 export const submitExternalDisposalTask = (
   token: string,
-  // Nothing but an optional note since T-224: the outside collector
-  // photographs, and the contractor types the numbers on their own screen.
-  // And, since I27, the lorry's plate - optional, no star.
-  payload: { note?: string; vehicle_plate?: string },
+  // JB363 (客户 12-07 事项 19 三): 「填写车辆车牌号码。填写实际重量（kg）。」 -
+  // both required now (T-224 had the office type the weight afterwards);
+  // the two photographs are already on the lorry. A note stays optional.
+  // JB382 (客户 12-07 事项 35): and the sender's 手机号码, on the lorry too.
+  payload: { plate_no: string; actual_weight_kg: string; note?: string; submitter_phone: string },
 ) => externalDisposalFetch<ExternalDisposalTask>(token, { operation: "submit", ...payload });
 
 /**

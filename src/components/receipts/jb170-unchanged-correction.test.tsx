@@ -242,10 +242,15 @@ describe("where the sentence sits", () => {
     expect(html).toContain('role="alert"');
   });
 
-  it("on the page: just under the buttons at the top, above the fields", () => {
+  // JB357-12 moved the page's buttons from the top to a bar held at the
+  // bottom, like a dialog's footer; the sentence moved with them.
+  it("on the page: in the button bar with 保存, after the fields", () => {
     const html = shell("page", sentence);
-    expect(html.indexOf(sentence)).toBeGreaterThan(html.indexOf("保存"));
-    expect(html.indexOf(sentence)).toBeLessThan(html.indexOf("data-fields"));
+    const bar = html.slice(html.indexOf("data-form-actions"));
+    expect(bar).toContain(sentence);
+    expect(bar).toContain("保存");
+    expect(html.indexOf(sentence)).toBeGreaterThan(html.indexOf("data-fields"));
+    expect(html).toContain('role="alert"');
   });
 
   it("says nothing when nothing was refused", () => {

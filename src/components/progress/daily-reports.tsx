@@ -4,12 +4,20 @@
  * 日报告 (B17, H15 / HD12): the list 「日报名称｜日期｜查看」, the report
  * opened in full, and the form that writes one.
  *
- * The client: 「日报告必须要有所有的照片与记录，不能选择」. A report covers a
- * span of days - today unless changed - and holds every progress record of
- * its project in those days with all their photographs, each with the
- * site's note. There is no picker. Saving freezes what was collected;
- * 「重新整理」 collects the days again. The project manager can bring the
- * days' notes into the text with 「带入这几天的备注」 (H14).
+ * The client (10-11): 「日报告必须要有所有的照片与记录，不能选择」. A report
+ * covers a span of days - today unless changed - and collects every progress
+ * record of its project in those days with all their photographs, each with
+ * the site's note. Saving freezes what was collected; 「重新整理」 collects the
+ * days again. The project manager can bring the days' notes into the text
+ * with 「带入这几天的备注」 (H14).
+ *
+ * The client (12-07, JB352): 「日报告目前无法勾选照片及相关现场记录。请检查并
+ * 恢复原有的资料勾选功能」 - so every record and photograph collected has a
+ * tick box again, all ticked to begin with (the report H15 made, unless the
+ * writer unticks something), and only the ticked ones are shown, printed and
+ * packed (`lib/daily-report-choice`). And 「避免日期及天气资料重复显示」: the
+ * 日报天气 box holds the weather alone; an opened report reads 「日报告 ·
+ * 项目」 with one 日期 line and one 日报天气 line.
  *
  * The report is a file to send (图15): 预览 · 打印 · 导出 · 发送 on its own
  * PDF, the same four buttons every exported file has.
@@ -63,6 +71,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -85,6 +94,23 @@ import type {
   DailyReportSignature,
 } from "@/interfaces/progress-reports";
 import { useDateFormat } from "@/lib/dates";
+import {
+  NOTHING_UNTICKED,
+  chosenCounts,
+  chosenIds,
+  photoLocked,
+  photoTicked,
+  recordLocked,
+  recordTicked,
+  tickAll,
+  tickGroup,
+  togglePhoto,
+  toggleRecord,
+  untickAll,
+  untickGroup,
+  untickedFrom,
+  type Unticked,
+} from "@/lib/daily-report-choice";
 import { SIGN_OFF_CANCELLED } from "@/lib/sign-off";
 import { usePercentText } from "@/lib/progress-percent";
 import {
@@ -109,6 +135,7 @@ import {
   dailyReportPdfFile,
   deleteDailyReport,
   getDailyReport,
+  getDailyReportForForm,
   getDailyReportMonthBook,
   getDailyReportWeather,
   getDailyReports,
@@ -139,6 +166,52 @@ function useReportDays() {
     report.end_date && report.end_date !== report.report_date
       ? `${df.date(report.report_date)} – ${df.date(report.end_date)}`
       : df.date(report.report_date);
+}
+
+/**
+ * The 日报天气 line alone (JB352 「避免日期及天气资料重复显示」): the server's
+ * `weather` - 「28°C 毛毛雨」 even for a report saved as 「2026-12-04 日报告
+ * 天气：28°C 毛毛雨」 - else (an older server) the line as saved.
+ */
+export function reportWeather(report: Pick<DailyReport, "name" | "weather">): string {
+  return (report.weather ?? report.name ?? "").trim();
+}
+
+/**
+ * Under an opened report's title (JB352 「避免日期及天气资料重复显示」): its
+ * days and its 日报天气, one labelled line each - the only place either is said.
+ */
+export function ReportFacts({
+  report,
+}: {
+  report: Pick<DailyReport, "report_date" | "end_date" | "name" | "weather">;
+}) {
+  const t = useTranslations("progressPage");
+  const days = useReportDays();
+  return (
+    <>
+      <p>
+        <span className="font-medium text-foreground">{t("reports.date")}：</span>
+        <span className="tabular">{days(report)}</span>
+      </p>
+      <p>
+        <span className="font-medium text-foreground">{t("reports.name")}：</span>
+        {reportWeather(report) || "—"}
+      </p>
+    </>
+  );
+}
+
+/**
+ * How a report is named where it is named from outside - a file, the
+ * 操作记录 row of a print or a send: 「DR-PRJ-0004-005 日报告 04/12/2026」. Its
+ * 日报天气 line names nothing since JB352 (it is the weather alone).
+ */
+function useReportReference() {
+  const t = useTranslations("jb352");
+  const days = useReportDays();
+  return (report: Pick<DailyReport, "record_no" | "report_date" | "end_date">) =>
+    [report.record_no, t("reference", { days: days(report) })].filter(Boolean).join(" ");
 }
 
 export function DailyReportsTab() {
@@ -189,7 +262,8 @@ export function DailyReportsTab() {
               query: list.filters,
               columns: [
                 { key: "record_no", label: tRoot("recordNo.column") },
-                { key: "name", label: t("reports.name") },
+                // The weather alone - the days are the next two columns (JB352).
+                { key: "weather", label: t("reports.name") },
                 { key: "report_date", label: t("dateFrom") },
                 { key: "end_date", label: t("dateTo") },
                 { key: "project_name", label: t("project") },
@@ -264,7 +338,8 @@ export function DailyReportsTab() {
                   </TableCell>
                   {pack.showColumn && <TableCell>{pack.badge(row.id)}</TableCell>}
                   <TableCell>
-                    <p className="font-medium text-foreground">{row.name}</p>
+                    {/* 日报天气: the weather alone - the date is its own column (JB352). */}
+                    <p className="font-medium text-foreground">{reportWeather(row) || "—"}</p>
                     <p className="text-xs text-muted-foreground">
                       {[
                         project ? null : row.project_name,
@@ -583,22 +658,55 @@ export function BookBar({ book }: { book: DailyReportBookNav }) {
   );
 }
 
+/**
+ * JB352: the form's tick boxes on an entry - what the writer unticked, and how
+ * a box changes it (`lib/daily-report-choice`).
+ */
+export interface EntryChoice {
+  unticked: Unticked;
+  onChange: (next: Unticked) => void;
+}
+
 /** One record of a report: when, 施工分类, percentage, the note, its photographs. */
 function EntryBlock({
   entry,
   onOpen,
+  choice,
 }: {
   entry: DailyReportEntry;
   onOpen?: (photoId: string) => void;
+  /** In the form (JB352): the record and each photograph get a tick box. */
+  choice?: EntryChoice;
 }) {
   const t = useTranslations("progressPage");
   const tRoot = useTranslations();
+  const t352 = useTranslations("jb352");
   const df = useDateFormat();
   const percent = usePercentText();
   // JB346 (客户 12-03 事项 24 「双向追溯」): the entry opens its 进度记录.
   const [recordOpen, setRecordOpen] = useState(false);
+  const heading = [
+    entry.captured_at ? df.dateTime(entry.captured_at) : null,
+    entry.phase_name,
+    percent(entry.percent_complete),
+    entry.recorded_by_name,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const ticked = choice ? recordTicked(choice.unticked, entry) : true;
+  const locked = choice ? recordLocked(choice.unticked, entry) : false;
+  const photosTicked = choice
+    ? entry.photos.filter((photo) => photoTicked(choice.unticked, entry, photo)).length
+    : entry.photos.length;
   return (
-    <li className="space-y-2 rounded-xl border border-panel-border p-3">
+    <li
+      className={cn(
+        "space-y-2 rounded-xl border border-panel-border p-3",
+        // Left out of the report: dashed and greyed, still there to tick again.
+        !ticked && "border-dashed bg-muted/40 text-muted-foreground",
+      )}
+      data-chosen={choice ? String(ticked) : undefined}
+    >
       {!entry.is_deleted ? (
         <Button
           size="sm"
@@ -617,35 +725,94 @@ function EntryBlock({
           {t("reports.recordDeleted")}
         </span>
       ) : null}
-      <p className="text-sm font-medium">
-        {[
-          entry.captured_at ? df.dateTime(entry.captured_at) : null,
-          entry.phase_name,
-          percent(entry.percent_complete),
-          entry.recorded_by_name,
-        ]
-          .filter(Boolean)
-          .join(" · ")}
-      </p>
+      {choice ? (
+        // JB352: the record's own box - its note, and its photographs with it.
+        <label className="flex items-start gap-2.5">
+          <Checkbox
+            className="mt-0.5 size-5"
+            checked={ticked}
+            disabled={locked}
+            aria-label={t352("recordTick")}
+            data-slot="report-choice-record"
+            onCheckedChange={() => choice.onChange(toggleRecord(choice.unticked, entry))}
+          />
+          <span className="space-y-0.5">
+            <span className="block text-sm font-medium text-foreground">{heading}</span>
+            {!ticked ? (
+              <span className="block text-xs font-medium text-tone-rose">{t352("recordOut")}</span>
+            ) : null}
+            {locked ? <span className="block text-xs">{t352("deletedLocked")}</span> : null}
+          </span>
+        </label>
+      ) : (
+        <p className="text-sm font-medium">{heading}</p>
+      )}
       <p className="whitespace-pre-wrap text-sm text-foreground/85">
         <span className="font-medium text-muted-foreground">{t("reports.note")}：</span>
         {entry.description.trim() || t("reports.noNote")}
       </p>
+      {choice && entry.photos.length > 0 ? (
+        // 【全选】【全不选】 of this record (JB352).
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="font-medium">
+            {t352("groupPhotos", { chosen: photosTicked, total: entry.photos.length })}
+          </span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-slot="report-choice-group-all"
+            onClick={() => choice.onChange(tickGroup(choice.unticked, entry))}
+          >
+            {t352("selectAll")}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-slot="report-choice-group-none"
+            onClick={() => choice.onChange(untickGroup(choice.unticked, entry))}
+          >
+            {t352("selectNone")}
+          </Button>
+        </div>
+      ) : null}
       {entry.photos.length === 0 ? (
         <p className="text-xs text-muted-foreground">{t("reports.noPhotos")}</p>
       ) : (
         <PhotoGrid>
-          {entry.photos.map((photo) => (
-            <PhotoTile key={photo.id} photo={photo} onOpen={onOpen ? () => onOpen(photo.id) : undefined} />
-          ))}
+          {entry.photos.map((photo) => {
+            const onPhoto = onOpen ? () => onOpen(photo.id) : undefined;
+            if (!choice) return <PhotoTile key={photo.id} photo={photo} onOpen={onPhoto} />;
+            const photoIn = photoTicked(choice.unticked, entry, photo);
+            return (
+              <PhotoTile
+                key={photo.id}
+                photo={photo}
+                onOpen={onPhoto}
+                selected={photoIn}
+                onToggle={() => choice.onChange(togglePhoto(choice.unticked, entry, photo))}
+                toggleLabel={
+                  photoLocked(choice.unticked, entry, photo)
+                    ? t352("deletedLocked")
+                    : photoIn
+                      ? t("photos.unselect")
+                      : t("photos.select")
+                }
+              />
+            );
+          })}
         </PhotoGrid>
       )}
     </li>
   );
 }
 
-/** Every record of the report, each with its note and photographs. */
-function EntryList({ entries }: { entries: DailyReportEntry[] }) {
+/**
+ * Every record of the report, each with its note and photographs - in the
+ * form (`choice`, JB352) each with its tick box.
+ */
+export function EntryList({ entries, choice }: { entries: DailyReportEntry[]; choice?: EntryChoice }) {
   const t = useTranslations("progressPage");
   const photos = entries.flatMap((entry) => entry.photos);
   const viewer = usePhotoViewer(photos, t("tabs.reports"));
@@ -659,6 +826,7 @@ function EntryList({ entries }: { entries: DailyReportEntry[] }) {
           <EntryBlock
             key={entry.id}
             entry={entry}
+            choice={choice}
             onOpen={(photoId) => viewer.open(photos.findIndex((photo) => photo.id === photoId))}
           />
         ))}
@@ -689,9 +857,10 @@ export function DailyReportView({
   book?: DailyReportBookNav;
 }) {
   const t = useTranslations("progressPage");
+  const t352 = useTranslations("jb352");
   const locale = useLocale();
   const df = useDateFormat();
-  const days = useReportDays();
+  const reference = useReportReference();
   const { can } = useAuth();
   const [editing, setEditing] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -752,11 +921,17 @@ export function DailyReportView({
         {...swipe}
       >
         <DialogHeader>
-          <DialogTitle>{report.name}</DialogTitle>
-          <DialogDescription>
-            {[days(report), report.project_name, report.author_name]
-              .filter(Boolean)
-              .join(" · ")}
+          {/* JB352 (客户 12-07 「同时请优化日报告标题字体，避免日期及天气资料重复
+              显示」): a plain title, 「日报告 · 项目」, in a clear larger type; under
+              it the days and the 日报天气, one line each, nowhere else. (The
+              填写人 is the line below, as before.) */}
+          <DialogTitle className="text-2xl font-bold" data-slot="report-title">
+            {t352("titleWithProject", { project: report.project_name })}
+          </DialogTitle>
+          <DialogDescription asChild>
+            <div className="space-y-0.5" data-slot="report-facts">
+              <ReportFacts report={report} />
+            </div>
           </DialogDescription>
         </DialogHeader>
         {book && <BookBar book={book} />}
@@ -776,8 +951,10 @@ export function DailyReportView({
           <FileActionButtons
             label={t("reports.file")}
             source={{
-              load: () => dailyReportPdfFile(report.id, locale, report.name),
-              title: report.name,
+              // Named by its number, 「日报告」 and its days - not its 日报天气
+              // line, which is the weather alone since JB352.
+              load: () => dailyReportPdfFile(report.id, locale, reference(report)),
+              title: reference(report),
               // A preview is inline and unsigned; 打印 · 导出 · 发送 from it
               // fetch again with the PIN's grant, so the report is signed
               // for the export and its log row names it (JB27 review #4).
@@ -852,9 +1029,11 @@ export function notesText(
  *
  * Opened on today (or the days the photo wall was filtered to). What those
  * days hold is shown below the text: every record with its note and
- * photographs. A report being corrected shows what it froze until its days
- * change or 「重新整理」 is pressed; then it shows what the days hold now,
- * and saving keeps that.
+ * photographs, each with a tick box, all ticked to begin with (JB352). A
+ * report being corrected shows what it froze, with its ticks, until its days
+ * change or 「重新整理」 is pressed; then it shows what the days hold now -
+ * what is new ticked, what was unticked still unticked - and saving keeps
+ * that. Only the ticked ones are saved into the report.
  */
 export function DailyReportDialog({
   project: initialProject,
@@ -873,6 +1052,7 @@ export function DailyReportDialog({
   onRemoved?: () => void;
 }) {
   const t = useTranslations("progressPage");
+  const t352 = useTranslations("jb352");
   // The dashboard's own words for a weather reading (JB186).
   const tWeather = useTranslations("headquarters.reference");
   const df = useDateFormat();
@@ -890,13 +1070,14 @@ export function DailyReportDialog({
   const [from, setFrom] = useState(report?.report_date ?? startDay);
   const [to, setTo] = useState(report?.end_date ?? report?.report_date ?? (initialDays?.to || startDay));
   // 日报天气 (JB186, 客户 11-13: 「日报名称改为日报天气，右上角报告上面能否
-  // 页面的天气局气象报告」; Lucas 11-13 chose A). He had been typing
-  // 「2026-11-13 日报告 天气：雨天」 into this box by hand. A new report of
-  // today now starts with that line, the weather read where the dashboard
-  // reads it, at the report's own project - 「2026-11-13 日报告 天气：27°C
-  // 毛毛雨」 - and the box is his to change. The PDF prints the box at its
-  // top right, as it always did.
-  const takesWeather = reportTakesWeather({ editing: Boolean(report), firstDay: startDay, today });
+  // 页面的天气局气象报告」). Since JB352 (客户 12-07 「避免日期及天气资料重复
+  // 显示」) the box holds the weather alone - 「27°C 毛毛雨」 - the days being
+  // the two boxes above it. A new report whose first day is today starts with
+  // the weather read where the dashboard reads it, at the report's own
+  // project, and the box is his to change; for another day it is his to fill
+  // in (JB186: the reading is the weather now, not that day's). The PDF
+  // prints it at its top right, once.
+  const takesWeather = reportTakesWeather({ editing: Boolean(report), firstDay: from, today });
   // query-failure: no weather is the answer when it cannot be read; the box says so below (weatherMissing)
   const weather = useQuery({
     queryKey: ["daily-reports", "weather", project],
@@ -904,16 +1085,20 @@ export function DailyReportDialog({
     enabled: takesWeather && Boolean(project),
     staleTime: 10 * 60_000,
   });
-  const weatherWords = weather.data
-    ? `${tWeather("temperature", { value: weather.data.temperature })} ${tWeather(`weather.${weatherWordKey(weather.data.weather_code)}`)}`
-    : "";
-  const offeredName = weatherWords
-    ? t("reports.defaultNameWeather", { date: startDay, weather: weatherWords })
-    : t("reports.defaultName", { date: startDay });
+  const weatherWords =
+    takesWeather && weather.data
+      ? `${tWeather("temperature", { value: weather.data.temperature })} ${tWeather(`weather.${weatherWordKey(weather.data.weather_code)}`)}`
+      : "";
+  // A saved report shows its line without the date an older one was saved
+  // with (`weather`); a new one, the weather read.
+  const offeredName = report ? reportWeather(report) : weatherWords;
   // What the writer typed; until then the box shows the line offered, which
   // gains the weather when it arrives and follows a change of project.
-  const [typedName, setName] = useState<string | null>(report?.name ?? null);
+  const [typedName, setName] = useState<string | null>(null);
   const name = typedName ?? offeredName;
+  // Required (B17): a saved report left alone keeps the line it has - an old
+  // 「2026-10-11 日报告」 has no weather in it and still saves.
+  const nameGiven = typedName !== null ? typedName.trim() : report ? report.name.trim() : weatherWords;
   const [body, setBody] = useState(report?.body ?? "");
   // JB336 (客户 12-03 事项 14): the formatted 「内容」; an old plain report
   // opens as its lines.
@@ -937,12 +1122,33 @@ export function DailyReportDialog({
     queryFn: () => collectDailyReportEntries({ project, date_from: from, date_to: lastDay }),
     enabled: live && Boolean(project && from),
   });
-  const entries = live ? (collection.data?.entries ?? []) : (report?.entries ?? []);
-  const counts = live
-    ? { records: collection.data?.record_count ?? 0, photos: collection.data?.photo_count ?? 0 }
-    : { records: report?.record_count ?? 0, photos: report?.photo_count ?? 0 };
+  // JB352 (客户 12-07 「请检查并恢复原有的资料勾选功能」): a saved report's
+  // form reads everything it collected, with its ticks (the book does not
+  // carry them).
+  const formRead = useQuery({
+    queryKey: ["daily-reports", "form", report?.id],
+    queryFn: () => getDailyReportForForm(report!.id),
+    enabled: Boolean(report),
+  });
+  const entries = live ? (collection.data?.entries ?? []) : (formRead.data?.candidates ?? []);
+  const listed = live ? collection : formRead;
+  // What the writer unticked; everything else is ticked - so a new report, and
+  // whatever 「重新整理」 or new days bring in, starts ticked, and what he
+  // unticked stays unticked while the days are read again. A saved report
+  // starts from its own ticks.
+  const [editedUnticked, setUnticked] = useState<Unticked | null>(null);
+  const unticked = editedUnticked ?? (formRead.data ? untickedFrom(formRead.data.candidates ?? []) : NOTHING_UNTICKED);
+  // The ticks go with the save only once the list they were made on is read -
+  // and, for a saved report, its own ticks: otherwise the server keeps its
+  // own (a new report: everything; a saved one: what it had).
+  const ticksReady = listed.isSuccess && (!report || Boolean(formRead.data?.candidates));
+  const counts = chosenCounts(unticked, entries);
   const bringNotes = () => {
-    const notes = notesText(entries, (value) => df.dateTime(value));
+    // The notes of the records going into the report: the ticked ones.
+    const notes = notesText(
+      entries.filter((entry) => recordTicked(unticked, entry)),
+      (value) => df.dateTime(value),
+    );
     setNothingToBring(!notes);
     if (!notes || body.includes(notes)) return;
     setBody(body.trim() ? `${body.trimEnd()}\n\n${notes}` : notes);
@@ -952,17 +1158,22 @@ export function DailyReportDialog({
   const save = useMutation({
     mutationFn: async () => {
       const payload = {
-        name: name.trim(),
         body,
         ...(formatted ? { body_html: bodyHtml } : {}),
         report_date: from,
         end_date: lastDay === from ? null : lastDay,
         recollect: live,
+        ...(ticksReady ? chosenIds(unticked, entries) : {}),
         ...(signature ? { signature: await fileAsDataUrl(signature) } : {}),
       };
       return report
-        ? updateDailyReport(report.id, payload, signOff)
-        : createDailyReport({ ...payload, project }, signOff);
+        ? updateDailyReport(
+            report.id,
+            // A saved report's line, left alone, is kept as it was saved.
+            typedName === null ? payload : { ...payload, name: name.trim() },
+            signOff,
+          )
+        : createDailyReport({ ...payload, name: name.trim(), project }, signOff);
     },
     onSuccess: (saved) => {
       void qc.invalidateQueries({ queryKey: ["daily-reports"] });
@@ -997,8 +1208,11 @@ export function DailyReportDialog({
       {/* JB336: wider, for the toolbar and a long report or meeting notes. */}
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-4xl">
         <DialogHeader>
-          <DialogTitle>{report ? t("reports.editTitle") : t("reports.write")}</DialogTitle>
-          <DialogDescription>{t("reports.help")}</DialogDescription>
+          {/* JB352 「优化日报告标题字体」: a clear, larger title. */}
+          <DialogTitle className="text-xl font-bold">
+            {report ? t("reports.editTitle") : t("reports.write")}
+          </DialogTitle>
+          <DialogDescription>{t352("help")}</DialogDescription>
         </DialogHeader>
         <SignerNote report={report} />
         <div className="grid gap-3 sm:grid-cols-3">
@@ -1036,6 +1250,12 @@ export function DailyReportDialog({
               {weatherWords ? t("reports.weatherFilled") : t("reports.weatherMissing")}
             </p>
           ) : null}
+          {/* Another day than today: that day's weather is his to fill in (JB352). */}
+          {!report && !takesWeather && typedName === null ? (
+            <p className="mt-1 text-xs text-muted-foreground" data-report-weather="past">
+              {t352("weatherPastDay")}
+            </p>
+          ) : null}
         </FieldWrapper>
         <FieldWrapper label={t("reports.body")}>
           {/* JB336: a toolbar above the box, and a box of at least 16 lines. */}
@@ -1066,16 +1286,35 @@ export function DailyReportDialog({
             )}
           </div>
         </FieldWrapper>
-        <section className="space-y-2">
+        <section className="space-y-2" data-slot="report-choices">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              {t("reports.content")} · {t("reports.counts", counts)}
+              {t("reports.content")} · {t352("chosenCounts", counts)}
             </h3>
+            {/* JB352: tick or untick everything at once (31 days may hold many). */}
             <Button
               type="button"
               variant="outline"
               size="sm"
               className="ml-auto"
+              data-slot="report-choices-all"
+              onClick={() => setUnticked(tickAll(unticked, entries))}
+            >
+              {t352("selectAll")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-slot="report-choices-none"
+              onClick={() => setUnticked(untickAll(unticked, entries))}
+            >
+              {t352("selectNone")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
               disabled={!project}
               disabledReason={t("chooseProject")}
               title={t("reports.recollectHint")}
@@ -1088,18 +1327,20 @@ export function DailyReportDialog({
               {t("reports.recollect")}
             </Button>
           </div>
+          <p className="text-xs text-muted-foreground">{t352("choiceHint")}</p>
           <p className="text-xs text-muted-foreground">
             {live ? t("reports.liveHint") : report?.collected_at
               ? t("reports.collectedAt", { when: df.dateTime(report.collected_at) })
               : t("reports.legacy")}
           </p>
           <QueryFailedNote query={collection} what={t("reports.content")} />
+          <QueryFailedNote query={formRead} what={t("reports.content")} />
           {!project ? (
             <p className="text-sm text-muted-foreground">{t("chooseProject")}</p>
-          ) : live && collection.isLoading ? (
+          ) : listed.isLoading ? (
             <Loader2 className="size-4 animate-spin text-muted-foreground" />
           ) : (
-            <EntryList entries={entries} />
+            <EntryList entries={entries} choice={{ unticked, onChange: setUnticked }} />
           )}
         </section>
         {/* JB336 「在页面底部设置电子签名区域」 - optional; kept unless signed again. */}
@@ -1191,7 +1432,7 @@ export function DailyReportDialog({
             requires={[
               [project, t("project")],
               [from, t("dateFrom")],
-              [name.trim(), t("reports.name")],
+              [nameGiven, t("reports.name")],
             ]}
             disabled={save.isPending}
             onClick={() => save.mutate()}

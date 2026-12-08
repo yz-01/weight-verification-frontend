@@ -35,6 +35,7 @@ import { ProjectPicker } from "@/components/site-operations/project-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { employerNameOf } from "@/components/users/employer-company-field";
 import { roleLabel } from "@/lib/role-labels";
 import { getProjects } from "@/services/contractor.service";
 import { getFieldStaff, removeFieldStaff, type FieldStaffRow } from "@/services/field-access.service";
@@ -43,6 +44,8 @@ export function FieldStaffManagementPage() {
   const t = useTranslations("fieldStaffManagement");
   const tAll = useTranslations();
   const pushWords = useTranslations("jb342.push");
+  const employerWords = useTranslations("jb379.employer");
+  const ownCompany = useTranslations("jb295.employer")("self");
   const format = useFormatter();
   const queryClient = useQueryClient();
   const [project, setProject] = useState("");
@@ -153,6 +156,13 @@ export function FieldStaffManagementPage() {
                   <p className="text-sm text-muted-foreground tabular">{person.phone || "—"}</p>
                   {/* JB247: this number is also a driver's live link (from before the rule). */}
                   <OtherIdentitiesNote others={person.other_identities} />
+                  {/* 「人员所属雇主」 (JB379 / JB380, 客户 12-07 事项32, 33): set and
+                      changed here - 【链接】 opens it - not on 编辑用户. */}
+                  <p className="text-sm text-muted-foreground" data-testid="field-staff-employer">
+                    {employerWords("onCard", {
+                      name: employerNameOf(person.employer_company_key, person.employer_company_name, ownCompany),
+                    })}
+                  </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <TypeBadge label={roleLabel(person.role_code, person.role_name, tAll)} />

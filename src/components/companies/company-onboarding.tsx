@@ -27,6 +27,7 @@ import type {
   CompanyDocumentType,
   VerificationStatus,
 } from "@/interfaces/company";
+import { bankNumberError } from "@/lib/bank-account";
 import {
   createCompanyBankAccount,
   deleteCompanyBankAccount,
@@ -187,6 +188,9 @@ export function CompanyOnboarding({ company }: { company: CompanyDetail }) {
   });
 
   const data = onboarding.data;
+  // JB377 (客户 12-07 事项30): a company MSE opened is in use already; what is
+  // still missing can be added later (「日后有需要再补充」), not 「必填」.
+  const opened = data?.review_status === "APPROVED" || data?.review_status === "NOT_REQUIRED";
   if (onboarding.isLoading) {
     return <p className="border-t p-4 text-sm text-muted-foreground sm:p-6">{t("common.loading")}</p>;
   }
@@ -204,7 +208,9 @@ export function CompanyOnboarding({ company }: { company: CompanyDetail }) {
           <p className="mt-1 text-xs text-muted-foreground">
             {data.is_complete
               ? t("companies.onboarding.complete")
-              : t("companies.onboarding.incomplete", { count: data.missing.length })}
+              : opened
+                ? t("jb377.onboarding.later")
+                : t("companies.onboarding.incomplete", { count: data.missing.length })}
           </p>
         </div>
         <StatusBadge
@@ -216,7 +222,7 @@ export function CompanyOnboarding({ company }: { company: CompanyDetail }) {
       {data.missing.length > 0 && (
         <div className="flex flex-wrap gap-2 border-y bg-muted/30 px-4 py-3 sm:px-6">
           {data.missing.map((item) => (
-            <span key={item} className="text-xs font-medium text-destructive">
+            <span key={item} className={opened ? "text-xs font-medium text-muted-foreground" : "text-xs font-medium text-destructive"}>
               {t(`companies.onboarding.missing.${item}`)}
             </span>
           ))}
@@ -306,7 +312,7 @@ export function CompanyOnboarding({ company }: { company: CompanyDetail }) {
           <div className="grid grid-cols-1 gap-4 border-y py-4 md:grid-cols-2 xl:grid-cols-3">
             <FieldWrapper label={t("companies.onboarding.bank.bankName")} required><Input value={bank.bank_name} onChange={(event) => setBank({ ...bank, bank_name: event.target.value })} /></FieldWrapper>
             <FieldWrapper label={t("companies.onboarding.bank.accountName")} required><Input value={bank.account_name} onChange={(event) => setBank({ ...bank, account_name: event.target.value })} /></FieldWrapper>
-            <FieldWrapper label={t("companies.onboarding.bank.accountNumber")} required={!editingBank} optional={editingBank ? t("common.optional") : undefined} hint={editingBank ? t("companies.onboarding.bank.numberUnchanged", { masked: editingBank.masked_account_number }) : undefined}><Input value={bank.account_number} onChange={(event) => setBank({ ...bank, account_number: event.target.value })} /></FieldWrapper>
+            <FieldWrapper label={t("companies.onboarding.bank.accountNumber")} required={!editingBank} optional={editingBank ? t("common.optional") : undefined} hint={editingBank ? t("companies.onboarding.bank.numberUnchanged", { masked: editingBank.masked_account_number }) : undefined} error={bankNumberError(editingBank ? saveBank.error : addBank.error)}><Input value={bank.account_number} onChange={(event) => setBank({ ...bank, account_number: event.target.value })} /></FieldWrapper>
             <BankInput label={t("companies.onboarding.bank.branch")} value={bank.branch ?? ""} onChange={(value) => setBank({ ...bank, branch: value })} />
             <BankInput label={t("companies.onboarding.bank.swiftCode")} value={bank.swift_code ?? ""} onChange={(value) => setBank({ ...bank, swift_code: value })} />
             <FieldWrapper label={t("companies.onboarding.bank.accountType")} required>

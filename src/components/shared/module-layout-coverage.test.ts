@@ -170,9 +170,9 @@ describe("forms are compact, changed once in the shared components (T-371)", () 
     expect(read("src/components/shared/page-primitives.tsx")).toMatch(/cn\("space-y-1", className\)/);
   });
 
-  it("page sections spread across three columns on a wide screen", () => {
+  it("sections spread across three columns on a wide screen, in a dialog too (JB357-12)", () => {
     const shell = read("src/components/shared/form-shell.tsx");
-    expect(shell).toMatch(/surface !== "dialog" && "xl:grid-cols-3"/);
+    expect(shell).toMatch(/"grid grid-cols-1 gap-x-3 gap-y-2 md:grid-cols-2 xl:grid-cols-3"/);
     expect(shell).toMatch(/gap-y-2/);
   });
 

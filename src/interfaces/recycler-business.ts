@@ -127,10 +127,12 @@ export interface InventoryAccount {
   last_movement_at: string | null;
 }
 
+/** As `recycler_business.services.inventory_totals` sends them (W1-14: the
+ * page read PLATFORM / PRIVATE / TOTAL, which never came, so 0.000 kg). */
 export interface InventoryTotals {
-  PLATFORM: string;
-  PRIVATE: string;
-  TOTAL: string;
+  platform_weight_kg: string;
+  private_weight_kg: string;
+  total_weight_kg: string;
 }
 
 export interface InventorySnapshot {

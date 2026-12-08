@@ -2472,7 +2472,10 @@
       "signup_trial_days": "Hari percubaan untuk pendaftaran sendiri",
       "cctv_evidence_retention_days": "Simpan gambar dan video selama (hari)",
       "cctv_max_upload_bytes": "Saiz fail maksimum setiap muat naik (bait)",
-      "cwe_offline_alert_after_seconds": "Beri amaran selepas luar talian selama (saat)"
+      "cwe_offline_alert_after_seconds": "Beri amaran selepas luar talian selama (saat)",
+      "field_geofence_confirm_readings": "Bacaan tepat berturut-turut untuk mengesahkan masuk / keluar",
+      "field_geofence_accuracy_cap_m": "Ketepatan lokasi paling rendah yang masih dikira (m)",
+      "signup_notify_emails": "E-mel untuk pendaftaran baharu"
     },
     "guide": {
       "advancedDescription": "Medan JSON, pengecaman, masa tamat, percubaan semula dan had kadar adalah untuk jurutera integrasi. Kebanyakan pengguna patut mengekalkan nilai lalai.",
@@ -2704,7 +2707,8 @@
       "dialogNotice": "Menyimpan menambah versi baharu yang digunakan dari tarikh mulanya. Bil yang telah dikeluarkan tidak berubah."
     },
     "help": {
-      "commission_enabled": "Jika dimatikan, tiada bil komisen platform baharu dibuat, sama ada secara automatik atau manual. Bil yang telah dikeluarkan masih perlu dibayar."
+      "commission_enabled": "Jika dimatikan, tiada bil komisen platform baharu dibuat, sama ada secara automatik atau manual. Bil yang telah dikeluarkan masih perlu dibayar.",
+      "signup_notify_emails": "Pendaftaran baharu dihantar melalui e-mel ke alamat ini. Boleh lebih daripada satu, dipisahkan dengan koma; jika kosong, ia dihantar ke E-mel dalam Tetapan asas."
     }
   },
   "adminTechnicalSupport": {
@@ -3493,7 +3497,8 @@
       "objectType": "Jenis rekod",
       "reason": "Sebab",
       "requestPath": "Laluan permintaan",
-      "result": "Keputusan"
+      "result": "Keputusan",
+      "tolerance_percent": "Had toleransi (%)"
     },
     "filter": {
       "action": "Tindakan",
@@ -3512,6 +3517,11 @@
     "impersonatedBy": "Bertindak melalui {name}",
     "noChanges": "Tiada perubahan ruangan direkodkan",
     "operation": {
+      "disposal_submitted_to_head_office": "Pelupusan tapak dihantar ke ibu pejabat",
+      "waste_outgoing_submitted_to_head_office": "Bahan alam sekitar keluar dihantar ke ibu pejabat",
+      "material_outgoing_submitted_to_head_office": "Bahan keluar dihantar kepada ibu pejabat untuk kelulusan",
+      "equipment_exit_submitted_to_head_office": "Pengeluaran peralatan dihantar kepada ibu pejabat untuk kelulusan",
+      "sundry_claim_submitted_to_head_office": "Tuntutan pelbagai dihantar kepada ibu pejabat untuk kelulusan",
       "sundry_claim_payee_filled": "Penerima bayaran / jumlah diluluskan Sundry Claim diisi",
       "CREATE": "Langganan dicipta",
       "DOWNGRADE": "Pakej diturun taraf",
@@ -4036,6 +4046,17 @@
       "permit_work_type_renamed": "Jenis kerja ditukar nama",
       "permit_work_type_removed": "Jenis kerja dibuang",
       "equipment_driver_binding_set": "Pemandu mesin ditetapkan",
+      "driver_registered": "Pemandu didaftarkan",
+      "driver_updated": "Butiran pemandu diubah",
+      "driver_mode_changed": "Mod pemandu diubah",
+      "driver_standby_added": "Ditambah ke senarai pemandu simpanan",
+      "driver_standby_removed": "Dikeluarkan dari senarai pemandu simpanan",
+      "driver_disabled": "Pemandu dihentikan",
+      "driver_enabled": "Pemandu diaktifkan semula",
+      "equipment_driver_bound": "Pemandu diikat pada mesin",
+      "equipment_driver_changed": "Pemandu mesin ditukar",
+      "equipment_driver_unbound": "Ikatan pemandu pada mesin ditamatkan",
+      "driver_link_sent": "Pautan pemandu dihantar",
       "jb227_seed_driver_bindings": "Pemandu diikat daripada rekod masa terkini",
       "role_followed": "Kebenaran peranan diubah, diteruskan kepada orang dalam peranan itu",
       "jb219_head_office_roles": "Kemas kini sistem: peranan dikemas kini (peranan ibu pejabat, pratetap yang tidak digunakan dibuang)",
@@ -4104,6 +4125,13 @@
       "labour_statement_pdf_exported": "PDF penyata buruh dieksport",
       "labour_checked": "Penyata buruh disemak",
       "labour_settled": "Penyata buruh diselesaikan",
+      "operator_rate_set": "Kadar sejam operator ditetapkan",
+      "operator_hours_statement_created": "Penyata jam operator dijana",
+      "operator_hours_statement_cancelled": "Penyata jam operator dibatalkan",
+      "operator_hours_statement_pdf_exported": "PDF penyata jam operator dieksport",
+      "operator_hours_statement_pdf_previewed": "PDF penyata jam operator dipratonton",
+      "operator_hours_checked": "Penyata jam operator disemak",
+      "operator_hours_settled": "Penyata jam operator diselesaikan",
       "progress_claim_checked": "Progress Claim disemak",
       "progress_claim_settled": "Progress Claim diselesaikan",
       "progress_claim_payee_filled": "Penerima bayaran Progress Claim diisi",
@@ -4130,7 +4158,9 @@
       "consultant_reassigned": "Perunding ditukar",
       "application_withdrawn": "Permohonan perunding ditarik balik",
       "permit_withdrawn": "Permohonan permit ditarik balik",
-      "equipment_rental_terms_ended_on_exit": "Syarat sewaan tamat semasa keluar disahkan"
+      "equipment_rental_terms_ended_on_exit": "Syarat sewaan tamat semasa keluar disahkan",
+      "test_recycler_switch": "Pengitar semula ujian hidup / mati",
+      "test_weighing": "Timbangan ujian"
     },
     "objectType": {
       "SignOffAssistant": "PIN pembantu",
@@ -9235,6 +9265,15 @@
   },
   "errors": {
     "api": {
+      "disposal_link_phone_required": "Masukkan nombor telefon anda (contohnya 012-345 6789) sebelum mengambil foto atau menghantar.",
+      "already_decided": "Rekod ini sudah diputuskan (diluluskan atau dikembalikan). Muat semula untuk melihat statusnya.",
+      "record_not_waiting_for_project": "Rekod ini tidak lagi menunggu projek (mungkin sudah dihantar kepada ibu pejabat, diluluskan atau dikembalikan). Muat semula untuk melihat statusnya.",
+      "submit_to_head_office_not_allowed": "Hanya pengurus projek yang mengendalikan rekod ini boleh menghantarnya kepada ibu pejabat.",
+      "approve_needs_permission": "Anda tidak boleh meluluskan rekod ini: ia menunggu ibu pejabat, atau akaun anda tiada kebenaran meluluskannya.",
+      "no_head_office_approver": "Ibu pejabat belum ada sesiapa yang boleh meluluskan rekod projek ini. Minta pentadbir syarikat menetapkannya.",
+      "disposal_created_on_phone_only": "Permohonan pelupusan tapak dan bahan buangan dibuat oleh kakitangan tapak di telefon; pejabat tidak boleh menambahnya.",
+      "disposal_internal_choice_removed": "Pemohon ditetapkan sebagai susulan di tapak secara automatik; kakitangan lain tidak boleh dipilih lagi. Untuk pengangkut luar, jana pautan pengangkut luar.",
+      "disposal_link_photos_required": "Isikan nombor plat lori dan berat sebenar, dan ambil foto tapak pelupusan serta foto tiket timbang atau resit, kemudian hantar.",
       "sundry_payee_not_fillable": "{reference} tidak boleh diubah di sini: hanya pakej yang sudah diarkib, belum disemak dan masih ada tuntutan pelbagai untuk dibayar. Jumlah diluluskan yang sudah ada tidak diubah.",
       "sundry_payee_required": "{reference} tiada penerima bayaran. Isi penerima bayaran dahulu, kemudian semak.",
       "project_closed": "Projek ini telah tamat; ia tidak boleh diubah lagi.",
@@ -9325,6 +9364,7 @@
       "export_too_large": "Pilihan ini terlalu besar untuk dieksport. Tapiskan dahulu dan cuba lagi.",
       "export_too_many_with_photos": "Eksport ini mempunyai {count} rekod bergambar; paling banyak {limit} boleh dieksport sekali gus. Kecilkan tapisan (tarikh, projek atau pembekal) dan eksport semula.",
       "report_too_many_records": "Laporan ini ada {count} rekod; satu PDF dengan halaman bukti setiap rekod memuatkan paling banyak {limit}. Pilih tempoh yang lebih pendek, atau eksport dalam beberapa bahagian.",
+      "daily_report_choice_invalid": "Sesetengah rekod atau foto yang dipilih tiada lagi dalam tarikh ini (mungkin baru dipadam). Tekan \"Kumpul semula\" dan simpan.",
       "export_unavailable": "Eksport PDF tidak tersedia buat masa ini. Cuba format hamparan.",
       "feedback_not_found": "Maklum balas pelanggan itu tidak dijumpai.",
       "field_device_already_bound": "Akaun kakitangan tapak ini sudah mempunyai satu peranti terikat. Minta pentadbir menetapkan semula peranti sebelum menukarnya.",
@@ -9831,6 +9871,19 @@
       "phone_device_in_use": "Telefon ini sudah diikat pada identiti orang lain ({name}). Satu telefon hanya boleh ada satu identiti aktif: minta pejabat menghentikan identiti lama dahulu, kemudian gunakan pautan baharu.",
       "field_presence_not_granted": "Peranan anda tidak termasuk “Daftar masuk dan keluar di tapak” dan “Kongsi lokasi sendiri dari telefon”, jadi telefon tidak dapat merekod kedatangan atau kepulangan anda. Minta pejabat menandakan kedua-duanya untuk peranan anda dalam Peranan dan kebenaran.",
       "equipment_hours_driver_busy": "Mesin anda {equipment} belum ditamatkan (mula {since}). Seorang pemandu hanya boleh menjalankan satu mesin pada satu masa: ambil foto tamat mesin itu dahulu, kemudian mulakan mesin ini.",
+      "driver_qualifications_required": "Tandakan kelayakan operasi {name} (mesin yang boleh dijalankannya) dahulu, kemudian tukar dia kepada imbas atau simpanan: setiap daftar masuk imbas menyemaknya.",
+      "driver_not_qualified": "Kelayakan operasi anda tidak termasuk “{kind}”, jadi anda tidak boleh menjalankan {equipment}. Untuk menjalankan mesin jenis ini, minta pejabat projek menambahnya dalam butiran anda.",
+      "machine_in_use_by_regular_driver": "Pemandu tetap {name} masih bekerja ({equipment}, mula {since}). Dia perlu tamat kerja dahulu.",
+      "machine_in_use_by_other_driver": "{kind, select, FINISH {{equipment} dimulakan oleh {standby, select, yes {pemandu simpanan } other {}}{name} ({since}): hanya dia boleh menamatkannya. Jika dia sudah pergi, minta pejabat projek memasukkan masa tamat.} other {{standby, select, yes {Pemandu simpanan } other {}}{name} masih menjalankan {equipment} (mula {since}). Dia perlu tamat kerja dahulu.}}",
+      "driver_already_clocked_in": "Anda belum tamat kerja pada {equipment} (mula {since}). Seorang hanya boleh menjalankan satu mesin pada satu masa: imbas kod QR {equipment} untuk tamat dahulu, kemudian mulakan mesin ini.",
+      "clock_out_on_other_machine": "Anda mula pada {equipment} ({since}). Untuk tamat kerja, imbas kod QR mesin yang sama, {equipment}. Anda mengimbas {scanned}.",
+      "machine_not_on_site": "{known, select, yes {Mesin {equipment} tiada lagi di tapak projek ini; ia tidak boleh didaftar.} other {Apa yang anda imbas bukan mesin di tapak projek ini. Imbas kod QR pada mesin yang anda jalankan hari ini.}}",
+      "driver_scan_required": "Imbas kod QR pada mesin dahulu (jika kod rosak, taip nombor mesin).",
+      "driver_not_fixed_mode": "{name} ialah {standby, select, yes {pemandu simpanan} other {dalam mod imbas}} dan tidak diikat pada mesin. Untuk mengikatnya, tukar dia kepada ikatan tetap dahulu.",
+      "driver_mode_running": "{name} sedang menjalankan {equipment} (mula {since}). Tukar modnya selepas dia tamat kerja.",
+      "driver_mode_unbinds": "Dalam mod imbas (atau sebagai pemandu simpanan), ikatan tetap {name} pada {machines} akan tamat. Untuk teruskan, tekan Sahkan tukar.",
+      "driver_disable_running": "{name} sedang menjalankan {equipment} (mula {since}). Selepas dihentikan dia tidak boleh tamat kerja: masukkan masa tamat untuknya dalam rekod jam. Untuk teruskan, tekan Sahkan henti.",
+      "driver_disabled": "{who, select, self {Anda telah dihentikan sebagai pemandu dan tidak boleh daftar masuk. Hubungi pejabat projek.} other {{name} telah dihentikan: dia tidak boleh daftar masuk atau diikat pada mesin. Untuk menggunakannya, aktifkan semula dalam senarai pemandu dahulu.}}",
       "company_settings_pin_required": "Masukkan PIN pengesahan enam digit anda untuk membuka tetapan syarikat.",
       "sign_off_pin_identity_required": "Sahkan dahulu ini anda: taip PIN pengesahan lama, atau kod yang dihantar ke e-mel log masuk anda.",
       "sign_off_pin_code_incorrect": "Kod salah. {attempts_left} lagi cubaan salah dan kod tidak boleh digunakan.",
@@ -9966,6 +10019,15 @@
       "package_sundry_duplicate": "{records} sudah ada dalam {packages}. Satu tuntutan sundry hanya dihantar, diluluskan dan diselesaikan dalam satu pakej. Keluarkan dari pakej ini dahulu; jika sudah dihantar, penyemak hanya boleh memulangkannya. Pihak yang bertanggungjawab telah dimaklumkan.",
       "package_sundry_paid": "{records} sudah dibayar dalam Tuntutan Sundry dan tidak boleh dihantar untuk kelulusan lagi. Keluarkan dari pakej ini dahulu. Pihak yang bertanggungjawab telah dimaklumkan.",
       "labour_amounts_off": "Amaun dimatikan untuk akaun anda, jadi anda tidak boleh menetapkan kadar buruh.",
+      "hours_already_settled": "Jam ini sudah dalam penyata jam operator {statement_no} dan tidak boleh diubah lagi. Penyata yang masih menunggu semakan boleh dibatalkan dahulu.",
+      "statement_empty": "Tiada jam untuk diselesaikan dalam tarikh ini: {in_statement} baris sudah dalam penyata, {incomplete} tiada masa mula atau tamat, {no_operator} tiada operator.",
+      "period_not_over": "Hari ini ({date}) belum tamat; hanya hari sehingga semalam boleh diselesaikan. Tukar tarikh akhir kepada semalam atau lebih awal.",
+      "statement_overlap": "Jam hari-hari ini sudah diselesaikan dalam penyata {numbers}; satu hari tidak boleh diselesaikan dua kali. Pilih hari lain, atau batalkan penyata itu dahulu.",
+      "rental_statement_day_locked": "Hari ini sudah diselesaikan dalam penyata sewaan peralatan {statement_no}; jamnya tidak boleh diubah lagi. Penyata yang masih menunggu semakan boleh dibatalkan dahulu.",
+      "rate_missing": "{count} baris tiada kadar dan dikira 0: {names}.",
+      "operator_rate_duplicate_date": "Sudah ada kadar untuk ini pada {date}; satu sehari. Pilih tarikh berkuat kuasa lain untuk mengubahnya.",
+      "operator_statement_locked": "Penyata jam operator {statement_no} sudah disemak atau dibatalkan dan tidak boleh diubah.",
+      "operator_check_other_company": "Penyata jam operator {reference} milik syarikat lain. Satu semakan hanya untuk penyata satu syarikat.",
       "disposal_settlement_payment_missing": "{settlement_no} belum ada baucar bayaran dan nombor bayaran, jadi tidak boleh disahkan selesai. Muat naik baucar bayaran dan masukkan nombor bayaran dahulu.",
       "disposal_payment_no_required": "Masukkan nombor bayaran.",
       "disposal_payment_file_required": "Muat naik baucar bayaran (foto atau PDF).",
@@ -10009,7 +10071,32 @@
       "remedial_not_open": "Tiada perkara pembaikan boleh dibuka pada permohonan ini sekarang. Hanya permohonan dalam semakan atau diluluskan dengan kerja pembaikan boleh.",
       "permit_withdraw_not_allowed": "Hanya pemohon atau pelulus permit boleh menarik balik {incident_no}.",
       "permit_withdraw_reason_required": "Nyatakan sebab permohonan ditarik balik.",
-      "equipment_hours_month_confirmed": "Jumlah sewaan {month} telah disahkan, jadi jam bulan itu tidak boleh diubah. Batalkan pengesahan bulan itu di Sewaan peralatan dahulu, kemudian ubah jam."
+      "equipment_hours_month_confirmed": "Jumlah sewaan {month} telah disahkan, jadi jam bulan itu tidak boleh diubah. Batalkan pengesahan bulan itu di Sewaan peralatan dahulu, kemudian ubah jam.",
+      "test_weighing_not_allowed": "Hanya kakitangan MSE yang mengurus timbangan awan boleh membuat timbangan ujian.",
+      "test_weighing_not_test_recycler": "Pengitar semula ini tidak bertanda Pengitar semula ujian, jadi tiada timbangan ujian.",
+      "test_weighing_scale_required": "Pilih jambatan timbang.",
+      "test_weighing_scale_off": "Jambatan timbang ini dimatikan.",
+      "test_weighing_scale_busy": "Satu timbangan masih terbuka di jambatan timbang ini. Cuba sebentar lagi.",
+      "test_weighing_protocol_unsupported": "Timbangan ujian tidak boleh menggunakan protokol jambatan timbang ini.",
+      "test_weighing_no_waiting_order": "Tiada pesanan menunggu di jambatan timbang ini. Minta pengitar semula mendaftarkannya di pintu dahulu.",
+      "test_weighing_weight_invalid": "Berat tidak betul. Taip berat yang munasabah dalam kg.",
+      "test_recycler_not_recycler": "Hanya pengitar semula boleh ditanda Pengitar semula ujian.",
+      "settlement_payment_over_outstanding": "Bayaran ini melebihi baki yang belum dibayar. Penyelesaian ini masih berhutang {currency} {outstanding}; masukkan jumlah sehingga itu sahaja.",
+      "geofence_name_taken": "Projek ini sudah ada pagar bernama “{name}” (pagar yang dimatikan juga dikira). Pilih nama lain.",
+      "geofence_invalid_shape": "{problem, select, centre {Sempadan bulat perlu titik tengah: ketik pada peta, atau isi latitud dan longitud.} radius {Sempadan bulat perlu radius dalam meter.} points {Sempadan berbilang titik perlu sekurang-kurangnya 3 titik sempadan. Teruskan menambah titik pada peta.} too_many_points {Sempadan berbilang titik paling banyak {max} titik. Buang sebahagian.} other {Pagar belum dilukis lagi. Semak pada peta.}}",
+      "geofence_primary_conflict": "Satu pagar lain baru sahaja dijadikan zon utama. Tutup tetingkap ini, buka semula dan simpan.",
+      "attendance_already_in": "Anda sudah masuk ke “{project}” ({since}). Kemasukan kedua tidak direkodkan sehingga anda keluar.",
+      "material_request_incomplete": "Permohonan belum lengkap. Lihat ruangan bertanda merah, betulkan dan hantar semula.",
+      "company_required_field": "Beberapa butiran pembukaan wajib masih kosong. Isi ruangan yang ditanda merah.",
+      "company_admin_email_taken": "E-mel log masuk pentadbir pelanggan ini sudah mempunyai akaun. Gunakan e-mel lain.",
+      "bank_account_invalid": "Nombor akaun hanya digit (ruang atau - dibenarkan), {min_digits} hingga {max_digits} digit.",
+      "employer_not_labour": "Hanya syarikat sendiri atau subkontraktor buruh. Taip nama jika tiada dalam senarai.",
+      "email_change_taken": "E-mel ini sudah menjadi e-mel log masuk akaun lain. Gunakan e-mel lain.",
+      "email_change_same": "Ini sudah e-mel log masuk anda.",
+      "email_change_password_incorrect": "Kata laluan tidak betul. Taip semula.",
+      "email_change_code_incorrect": "Kod tidak betul. Tinggal {attempts_left} percubaan.",
+      "email_change_code_expired": "Kod telah tamat tempoh atau terlalu banyak cubaan. Tekan Hantar semula.",
+      "email_change_code_not_sent": "E-mel tidak dapat dihantar. Cuba lagi nanti, atau hubungi MSE."
     },
     "backToDashboard": "Kembali ke papan pemuka",
     "field": {
@@ -10064,7 +10151,36 @@
       "link_expiry_past": "Masa ini sudah lepas. Pilih masa selepas sekarang.",
       "supplier_inactive": "Pembekal ini dimatikan. Pilih pembekal lain.",
       "trip_number_recorded": "Sudah direkodkan - guna Betulkan untuk menukar",
-      "archived_final": "Rekod ini telah diarkibkan. Tiada sesiapa boleh mengubah atau memadamnya lagi."
+      "archived_final": "Rekod ini telah diarkibkan. Tiada sesiapa boleh mengubah atau memadamnya lagi.",
+      "mr_not_set_up": "Bahan ini belum disediakan. Sediakannya dalam Pengurusan Kategori dahulu.",
+      "mr_spec_required": "Pilih spesifikasi.",
+      "mr_unit_required": "Pilih unit.",
+      "mr_unit_not_listed": "Unit ini tiada dalam senarai unit (mungkin dimatikan). Pilih unit semula.",
+      "mr_unit_follows_spec": "Unit mengikut spesifikasi dan tidak boleh diubah.",
+      "mr_lines_too_many": "Satu permohonan paling banyak 30 bahan. Bahagikan kepada dua permohonan.",
+      "mr_line_invalid": "Butiran bahan ini tidak lengkap. Buang dan tambah semula.",
+      "mr_quantity_rule": "Masukkan kuantiti melebihi 0, nombor bulat atau sehingga tiga tempat perpuluhan.",
+      "mr_material_required": "Pilih bahan.",
+      "mr_supplier_not_listed": "Pilih pembekal daripada senarai pembekal syarikat (bukan yang dimatikan).",
+      "mr_manufacturer_not_listed": "Pilih pengilang dinamakan pemilik daripada senarai pembekal (bukan yang dimatikan), atau biarkan kosong.",
+      "mr_project_required": "Pilih projek.",
+      "mr_type_not_listed": "Pilih jenis permohonan projek ini.",
+      "mr_subject_too_long": "Perkara permohonan tidak boleh melebihi 200 aksara.",
+      "mr_subject_required": "Masukkan perkara permohonan.",
+      "mr_content_or_file": "Tulis butiran permohonan, atau lampirkan fail.",
+      "mr_text_too_long": "Terlalu panjang: paling banyak 10,000 aksara.",
+      "mr_file_or_remark": "Lampirkan fail atau tulis catatan.",
+      "mr_file_kind": "Hanya foto, PDF, Word, Excel, PowerPoint, CSV, TXT, DWG atau ZIP boleh dilampirkan. Keluarkan fail lain.",
+      "mr_reviewer_required": "Pilih siapa yang meluluskan permohonan ini.",
+      "mr_manager_first": "Permohonan tapak dihantar kepada pengurus projek dahulu, yang menghantarnya ke ibu pejabat. Pilih pengurus projek daripada senarai.",
+      "mr_reviewer_not_eligible": "Orang yang dipilih tidak boleh meluluskan permohonan bagi projek ini. Pilih semula daripada senarai.",
+      "mr_too_many_files": "Lampirkan paling banyak 20 fail.",
+      "mr_file_too_big": "Setiap fail mesti di bawah 25 MB.",
+      "mr_file_not_on_request": "Fail itu sudah tiada pada permohonan ini. Tutup tetingkap dan buka semula.",
+      "tolerance_range": "Pilih had toleransi antara 3% hingga 5% (paling banyak satu tempat perpuluhan).",
+      "company_admin_email_taken": "E-mel ini sudah mempunyai akaun. Gunakan e-mel lain.",
+      "bank_account_invalid": "Nombor akaun hanya digit (ruang atau - dibenarkan), 5 hingga 20 digit.",
+      "employer_not_labour": "Hanya syarikat sendiri atau subkontraktor buruh. Taip nama di bawah jika tiada dalam senarai."
     },
     "forbidden": "Anda tiada akses kepada ini.",
     "forbiddenBody": "Tanya pentadbir anda jika anda memerlukannya.",
@@ -13207,7 +13323,7 @@
       "issuer_name": "Dikeluarkan oleh",
       "issue_lines": "Bahan dikeluarkan",
       "handover_gps": "GPS semasa pengeluaran",
-      "report_name": "Nama laporan",
+      "report_name": "Cuaca laporan",
       "report_period": "Tarikh laporan",
       "report_records": "Rekod yang dimasukkan",
       "report_photos": "Foto",
@@ -13227,7 +13343,8 @@
       "permit_work_name": "Nama kerja",
       "lorry_sheet": "Plat lori dan tandatangan",
       "lorry_released": "Lori dilepaskan di pintu",
-      "expected_delivery_at": "Penghantaran dijangka"
+      "expected_delivery_at": "Penghantaran dijangka",
+      "contractor": "Kontraktor"
     },
     "detailTitle": "Apa yang saya hantar",
     "photos": "Gambar",
@@ -20712,7 +20829,7 @@
       "legacy": "{quantity} {unit} daripadanya dari rekod lama (sebelum pautan wujud), dikira mengikut bahan - bukan pautan"
     },
     "jb253": {
-      "explain": "Pelaksanaan permohonan bahan dibandingkan secara automatik dengan kuantiti yang ditandatangani terima dalam Bahan Masuk (projek, bahan, spesifikasi dan unit yang sama) - tiada pengesahan manual. Ia menunjukkan \"Selesai\" apabila semuanya diterima; sebelum itu peringatan dihantar setiap 24 jam.",
+      "explain": "Pelaksanaan dikira secara automatik daripada Bahan Masuk (diterima) yang dipautkan kepada MR ini, setiap bahan dan spesifikasi berasingan; kuantiti dalam had toleransi di atas atau di bawah kuantiti diluluskan dikira lengkap. Apabila semuanya diterima ia menunjukkan \"Selesai\" dan keluar daripada senarai \"Permohonan dipautkan\" Bahan Masuk di telefon; sebelum itu peringatan dihantar setiap 24 jam.",
       "received": "Diterima",
       "receivedOf": "Diterima {received} / diluluskan {approved} {unit}",
       "completedHow": "Cara selesai",
@@ -22573,6 +22690,10 @@
       "labour_statement": "Jana atau batalkan penyata buruh",
       "labour_check": "Semak penyata buruh",
       "labour_settle": "Selesaikan penyata buruh",
+      "operator_hours_rate": "Tetapkan kadar sejam operator",
+      "operator_hours_statement": "Jana atau batalkan penyata jam operator",
+      "operator_hours_check": "Semak penyata jam operator",
+      "operator_hours_settle": "Selesaikan penyata jam operator",
       "progress_claim_check": "Semak Progress Claim",
       "progress_claim_settle": "Selesaikan Progress Claim",
       "progress_claim_payee": "Isi penerima bayaran Progress Claim",
@@ -26273,6 +26394,21 @@
     "noSignature": "Belum ditandatangani",
     "signerAction": "Ditandatangani"
   },
+  "jb352": {
+    "help": "Pilih tarikh (hari ini secara lalai): setiap rekod kemajuan dan foto projek ini pada hari-hari itu dimasukkan, setiap satu dengan catatannya, semuanya dipilih. Nyahpilih yang tidak perlu. Simpan untuk membekukannya.",
+    "photosHint": "\"Tulis laporan harian\" memasukkan setiap rekod kemajuan dan foto bagi tarikh yang dipilih (hari ini secara lalai), semuanya dipilih; nyahpilih yang tidak perlu.",
+    "choiceHint": "Rekod dan foto yang dipilih masuk ke dalam laporan harian - pratonton, PDF, cetakan dan pakej sama; yang tidak dipilih tidak dipaparkan.",
+    "chosenCounts": "{records} rekod · {photos} foto dipilih (daripada {allRecords} · {allPhotos})",
+    "selectAll": "Pilih semua",
+    "selectNone": "Kosongkan semua",
+    "recordTick": "Pilih rekod ini",
+    "recordOut": "Tidak dalam laporan harian",
+    "groupPhotos": "Foto: {chosen} daripada {total} dipilih",
+    "deletedLocked": "Telah dipadam: setelah dinyahpilih, ia tidak boleh dipilih semula.",
+    "titleWithProject": "Laporan harian · {project}",
+    "weatherPastDay": "Hari pertama bukan hari ini, jadi cuaca hari itu tidak dapat dibaca. Sila isi sendiri.",
+    "reference": "Laporan harian {days}"
+  },
   "jb330": {
     "button": "Periksa peralatan",
     "title": "Pemeriksaan peralatan",
@@ -26981,6 +27117,512 @@
       "alignRight": "Jajar kanan"
     }
   },
+  "jb361": {
+    "openIcon": {
+      "title": "Buka MSE Trace dari ikonnya di Skrin Utama",
+      "how": "Buka dengan ikon Skrin Utama",
+      "step1": "Tutup halaman web ini dan kembali ke Skrin Utama telefon anda.",
+      "step2": "Cari ikon MSE Trace ini.",
+      "step3": "Tekan untuk buka. Anda sudah log masuk - tidak perlu PIN lagi."
+    },
+    "newPerson": {
+      "haveIcon": "Sudah ada ikon MSE Trace di telefon ini? Bukanya. Jika diminta log masuk, masukkan nombor telefon anda dan PIN - tidak perlu tambah ikon lain.",
+      "noIcon": "Belum ada ikon? Tambah sekali dengan langkah di bawah, kemudian sentiasa buka MSE Trace dari ikon itu."
+    }
+  },
+  "jb376": {
+    "status": {
+      "inside": "Di tapak (masuk {time})",
+      "outside": "Di luar tapak",
+      "uncertainIn": "Lokasi kurang tepat - masih dikira di tapak",
+      "uncertainOut": "Lokasi kurang tepat - masih dikira di luar tapak",
+      "confirmingEntry": "Mengesahkan masuk ({count}/{needed})",
+      "confirmingExit": "Mengesahkan keluar ({count}/{needed})",
+      "accuracy": "Ketepatan lokasi kira-kira {metres} m",
+      "inaccurate": "Ketepatan lokasi hanya kira-kira {metres} m - melebihi {cap} m, jadi tidak dikira. Pergi ke kawasan lapang, atau hidupkan Lokasi Tepat dalam tetapan telefon.",
+      "noAccuracy": "Telefon tidak memberi ketepatan, jadi bacaan ini tidak dikira.",
+      "stale": "Bacaan ini terlalu lama, jadi tidak dikira.",
+      "clock": "Jam telefon tidak betul, jadi bacaan ini tidak dikira. Tetapkan masa kepada automatik.",
+      "notSent": "Lokasi tidak dihantar: {reason}",
+      "noFence": "Projek ini belum ada lokasi tapak, jadi masuk dan keluar belum direkod secara automatik."
+    }
+  },
+  "jb351": {
+    "removedAccount": "(dipadam)"
+  },
+  "jb356": {
+    "menu": "Penyelesaian jam operator",
+    "page": {
+      "subtitle": "Jam operator dikira mengikut kadar, dimasukkan ke dalam penyata, kemudian disemak, diselesaikan dan diarkibkan - berasingan daripada penyata sewaan peralatan.",
+      "tabsLabel": "Penyata jam operator",
+      "noManage": "Akaun anda tiada hak pengurusan peralatan, jadi tidak dapat melihat penyelesaian jam operator. Minta pentadbir syarikat menghidupkannya dalam Pengurusan pengguna.",
+      "noAmounts": "Amaun dimatikan untuk akaun anda. Penyelesaian jam operator semuanya amaun, jadi tidak ditunjukkan. Minta pentadbir syarikat menghidupkan Amaun."
+    },
+    "tab": {
+      "pending": "Jam untuk diselesaikan",
+      "checking": "Untuk disemak",
+      "checked": "Telah disemak",
+      "settled": "Telah diselesaikan",
+      "all": "Semua penyata"
+    },
+    "tabHelp": {
+      "pending": "Jam yang belum dimasukkan ke dalam penyata jam operator. Jam yang dimasukkan ke dalam penyata akan keluar dari senarai ini sendiri.",
+      "checking": "Penyata yang dijana dan belum disemak. Penyata yang menunggu semakan boleh dibatalkan.",
+      "checked": "Penyata yang telah disemak dan belum diselesaikan.",
+      "settled": "Penyata yang telah diselesaikan, mengikut syarikat. Buka syarikat, kemudian cari mengikut tarikh, nombor peralatan atau operator.",
+      "all": "Semua penyata jam operator, termasuk yang dibatalkan."
+    },
+    "status": {
+      "CHECKING": "Untuk disemak",
+      "CHECKED": "Telah disemak",
+      "SETTLED": "Telah diselesaikan",
+      "CANCELLED": "Dibatalkan"
+    },
+    "company": {
+      "self": "Syarikat sendiri"
+    },
+    "filter": {
+      "project": "Projek",
+      "allProjects": "Semua projek",
+      "chooseProject": "Pilih projek",
+      "operator": "Operator",
+      "allOperators": "Semua operator",
+      "noOperator": "Operator belum diisi",
+      "noRows": "(tiada rekod dalam tarikh ini)",
+      "allCompanies": "Semua syarikat",
+      "from": "Dari",
+      "to": "Hingga",
+      "clear": "Kosongkan penapis"
+    },
+    "col": {
+      "date": "Tarikh",
+      "equipment": "Peralatan",
+      "company": "Syarikat",
+      "operator": "Operator",
+      "start": "Mula",
+      "end": "Tamat",
+      "normalHours": "Jam biasa",
+      "overtimeHours": "Jam lebih masa",
+      "normalAmount": "Amaun jam biasa",
+      "overtimeAmount": "Amaun lebih masa",
+      "amount": "Amaun (RM)",
+      "rows": "Baris",
+      "note": "Catatan",
+      "statementNo": "No. Penyata",
+      "project": "Projek",
+      "period": "Tempoh",
+      "status": "Status",
+      "checkNo": "No. Semakan",
+      "settlementNo": "No. Penyelesaian",
+      "generated": "Dijana oleh"
+    },
+    "period": {
+      "label": "Selesaikan mengikut",
+      "DAY": "Mengikut hari",
+      "MONTH": "Mengikut bulan",
+      "RANGE": "Julat tarikh",
+      "day": "Tarikh",
+      "month": "Bulan"
+    },
+    "rates": {
+      "open": "Kadar sejam",
+      "title": "Kadar sejam operator",
+      "help": "Kadar biasa dan kadar lebih masa setiap operator (RM sejam). Operator tanpa kadar sendiri menggunakan kadar lalai syarikatnya. Jam tanpa kedua-duanya ditanda Tiada kadar dan tidak dikira wang.",
+      "byOperator": "Mengikut operator",
+      "byCompany": "Kadar lalai syarikat (untuk operator tanpa kadar sendiri)",
+      "normal": "Kadar biasa (RM/jam)",
+      "overtime": "Kadar lebih masa (RM/jam)",
+      "from": "Berkuat kuasa dari",
+      "before": "Kadar sebelumnya",
+      "previous": "Dari {date}: biasa {normal}, lebih masa {overtime}",
+      "history": "Sejarah kadar",
+      "historyLine": "Dari {date}: biasa {normal}, lebih masa {overtime} ({by}, {at})",
+      "upcoming": "(belum berkuat kuasa)",
+      "add": "Tambah kadar",
+      "for": "Kadar ini untuk",
+      "forOperator": "Seorang operator",
+      "forCompany": "Operator sesebuah syarikat",
+      "chooseOperator": "Pilih operator",
+      "chooseCompany": "Pilih syarikat",
+      "perHour": "RM sejam; 0 dibenarkan",
+      "noteLabel": "Catatan",
+      "pin": "Menyimpan meminta PIN tandatangan enam digit anda. Kadar lama kekal dalam sejarah, dan jam sebelum tarikh berkuat kuasa kekal dengan kadar lama.",
+      "cancel": "Batal",
+      "save": "Simpan kadar",
+      "savedToast": "Kadar disimpan.",
+      "empty": "Belum ada kadar. Tekan Tambah kadar untuk bermula.",
+      "none": "Tiada kadar",
+      "pair": "Biasa {normal} · Lebih masa {overtime}",
+      "note": "Kadar yang diubah tidak mengira semula jam sebelumnya; jam yang sudah dalam penyata tidak berubah."
+    },
+    "totals": {
+      "title": "Jumlah",
+      "line": "{count} baris · biasa {normal} j · lebih masa {overtime} j",
+      "amount": "Amaun RM {amount}",
+      "unpriced": "{count} baris tiada kadar dan tidak dikira wang",
+      "incomplete": "{count} baris tiada masa mula atau tamat dan belum ada jam",
+      "byOperator": "Mengikut operator"
+    },
+    "hoursInStatement": "Jam ini sudah dalam penyata jam operator {number} dan tidak boleh diubah lagi.",
+    "hoursInStatementWaiting": "Jam ini sudah dalam penyata jam operator {number} (untuk disemak) dan tidak boleh diubah lagi. Untuk mengubahnya, batalkan penyata itu dahulu.",
+    "pending": {
+      "chooseProject": "Pilih projek di atas dahulu.",
+      "empty": "Tiada jam untuk diselesaikan dalam tarikh ini.",
+      "generateWith": "Jana penyata dengan pilihan ini",
+      "none": "Tiada jam untuk diselesaikan",
+      "shown": "Ditunjukkan: {from} hingga {to} (paling lama 92 hari).",
+      "what": "jam untuk diselesaikan",
+      "missingStart": "Tiada mula",
+      "missingEnd": "Tiada tamat"
+    },
+    "statement": {
+      "generate": "Jana penyata jam operator",
+      "generateHelp": "Pilih projek, syarikat, operator (atau semua), kemudian mengikut hari, mengikut bulan atau julat tarikh. Tekan Lihat dahulu untuk melihat jam yang dimasukkan.",
+      "chooseCompany": "Pilih syarikat",
+      "waiting": "({count} untuk diselesaikan)",
+      "preview": "Lihat dahulu",
+      "generatePin": "Menjana meminta PIN tandatangan enam digit anda. Jam dalam penyata tidak akan dimasukkan ke penyata kedua.",
+      "unpriced": "{count} baris tiada kadar dan dikira 0: {names}. Untuk mengiranya, tetapkan kadar dalam Kadar sejam sebelum menjana.",
+      "skippedIn": "{count} baris sudah dalam penyata lain ({numbers}) dan tidak dimasukkan.",
+      "skippedIncomplete": "{count} baris tiada masa mula atau tamat dan belum ada jam; ia tidak dimasukkan dan boleh masuk ke penyata kemudian setelah masa diisi.",
+      "skippedNoOperator": "{count} baris tiada operator dan tidak dimasukkan; isi operator di Jam operator peralatan dan ia boleh masuk ke penyata kemudian.",
+      "daySettled": "{count} hari daripadanya sudah diselesaikan mengikut hari ({numbers}) dan tidak dikira lagi.",
+      "total": "Jumlah",
+      "what": "penyata jam operator",
+      "resultOnly": "Hanya merekod keputusan semakan dan penyelesaian - tiada bayaran dibuat di sini.",
+      "windowTitle": "Penyata jam operator {number}",
+      "pdf": "PDF penyata jam operator",
+      "linesTitle": "Jam dalam penyata ini ({count})",
+      "linesHelp": "Klik mesin untuk membuka jamnya pada hari itu.",
+      "cancel": "Batalkan penyata",
+      "cancelTitle": "Batalkan penyata jam operator {number}",
+      "cancelHelp": "Hanya penyata yang menunggu semakan boleh dibatalkan. Ia disimpan, dan jamnya boleh dimasukkan ke penyata baharu.",
+      "cancelReason": "Sebab",
+      "confirmCancel": "Batalkan",
+      "generatedToast": "Penyata jam operator {number} dijana.",
+      "cancelledToast": "Penyata jam operator {number} dibatalkan.",
+      "view": "Lihat",
+      "tickAll": "Tanda semua",
+      "empty": {
+        "checking": "Tiada penyata untuk disemak.",
+        "checked": "Tiada penyata yang telah disemak.",
+        "all": "Belum ada penyata jam operator."
+      }
+    },
+    "archive": {
+      "what": "arkib telah diselesaikan",
+      "empty": "Belum ada penyata jam operator yang telah diselesaikan.",
+      "count": "{count} penyata",
+      "total": "Jumlah RM {amount}",
+      "open": "Buka untuk mencari",
+      "back": "Kembali ke senarai syarikat",
+      "historyTitle": "Arkib telah diselesaikan {name}",
+      "equipment": "Nombor peralatan",
+      "equipmentPlaceholder": "Nombor peralatan, nama atau plat",
+      "operator": "Operator",
+      "operatorPlaceholder": "Nama operator",
+      "search": "Cari",
+      "chooseFirst": "Pilih tarikh, nombor peralatan atau operator dahulu",
+      "ask": "Pilih tarikh, nombor peralatan atau nama operator, kemudian tekan Cari.",
+      "none": "Tiada penyata yang telah diselesaikan sepadan."
+    },
+    "checkTitle": "Penyata jam operator · Semak dan selesaikan",
+    "checkHelp": "Tandakan penyata sesebuah syarikat untuk disemak bersama. Masukkan nombor baucar, muat naik baucar, kemudian sahkan dengan PIN enam digit anda.",
+    "checkNoPending": "Tiada penyata jam operator yang menunggu semakan.",
+    "checkChooseCompany": "Pilih syarikat",
+    "checkPickTitle": "Penyata {name} untuk disemak",
+    "checkPickHelp": "Tandakan penyata untuk disemak bersama. Klik baris untuk membukanya dahulu.",
+    "checkTickFirst": "Tandakan penyata untuk disemak dahulu",
+    "checkStatementsTitle": "Penyata jam operator ({count})",
+    "checkWindowTitle": "Semakan jam operator {number}",
+    "statementsWhat": "penyata jam operator"
+  },
+  "jb355": {
+    "column": "Pemandu",
+    "columnNone": "Belum diikat",
+    "operatingLine": "Sedang jalan: {name}",
+    "panel": {
+      "title": "Pemandu",
+      "bound": "Pemandu yang diikat",
+      "boundNone": "Belum ada pemandu diikat.",
+      "operating": "Pemandu yang menjalankannya",
+      "operatingNone": "Tiada sesiapa sedang bekerja.",
+      "operatingLine": "{name} · mula {time}",
+      "today": "Hari ini",
+      "boundAt": "diikat {time}",
+      "notClockable": "Mesin ini tiada lagi di tapak: pemandu tidak boleh diikat atau daftar masuk.",
+      "viewOnly": "Anda boleh melihat pemandu; mengikat, mendaftar dan menghentikan memerlukan pengurusan peralatan.",
+      "bind": "Ikat pemandu",
+      "register": "Daftar pemandu",
+      "drivers": "Senarai pemandu",
+      "standby": "Pemandu simpanan",
+      "link": "Pautan pemandu",
+      "qr": "Kod QR mesin",
+      "hours": "Jam kerja",
+      "movements": "Masuk dan keluar",
+      "change": "Tukar",
+      "unbind": "Tamatkan ikatan",
+      "stop": "Henti",
+      "papers": "Butiran"
+    },
+    "mode": {
+      "label": "Mod pemandu",
+      "FIXED": "Ikatan tetap",
+      "SCAN": "Imbas",
+      "standby": "Pemandu simpanan",
+      "fixedHelp": "Diikat pada mesin tertentu. Dengan pautannya sendiri, pemandu mengambil foto mesin dan menandatangan untuk mula dan tamat kerja - tanpa imbas kod QR.",
+      "scanHelp": "Tidak diikat pada mesin. Dengan pautannya sendiri, pemandu mengimbas kod QR mesin yang dijalankan hari ini, mengambil foto dan menandatangan untuk mula; untuk tamat dia mengimbas kod QR mesin yang sama.",
+      "standbyHelp": "Dalam senarai simpanan projek, tidak diikat pada mesin, daftar masuk secara imbas. Apabila pemandu tetap bercuti, berhenti atau pergi separuh hari, dia mengimbas kod QR mesin untuk mengambil alih (jika layak)."
+    },
+    "form": {
+      "registerTitle": "Daftar pemandu",
+      "editTitle": "Ubah butiran pemandu",
+      "qualifications": "Kelayakan operasi",
+      "qualificationsHint": "Tandakan mesin yang boleh dikendalikannya (mengikut nama mesin). Disemak apabila pemandu mod imbas atau simpanan mula kerja.",
+      "qualificationsNone": "Belum diisi",
+      "addKind": "Tambah",
+      "addKindPlaceholder": "Nama mesin lain",
+      "standby": "Masukkan ke senarai simpanan",
+      "bindHere": "Ikat dia pada mesin ini ({machine}) serta-merta",
+      "save": "Daftar dan buat pautannya",
+      "saveEdit": "Simpan",
+      "accountNote": "Ini akaun telefon operator peralatan: ubah nama dan telefon dalam Pengurusan kakitangan tapak."
+    },
+    "bind": {
+      "title": "Ikat pemandu",
+      "help": "Pilih pemandu ikatan tetap untuk {machine}. Satu mesin boleh ada beberapa pemandu (syif), dan seorang pemandu beberapa mesin.",
+      "changeTitle": "Tukar pemandu",
+      "changeHelp": "Ganti {name} dengan:",
+      "none": "Projek ini belum ada pemandu untuk diikat. Tekan Daftar pemandu dahulu.",
+      "already": "Diikat",
+      "notFixed": "Tidak diikat pada mesin",
+      "pick": "Ikat",
+      "pickChange": "Guna dia",
+      "unbindAsk": "Tamatkan ikatan {name} pada mesin ini? Jam kerjanya yang lalu disimpan.",
+      "unbindConfirm": "Sahkan tamat ikatan",
+      "runningAsk": "{name} sedang menjalankan mesin ini (mula {time}). Selepas ikatan tamat, telefonnya tidak boleh tamat kerja: masukkan masa tamat untuknya dalam rekod jam.",
+      "runningConfirm": "Tamatkan juga",
+      "changeRunningConfirm": "Tukar juga"
+    },
+    "list": {
+      "title": "Senarai pemandu",
+      "help": "Semua pemandu projek ini. Ikatan tetap dan imbas boleh digunakan bersama dalam satu projek.",
+      "empty": "Belum ada pemandu. Tekan Daftar pemandu.",
+      "machines": "Mesin diikat: {machines}",
+      "machinesNone": "Tiada mesin diikat",
+      "operating": "Sedang jalan: {machine} (mula {time})",
+      "stopped": "Dihentikan",
+      "account": "Akaun operator peralatan",
+      "edit": "Ubah butiran",
+      "setMode": "Tukar mod",
+      "toStandby": "Masukkan ke senarai simpanan",
+      "fromStandby": "Keluarkan dari senarai simpanan",
+      "start": "Aktifkan semula",
+      "startLink": "Aktifkan semula dan hantar pautan baharu",
+      "modeTitle": "Mod {name}",
+      "modeConfirm": "Sahkan tukar",
+      "stopAsk": "Selepas dihentikan, {name} tidak boleh daftar masuk. Hentikan dia?",
+      "stopConfirm": "Sahkan henti"
+    },
+    "standby": {
+      "title": "Pemandu simpanan",
+      "help": "Pemandu simpanan berada dalam senarai bersama projek, tidak diikat pada mesin, menggunakan pautan mod imbas. Apabila pemandu tetap bercuti, berhenti atau pergi separuh hari, pemandu simpanan mengimbas kod QR mesin yang dia layak dan mengambil alih. Selagi pemandu tetap masih bekerja, dia perlu tamat dahulu.",
+      "empty": "Belum ada pemandu simpanan dalam senarai.",
+      "add": "Daftar pemandu simpanan baharu",
+      "addExisting": "Tambah dari senarai pemandu:",
+      "addPick": "Tambah",
+      "remove": "Keluarkan dari senarai",
+      "kinds": "Layak untuk: {kinds}"
+    },
+    "link": {
+      "title": "Pautan pemandu",
+      "help": "Pautan dipaparkan sekali sahaja: salin sekarang atau hantar kepada pemandu melalui WhatsApp. Untuk menghantar semula kemudian, tekan Hantar semula (pautan lama terus tidak berfungsi).",
+      "for": "Pautan {name}",
+      "whatsapp": "Hantar melalui WhatsApp",
+      "message": "Hai {name}, ini pautan daftar masuk mesin anda untuk \"{project}\". Buka di telefon anda sendiri: {link}",
+      "pickHelp": "Pilih pemandu dan tekan Hantar semula untuk membuat pautan baharu, kemudian salin atau hantar melalui WhatsApp.",
+      "none": "Projek ini belum ada pemandu yang daftar masuk dengan pautan.",
+      "accountNoLink": "Operator peralatan daftar masuk dengan akaun telefonnya sendiri dan tiada pautan."
+    },
+    "qr": {
+      "fixedNote": "Cetak kod QR ini dan tampal pada mesin ikatan tetap juga: pemandu simpanan mengimbasnya untuk mengambil alih.",
+      "scanNote": "Pemandu mod imbas mengimbas kod QR ini untuk mula dan tamat kerja. Tidak perlu kod QR kedua."
+    },
+    "hours": {
+      "title": "Jam kerja {machine}",
+      "help": "30 hari terakhir. Untuk melihat semua, menapis atau mengeksport, buka Jam operator peralatan.",
+      "empty": "Tiada jam kerja dalam 30 hari terakhir.",
+      "openFull": "Buka Jam operator peralatan",
+      "date": "Tarikh",
+      "operator": "Operator",
+      "start": "Mula",
+      "end": "Tamat",
+      "hours": "Jam"
+    },
+    "movements": {
+      "title": "Masuk dan keluar {machine}",
+      "empty": "Belum ada rekod masuk atau keluar."
+    },
+    "phone": {
+      "fixedHowTo": "Tekan mesin yang anda jalankan, ambil foto dan tandatangan untuk mula atau tamat kerja. Tidak perlu imbas kod QR.",
+      "scanHowTo": "Imbas kod QR pada mesin yang anda jalankan hari ini, ambil foto dan tandatangan untuk mula. Untuk tamat, imbas kod QR mesin yang sama.",
+      "standbyHowTo": "Anda pemandu simpanan: imbas kod QR mesin yang anda ambil alih. Selagi pemandu tetapnya masih bekerja, dia perlu tamat dahulu.",
+      "pickMachine": "Pilih mesin yang anda jalankan",
+      "notQualified": "Kelayakan operasi anda tidak termasuk “{kind}”, jadi anda tidak boleh menjalankan mesin ini. Hubungi pejabat projek.",
+      "kindsLine": "Anda boleh menjalankan: {kinds}",
+      "photoHintFixed": "Ambil foto mesin atau diri anda, tandatangan dan hantar. Anda mesti berada di tapak dengan lokasi dihidupkan."
+    }
+  },
+  "jb363": {
+    "status": {
+      "PENDING_HQ": "Menunggu ibu pejabat"
+    },
+    "action": {
+      "approve": "Luluskan",
+      "submitToHq": "Hantar ke ibu pejabat"
+    },
+    "submit": {
+      "title": "Hantar ke ibu pejabat untuk kelulusan",
+      "bodyDisposal": "Selepas dihantar, {reference} menjadi \"Menunggu ibu pejabat\" dan ibu pejabat dimaklumkan. Ibu pejabat meluluskan atau menolaknya; anda dan pemohon dimaklumkan keputusannya.",
+      "bodyWaste": "Selepas dihantar, {reference} menjadi \"Menunggu ibu pejabat\" dan ibu pejabat dimaklumkan. Ibu pejabat meluluskan atau memulangkannya; anda dan pemohon dimaklumkan keputusannya.",
+      "note": "Nota (pilihan)",
+      "notePlaceholder": "Contoh: banyak lori, ibu pejabat memutuskan",
+      "confirm": "Hantar ke ibu pejabat",
+      "cancel": "Batal",
+      "done": "Dihantar ke ibu pejabat"
+    },
+    "sent": {
+      "label": "Dihantar ke ibu pejabat",
+      "value": "{name} · {time}",
+      "note": "Nota: {note}"
+    },
+    "followUp": {
+      "label": "Susulan di tapak",
+      "help": "Ditetapkan secara automatik kepada pemohon, yang meneruskan langkah biasa di telefon."
+    },
+    "link": {
+      "button": "Jana pautan pengangkut luar",
+      "title": "Jana pautan pengangkut luar",
+      "description": "Susulan di tapak ialah pemohon, {name}. Untuk pengangkut luar, jana pautan untuk tugas ini sahaja di sini - tanpa log masuk - dan hantar kepada pengangkut.",
+      "descriptionNoName": "Untuk pengangkut luar, jana pautan untuk tugas ini sahaja di sini - tanpa log masuk - dan hantar kepada pengangkut."
+    },
+    "hauler": {
+      "sitePhoto": "Foto tapak pelupusan akhir",
+      "receiptPhoto": "Foto tiket timbang atau resit pelupusan",
+      "photosHelp": "Ambil kedua-dua foto: satu tapak pelupusan dan satu tiket timbang atau resit pelupusan. Masa dan lokasi ditambah pada setiap foto.",
+      "plate": "Nombor plat lori",
+      "weight": "Berat sebenar (kg)",
+      "submit": "Hantar keputusan pelupusan",
+      "needSite": "Ambil foto tapak pelupusan dahulu",
+      "needReceipt": "Ambil foto tiket timbang atau resit dahulu"
+    },
+    "evidenceKind": {
+      "DISPOSAL_RECEIPT": "Tiket timbang / resit pelupusan"
+    },
+    "timelineEvent": {
+      "SUBMITTED_TO_HQ": "Dihantar ke ibu pejabat untuk kelulusan",
+      "FOLLOW_UP_ASSIGNED": "Pemohon menjadi susulan di tapak",
+      "EVIDENCE_DISPOSAL_RECEIPT": "Foto tiket timbang / resit dimuat naik"
+    },
+    "settlement": {
+      "col": "Penyelesaian",
+      "confirm": "Sahkan selesai",
+      "confirmTitle": "Sahkan {number} selesai",
+      "confirmBody": "PIN betul. {number} daripada {supplier} ({trips} trip, {amount}, No. bayaran {paymentNo}). Selepas disahkan ia difailkan di bawah \"Selesai\" dan tidak boleh diubah lagi.",
+      "proofFirst": "Muat naik baucar bayaran dahulu, kemudian sahkan selesai."
+    }
+  },
+  "jb382": {
+    "phone": {
+      "label": "Nombor telefon bimbit anda",
+      "hint": "Setiap foto dan penghantaran membawa nombor ini dan \"{company}\". Telefon ini akan mengingatnya.",
+      "invalid": "Masukkan nombor telefon yang betul, contohnya 012-345 6789.",
+      "first": "Masukkan nombor telefon anda dahulu, kemudian ambil foto."
+    },
+    "submitter": "Dihantar oleh: {phone} ({company})"
+  },
+  "jb369": {
+    "phoneWaiting": "Pengurus projek telah menghantarnya kepada ibu pejabat. Menunggu kelulusan ibu pejabat.",
+    "confirm": "Rekod ini dihantar kepada ibu pejabat untuk kelulusan - rekod yang sama, tiada apa perlu difailkan semula. Anda dan penghantar akan dimaklumkan apabila ibu pejabat meluluskan atau mengembalikannya.",
+    "note": "Catatan (pilihan)",
+    "cancel": "Batal",
+    "failed": "Tidak dihantar. Sila cuba lagi.",
+    "waiting": "{by} menghantarnya kepada ibu pejabat untuk kelulusan pada {at}. Menunggu ibu pejabat.",
+    "waitingNoName": "Dihantar kepada ibu pejabat untuk kelulusan. Menunggu ibu pejabat.",
+    "noteShown": "Catatan: {note}",
+    "status": "Menunggu ibu pejabat",
+    "submit": "Hantar kepada ibu pejabat",
+    "toast": {
+      "submitted": "Dihantar kepada ibu pejabat untuk kelulusan."
+    },
+    "gone": {
+      "inactive": "{name}, penerima asal, tidak boleh log masuk lagi. Anda boleh menguruskannya.",
+      "offProject": "{name}, penerima asal, tiada lagi dalam projek ini. Anda boleh menguruskannya."
+    },
+    "history": "{by} menghantarnya kepada ibu pejabat untuk kelulusan · {at}",
+    "historyLabel": "Dihantar kepada ibu pejabat",
+    "mr": {
+      "siteHint": "Permohonan kakitangan tapak dihantar kepada pengurus projek dahulu: dia meluluskannya sendiri atau menghantarnya kepada ibu pejabat.",
+      "managerHelp": "Permohonan daripada kakitangan tapak: luluskan jika anda ada kebenaran meluluskan, atau pilih pelulus ibu pejabat dan tekan Hantar kepada ibu pejabat. Kembalikan jika salah."
+    }
+  },
+  "jb367b": {
+    "fixFields": "Permohonan belum lengkap. Betulkan ruangan bertanda merah: {fields}",
+    "lineField": "{line}: {field}"
+  },
+  "jb349": {
+    "tolerance": "Had toleransi",
+    "toleranceOption": "±{percent}%",
+    "toleranceLine": "Had toleransi ±{percent}% (kuantiti diterima dalam {percent}% di atas atau di bawah kuantiti diluluskan dikira lengkap)",
+    "toleranceHint": "Ditetapkan bagi setiap bahan. Satu baris MR dikira lengkap apabila kuantiti diterima berada dalam peratusan ini di atas atau di bawah kuantiti diluluskan; apabila semua baris lengkap, MR menunjukkan Selesai dengan sendiri.",
+    "short": "kurang {quantity} (dalam had toleransi {percent}%)",
+    "overWithin": "lebih {quantity} (dalam had toleransi)",
+    "overBeyond": "lebih {quantity} (melebihi had toleransi)",
+    "stillToCome": "masih kurang {quantity}"
+  },
+  "jb379": {
+    "employer": {
+      "label": "Majikan",
+      "hint": "Kosong = syarikat sendiri. Hanya untuk kos buruh dan penyata buruh bulanan; ia tidak mengubah syarikat pemilik akaun.",
+      "noteLabel": "Majikan yang tiada dalam senarai (taip)",
+      "noteHint": "Hanya jika tiada dalam senarai. Kedua-duanya kosong = syarikat sendiri.",
+      "listHint": "Senarai hanya menunjukkan syarikat sendiri dan syarikat yang ditanda 「Subkontraktor buruh」 dalam Pembekal.",
+      "noMatch": "Syarikat ini tiada dalam senarai. Taip di bawah.",
+      "save": "Simpan majikan",
+      "saved": "Majikan disimpan.",
+      "onCard": "Majikan: {name}"
+    },
+    "labourSubcontractor": "Subkontraktor buruh",
+    "labourHint": "「Majikan」 kakitangan tapak dan 「Syarikat」 senarai pekerja hanya menyenaraikan syarikat bertanda 「Subkontraktor buruh」.",
+    "rosterListHint": "Senarai hanya menunjukkan syarikat yang ditanda 「Subkontraktor buruh」 dalam Pembekal."
+  },
+  "jb377": {
+    "opening": {
+      "title": "Butiran pembukaan (wajib)",
+      "hint": "Butiran ini sahaja membuka syarikat, akaun pentadbir dan langganan (mulai hari ini)."
+    },
+    "details": {
+      "title": "Butiran syarikat (semua pilihan)",
+      "hint": "Boleh dibiarkan kosong dan ditambah kemudian.",
+      "expand": "Tunjuk",
+      "collapse": "Sembunyi",
+      "registrationTitle": "Butiran pendaftaran",
+      "contactTitle": "Hubungan lain",
+      "subscriptionTitle": "Tetapan langganan",
+      "documentsTitle": "Sijil syarikat",
+      "openedForError": "Ada ruangan di bawah Butiran syarikat yang perlu dibetulkan. Ia kini dibuka."
+    },
+    "field": {
+      "companyType": "Jenis syarikat",
+      "companyPhone": "Telefon syarikat",
+      "adminEmail": "E-mel log masuk pentadbir pelanggan",
+      "certificateOther": "Dokumen syarikat lain",
+      "planNeedsType": "Pilih jenis syarikat dahulu"
+    },
+    "onboarding": {
+      "later": "Syarikat telah dibuka. Butiran ini boleh ditambah kemudian:"
+    }
+  },
   "jb348": {
     "reviewTabs": {
       "signups": "Pendaftaran ({count} menunggu)",
@@ -26989,6 +27631,144 @@
     "pendingSignups": {
       "line": "{count} pendaftaran baharu menunggu semakan",
       "go": "Semak"
+    }
+  },
+  "jb365": {
+    "testRecycler": {
+      "title": "Pengitar semula ujian",
+      "help": "Apabila dihidupkan, MSE boleh membuat timbangan ujian untuk pengitar semula ini di Timbangan Awan › Timbangan semasa, untuk menjalani seluruh aliran (tiket jambatan timbang, penyelesaian, bayaran). Semua yang dihasilkan ditanda Ujian dan tidak pernah masuk bil komisen. Biarkan tutup untuk pengitar semula sebenar.",
+      "switch": "Pengitar semula ujian (timbangan ujian dibenarkan)",
+      "saveFailed": "Tidak dapat disimpan. Sila cuba lagi."
+    },
+    "testWeighing": {
+      "title": "Timbangan ujian",
+      "help": "Sebelum jambatan timbang disambung, jalani seluruh aliran di sini: pengitar semula mendaftar pesanan di pintu jambatan timbang, anda pilih pengitar semula dan jambatan timbang, taip berat dan tekan Mula timbangan ujian. Sistem mengendalikannya seperti bacaan sebenar; tiket dan penyelesaian ditanda Ujian dan tidak masuk bil komisen. Hanya untuk syarikat bertanda Pengitar semula ujian.",
+      "recycler": "Pengitar semula",
+      "scale": "Jambatan timbang",
+      "choose": "Pilih",
+      "grossKg": "Berat kasar (kg)",
+      "tareKg": "Berat tara (kg)",
+      "weightPlaceholder": "cth. 26000",
+      "waiting": "Menunggu di pintu: {order} (plat {plate}), kali ini menimbang {pass}.",
+      "passGross": "berat kasar",
+      "passTare": "berat tara",
+      "noWaiting": "Tiada pesanan menunggu di jambatan timbang ini. Minta pengitar semula mendaftarkannya di pintu jambatan timbang dahulu.",
+      "noTestRecycler": "Belum ada pengitar semula ujian. Buka halaman syarikat pengitar semula itu di Syarikat dan hidupkan Pengitar semula ujian dahulu.",
+      "chooseScale": "Pilih jambatan timbang dahulu.",
+      "scaleOff": "Jambatan timbang ini dimatikan.",
+      "scaleBusy": "Satu timbangan masih terbuka di jambatan timbang ini. Cuba sebentar lagi.",
+      "typeWeight": "Taip berat.",
+      "start": "Mula timbangan ujian",
+      "done": "Timbangan ujian selesai: tiket {session} (ujian).",
+      "open": "Buka tiket",
+      "doneToast": "Timbangan ujian selesai: {session}",
+      "ticketLine": "Timbangan ujian: tiket ini daripada timbangan ujian MSE, bukan bacaan jambatan timbang sebenar, dan tidak dikira dalam bil komisen."
+    },
+    "chip": {
+      "short": "Ujian",
+      "long": "Ujian (tidak dalam bil komisen)"
+    },
+    "report": {
+      "status": {
+        "SUMMARY": "Jumlah",
+        "RECORDED": "Direkodkan",
+        "ACTIVE": "Aktif",
+        "INACTIVE": "Tidak aktif"
+      },
+      "customerType": {
+        "PLATFORM": "Pelanggan platform",
+        "PRIVATE": "Pelanggan persendirian"
+      },
+      "exception": {
+        "WEIGHING_ANOMALY": "Anomali timbangan",
+        "REWEIGH": "Timbang semula",
+        "VOIDED_TICKET": "Tiket dibatalkan",
+        "INVENTORY_ADJUSTMENT": "Pelarasan inventori",
+        "DEDUCTION_CONFIRMATION": "Pengesahan potongan"
+      }
+    },
+    "order": {
+      "descriptionArrange": "Pembina menghantar pesanan {order}. Masa kutipan telah dipersetujui - hantar pemandu.",
+      "descriptionSent": "Pemandu sedang dalam perjalanan untuk pesanan {order}."
+    },
+    "tare": {
+      "recorded": "Berat tara direkodkan"
+    }
+  },
+  "jb357": {
+    "password": {
+      "show": "Tunjuk kata laluan",
+      "hide": "Sembunyi kata laluan",
+      "hint": "Sekurang-kurangnya 8 aksara - frasa yang mudah diingat pun boleh"
+    },
+    "tooMany": {
+      "minutes": "Terlalu banyak percubaan. Cuba lagi dalam {minutes} min {seconds} saat.",
+      "seconds": "Terlalu banyak percubaan. Cuba lagi dalam {seconds} saat."
+    },
+    "signupCode": {
+      "sent": "Kod telah dihantar ke {email}; sah selama {minutes} minit. Jika e-mel ini pernah didaftarkan, e-mel itu tidak mengandungi kod - ia meminta anda log masuk atau menetapkan semula kata laluan.",
+      "goLogin": "Log masuk"
+    },
+    "admin": {
+      "agreedValue": "{time} (versi {version})"
+    },
+    "emailChange": {
+      "button": "Tukar e-mel log masuk",
+      "title": "Tukar e-mel log masuk",
+      "help": "Masukkan e-mel baharu dan kata laluan semasa anda. Kami akan menghantar kod 6 digit ke e-mel baharu.",
+      "newEmail": "E-mel baharu",
+      "password": "Kata laluan semasa",
+      "send": "Hantar kod",
+      "codeSent": "Kod telah dihantar ke {email}; sah selama {minutes} minit.",
+      "code": "Kod 6 digit",
+      "confirm": "Tukar e-mel",
+      "resend": "Hantar semula",
+      "back": "Kembali",
+      "done": "E-mel log masuk anda kini {email}. Log masuk dengannya mulai sekarang; syarikat, projek dan kebenaran anda kekal sama.",
+      "note": "E-mel lama akan menerima notis ringkas selepas pertukaran."
+    },
+    "terms": {
+      "title": "Terma penggunaan dan notis privasi",
+      "subtitle": "MSE Trace",
+      "version": "Versi: {version}",
+      "language": "Bahasa",
+      "back": "Kembali ke pendaftaran",
+      "termsTitle": "Terma penggunaan",
+      "privacyTitle": "Notis privasi",
+      "points": {
+        "use": "MSE Trace merekod dan mengurus rekod tapak syarikat anda (bahan, peralatan, pekerja, dokumen). Sila masukkan maklumat yang benar sahaja.",
+        "account": "Setiap orang log masuk dengan e-mel dan kata laluan sendiri; jangan kongsi kata laluan. Pentadbir syarikat anda menjemput dan mengurus akaun.",
+        "trial": "Selepas MSE meluluskan, percubaan percuma dibuka (biasanya 14 hari; hari terakhir dinyatakan dalam e-mel kelulusan MSE). Percubaan adalah percuma; ia tidak diperbaharui secara automatik dan tiada sebarang hutang. Apabila tamat, akaun dihentikan secara automatik dan rekod anda disimpan; selepas bayaran dibuat, anda boleh menggunakannya semula.",
+        "paid": "Penggunaan berbayar - harga, tempoh dan fungsi - mengikut pakej yang dipersetujui oleh syarikat anda dengan MSE.",
+        "fairUse": "Jangan gunakan MSE Trace untuk perkara yang menyalahi undang-undang, dan jangan cuba memasuki akaun orang lain atau rekod syarikat lain.",
+        "service": "MSE berusaha sebaik mungkin memastikan sistem berjalan lancar. Apabila penyelenggaraan diperlukan, ia akan diumumkan dalam sistem terlebih dahulu.",
+        "changes": "Apabila terma ini berubah, halaman ini akan menunjukkan tarikh versi yang baharu.",
+        "data": "Rekod syarikat anda milik syarikat anda. Syarikat lain tidak dapat melihatnya. MSE hanya boleh melihat selepas syarikat anda membenarkan (「允许 MSE 查看」).",
+        "privacy": "Nama, telefon dan e-mel yang anda berikan hanya digunakan oleh MSE untuk menyemak permohonan, membuka akaun dan menghubungi anda. Ia tidak diberikan kepada orang lain.",
+        "pdpa": "MSE mengendalikan data peribadi mengikut Akta Perlindungan Data Peribadi 2010 (PDPA) Malaysia.",
+        "access": "Anda boleh melihat dan menukar nama, telefon dan e-mel log masuk anda sendiri di Profil saya; untuk melihat atau membetulkan data lain, hubungi MSE.",
+        "keep": "Apabila akaun dihentikan, rekodnya disimpan supaya anda boleh meneruskan selepas bayaran. Untuk sebarang permintaan tentang data anda, hubungi MSE.",
+        "contact": "Untuk sebarang pertanyaan, hubungi MSE (telefon dan e-mel di bahagian bawah halaman log masuk)."
+      }
+    }
+  },
+  "jb358": {
+    "trialEndedData": "Rekod anda disimpan; anda boleh menggunakannya semula selepas bayaran."
+  },
+  "w120": {
+    "exportInfo": {
+      "sheet": "Maklumat laporan",
+      "field": "Medan",
+      "value": "Nilai",
+      "company": "Pengitar semula",
+      "systemNo": "Nombor sistem",
+      "report": "Laporan",
+      "period": "Julat tarikh",
+      "filters": "Penapis",
+      "generatedAt": "Dijana pada",
+      "generatedBy": "Dijana oleh",
+      "none": "Tiada",
+      "empty": "Tiada data"
     }
   }
 }

@@ -6,6 +6,7 @@ import { AppProviders } from "@/components/providers/app-providers";
 import { IntlProvider } from "@/components/providers/intl-provider";
 import { resolveLocale } from "@/i18n/config";
 import { BRANDING_BOOTSTRAP_SCRIPT } from "@/lib/branding";
+import { FIELD_VIEWPORT_BOOTSTRAP_SCRIPT } from "@/lib/field-viewport";
 import { FIELD_INSTALL_PROMPT_BOOTSTRAP_SCRIPT } from "@/lib/pwa-install";
 
 import "@fontsource-variable/noto-sans-sc";
@@ -146,6 +147,14 @@ export default async function RootLayout({
         />
       </head>
       <body className="flex min-h-full flex-col">
+        {/* JB361 (客户 12-07 事项 14): before the first paint - in the Home
+            Screen app `data-standalone`, and on the field app's pages there
+            `viewport-fit=cover` so its bars clear the notch and the home
+            indicator. A browser tab is left as it is (lib/field-viewport). */}
+        <script
+          data-mse-field-viewport
+          dangerouslySetInnerHTML={{ __html: FIELD_VIEWPORT_BOOTSTRAP_SCRIPT }}
+        />
         <script
           data-mse-field-install-bootstrap
           dangerouslySetInnerHTML={{ __html: FIELD_INSTALL_PROMPT_BOOTSTRAP_SCRIPT }}

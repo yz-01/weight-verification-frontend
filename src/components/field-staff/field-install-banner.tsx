@@ -4,6 +4,7 @@ import { Loader2, Share, Smartphone } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
+import { OpenIconSteps } from "@/components/field-staff/open-from-icon";
 import { useAuth } from "@/components/providers/auth-provider";
 import { Button } from "@/components/ui/button";
 import {
@@ -62,13 +63,17 @@ export function FieldInstallBanner() {
   if (!kind) return null;
 
   // The app is on this phone already: a web page cannot ring, so say so and
-  // send him to the icon - nothing to install (JB342 I.3).
+  // send him to the icon - nothing to install (JB342 I.3). JB362 (客户 12-07
+  // 事项 14 / 15): and how - 【用主屏幕图标打开】 shows the three steps.
   if (kind === "open-icon") {
     return (
       <div className="mx-auto w-full max-w-2xl px-4 pt-3" data-testid="field-iphone-page" data-banner="open-icon">
-        <div className="flex items-start gap-3 rounded-xl border border-warning/50 bg-warning/15 px-3 py-3 text-base leading-7">
-          <Smartphone className="mt-1 size-5 shrink-0 text-warning" />
-          <p className="min-w-0 flex-1 font-medium">{words("openIcon")}</p>
+        <div className="grid gap-3 rounded-xl border border-warning/50 bg-warning/15 px-3 py-3 text-base leading-7">
+          <div className="flex items-start gap-3">
+            <Smartphone className="mt-1 size-5 shrink-0 text-warning" />
+            <p className="min-w-0 flex-1 font-medium">{words("openIcon")}</p>
+          </div>
+          <OpenIconSteps compact />
         </div>
       </div>
     );

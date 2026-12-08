@@ -9,7 +9,7 @@ export type CompanyType = "CONTRACTOR" | "RECYCLER";
 export type CompanyStatus =
   "ACTIVE" | "TRIAL" | "SUSPENDED" | "OVERDUE" | "CLOSED";
 
-export type CompanyReviewStatus = "PENDING" | "APPROVED" | "REJECTED";
+export type CompanyReviewStatus = "NOT_REQUIRED" | "PENDING" | "APPROVED" | "REJECTED";
 export type VerificationStatus = "PENDING" | "VERIFIED" | "REJECTED";
 export type CompanyDocumentType =
   | "SSM_CERTIFICATE"
@@ -119,6 +119,8 @@ export interface SubscriptionPlan {
 }
 
 export interface CompanyRow {
+  /** JB339: 「试用中 / 试用已结束 / 正式 / 已停用」 (the list sends it too). */
+  trial_state?: "TRIAL" | "TRIAL_ENDED" | "PAID" | "STOPPED";
   id: string;
   code: string;
   name: string;
@@ -265,6 +267,8 @@ export interface CompanyDetail {
     total_weight_kg: number | string;
     commission_status: "NOT_APPLICABLE" | "OUTSTANDING" | "SETTLED";
   } | null;
+  /** JB365: 「测试用回收商」 - MSE may run a 测试称重 on its weighbridges. */
+  is_test_recycler?: boolean;
   created_at: string;
   updated_at: string;
   /** JB220, MSE callers only: what the customer has opened, and until when. */

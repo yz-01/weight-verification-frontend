@@ -301,7 +301,9 @@ export function Incoming() {
               </Link>
             </Button>
             {can("task.assign") &&
-            ["PENDING_ACCEPTANCE", "ACCEPTED"].includes(row.original.state) ? (
+            ["PENDING_ACCEPTANCE", "ACCEPTED"].includes(row.original.state) &&
+            // W1-03: not once a driver is out (the row shows who).
+            !row.original.driver_sent ? (
               // In words, not a 28 px truck with a hover tooltip (JB207-10,
               // Lucas 11-16 audit): it is the one next step on the row.
               <Button
@@ -475,6 +477,7 @@ function OrderAssignmentDialog({
 }) {
   const t = useTranslations();
   const { user } = useAuth();
+  const df = useDateFormat();
   const ownerId = user?.id ?? "";
   const [reference, setReference] = useState("");
   const [proposedAt, setProposedAt] = useState(
@@ -535,7 +538,12 @@ function OrderAssignmentDialog({
         <DialogHeader>
           <DialogTitle>{t("incoming.order.title")}</DialogTitle>
           <DialogDescription>
-            {t("incoming.order.description", { order: load.dispatch_no })}
+            {/* W1-03: one instruction that matches the order as it is now. */}
+            {load.driver_sent
+              ? t("jb365.order.descriptionSent", { order: load.dispatch_no })
+              : load.state === "ACCEPTED" && load.confirmed_collection_at
+                ? t("jb365.order.descriptionArrange", { order: load.dispatch_no })
+                : t("incoming.order.description", { order: load.dispatch_no })}
           </DialogDescription>
         </DialogHeader>
 
@@ -585,9 +593,9 @@ function OrderAssignmentDialog({
               <Label>{t("incoming.order.wantedAt")}</Label>
               <p className="text-sm">
                 {load.confirmed_collection_at
-                  ? new Date(load.confirmed_collection_at).toLocaleString()
+                  ? df.dateTime(load.confirmed_collection_at)
                   : load.proposed_collection_at
-                    ? new Date(load.proposed_collection_at).toLocaleString()
+                    ? df.dateTime(load.proposed_collection_at)
                     : t("common.emptyValue")}
               </p>
             </div>
@@ -605,7 +613,7 @@ function OrderAssignmentDialog({
             {/* 派车 happens here, not on a page of its own: the date is agreed,
                 so type who is driving and hand them this order's link. */}
             {!waitingForContractor &&
-              (load.driver_assigned_at ? (
+              (load.driver_sent ? (
                 <div className="rounded-lg border border-success/30 bg-success/5 p-3 text-sm">
                   <p className="font-semibold">{t("incoming.order.alreadyAssigned")}</p>
                   <p className="mt-1 text-muted-foreground">
@@ -621,7 +629,7 @@ function OrderAssignmentDialog({
           <div className="rounded-lg border border-success/30 bg-success/5 p-3">
             <p className="text-sm font-semibold">{t("incoming.order.confirmedAt")}</p>
             <p className="mt-1 text-sm text-muted-foreground">
-              {load.confirmed_collection_at ? new Date(load.confirmed_collection_at).toLocaleString() : t("common.emptyValue")}
+              {load.confirmed_collection_at ? df.dateTime(load.confirmed_collection_at) : t("common.emptyValue")}
             </p>
           </div>
           <p className="text-sm leading-6 text-muted-foreground">

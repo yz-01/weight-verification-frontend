@@ -93,6 +93,7 @@ export function CreateSite({ site }: { site?: RecyclingSite }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("sites.field.code")}
+              size="sm"
               required
             />
           )}
@@ -138,6 +139,7 @@ export function CreateSite({ site }: { site?: RecyclingSite }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("sites.field.city")}
+              size="md"
               optional
             />
           )}
@@ -147,6 +149,7 @@ export function CreateSite({ site }: { site?: RecyclingSite }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("sites.field.state")}
+              size="md"
               optional
             />
           )}
@@ -156,6 +159,7 @@ export function CreateSite({ site }: { site?: RecyclingSite }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("sites.field.postcode")}
+              size="xs"
               optional
             />
           )}
@@ -170,6 +174,7 @@ export function CreateSite({ site }: { site?: RecyclingSite }) {
             <SelectField
               field={field as unknown as BoundField}
               label={t("sites.field.weighingMode")}
+              size="md"
               hint={t("sites.hint.weighingMode")}
               options={[
                 { value: "TWO_PASS", label: t("sites.weighingMode.TWO_PASS") },
@@ -204,6 +209,7 @@ export function CreateSite({ site }: { site?: RecyclingSite }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("sites.field.pairingWindowHours")}
+              size="sm"
               hint={t("sites.hint.pairingWindowHours")}
               type="number"
               required
@@ -218,6 +224,7 @@ export function CreateSite({ site }: { site?: RecyclingSite }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("sites.field.contactPerson")}
+              size="md"
               optional
             />
           )}
@@ -227,6 +234,7 @@ export function CreateSite({ site }: { site?: RecyclingSite }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("sites.field.contactPhone")}
+              size="md"
               optional
               type="tel"
             />

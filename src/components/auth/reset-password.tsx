@@ -8,20 +8,31 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { AuthCard } from "@/components/auth/auth-card";
-import { TextField, type BoundField } from "@/components/shared/form-fields";
+import { PasswordField, type BoundField } from "@/components/shared/form-fields";
 import { minLength, required } from "@/components/shared/form-shell";
+import { TooManyTriesLine, tooManyText } from "@/components/shared/too-many-tries";
 import { Button } from "@/components/ui/button";
+import { useRetryCountdown } from "@/hooks/use-retry-countdown";
 import { ApiError } from "@/interfaces/api";
 import type { Portal } from "@/interfaces/auth";
+import { PASSWORD_MIN_LENGTH } from "@/lib/password-rule";
 import { portalLoginPath } from "@/lib/portal";
 import { resetPassword } from "@/services/auth.service";
 
+/**
+ * 重设密码, and the invitation's 设定密码 (the same link page).
+ *
+ * JB357 (客户 12-07 事项 10 第 8、9 点): the one password rule (at least 8,
+ * an easy phrase is fine - one hint), an eye on both boxes, and a countdown
+ * when the page is refused for too many tries.
+ */
 export function ResetPassword({ portal }: { portal?: Portal }) {
   const t = useTranslations();
   const searchParams = useSearchParams();
   const token = searchParams.get("token") ?? "";
   const [done, setDone] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const countdown = useRetryCountdown();
 
   const form = useForm({
     defaultValues: { new_password: "", confirm_password: "" },
@@ -35,6 +46,7 @@ export function ResetPassword({ portal }: { portal?: Portal }) {
         await resetPassword({ token, new_password: value.new_password, portal });
         setDone(true);
       } catch (error) {
+        if (countdown.startFrom(error)) return;
         if (error instanceof ApiError) {
           setFormError(
             error.fieldError("new_password") ?? t("auth.reset.invalidToken"),
@@ -90,15 +102,15 @@ export function ResetPassword({ portal }: { portal?: Portal }) {
           <form.Field
             name="new_password"
             validators={{
-              onSubmit: minLength(10, t("validation.passwordTooShort")),
+              onSubmit: minLength(PASSWORD_MIN_LENGTH, t("errors.field.password_too_short")),
             }}
           >
             {(field) => (
-              <TextField
+              <PasswordField
                 field={field as unknown as BoundField}
                 label={t("auth.reset.newPassword")}
                 required
-                type="password"
+                hint={t("jb357.password.hint")}
                 autoComplete="new-password"
               />
             )}
@@ -109,11 +121,10 @@ export function ResetPassword({ portal }: { portal?: Portal }) {
             validators={{ onSubmit: required(t("validation.required")) }}
           >
             {(field) => (
-              <TextField
+              <PasswordField
                 field={field as unknown as BoundField}
                 label={t("auth.reset.confirmPassword")}
                 required
-                type="password"
                 autoComplete="new-password"
               />
             )}
@@ -128,11 +139,16 @@ export function ResetPassword({ portal }: { portal?: Portal }) {
             </div>
           )}
 
+          <TooManyTriesLine secondsLeft={countdown.secondsLeft} />
+
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(isSubmitting) => (
               <Button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={isSubmitting || countdown.secondsLeft > 0}
+                disabledReason={
+                  countdown.secondsLeft > 0 ? tooManyText(t, countdown.secondsLeft) : undefined
+                }
                 className="w-full"
               >
                 {isSubmitting ? (

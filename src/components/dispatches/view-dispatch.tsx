@@ -40,6 +40,7 @@ import {
 import { Input } from "@/components/ui/input";
 import type { DispatchPhotoKind } from "@/interfaces/contractor";
 import { useDateFormat } from "@/lib/dates";
+import { dispatchEventWords } from "@/lib/dispatch-words";
 import { cn } from "@/lib/utils";
 import { photoMeta } from "@/lib/photo-meta";
 import { getWasteTracking } from "@/services/waste-outgoing.service";
@@ -267,7 +268,9 @@ export function ViewDispatch({
   const canArrange =
     isRecycler &&
     can("task.assign") &&
-    (data.state === "ACCEPTED" || data.state === "PENDING_ACCEPTANCE");
+    (data.state === "ACCEPTED" || data.state === "PENDING_ACCEPTANCE") &&
+    // W1-03 (JB365 walk 12-07): no 【派车】 once a driver is out.
+    !data.driver_sent;
   // JB346c 「无须结算，结束订单」: a collected / weighed load with no
   // settlement that never will be settled (the server checks the rest).
   const canCloseUnsettled =
@@ -549,7 +552,7 @@ export function ViewDispatch({
                     { label: t("settlements.field.outstanding"), value: execution.settlement.outstanding === null ? null : `${execution.settlement.currency} ${execution.settlement.outstanding}` },
                   ]}
                 />
-                {execution.settlement.deductions.length > 0 && (
+                {(execution.settlement.deductions ?? []).length > 0 && (
                   <div className="mt-3 divide-y border-y">
                     {execution.settlement.deductions.map((deduction) => (
                       <div key={deduction.id} className="py-2 text-sm">
@@ -559,7 +562,7 @@ export function ViewDispatch({
                     ))}
                   </div>
                 )}
-                {execution.settlement.payments.length > 0 && (
+                {(execution.settlement.payments ?? []).length > 0 && (
                   <div className="mt-3 divide-y border-y">
                     {execution.settlement.payments.map((payment) => (
                       <div key={payment.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
@@ -588,9 +591,8 @@ export function ViewDispatch({
                     <span className="relative mt-1.5 h-3.5 w-3.5 shrink-0 rounded-full border-2 border-primary bg-background" />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium">
-                        {t.has(`dispatches.event.${event.event_type}`)
-                          ? t(`dispatches.event.${event.event_type}`)
-                          : event.event_label}
+                        {/* W1-04: the words live under contractorOps.event. */}
+                        {dispatchEventWords(t, event.event_type, event.event_label)}
                       </p>
                       <p className="mt-0.5 text-xs text-muted-foreground">
                         {df.dateTime(event.occurred_at)}

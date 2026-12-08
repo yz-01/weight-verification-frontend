@@ -41,6 +41,7 @@ import {
 } from "lucide-react";
 
 import type { Portal } from "@/interfaces/auth";
+import { reportSourcesOff } from "@/lib/company-modules";
 import { featuresCarryItems } from "@/lib/consultant-modules";
 import { LABOUR_OLD_ADDRESSES } from "@/lib/labour-links";
 
@@ -194,6 +195,12 @@ export interface FeatureNavItem {
    * feature that are not the document approvals. See `badgeKeysFor`.
    */
   badge?: readonly string[];
+  /**
+   * The full message key of the entry's name, when it is not `nav.<labelKey>`:
+   * an entry `visibleNavigation` makes for pages whose heading's module the
+   * company does not have (JB381) is named by its page, or by its own module.
+   */
+  nameKey?: string;
 }
 
 export interface FeatureNavChild {
@@ -1009,6 +1016,16 @@ export const PORTAL_NAVIGATION = {
           "equipment",
           "equipment.manage",
         ),
+        // 操作人员工时结算 (JB356, 客户 12-07 事项 9: 「完善独立的操作人员工时结算」,
+        // 「以上全部在设备管理模块内完善」): the operators' own statements, beside
+        // the rental ones and apart from them.
+        child(
+          "6.2.4",
+          "jb356.menu",
+          "/operator-hours-statements",
+          "equipment",
+          "equipment.manage",
+        ),
       ],
     ),
     {
@@ -1152,37 +1169,48 @@ export const PORTAL_NAVIGATION = {
           "/consultant-applications",
           "consultant_applications",
         ),
+        // 签名与签核密码: the signature and PIN a consultant signs his
+        // decisions with (only 顾问申请 reads it). On 顾问申请's key for a
+        // company, so it closes with 顾问申请 (JB381, 客户 12-07 事项 34: with
+        // 顾问申请 off and 审批流程 on, this page and 待审阅资料包 kept the
+        // 顾问申请 heading in the menu). A consultant's menu reads it on
+        // `approvals`, as before.
         child(
           "10.2.2B",
           "nav.submodule.approvalCredentials",
           "/approval-credential",
-          "approvals",
+          "consultant_applications",
           "approval.review",
+          "approvals",
         ),
         // The packages a consultant has been sent (T-235, D-147). Under
-        // `approvals` and `approval.view`, because reviewing a submission is
-        // what this has always been called here - and because a consultant's
-        // grant can only ever carry the seven codes in the platform's
-        // consultant ceiling, so a `package.*` code could never have reached
-        // them (F-358).
+        // `approval.view`, because reviewing a submission is what this has
+        // always been called here - and because a consultant's grant can only
+        // ever carry the seven codes in the platform's consultant ceiling, so a
+        // `package.*` code could never have reached them (F-358). Only a
+        // consultant is ever a recipient: 顾问申请's key for a company (JB381),
+        // `approvals` for a consultant, as before.
         child(
           "10.2.2C",
           "nav.submodule.packageReviews",
           "/package-reviews",
-          "approvals",
+          "consultant_applications",
           "approval.view",
+          "approvals",
         ),
         // 「现场资料收件箱」 is no longer a menu entry (2026-10 C1, Q2): it is
         // the 「待整理现场资料」 tab of 顾问申请. Kept in the tree, hidden, so
         // an old link or notification still passes `isRouteAllowed` and lands
-        // on the page, which forwards to the tab.
+        // on the page, which forwards to the tab. 顾问申请's own (JB381): with
+        // 顾问申请 off its address is refused, not opened on 现场任务's key.
         {
           ...child(
             "10.2.4",
             "nav.submodule.consultantFieldInbox",
             "/consultant-field-inbox",
-            "field_tasks",
+            "consultant_applications",
             "consultant.submit",
+            "field_tasks",
           ),
           menuHidden: true,
         },
@@ -1973,12 +2001,51 @@ function childFeatureVisible(
     : enabled.has(childItem.feature);
 }
 
+const NOTHING: ReadonlySet<string> = new Set();
+
+/**
+ * Two keys of one module (the server's `COMPANY_SWITCH_FOLLOWS`): 安全事故's
+ * key rides on 整改 / EHS, so a page on it is 整改 / EHS's own, never a page
+ * of another module.
+ */
+const MODULE_FOLLOWS: Readonly<Record<string, string>> = { safety: "hazard_rectification" };
+
+function moduleOf(key: string): string {
+  return MODULE_FOLLOWS[key] ?? key;
+}
+
+/**
+ * The name of an entry made for several pages of one module whose heading's
+ * module is off (JB381): the module's own words, as MSE's 业务模块配置 ticks it.
+ * A module with one page there is named by the page.
+ */
+const MODULE_ENTRY_NAMES: Readonly<Partial<Record<PortalFeatureKey, string>>> = {
+  gate_records: "nav.submodule.gateRecords",
+};
+
+const CONTRACTOR_REPORTS = "/reports/contractor/";
+
+/**
+ * Whether a 报表中心 report reads only modules the company does not have
+ * (JB381, 客户 12-07 事项 34: 「关闭模块后，相关菜单、子菜单…全部同步关闭」): it
+ * leaves the menu with them. Typed in, its address still opens and says
+ * 「<模块> 没有开通，这个报表没有资料」 (JB250). 材料数量报表 / 材料成本报表 are
+ * modules of their own and stay while ticked (JB250 走查).
+ */
+function reportSourcesClosed(childItem: FeatureNavChild, closed: ReadonlySet<string>): boolean {
+  if (!closed.size) return false;
+  const path = childItem.href.split("?", 1)[0];
+  if (!path.startsWith(CONTRACTOR_REPORTS)) return false;
+  return reportSourcesOff(path.slice(CONTRACTOR_REPORTS.length), closed) !== null;
+}
+
 /**
  * The children a person may see, every level of them.
  *
  * A heading (a child with children) survives only if something under it does,
  * and its `href` becomes its first visible child: a click on a heading has to
- * land on a page this person can open.
+ * land on a page this person can open. `closed` is the modules the company
+ * does not have (JB250 `modules_off`): a report of only those is not listed.
  */
 function visibleChildList(
   children: readonly FeatureNavChild[] | undefined,
@@ -1986,6 +2053,7 @@ function visibleChildList(
   enabled: ReadonlySet<string>,
   permissions: readonly string[],
   isSuperuser: boolean,
+  closed: ReadonlySet<string> = NOTHING,
 ): FeatureNavChild[] {
   return (children ?? []).flatMap((childItem): FeatureNavChild[] => {
     if (childItem.menuHidden) return [];
@@ -2002,15 +2070,63 @@ function visibleChildList(
         enabled,
         permissions,
         isSuperuser,
+        closed,
       );
       return below.length
         ? [{ ...childItem, href: below[0].href, children: below }]
         : [];
     }
+    if (reportSourcesClosed(childItem, closed)) return [];
     return childFeatureVisible(childItem, parentFeature, enabled)
       ? [childItem]
       : [];
   });
+}
+
+/**
+ * Whether an entry is the heading of a module the company does not have
+ * (JB381, 客户 12-07 事项 34). Its key is in `modules_off` and no page under
+ * it is that module's own; the pages still shown are other modules'.
+ */
+function headingClosed(
+  navItem: FeatureNavItem,
+  pages: readonly FeatureNavChild[],
+  closed: ReadonlySet<string>,
+): boolean {
+  if (!closed.has(navItem.feature)) return false;
+  return !pages.some((page) => moduleOf(page.feature ?? navItem.feature) === navItem.feature);
+}
+
+/**
+ * What stands in the place of a closed module's heading (JB381, 客户 12-07
+ * 事项 34: 「目前环保材料管理、顾问申请、电子围栏／人员进场已经取消勾选，客户后台
+ * 仍然显示」 - each was kept by one page of a module still ticked: 付款凭证,
+ * 审批流程, 工地人员 GPS). The heading never shows; a page of a module that is
+ * still on keeps its way in, as an entry of its own module in the same place:
+ * named by the page when it is that module's only page here (付款凭证,
+ * 人员实时位置), by the module when there are several (门岗记录 for 日常拍照记录
+ * and 门岗事项 when 工地门禁 is off).
+ */
+function entriesInPlaceOf(
+  navItem: FeatureNavItem,
+  pages: readonly FeatureNavChild[],
+  enabled: ReadonlySet<string>,
+): FeatureNavItem[] {
+  const byModule = new Map<PortalFeatureKey, FeatureNavChild[]>();
+  for (const page of pages) {
+    const key = page.feature ?? page.anyFeatures?.find((feature) => enabled.has(feature));
+    if (!key) continue;
+    byModule.set(key, [...(byModule.get(key) ?? []), page]);
+  }
+  return [...byModule].map(([key, own]) => ({
+    feature: key,
+    labelKey: key,
+    nameKey: own.length === 1 ? own[0].labelKey : (MODULE_ENTRY_NAMES[key] ?? `nav.${key}`),
+    href: own[0].href,
+    icon: navItem.icon,
+    group: navItem.group,
+    children: own,
+  }));
 }
 
 /** Every page under a set of children, headings left out. */
@@ -2112,16 +2228,29 @@ function registryFor(portal: Portal, features: ReadonlySet<string>): readonly Fe
   return mapped;
 }
 
-/** Groups containing only features returned for this signed-in user. */
+/**
+ * Groups containing only features returned for this signed-in user.
+ *
+ * `modulesOff` is the signed-in user's `modules_off`: the modules their
+ * company does not have (left out of the package, or switched off by MSE -
+ * JB250). Such a module's heading never shows, whatever is still on under it,
+ * and its reports leave 报表中心 (JB381, 客户 12-07 事项 34: 「请确保关闭模块后，
+ * 相关菜单、子菜单及操作入口全部同步关闭」). A heading a person's role alone
+ * leaves without its own key keeps the pages they hold, as before.
+ */
 export function visibleNavigation(
   portal: Portal | undefined,
   features: readonly string[] | undefined,
   permissions: readonly string[] = [],
   isSuperuser = false,
+  modulesOff: readonly string[] = [],
 ): NavGroup[] {
   if (!portal || !features) return [];
 
   const visible = new Set(features);
+  // A consultant's menu is his project's ticks (JB210); no company switch
+  // applies to it (Lucas 11-26, JB250), and his `modules_off` is empty.
+  const closed = visible.has(CONSULTANT_MENU) ? NOTHING : new Set(modulesOff);
   const groupOrder: FeatureNavItem["group"][] = [
     "overview",
     "operations",
@@ -2146,7 +2275,13 @@ export function visibleNavigation(
       visible,
       permissions,
       isSuperuser,
+      closed,
     );
+    const pages = navLeaves(visibleChildren);
+    if (headingClosed(navItem, pages, closed)) {
+      grouped.get(navItem.group)?.push(...entriesInPlaceOf(navItem, pages, visible));
+      continue;
+    }
     if (!visible.has(navItem.feature) && !visibleChildren.length) continue;
     // A parent whose own address was only a page of cards opens its first
     // child directly (A03); the old address still redirects there.

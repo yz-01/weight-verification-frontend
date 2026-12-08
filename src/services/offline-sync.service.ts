@@ -1559,6 +1559,8 @@ function sendEquipmentHoursPhoto(
       latitude: payload.latitude,
       longitude: payload.longitude,
       locationAccuracyM: payload.locationAccuracyM,
+      // JB355 扫码操作 / 预备司机: to 扫码开工 / 扫码收工.
+      scanned: payload.scanned,
     });
   }
   return uploadEquipmentHoursPhoto({
@@ -1572,6 +1574,7 @@ function sendEquipmentHoursPhoto(
     latitude: payload.latitude,
     longitude: payload.longitude,
     locationAccuracyM: payload.locationAccuracyM,
+    scanned: payload.scanned,
   });
 }
 
@@ -1627,6 +1630,8 @@ export async function submitEquipmentHoursPhotoOfflineAware(
       signature: await storeFile(draft.signature),
       signatureRequired: true,
       ...(draft.driverLink ? { driverLink: draft.driverLink } : {}),
+      // JB355 扫码操作 / 预备司机: what the machine's QR said.
+      ...(draft.scanned ? { scanned: draft.scanned } : {}),
     },
   };
   if (typeof navigator !== "undefined" && navigator.onLine) {

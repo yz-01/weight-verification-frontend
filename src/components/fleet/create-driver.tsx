@@ -125,6 +125,7 @@ export function DriverForm({ driver }: { driver: Driver }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("drivers.field.driverNo")}
+              size="sm"
               placeholder={t("drivers.field.driverNoAuto")}
               optional
             />
@@ -138,6 +139,7 @@ export function DriverForm({ driver }: { driver: Driver }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("drivers.field.fullName")}
+              size="lg"
               required
             />
           )}
@@ -160,6 +162,7 @@ export function DriverForm({ driver }: { driver: Driver }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("drivers.field.icNo")}
+              size="md"
               optional
             />
           )}
@@ -169,6 +172,7 @@ export function DriverForm({ driver }: { driver: Driver }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("drivers.field.emergencyContact")}
+              size="lg"
               placeholder={t("drivers.field.emergencyContactExample")}
               optional
             />
@@ -180,6 +184,7 @@ export function DriverForm({ driver }: { driver: Driver }) {
               <SelectField
                 field={field as unknown as BoundField}
                 label={t("drivers.field.defaultVehicle")}
+                size="md"
                 options={(vehicles.data?.results ?? []).map((vehicle) => ({
                   value: vehicle.id,
                   label: vehicle.plate_no,
@@ -201,6 +206,7 @@ export function DriverForm({ driver }: { driver: Driver }) {
             <TextField
               field={field as unknown as BoundField}
               label={t("drivers.field.licenceNo")}
+              size="md"
               optional
             />
           )}

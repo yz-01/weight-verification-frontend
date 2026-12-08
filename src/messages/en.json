@@ -2472,7 +2472,10 @@
       "signup_trial_days": "Trial days for self sign-ups",
       "cctv_evidence_retention_days": "Keep images and videos for (days)",
       "cctv_max_upload_bytes": "Largest file per upload (bytes)",
-      "cwe_offline_alert_after_seconds": "Alert after offline for (seconds)"
+      "cwe_offline_alert_after_seconds": "Alert after offline for (seconds)",
+      "field_geofence_confirm_readings": "Accurate readings in a row to confirm entry / exit",
+      "field_geofence_accuracy_cap_m": "Worst location accuracy that still counts (m)",
+      "signup_notify_emails": "E-mails for new sign-ups"
     },
     "guide": {
       "advancedDescription": "JSON, recognition, timeout, retry and rate-limit fields are for integration engineers. Most users should keep the default values.",
@@ -2704,7 +2707,8 @@
       "dialogNotice": "Saving adds a new version used from its start date. Bills already issued do not change."
     },
     "help": {
-      "commission_enabled": "Switched off, no new platform commission bill is made, neither automatically nor by hand. Bills already issued are still due."
+      "commission_enabled": "Switched off, no new platform commission bill is made, neither automatically nor by hand. Bills already issued are still due.",
+      "signup_notify_emails": "New sign-ups are e-mailed to these addresses. Several are fine, separated by commas; left blank, they go to the Email in Basic settings."
     }
   },
   "adminTechnicalSupport": {
@@ -3493,7 +3497,8 @@
       "objectType": "Record type",
       "reason": "Reason",
       "requestPath": "Request path",
-      "result": "Result"
+      "result": "Result",
+      "tolerance_percent": "Tolerance (%)"
     },
     "filter": {
       "action": "Action",
@@ -3512,6 +3517,11 @@
     "impersonatedBy": "Acting through {name}",
     "noChanges": "No field changes recorded",
     "operation": {
+      "disposal_submitted_to_head_office": "Site disposal sent to head office",
+      "waste_outgoing_submitted_to_head_office": "Environmental material outgoing sent to head office",
+      "material_outgoing_submitted_to_head_office": "Material outgoing sent to head office for approval",
+      "equipment_exit_submitted_to_head_office": "Equipment exit sent to head office for approval",
+      "sundry_claim_submitted_to_head_office": "Sundry claim sent to head office for approval",
       "sundry_claim_payee_filled": "Sundry Claim payee / approved amount filled in",
       "CREATE": "Subscription created",
       "DOWNGRADE": "Package downgraded",
@@ -4036,6 +4046,17 @@
       "permit_work_type_renamed": "Type of work renamed",
       "permit_work_type_removed": "Type of work removed",
       "equipment_driver_binding_set": "Machine's drivers set",
+      "driver_registered": "Driver registered",
+      "driver_updated": "Driver details changed",
+      "driver_mode_changed": "Driver mode changed",
+      "driver_standby_added": "Added to the standby drivers",
+      "driver_standby_removed": "Removed from the standby drivers",
+      "driver_disabled": "Driver stopped",
+      "driver_enabled": "Driver switched on again",
+      "equipment_driver_bound": "Driver bound to machine",
+      "equipment_driver_changed": "Machine's driver changed",
+      "equipment_driver_unbound": "Driver unbound from machine",
+      "driver_link_sent": "Driver's link sent",
       "jb227_seed_driver_bindings": "Drivers bound from recent clock-ins",
       "role_followed": "Role permissions changed, passed on to the role's people",
       "jb219_head_office_roles": "System update: roles tidied (head-office roles, unused presets removed)",
@@ -4104,6 +4125,13 @@
       "labour_statement_pdf_exported": "Labour statement PDF exported",
       "labour_checked": "Labour statements checked",
       "labour_settled": "Labour statements settled",
+      "operator_rate_set": "Operator hourly rate set",
+      "operator_hours_statement_created": "Operator hours statement generated",
+      "operator_hours_statement_cancelled": "Operator hours statement cancelled",
+      "operator_hours_statement_pdf_exported": "Operator hours statement PDF exported",
+      "operator_hours_statement_pdf_previewed": "Operator hours statement PDF previewed",
+      "operator_hours_checked": "Operator hours statements checked",
+      "operator_hours_settled": "Operator hours statements settled",
       "progress_claim_checked": "Progress Claims checked",
       "progress_claim_settled": "Progress Claims settled",
       "progress_claim_payee_filled": "Progress Claim payee filled in",
@@ -4130,7 +4158,9 @@
       "consultant_reassigned": "Consultant changed",
       "application_withdrawn": "Consultant application withdrawn",
       "permit_withdrawn": "Permit application withdrawn",
-      "equipment_rental_terms_ended_on_exit": "Rental terms ended at the confirmed exit"
+      "equipment_rental_terms_ended_on_exit": "Rental terms ended at the confirmed exit",
+      "test_recycler_switch": "Test recycler on / off",
+      "test_weighing": "Test weighing"
     },
     "objectType": {
       "SignOffAssistant": "Assistant PIN",
@@ -9235,6 +9265,15 @@
   },
   "errors": {
     "api": {
+      "disposal_link_phone_required": "Enter your mobile number (for example 012-345 6789) before taking photos or submitting.",
+      "already_decided": "This record has already been decided (approved or returned). Refresh to see where it stands.",
+      "record_not_waiting_for_project": "This record is no longer waiting for the project (it may have been sent to head office, approved or returned). Refresh to see where it stands.",
+      "submit_to_head_office_not_allowed": "Only the project manager handling this record can submit it to head office.",
+      "approve_needs_permission": "You cannot approve this record: it is waiting for head office, or your account has no right to approve it.",
+      "no_head_office_approver": "Head office has nobody who can approve this project's records yet. Ask the company administrator to set one up.",
+      "disposal_created_on_phone_only": "Site disposal and scrap disposal requests are raised by site staff on the phone; the office cannot add them.",
+      "disposal_internal_choice_removed": "The applicant is set as the on-site follow-up automatically; other field staff can no longer be chosen. To use an outside hauler, create an outside hauler link.",
+      "disposal_link_photos_required": "Fill in the lorry plate number and the actual weight, and take the photo of the disposal site and the photo of the weighbridge ticket or receipt, then submit.",
       "sundry_payee_not_fillable": "{reference} cannot be changed here: only an archived package not checked yet, with a sundry claim still to pay, can. An approved amount already there is not changed.",
       "sundry_payee_required": "{reference} has no payee. Fill in the payee first, then check it.",
       "project_closed": "This project has ended; it can no longer be changed.",
@@ -9325,6 +9364,7 @@
       "export_too_large": "This selection is too large to export. Narrow it with a filter and try again.",
       "export_too_many_with_photos": "This export has {count} records with photos; at most {limit} can be exported at once. Narrow the filter (dates, project or supplier) and export again.",
       "report_too_many_records": "This report has {count} records; one PDF with every record's evidence pages holds at most {limit}. Choose fewer days, or export it in parts.",
+      "daily_report_choice_invalid": "Some selected records or photos are no longer in these days (perhaps just deleted). Press \"Collect again\" and save.",
       "export_unavailable": "PDF export is not available right now. Try the spreadsheet instead.",
       "feedback_not_found": "That customer feedback could not be found.",
       "field_device_already_bound": "This field account already has a bound device. Ask an administrator to reset it before changing devices.",
@@ -9831,6 +9871,19 @@
       "phone_device_in_use": "This phone is already bound to another person's identity ({name}). One phone can have only one active identity: ask the office to stop the old identity first, then use the new link.",
       "field_presence_not_granted": "Your role does not include “Clock in and out on site” and “Share own location from the phone”, so the phone cannot record your arrival or departure. Ask the office to tick both for your role in Roles and permissions.",
       "equipment_hours_driver_busy": "Your machine {equipment} has not been stopped yet (started {since}). One driver can run only one machine at a time: take its stop photo first, then start this one.",
+      "driver_qualifications_required": "Tick {name}'s operating qualification (the machines he may run) first, then change him to scan or standby: every scan clock-in checks it.",
+      "driver_not_qualified": "Your operating qualification does not include “{kind}”, so you cannot run {equipment}. To run this kind of machine, ask the project office to add it to your details.",
+      "machine_in_use_by_regular_driver": "The regular driver {name} is still clocked in ({equipment}, started {since}). He must clock out first.",
+      "machine_in_use_by_other_driver": "{kind, select, FINISH {{equipment} was started by {standby, select, yes {the standby driver } other {}}{name} ({since}): only he can clock it out. If he has left, ask the project office to enter the end time.} other {{standby, select, yes {The standby driver } other {}}{name} is still running {equipment} (started {since}). He must clock out first.}}",
+      "driver_already_clocked_in": "You have not clocked out of {equipment} yet (started {since}). One person can run only one machine at a time: scan {equipment}'s QR code to clock out first, then start this one.",
+      "clock_out_on_other_machine": "You started {equipment} ({since}). To clock out, scan the QR code of the same machine, {equipment}. You scanned {scanned}.",
+      "machine_not_on_site": "{known, select, yes {Machine {equipment} is no longer on this project's site; it cannot be clocked.} other {What you scanned is not a machine on this project's site. Scan the QR code on the machine you run today.}}",
+      "driver_scan_required": "Scan the QR code on the machine first (if the code is damaged, type the machine's number).",
+      "driver_not_fixed_mode": "{name} is {standby, select, yes {a standby driver} other {in scan mode}} and is not bound to machines. To bind him, change him to fixed binding first.",
+      "driver_mode_running": "{name} is running {equipment} now (started {since}). Change his mode after he clocks out.",
+      "driver_mode_unbinds": "In scan mode (or as a standby driver) {name}'s fixed binding to {machines} ends. To go on, press Confirm change.",
+      "driver_disable_running": "{name} is running {equipment} now (started {since}). Once stopped he cannot clock out: enter the end time for him in the hours records. To go on, press Confirm stop.",
+      "driver_disabled": "{who, select, self {You have been stopped as a driver and cannot clock in. Contact the project office.} other {{name} has been stopped: he cannot clock in or be bound to a machine. To use him, switch him on again in the driver list first.}}",
       "company_settings_pin_required": "Enter your six-digit sign-off PIN to open company settings.",
       "sign_off_pin_identity_required": "First confirm it is you: type your old sign-off PIN, or the code sent to your login e-mail.",
       "sign_off_pin_code_incorrect": "The code is wrong. {attempts_left} more wrong tries and it stops working.",
@@ -9966,6 +10019,15 @@
       "package_sundry_duplicate": "{records} is already in {packages}. One sundry claim is submitted, approved and settled in one package only. Take it out of this package first; once sent, the reviewer can only return it. The people responsible have been told.",
       "package_sundry_paid": "{records} was already paid in Sundry Claims and cannot be sent for approval again. Take it out of this package first. The people responsible have been told.",
       "labour_amounts_off": "Amounts are switched off for your account, so you can't set labour rates.",
+      "hours_already_settled": "These hours are on operator hours statement {statement_no} and can no longer be changed. A statement still waiting to be checked can be cancelled first.",
+      "statement_empty": "There are no hours to settle in these dates: {in_statement} rows are already on a statement, {incomplete} miss a start or finish, {no_operator} have no operator.",
+      "period_not_over": "Today ({date}) is not over yet; only days up to yesterday can be settled. Set the end date to yesterday or earlier.",
+      "statement_overlap": "The hours of these days are already settled on statement {numbers}; a day cannot be settled twice. Choose other days, or cancel that statement first.",
+      "rental_statement_day_locked": "This day is settled on equipment rental statement {statement_no}; its hours can no longer be changed. A statement still waiting to be checked can be cancelled first.",
+      "rate_missing": "{count} rows have no rate and count 0: {names}.",
+      "operator_rate_duplicate_date": "There is already a rate for this on {date}; one a day. Choose another effective date to change it.",
+      "operator_statement_locked": "Operator hours statement {statement_no} is checked or cancelled already and cannot be changed.",
+      "operator_check_other_company": "Operator hours statement {reference} is another company's. One check is one company's statements.",
       "disposal_settlement_payment_missing": "{settlement_no} has no payment voucher and payment number yet, so it cannot be confirmed settled. Upload the payment voucher and enter the payment number first.",
       "disposal_payment_no_required": "Enter the payment number.",
       "disposal_payment_file_required": "Upload the payment voucher (photo or PDF).",
@@ -10009,7 +10071,32 @@
       "remedial_not_open": "No remedial item can be raised on this application now. Only an application under review or approved with remedial works takes one.",
       "permit_withdraw_not_allowed": "Only the applicant or a permit approver can withdraw {incident_no}.",
       "permit_withdraw_reason_required": "Say why the application is withdrawn.",
-      "equipment_hours_month_confirmed": "The rental amounts of {month} are confirmed, so its hours cannot change. Cancel the month's confirmation in Equipment rental first, then change the hours."
+      "equipment_hours_month_confirmed": "The rental amounts of {month} are confirmed, so its hours cannot change. Cancel the month's confirmation in Equipment rental first, then change the hours.",
+      "test_weighing_not_allowed": "Only MSE staff who manage cloud weighing can run a test weighing.",
+      "test_weighing_not_test_recycler": "This recycler is not marked Test recycler, so it cannot have a test weighing.",
+      "test_weighing_scale_required": "Choose the weighbridge.",
+      "test_weighing_scale_off": "This weighbridge is switched off.",
+      "test_weighing_scale_busy": "A weighing is still open on this weighbridge. Try again shortly.",
+      "test_weighing_protocol_unsupported": "A test weighing cannot use this weighbridge's protocol.",
+      "test_weighing_no_waiting_order": "No order is waiting at this weighbridge. Ask the recycler to queue it at the weighbridge gate first.",
+      "test_weighing_weight_invalid": "The weight is not right. Type a sensible weight in kg.",
+      "test_recycler_not_recycler": "Only a recycler can be marked Test recycler.",
+      "settlement_payment_over_outstanding": "This payment is more than what is still owed. This settlement still owes {currency} {outstanding}; enter an amount up to that.",
+      "geofence_name_taken": "This project already has a fence called “{name}” (a switched-off one counts too). Choose another name.",
+      "geofence_invalid_shape": "{problem, select, centre {A circular boundary needs its centre: tap the map, or type the latitude and longitude.} radius {A circular boundary needs a radius in metres.} points {A multi-point boundary needs at least 3 boundary points. Keep adding points on the map.} too_many_points {A multi-point boundary takes at most {max} points. Remove some.} other {The fence is not drawn yet. Check it on the map.}}",
+      "geofence_primary_conflict": "Another fence was just made the primary zone. Close this window, open it again and save.",
+      "attendance_already_in": "You have already entered “{project}” ({since}). No second entry is recorded until you leave.",
+      "material_request_incomplete": "The request is not complete. Look at the fields marked in red, put them right and submit again.",
+      "company_required_field": "Some required opening details are still empty. Fill in the boxes marked in red.",
+      "company_admin_email_taken": "This customer administrator login e-mail already has an account. Use another e-mail.",
+      "bank_account_invalid": "An account number is digits only (spaces or - are fine), {min_digits} to {max_digits} digits.",
+      "employer_not_labour": "Only your own company or a labour subcontractor. Type the name if it is not on the list.",
+      "email_change_taken": "This e-mail is already another account's login e-mail. Use another one.",
+      "email_change_same": "This is already your login e-mail.",
+      "email_change_password_incorrect": "The password is not right. Type it again.",
+      "email_change_code_incorrect": "The code is not right. {attempts_left} tries left.",
+      "email_change_code_expired": "The code has expired or was used up. Press Send again.",
+      "email_change_code_not_sent": "The e-mail could not be sent. Try again later, or contact MSE."
     },
     "backToDashboard": "Back to dashboard",
     "field": {
@@ -10064,7 +10151,36 @@
       "link_expiry_past": "This time has already passed. Choose a time later than now.",
       "supplier_inactive": "This supplier is switched off. Choose another supplier.",
       "trip_number_recorded": "Already recorded - use Correct to change it",
-      "archived_final": "This record has been archived. Nobody can change or delete it any more."
+      "archived_final": "This record has been archived. Nobody can change or delete it any more.",
+      "mr_not_set_up": "This material is not set up yet. Set it up in Category Management first.",
+      "mr_spec_required": "Choose the specification.",
+      "mr_unit_required": "Choose the unit.",
+      "mr_unit_not_listed": "This unit is not on the unit list (it may be switched off). Choose the unit again.",
+      "mr_unit_follows_spec": "The unit comes with the specification and cannot be changed.",
+      "mr_lines_too_many": "One request holds at most 30 materials. Split it into two requests.",
+      "mr_line_invalid": "This material's details are not complete. Remove it and add it again.",
+      "mr_quantity_rule": "Enter a quantity above 0, whole or up to three decimal places.",
+      "mr_material_required": "Choose the material.",
+      "mr_supplier_not_listed": "Choose suppliers from the company's supplier list (not a switched-off one).",
+      "mr_manufacturer_not_listed": "Choose the owner's named manufacturer from the supplier list (not a switched-off one), or leave it empty.",
+      "mr_project_required": "Choose a project.",
+      "mr_type_not_listed": "Choose a request type of this project.",
+      "mr_subject_too_long": "Keep the subject under 200 characters.",
+      "mr_subject_required": "Enter what this request is for.",
+      "mr_content_or_file": "Write what is requested, or attach a file.",
+      "mr_text_too_long": "Too long: at most 10,000 characters.",
+      "mr_file_or_remark": "Attach a file or write a remark.",
+      "mr_file_kind": "Only photos, PDF, Word, Excel, PowerPoint, CSV, TXT, DWG or ZIP can be attached. Take the other files off.",
+      "mr_reviewer_required": "Choose who approves this request.",
+      "mr_manager_first": "A site request goes to the project manager first, who sends it on to head office. Choose the project manager from the list.",
+      "mr_reviewer_not_eligible": "The person chosen cannot approve requests on this project. Choose again from the list.",
+      "mr_too_many_files": "Attach at most 20 files.",
+      "mr_file_too_big": "Each file must be under 25 MB.",
+      "mr_file_not_on_request": "That file is no longer on this request. Close the window and open it again.",
+      "tolerance_range": "Choose a tolerance from 3% to 5% (at most one decimal).",
+      "company_admin_email_taken": "This e-mail already has an account. Use another e-mail.",
+      "bank_account_invalid": "An account number is digits only (spaces or - are fine), 5 to 20 digits.",
+      "employer_not_labour": "Only your own company or a labour subcontractor. Type the name below if it is not on the list."
     },
     "forbidden": "You do not have access to this.",
     "forbiddenBody": "Ask your administrator if you need it.",
@@ -13207,7 +13323,7 @@
       "issuer_name": "Issued by",
       "issue_lines": "Materials issued",
       "handover_gps": "GPS at issue",
-      "report_name": "Report name",
+      "report_name": "Report weather",
       "report_period": "Report dates",
       "report_records": "Records taken in",
       "report_photos": "Photos",
@@ -13227,7 +13343,8 @@
       "permit_work_name": "Work name",
       "lorry_sheet": "Lorry plate and signatures",
       "lorry_released": "Lorry released at the gate",
-      "expected_delivery_at": "Expected delivery"
+      "expected_delivery_at": "Expected delivery",
+      "contractor": "Contractor"
     },
     "detailTitle": "What I sent",
     "photos": "Photographs",
@@ -20712,7 +20829,7 @@
       "legacy": "{quantity} {unit} of it from older records (before linking existed), counted by material - not linked"
     },
     "jb253": {
-      "explain": "A material request's execution is compared automatically with the quantities signed for in Material In (same project, material, specification and unit) - nobody confirms it by hand. It shows \"Completed\" once everything is received; until then a reminder goes out every 24 hours.",
+      "explain": "Execution is counted automatically from the accepted Material In linked to this MR, each material and specification on its own; a delivered quantity within the tolerance above or below the approved quantity counts as received in full. Once everything is received it shows \"Completed\" and leaves the phone's Material In \"Linked request\" list; until then a reminder goes out every 24 hours.",
       "received": "Received",
       "receivedOf": "Received {received} / approved {approved} {unit}",
       "completedHow": "Completed by",
@@ -22573,6 +22690,10 @@
       "labour_statement": "Generate or cancel a labour statement",
       "labour_check": "Check labour statements",
       "labour_settle": "Settle labour statements",
+      "operator_hours_rate": "Set an operator's hourly rates",
+      "operator_hours_statement": "Generate or cancel an operator hours statement",
+      "operator_hours_check": "Check operator hours statements",
+      "operator_hours_settle": "Settle operator hours statements",
       "progress_claim_check": "Check Progress Claims",
       "progress_claim_settle": "Settle Progress Claims",
       "progress_claim_payee": "Fill in a Progress Claim's payee",
@@ -26273,6 +26394,21 @@
     "noSignature": "Not signed",
     "signerAction": "Signed"
   },
+  "jb352": {
+    "help": "Choose the days (today by default): every progress record and photo of this project on those days is taken in, each with its note, all selected. Unselect what should not go in. Saving freezes it.",
+    "photosHint": "\"Write daily report\" takes in every progress record and photo of the chosen days (today by default), all selected; unselect what should not go in.",
+    "choiceHint": "Selected records and photos go into the daily report - its preview, PDF, print and packages alike; unselected ones do not appear.",
+    "chosenCounts": "{records} records · {photos} photos selected (of {allRecords} · {allPhotos})",
+    "selectAll": "Select all",
+    "selectNone": "Select none",
+    "recordTick": "Select this record",
+    "recordOut": "Not in the daily report",
+    "groupPhotos": "Photos: {chosen} of {total} selected",
+    "deletedLocked": "Deleted: once unselected, it cannot be selected again.",
+    "titleWithProject": "Daily report · {project}",
+    "weatherPastDay": "The first day is not today, so that day's weather cannot be read. Please fill it in.",
+    "reference": "Daily report {days}"
+  },
   "jb330": {
     "button": "Inspect equipment",
     "title": "Equipment inspection",
@@ -26981,6 +27117,512 @@
       "alignRight": "Align right"
     }
   },
+  "jb361": {
+    "openIcon": {
+      "title": "Open MSE Trace from its icon on the Home Screen",
+      "how": "Open with the Home Screen icon",
+      "step1": "Close this web page and go back to your phone's Home Screen.",
+      "step2": "Find this MSE Trace icon.",
+      "step3": "Tap it to open. You are already signed in - no PIN needed."
+    },
+    "newPerson": {
+      "haveIcon": "Already have the MSE Trace icon on this phone? Open it. If it asks you to sign in, enter your mobile number and the PIN - no need to add another one.",
+      "noIcon": "No icon yet? Add it once with the steps below, then always open MSE Trace from that icon."
+    }
+  },
+  "jb376": {
+    "status": {
+      "inside": "On site (entered {time})",
+      "outside": "Off site",
+      "uncertainIn": "Location not precise - still counted on site",
+      "uncertainOut": "Location not precise - still counted off site",
+      "confirmingEntry": "Confirming entry ({count}/{needed})",
+      "confirmingExit": "Confirming exit ({count}/{needed})",
+      "accuracy": "Location accurate to about {metres} m",
+      "inaccurate": "Location only accurate to about {metres} m - over {cap} m, so it does not count. Move into the open, or turn on Precise Location in the phone settings.",
+      "noAccuracy": "The phone gave no accuracy, so this reading does not count.",
+      "stale": "This reading is too old, so it does not count.",
+      "clock": "The phone clock is wrong, so this reading does not count. Set the time to automatic.",
+      "notSent": "Location not sent: {reason}",
+      "noFence": "This project has no site location yet, so entry and exit are not recorded automatically for now."
+    }
+  },
+  "jb351": {
+    "removedAccount": "(deleted)"
+  },
+  "jb356": {
+    "menu": "Operator hours settlement",
+    "page": {
+      "subtitle": "Operators' hours priced by their rates, put on statements, then checked, settled and archived - apart from the equipment rental statements.",
+      "tabsLabel": "Operator hours statements",
+      "noManage": "Your account has no equipment management right, so it cannot see operator hours settlement. Ask the company administrator to switch it on in User management.",
+      "noAmounts": "Amounts are switched off for your account. Operator hours settlement is all amounts, so it is not shown. Ask the company administrator to switch Amounts on."
+    },
+    "tab": {
+      "pending": "Hours to settle",
+      "checking": "To check",
+      "checked": "Checked",
+      "settled": "Settled",
+      "all": "All statements"
+    },
+    "tabHelp": {
+      "pending": "Hours not on an operator hours statement yet. Hours put on a statement leave this list by themselves.",
+      "checking": "Statements generated and not checked yet. One waiting to be checked can be cancelled.",
+      "checked": "Statements checked and not settled yet.",
+      "settled": "Settled statements, by company. Open a company, then search by dates, equipment number or operator.",
+      "all": "Every operator hours statement, cancelled ones included."
+    },
+    "status": {
+      "CHECKING": "To check",
+      "CHECKED": "Checked",
+      "SETTLED": "Settled",
+      "CANCELLED": "Cancelled"
+    },
+    "company": {
+      "self": "Own company"
+    },
+    "filter": {
+      "project": "Project",
+      "allProjects": "All projects",
+      "chooseProject": "Choose the project",
+      "operator": "Operator",
+      "allOperators": "All operators",
+      "noOperator": "No operator filled in",
+      "noRows": "(no records in these dates)",
+      "allCompanies": "All companies",
+      "from": "From",
+      "to": "To",
+      "clear": "Clear filters"
+    },
+    "col": {
+      "date": "Date",
+      "equipment": "Equipment",
+      "company": "Company",
+      "operator": "Operator",
+      "start": "Start",
+      "end": "Finish",
+      "normalHours": "Normal hours",
+      "overtimeHours": "Overtime hours",
+      "normalAmount": "Normal hours amount",
+      "overtimeAmount": "Overtime amount",
+      "amount": "Amount (RM)",
+      "rows": "Rows",
+      "note": "Note",
+      "statementNo": "Statement No.",
+      "project": "Project",
+      "period": "Period",
+      "status": "Status",
+      "checkNo": "Check No.",
+      "settlementNo": "Settlement No.",
+      "generated": "Generated by"
+    },
+    "period": {
+      "label": "Settle by",
+      "DAY": "By day",
+      "MONTH": "By month",
+      "RANGE": "Date range",
+      "day": "Date",
+      "month": "Month"
+    },
+    "rates": {
+      "open": "Hourly rates",
+      "title": "Operator hourly rates",
+      "help": "Each operator's normal and overtime rate (RM per hour). An operator with no rate of his own takes his company's default. Hours with neither say No rate and count no money.",
+      "byOperator": "By operator",
+      "byCompany": "Company defaults (for operators with no rate of their own)",
+      "normal": "Normal rate (RM/hour)",
+      "overtime": "Overtime rate (RM/hour)",
+      "from": "Effective from",
+      "before": "Previous rate",
+      "previous": "From {date}: normal {normal}, overtime {overtime}",
+      "history": "Rate history",
+      "historyLine": "From {date}: normal {normal}, overtime {overtime} ({by}, {at})",
+      "upcoming": "(not in force yet)",
+      "add": "Add a rate",
+      "for": "This rate is for",
+      "forOperator": "One operator",
+      "forCompany": "A company's operators",
+      "chooseOperator": "Choose the operator",
+      "chooseCompany": "Choose the company",
+      "perHour": "RM per hour; 0 is allowed",
+      "noteLabel": "Note",
+      "pin": "Saving asks for your six-digit sign-off PIN. The old rate stays in the history, and hours before the effective date keep the old rate.",
+      "cancel": "Cancel",
+      "save": "Save the rate",
+      "savedToast": "Rate saved.",
+      "empty": "No rates yet. Press Add a rate to start.",
+      "none": "No rate",
+      "pair": "Normal {normal} · Overtime {overtime}",
+      "note": "A changed rate never re-prices earlier hours; hours already on a statement do not change."
+    },
+    "totals": {
+      "title": "Total",
+      "line": "{count} rows · normal {normal} h · overtime {overtime} h",
+      "amount": "Amount RM {amount}",
+      "unpriced": "{count} rows have no rate and count no money",
+      "incomplete": "{count} rows miss a start or finish and have no hours yet",
+      "byOperator": "By operator"
+    },
+    "hoursInStatement": "These hours are on operator hours statement {number} and can no longer be changed.",
+    "hoursInStatementWaiting": "These hours are on operator hours statement {number} (to check) and can no longer be changed. To change them, cancel that statement first.",
+    "pending": {
+      "chooseProject": "Choose a project above first.",
+      "empty": "No hours to settle in these dates.",
+      "generateWith": "Generate a statement with these choices",
+      "none": "No hours to settle",
+      "shown": "Shown: {from} to {to} (92 days at most).",
+      "what": "hours to settle",
+      "missingStart": "No start",
+      "missingEnd": "No finish"
+    },
+    "statement": {
+      "generate": "Generate an operator hours statement",
+      "generateHelp": "Choose the project, the company, the operator (or all), then by day, by month or a date range. Press Look first to see which hours go in.",
+      "chooseCompany": "Choose the company",
+      "waiting": "({count} to settle)",
+      "preview": "Look first",
+      "generatePin": "Generating asks for your six-digit sign-off PIN. Hours on a statement never go on a second one.",
+      "unpriced": "{count} rows have no rate and count 0: {names}. To price them, set their rates in Hourly rates before generating.",
+      "skippedIn": "{count} rows are already on another statement ({numbers}) and are left out.",
+      "skippedIncomplete": "{count} rows miss a start or finish and have no hours yet; they are left out and can go on a later statement once the time is filled in.",
+      "skippedNoOperator": "{count} rows have no operator and are left out; fill in the operator on Equipment operator hours and they can go on a later statement.",
+      "daySettled": "{count} of these days are already settled by day ({numbers}) and are left out.",
+      "total": "Total",
+      "what": "operator hours statement",
+      "resultOnly": "Records the check and settlement result only - no payment is made here.",
+      "windowTitle": "Operator hours statement {number}",
+      "pdf": "Operator hours statement PDF",
+      "linesTitle": "Hours on this statement ({count})",
+      "linesHelp": "Click a machine to open its hours of that day.",
+      "cancel": "Cancel statement",
+      "cancelTitle": "Cancel operator hours statement {number}",
+      "cancelHelp": "Only a statement waiting to be checked can be cancelled. It is kept, and its hours can go on a new statement.",
+      "cancelReason": "Reason",
+      "confirmCancel": "Cancel it",
+      "generatedToast": "Operator hours statement {number} generated.",
+      "cancelledToast": "Operator hours statement {number} cancelled.",
+      "view": "View",
+      "tickAll": "Tick all",
+      "empty": {
+        "checking": "No statements to check.",
+        "checked": "No checked statements.",
+        "all": "No operator hours statements yet."
+      }
+    },
+    "archive": {
+      "what": "settled archive",
+      "empty": "No settled operator hours statements yet.",
+      "count": "{count} statements",
+      "total": "Total RM {amount}",
+      "open": "Open to search",
+      "back": "Back to the companies",
+      "historyTitle": "Settled archive of {name}",
+      "equipment": "Equipment number",
+      "equipmentPlaceholder": "Equipment number, name or plate",
+      "operator": "Operator",
+      "operatorPlaceholder": "Operator's name",
+      "search": "Search",
+      "chooseFirst": "Choose dates, an equipment number or an operator first",
+      "ask": "Choose dates, an equipment number or an operator's name, then press Search.",
+      "none": "No settled statements match."
+    },
+    "checkTitle": "Operator hours statements · Check and settle",
+    "checkHelp": "Tick one company's statements to check together. Enter the voucher number, upload the voucher, then confirm with your six-digit PIN.",
+    "checkNoPending": "No operator hours statements waiting to be checked.",
+    "checkChooseCompany": "Choose the company",
+    "checkPickTitle": "Statements of {name} to check",
+    "checkPickHelp": "Tick the statements to check together. Click a row to open it first.",
+    "checkTickFirst": "Tick the statements to check first",
+    "checkStatementsTitle": "Operator hours statements ({count})",
+    "checkWindowTitle": "Operator hours check {number}",
+    "statementsWhat": "operator hours statements"
+  },
+  "jb355": {
+    "column": "Driver",
+    "columnNone": "Not bound",
+    "operatingLine": "Running: {name}",
+    "panel": {
+      "title": "Drivers",
+      "bound": "Bound drivers",
+      "boundNone": "No driver bound yet.",
+      "operating": "Driver running it",
+      "operatingNone": "Nobody is clocked in now.",
+      "operatingLine": "{name} · started {time}",
+      "today": "Today",
+      "boundAt": "bound {time}",
+      "notClockable": "This machine is no longer on site: drivers cannot be bound to it or clock it.",
+      "viewOnly": "You can see the drivers; binding, registering and stopping need equipment management.",
+      "bind": "Bind driver",
+      "register": "Register driver",
+      "drivers": "Driver list",
+      "standby": "Standby drivers",
+      "link": "Driver's own link",
+      "qr": "Machine QR code",
+      "hours": "Hours",
+      "movements": "Entries and exits",
+      "change": "Change",
+      "unbind": "Unbind",
+      "stop": "Stop",
+      "papers": "Details"
+    },
+    "mode": {
+      "label": "Driver mode",
+      "FIXED": "Fixed binding",
+      "SCAN": "Scan",
+      "standby": "Standby driver",
+      "fixedHelp": "Bound to named machines. With his own link the driver photographs the machine and signs to clock in and out - no QR scan.",
+      "scanHelp": "Bound to no machine. With his own link the driver scans the QR code of the machine he runs today, takes a photo and signs to clock in; to clock out he scans the same machine's QR code.",
+      "standbyHelp": "On the project's standby list, bound to no machine, clocking by scan. When the regular driver is on leave, stopped or leaves mid-day, he scans the machine's QR code to take over (if qualified)."
+    },
+    "form": {
+      "registerTitle": "Register driver",
+      "editTitle": "Change driver's details",
+      "qualifications": "Operating qualification",
+      "qualificationsHint": "Tick the machines he may operate (by machine name). Checked when a scan-mode or standby driver clocks in.",
+      "qualificationsNone": "Not filled in yet",
+      "addKind": "Add",
+      "addKindPlaceholder": "Another machine name",
+      "standby": "Put on the standby list",
+      "bindHere": "Bind him to this machine ({machine}) at once",
+      "save": "Register and make his link",
+      "saveEdit": "Save",
+      "accountNote": "This is an equipment operator's phone account: change the name and phone in Site staff management."
+    },
+    "bind": {
+      "title": "Bind driver",
+      "help": "Pick a fixed-binding driver for {machine}. A machine may have several drivers (shifts), and a driver several machines.",
+      "changeTitle": "Change driver",
+      "changeHelp": "Replace {name} with:",
+      "none": "This project has no driver to bind yet. Press Register driver first.",
+      "already": "Bound",
+      "notFixed": "Not bound to machines",
+      "pick": "Bind",
+      "pickChange": "Use him",
+      "unbindAsk": "Unbind {name} from this machine? His past hours are kept.",
+      "unbindConfirm": "Confirm unbind",
+      "runningAsk": "{name} is running this machine now (started {time}). Unbound, his phone cannot clock out: enter the end time for him in the hours records.",
+      "runningConfirm": "Unbind anyway",
+      "changeRunningConfirm": "Change anyway"
+    },
+    "list": {
+      "title": "Driver list",
+      "help": "Every driver of this project. Fixed binding and scan can be used together in one project.",
+      "empty": "No driver yet. Press Register driver.",
+      "machines": "Bound machines: {machines}",
+      "machinesNone": "No bound machine",
+      "operating": "Running: {machine} (started {time})",
+      "stopped": "Stopped",
+      "account": "Equipment operator account",
+      "edit": "Change details",
+      "setMode": "Change mode",
+      "toStandby": "Put on standby list",
+      "fromStandby": "Take off standby list",
+      "start": "Switch on again",
+      "startLink": "Switch on and send a new link",
+      "modeTitle": "{name}'s mode",
+      "modeConfirm": "Confirm change",
+      "stopAsk": "Once stopped, {name} cannot clock in. Stop him?",
+      "stopConfirm": "Confirm stop"
+    },
+    "standby": {
+      "title": "Standby drivers",
+      "help": "Standby drivers are on the project's shared list, bound to no machine, using the scan-mode link. When the regular driver is on leave, stopped or leaves mid-day, a standby driver scans the QR code of a machine he is qualified for and takes over. While the regular driver is clocked in, he must clock out first.",
+      "empty": "No standby driver on the list yet.",
+      "add": "Register a new standby driver",
+      "addExisting": "Add from the driver list:",
+      "addPick": "Add",
+      "remove": "Take off the list",
+      "kinds": "Qualified for: {kinds}"
+    },
+    "link": {
+      "title": "Driver's own link",
+      "help": "The link is shown once: copy it now or send it to the driver by WhatsApp. To send it again later, press Send again (the old link stops at once).",
+      "for": "{name}'s own link",
+      "whatsapp": "Send by WhatsApp",
+      "message": "Hello {name}, this is your machine clock-in link for \"{project}\". Open it on your own phone: {link}",
+      "pickHelp": "Pick a driver and press Send again to make a new link, then copy it or send it by WhatsApp.",
+      "none": "This project has no driver clocking with a link yet.",
+      "accountNoLink": "An equipment operator clocks with his own phone account and has no link."
+    },
+    "qr": {
+      "fixedNote": "Print this QR code and stick it on fixed-binding machines too: a standby driver scans it to take over.",
+      "scanNote": "Scan-mode drivers scan this QR code to clock in and out. No second QR code is needed."
+    },
+    "hours": {
+      "title": "Hours of {machine}",
+      "help": "The last 30 days. To see everything, filter or export, open Equipment operator hours.",
+      "empty": "No hours in the last 30 days.",
+      "openFull": "Open Equipment operator hours",
+      "date": "Date",
+      "operator": "Operator",
+      "start": "Start",
+      "end": "Stop",
+      "hours": "Hours"
+    },
+    "movements": {
+      "title": "Entries and exits of {machine}",
+      "empty": "No entries or exits yet."
+    },
+    "phone": {
+      "fixedHowTo": "Press the machine you run, take a photo and sign to clock in or out. No QR scan needed.",
+      "scanHowTo": "Scan the QR code on the machine you run today, take a photo and sign to clock in. To clock out, scan the same machine's QR code.",
+      "standbyHowTo": "You are a standby driver: scan the QR code of the machine you take over. While its regular driver is clocked in, he must clock out first.",
+      "pickMachine": "Pick the machine you run",
+      "notQualified": "Your operating qualification does not include “{kind}”, so you cannot run this machine. Contact the project office.",
+      "kindsLine": "You may run: {kinds}",
+      "photoHintFixed": "Take a photo of the machine or of yourself, sign and send. You must be on site with location on."
+    }
+  },
+  "jb363": {
+    "status": {
+      "PENDING_HQ": "Waiting for head office"
+    },
+    "action": {
+      "approve": "Approve",
+      "submitToHq": "Submit to head office"
+    },
+    "submit": {
+      "title": "Submit to head office for approval",
+      "bodyDisposal": "After you submit, {reference} becomes \"Waiting for head office\" and head office is told. Head office approves or rejects it; you and the applicant are told the result.",
+      "bodyWaste": "After you submit, {reference} becomes \"Waiting for head office\" and head office is told. Head office approves or returns it; you and the applicant are told the result.",
+      "note": "Note (optional)",
+      "notePlaceholder": "For example: many lorries, head office to decide",
+      "confirm": "Submit to head office",
+      "cancel": "Cancel",
+      "done": "Sent to head office"
+    },
+    "sent": {
+      "label": "Sent to head office",
+      "value": "{name} · {time}",
+      "note": "Note: {note}"
+    },
+    "followUp": {
+      "label": "On-site follow-up",
+      "help": "Set automatically to the applicant, who carries on with the usual steps on the phone."
+    },
+    "link": {
+      "button": "Create outside hauler link",
+      "title": "Create outside hauler link",
+      "description": "The on-site follow-up is the applicant, {name}. To use an outside hauler, create a link for this job only here - no login needed - and send it to the hauler.",
+      "descriptionNoName": "To use an outside hauler, create a link for this job only here - no login needed - and send it to the hauler."
+    },
+    "hauler": {
+      "sitePhoto": "Photo of the final disposal site",
+      "receiptPhoto": "Photo of the weighbridge ticket or disposal receipt",
+      "photosHelp": "Take both photos: one of the disposal site and one of the weighbridge ticket or disposal receipt. The time and place are added to each photo.",
+      "plate": "Lorry plate number",
+      "weight": "Actual weight (kg)",
+      "submit": "Submit disposal result",
+      "needSite": "Take the photo of the disposal site first",
+      "needReceipt": "Take the photo of the weighbridge ticket or receipt first"
+    },
+    "evidenceKind": {
+      "DISPOSAL_RECEIPT": "Weighbridge ticket / disposal receipt"
+    },
+    "timelineEvent": {
+      "SUBMITTED_TO_HQ": "Sent to head office for approval",
+      "FOLLOW_UP_ASSIGNED": "The applicant became the on-site follow-up",
+      "EVIDENCE_DISPOSAL_RECEIPT": "Weighbridge ticket / receipt photo uploaded"
+    },
+    "settlement": {
+      "col": "Settlement",
+      "confirm": "Confirm settled",
+      "confirmTitle": "Confirm {number} settled",
+      "confirmBody": "PIN correct. {number} of {supplier} ({trips} trips, {amount}, payment No. {paymentNo}). Once confirmed it is filed under \"Settled\" and can no longer change.",
+      "proofFirst": "Upload the payment voucher first, then confirm settled."
+    }
+  },
+  "jb382": {
+    "phone": {
+      "label": "Your mobile number",
+      "hint": "Every photo and the submission carry this number and \"{company}\". This phone remembers it next time.",
+      "invalid": "Enter a valid mobile number, for example 012-345 6789.",
+      "first": "Enter your mobile number first, then take the photos."
+    },
+    "submitter": "Sent by: {phone} ({company})"
+  },
+  "jb369": {
+    "phoneWaiting": "The project manager sent it to head office. Waiting for head office to approve.",
+    "confirm": "This record goes to head office for approval - the same record, nothing to file again. You and the person who sent it are told when head office approves or returns it.",
+    "note": "Note (optional)",
+    "cancel": "Cancel",
+    "failed": "Not sent. Please try again.",
+    "waiting": "{by} sent it to head office for approval at {at}. Waiting for head office.",
+    "waitingNoName": "Sent to head office for approval. Waiting for head office.",
+    "noteShown": "Note: {note}",
+    "status": "Waiting for head office",
+    "submit": "Submit to head office",
+    "toast": {
+      "submitted": "Sent to head office for approval."
+    },
+    "gone": {
+      "inactive": "{name}, who this was sent to, can no longer sign in. You can handle it.",
+      "offProject": "{name}, who this was sent to, is no longer on this project. You can handle it."
+    },
+    "history": "{by} sent it to head office for approval · {at}",
+    "historyLabel": "Sent to head office",
+    "mr": {
+      "siteHint": "Site staff send requests to the project manager first: he approves them himself or submits them to head office.",
+      "managerHelp": "A request from site staff: approve it if you have the approve permission, or choose a head-office approver and press Submit to head office. Return it if it is wrong."
+    }
+  },
+  "jb367b": {
+    "fixFields": "The request is not complete. Put right the fields marked in red: {fields}",
+    "lineField": "{line}: {field}"
+  },
+  "jb349": {
+    "tolerance": "Tolerance",
+    "toleranceOption": "±{percent}%",
+    "toleranceLine": "Tolerance ±{percent}% (a delivered quantity within {percent}% above or below the approved quantity counts as received in full)",
+    "toleranceHint": "Set for each material. An MR line counts as received in full once its deliveries are within this percentage above or below the approved quantity; with every line in, the MR shows Completed by itself.",
+    "short": "short {quantity} (within the {percent}% tolerance)",
+    "overWithin": "over {quantity} (within the tolerance)",
+    "overBeyond": "over {quantity} (beyond the tolerance)",
+    "stillToCome": "{quantity} still to come"
+  },
+  "jb379": {
+    "employer": {
+      "label": "Employer",
+      "hint": "Empty = your own company. Used only for labour costs and monthly labour statements; it does not change which company the account belongs to.",
+      "noteLabel": "An employer not on the list (type it in)",
+      "noteHint": "Only when it is not on the list. Both empty = your own company.",
+      "listHint": "The list shows your own company and the companies ticked 「Labour subcontractor」 in Suppliers.",
+      "noMatch": "This company is not on the list. Type it in below.",
+      "save": "Save employer",
+      "saved": "Employer saved.",
+      "onCard": "Employer: {name}"
+    },
+    "labourSubcontractor": "Labour subcontractor",
+    "labourHint": "Field staff's 「Employer」 and the roster's 「Company」 list only companies marked 「Labour subcontractor」.",
+    "rosterListHint": "The list shows only the companies ticked 「Labour subcontractor」 in Suppliers."
+  },
+  "jb377": {
+    "opening": {
+      "title": "Opening details (required)",
+      "hint": "These alone open the company, its administrator account and the subscription (from today)."
+    },
+    "details": {
+      "title": "Company details (all optional)",
+      "hint": "You can leave these empty and add them later.",
+      "expand": "Show",
+      "collapse": "Hide",
+      "registrationTitle": "Registration details",
+      "contactTitle": "Other contacts",
+      "subscriptionTitle": "Subscription settings",
+      "documentsTitle": "Company certificates",
+      "openedForError": "A box under Company details needs a change. It is open now."
+    },
+    "field": {
+      "companyType": "Company type",
+      "companyPhone": "Company phone",
+      "adminEmail": "Customer administrator login e-mail",
+      "certificateOther": "Other company document",
+      "planNeedsType": "Choose the company type first"
+    },
+    "onboarding": {
+      "later": "The company is open. These can be added later:"
+    }
+  },
   "jb348": {
     "reviewTabs": {
       "signups": "Sign-ups ({count} waiting)",
@@ -26989,6 +27631,144 @@
     "pendingSignups": {
       "line": "{count, plural, one {# new sign-up is} other {# new sign-ups are}} waiting for review",
       "go": "Review"
+    }
+  },
+  "jb365": {
+    "testRecycler": {
+      "title": "Test recycler",
+      "help": "When on, MSE can run a test weighing for this recycler in Cloud Weighing › Live weighing, to walk the whole flow (weighbridge ticket, settlement, payment). Everything a test weighing makes is marked Test and is never in the commission bill. Leave it off for real recyclers.",
+      "switch": "Test recycler (test weighing allowed)",
+      "saveFailed": "Could not save. Please try again."
+    },
+    "testWeighing": {
+      "title": "Test weighing",
+      "help": "Before a weighbridge is connected, walk the whole flow here: the recycler queues the order at the weighbridge gate, you choose the recycler and weighbridge, type the weight and press Start test weighing. The system handles it like real weighbridge readings; the ticket and settlement are marked Test and are never in the commission bill. Only for companies marked Test recycler.",
+      "recycler": "Recycler",
+      "scale": "Weighbridge",
+      "choose": "Choose",
+      "grossKg": "Gross weight (kg)",
+      "tareKg": "Tare weight (kg)",
+      "weightPlaceholder": "e.g. 26000",
+      "waiting": "Waiting at the gate: {order} (plate {plate}), this pass weighs the {pass}.",
+      "passGross": "gross",
+      "passTare": "tare",
+      "noWaiting": "No order is waiting at this weighbridge. Ask the recycler to queue it at the weighbridge gate first.",
+      "noTestRecycler": "No test recycler yet. Open the recycler's company page in Companies and switch on Test recycler first.",
+      "chooseScale": "Choose the weighbridge first.",
+      "scaleOff": "This weighbridge is switched off.",
+      "scaleBusy": "A weighing is still open on this weighbridge. Try again shortly.",
+      "typeWeight": "Type the weight.",
+      "start": "Start test weighing",
+      "done": "Test weighing done: ticket {session} (test).",
+      "open": "Open the ticket",
+      "doneToast": "Test weighing done: {session}",
+      "ticketLine": "Test weighing: this ticket comes from MSE's test weighing, not a real weighbridge reading, and is not in the commission bill."
+    },
+    "chip": {
+      "short": "Test",
+      "long": "Test (not in the commission bill)"
+    },
+    "report": {
+      "status": {
+        "SUMMARY": "Total",
+        "RECORDED": "Recorded",
+        "ACTIVE": "Active",
+        "INACTIVE": "Inactive"
+      },
+      "customerType": {
+        "PLATFORM": "Platform customer",
+        "PRIVATE": "Private customer"
+      },
+      "exception": {
+        "WEIGHING_ANOMALY": "Weighing anomaly",
+        "REWEIGH": "Reweigh",
+        "VOIDED_TICKET": "Voided ticket",
+        "INVENTORY_ADJUSTMENT": "Inventory adjustment",
+        "DEDUCTION_CONFIRMATION": "Deduction confirmation"
+      }
+    },
+    "order": {
+      "descriptionArrange": "The builder sent order {order}. The collection time is agreed - send a driver.",
+      "descriptionSent": "A driver is on the way for order {order}."
+    },
+    "tare": {
+      "recorded": "Tare recorded"
+    }
+  },
+  "jb357": {
+    "password": {
+      "show": "Show password",
+      "hide": "Hide password",
+      "hint": "At least 8 characters - an easy-to-remember phrase is fine"
+    },
+    "tooMany": {
+      "minutes": "Too many tries. Try again in {minutes} min {seconds} s.",
+      "seconds": "Too many tries. Try again in {seconds} s."
+    },
+    "signupCode": {
+      "sent": "A code was sent to {email}; it works for {minutes} minutes. If this e-mail was registered before, the e-mail has no code - it asks you to sign in or reset your password instead.",
+      "goLogin": "Sign in"
+    },
+    "admin": {
+      "agreedValue": "{time} (version {version})"
+    },
+    "emailChange": {
+      "button": "Change login e-mail",
+      "title": "Change login e-mail",
+      "help": "Enter the new e-mail and your current password. We send a 6-digit code to the new e-mail.",
+      "newEmail": "New e-mail",
+      "password": "Current password",
+      "send": "Send code",
+      "codeSent": "A code was sent to {email}; it works for {minutes} minutes.",
+      "code": "6-digit code",
+      "confirm": "Change e-mail",
+      "resend": "Send again",
+      "back": "Go back",
+      "done": "Your login e-mail is now {email}. Sign in with it from now on; your company, projects and permissions stay the same.",
+      "note": "The old e-mail gets a short notice after the change."
+    },
+    "terms": {
+      "title": "Terms of use and privacy notice",
+      "subtitle": "MSE Trace",
+      "version": "Version: {version}",
+      "language": "Language",
+      "back": "Back to sign-up",
+      "termsTitle": "Terms of use",
+      "privacyTitle": "Privacy notice",
+      "points": {
+        "use": "MSE Trace records and manages your company's site records (materials, equipment, people, documents). Please enter true information only.",
+        "account": "Each person signs in with their own e-mail and password; do not share passwords. Your company's administrator invites and manages its accounts.",
+        "trial": "After MSE approves, a free trial opens (usually 14 days; the last day is in MSE's approval e-mail). The trial is free; it does not renew by itself and nothing is owed. When it ends, the account stops by itself and your records are kept; once paid, you can use it again.",
+        "paid": "Paid use - price, term and features - follows the package your company agrees with MSE.",
+        "fairUse": "Do not use MSE Trace for anything unlawful, and do not try to get into other people's accounts or other companies' records.",
+        "service": "MSE does its best to keep the system running. When maintenance is needed, it is announced in the system first.",
+        "changes": "When these terms change, this page shows the new version date.",
+        "data": "Your company's records belong to your company. Other companies cannot see them. MSE sees them only after your company allows it (「允许 MSE 查看」).",
+        "privacy": "The contact name, phone and e-mail you give are used by MSE only to review the application, open the account and contact you. They are not given to anybody else.",
+        "pdpa": "MSE handles personal data under Malaysia's Personal Data Protection Act 2010 (PDPA).",
+        "access": "You can see and change your own name, phone and login e-mail under My profile; to see or correct other data, contact MSE.",
+        "keep": "When an account stops, its records are kept so that you can carry on once paid. For any request about your data, contact MSE.",
+        "contact": "For any question, contact MSE (the phone and e-mail are at the bottom of the sign-in page)."
+      }
+    }
+  },
+  "jb358": {
+    "trialEndedData": "Your records are kept; you can use it again once paid."
+  },
+  "w120": {
+    "exportInfo": {
+      "sheet": "Report information",
+      "field": "Field",
+      "value": "Value",
+      "company": "Recycler",
+      "systemNo": "System number",
+      "report": "Report",
+      "period": "Date range",
+      "filters": "Filters",
+      "generatedAt": "Generated at",
+      "generatedBy": "Generated by",
+      "none": "None",
+      "empty": "No data"
     }
   }
 }

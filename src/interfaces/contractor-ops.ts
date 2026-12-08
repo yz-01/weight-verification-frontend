@@ -193,6 +193,11 @@ export interface ProjectCategory {
   default_unit?: string;
   /** A unit the company added; null for a built-in code (translated). */
   default_unit_label?: string | null;
+  /**
+   * 允许偏差 of a material (JB349, 客户 12-07 事项 2): 「3.0」-「5.0」, 「5.0」 unless
+   * the office sets another - an MR line within it counts as received in full.
+   */
+  tolerance_percent?: string;
   /** Who may deliver this material (Q1). Ids to write; names below to show. */
   suppliers?: string[];
   supplier_options?: CategorySupplierOption[];
@@ -295,6 +300,8 @@ export interface ProjectCategoryPayload {
   budget_quantity?: string | null;
   budget_alert_amounts?: number[];
   default_unit?: string;
+  /** 允许偏差 (JB349): 3-5, one decimal; a material only. */
+  tolerance_percent?: string;
   suppliers?: string[];
   manufacturers?: string[];
   is_visible_in_pwa?: boolean;
@@ -520,9 +527,51 @@ export interface FieldTaskPayload {
 }
 
 export type EquipmentStatus = "OFF_SITE" | "ON_SITE" | "MAINTENANCE" | "RETIRED";
+
+/** 司机管理模式 (JB355, 客户 12-07 事项 8): 固定绑定 or 扫码操作. */
+export type DriverMode = "FIXED" | "SCAN";
+
+/** One of a machine's bound (fixed) drivers, as the device read gives it (JB355). */
+export interface MachineBoundDriver {
+  /** The driver's id (his 操作人员资料). */
+  id: string;
+  kind: "link" | "account";
+  link: string | null;
+  user: string | null;
+  name: string;
+  mode: DriverMode;
+  is_standby: boolean;
+  bound_at: string;
+  binding: string;
+  cidb_no: string;
+  company_name: string;
+}
+
+/** Who is clocked in on a machine now (JB355), from its running 开工. */
+export interface MachineOperatingNow {
+  driver_id: string | null;
+  kind: "link" | "account";
+  name: string;
+  since: string;
+  is_standby: boolean;
+  mode: DriverMode | null;
+  /** One of its bound drivers, or someone taking over (scan / standby). */
+  regular: boolean;
+}
+
 export interface SiteEquipment {
   /** 检验 (J11-1): the latest inspection, or none. */
   inspection?: InspectionInfo | null;
+  /**
+   * 司机 (JB355, 客户 12-07 事项 8: 「绑定成功后，设备清单及设备详情立即显示司机
+   * 姓名，无须等待开工打卡」): its bound drivers, who runs it now, and whether
+   * drivers can be bound and clock it (a working machine).
+   */
+  bound_drivers?: MachineBoundDriver[];
+  operating_now?: MachineOperatingNow | null;
+  driver_names?: string[];
+  operating_driver_name?: string | null;
+  clockable?: boolean;
   /** The first photograph's watermarked thumbnail, or null (E3). */
   cover_photo_url?: string | null;
   /** How many photographs the record has (E3). */
@@ -727,6 +776,8 @@ export interface EquipmentPayload {
  */
 export type EquipmentMovementStatus =
   | "PENDING"
+  // 「待总部审批」 (JB373, 客户 12-07 事项22、26): an exit application the project sent to head office.
+  | "PENDING_HQ"
   | "APPROVED"
   | "RETURNED"
   | "COMPLETED"
@@ -758,6 +809,13 @@ export interface EquipmentMovement extends RecordedBy {
   direction: "ENTRY" | "EXIT";
   /** Movements recorded before 10-02 are all COMPLETED. */
   status?: EquipmentMovementStatus;
+  /** 「批准」+「提交总部审批」 on an exit application (JB373): what the reader may press. */
+  may_submit_to_head_office?: boolean;
+  may_approve?: boolean;
+  approve_blocked_reason?: string | null;
+  submitted_to_head_office_by_name?: string | null;
+  submitted_to_head_office_at?: string | null;
+  submitted_to_head_office_note?: string;
   request_note?: string;
   requested_by_name?: string | null;
   approved_by_name?: string | null;
@@ -1242,7 +1300,15 @@ export interface MaterialOutgoing extends RecordedBy {
    * 现场实际退场 (PROCESSED, 待后台确认) → 后台确认 (COMPLETED).
    * RELEASED is the pre-D-211 ending; rows in it still render.
    */
-  status: "PENDING" | "APPROVED" | "REJECTED" | "PROCESSED" | "COMPLETED" | "RELEASED";
+  status: "PENDING" | "PENDING_HQ" | "APPROVED" | "REJECTED" | "PROCESSED" | "COMPLETED" | "RELEASED";
+  /** 「批准」+「提交总部审批」 (JB371, 客户 12-07 事项24): what the reader may press. */
+  may_submit_to_head_office?: boolean;
+  may_approve?: boolean;
+  approve_blocked_reason?: string | null;
+  /** Who sent it to head office, when, with what note (「X 于 时间 提交总部审批」). */
+  submitted_to_head_office_by_name?: string | null;
+  submitted_to_head_office_at?: string | null;
+  submitted_to_head_office_note?: string;
   captured_at: string;
   latitude: string | null;
   longitude: string | null;
@@ -1290,6 +1356,8 @@ export interface MaterialOutgoing extends RecordedBy {
 
 export type DisposalRequestStatus =
   | "REQUESTED"
+  /** 「待总部审批」 (JB363): the project sent it on with 【提交总部审批】. */
+  | "PENDING_HQ"
   | "APPROVED"
   | "ASSIGNED"
   | "IN_PROGRESS"
@@ -1308,6 +1376,8 @@ export type DisposalEvidenceKind =
   | "DISPOSAL_DO"
   | "OTHER"
   | "DISPOSAL_PROOF"
+  /** 地磅单或处理收据 (JB363): the outside hauler's second required photo. */
+  | "DISPOSAL_RECEIPT"
   | "CONFIRMATION"
   /** A photograph of a reported problem (JB149): at least two per report. */
   | "ANOMALY";
@@ -1374,6 +1444,12 @@ export interface DisposalEvidence {
   device_id: string;
   client_event_id: string;
   submitted_by_name: string | null;
+  /**
+   * JB382 (客户 12-07 事项 35): who sent it from the outside hauler's link -
+   * their 手机号码 - and the hauler company the link belongs to; "" otherwise.
+   */
+  submitter_phone?: string;
+  submitter_company?: string;
   /** Which lorry load this photograph belongs to (X11); empty for the rest. */
   trip?: string | null;
   /** The reported problem it shows (JB149); empty for the rest. */
@@ -1398,6 +1474,8 @@ export interface DisposalTrip {
   note: string;
   submitted_at: string | null;
   submitted_by_name: string;
+  /** JB382: the 手机号码 of who sent this lorry from the hauler's link ("" otherwise). */
+  submitter_phone?: string;
   accepted_by_name: string | null;
   accepted_at: string | null;
   /** Q29.7: the office's corrections of this load, newest first. */
@@ -1570,6 +1648,17 @@ export interface DisposalRequest extends RecordedBy {
   settlement?: DisposalSettlementRef | null;
   /** 金额查看 off for the reader: the amounts above are null. */
   amounts_hidden?: boolean;
+  /**
+   * JB363 (spec round 42 contract, 客户 12-07 事项 19 / 23 / 26): what this
+   * reader may press - 【批准】 (or why it is locked) and 【提交总部审批】 -
+   * and who sent the job to head office. Absent from an older backend.
+   */
+  may_submit_to_head_office?: boolean;
+  may_approve?: boolean;
+  approve_blocked_reason?: string | null;
+  submitted_to_head_office_by_name?: string | null;
+  submitted_to_head_office_at?: string | null;
+  submitted_to_head_office_note?: string;
 }
 
 /** JB287: a 垃圾清运 job's 结算状态. */

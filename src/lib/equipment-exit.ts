@@ -47,3 +47,17 @@ export function exitStep(openExit: { status: string } | null | undefined): ExitS
 export function offersEquipmentExit(row: { kind: string; status: string; movement_status?: string }): boolean {
   return row.kind === "EQUIPMENT_MOVEMENT" && row.status === "EXIT" && row.movement_status === "APPROVED";
 }
+
+/**
+ * A movement's status in words: `movementStatusKey`'s, or 「待总部审批」 for an
+ * exit application the project sent to head office (JB373, 客户 12-07 事项22、26),
+ * which lives with the shared words (`jb369.status`).
+ */
+export function movementStatusText(
+  direction: string | undefined,
+  status: string | undefined,
+  t: (key: string) => string,
+  tHq: (key: string) => string,
+): string {
+  return status === "PENDING_HQ" ? tHq("status") : t(movementStatusKey(direction, status));
+}

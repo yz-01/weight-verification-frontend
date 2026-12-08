@@ -323,10 +323,14 @@ export function NotificationButton() {
           ) : null}
         </Button>
       </PopoverTrigger>
+      {/* JB361 (客户 12-07 事项 14 「部分页面内容被遮挡」): never taller than the
+          room below the bell - on a small phone inside Safari's bars its
+          foot used to sit under the toolbar, out of reach. */}
       <PopoverContent
         align="end"
         sideOffset={10}
-        className="w-[min(25rem,calc(100vw-1.5rem))] gap-0 overflow-hidden border-primary/15 p-0 shadow-xl"
+        collisionPadding={8}
+        className="max-h-[var(--radix-popover-content-available-height)] w-[min(25rem,calc(100vw-1.5rem))] gap-0 overflow-y-auto overscroll-contain border-primary/15 p-0 shadow-xl"
       >
         {/* Two rows (Lucas 10/17): the title and its counts get the whole
             width, one character a line no more; the buttons sit under them. */}
@@ -349,7 +353,10 @@ export function NotificationButton() {
               >
                 {countFailed
                   ? t("notifications.countFailed")
-                  : t("notifications.outstandingSplit", {
+                  : // W1-15 (JB365 walk 12-07): not 「0 项」 before the count arrives.
+                    countQuery.isLoading
+                    ? t("common.loading")
+                    : t("notifications.outstandingSplit", {
                       today: todayCount,
                       earlier: earlierCount,
                     })}
@@ -478,6 +485,12 @@ export function NotificationButton() {
               <p className="text-sm text-destructive">
                 {t("notifications.listFailed")}
               </p>
+            </div>
+          ) : listQuery.isLoading ? (
+            // W1-15 (JB365 walk 12-07): it said 「目前没有未完成的事项」 while
+            // the list was still on its way.
+            <div className="px-4 py-10 text-center" data-bell-loading="">
+              <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
             </div>
           ) : (listQuery.data?.results ?? []).length === 0 ? (
             <div className="px-4 py-10 text-center">

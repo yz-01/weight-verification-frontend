@@ -40,6 +40,7 @@ import {
   renewCompanySettingsPass,
 } from "@/lib/company-settings-pass";
 import { portalLoginPath } from "@/lib/portal";
+import { MATERIAL_REQUEST_FIELD_CODES } from "@/lib/material-request-errors";
 import { t } from "@/lib/i18n-runtime";
 import { getActiveProjectId } from "@/lib/project-context";
 import { attachOriginalManifest, carriesOriginals, markOriginalsDeclared } from "@/lib/original-photos";
@@ -553,7 +554,7 @@ export async function request<T>(
         !isCredentialExchange(path)
       ) {
         endSession();
-      } else if (!attempt.silent && quietErrors === 0) {
+      } else if (!attempt.silent && quietErrors === 0 && !moduleOffRead(attempt.method, code)) {
         toast.error(message);
       }
       throw failure;
@@ -563,6 +564,19 @@ export async function request<T>(
     if (declared.length) await markOriginalsDeclared(declared);
     return envelope.data;
   }
+}
+
+/**
+ * A read refused only because the company does not have the module it belongs
+ * to (JB250 `company_module_switched_off`). JB383 (客户 12-07 事项 36: 「目前系统
+ * 在没有点击任何操作按钮的情况下，自动弹出…“你们公司没有开通这个模块”…正常浏览
+ * 已开通的模块时，不应该出现此提示」): a page reads in the background - a part
+ * of a record window, a count - and nobody asked for that module, so it says
+ * nothing. A page of the module itself already says so on screen (「这个功能你的
+ * 公司没有开通…」), and a button pressed (not a read) still says why.
+ */
+export function moduleOffRead(method: Method | undefined, code: string): boolean {
+  return (method ?? "GET") === "GET" && code === "company_module_switched_off";
 }
 
 /**
@@ -965,9 +979,21 @@ function withPresence(
  */
 const FIELD_TAKES_REFUSAL = new Set([
   "phone_identity_in_use",
+  // JB357 个人资料 【更换登录邮箱】: the refusal's own plain sentence goes under
+  // the box it is about (new e-mail, password, code).
+  "email_change_taken",
+  "email_change_same",
+  "email_change_password_incorrect",
+  "email_change_code_incorrect",
+  "email_change_code_expired",
   // Walk 12-04: 新增现场人员 with the number of somebody already on the
   // chosen project names him under the phone box, not 「已经有现场人员账号在用」.
   "field_already_on_project",
+  // JB375 (客户 12-07 事项 28): a fence's name, shape or 主要区域 refused -
+  // the sentence (with the name, or what the shape lacks) under the box.
+  "geofence_name_taken",
+  "geofence_invalid_shape",
+  "geofence_primary_conflict",
 ]);
 
 /**
@@ -1030,6 +1056,19 @@ const CATALOGUE_WINS = new Set([
   "password_too_short",
   "password_too_common",
   "password_entirely_numeric",
+  // JB377 / JB378 (客户 12-07 事项30, 31): the 客户管理员登录邮箱 that has an
+  // account, and the bank number's rule - said in the reader's language
+  // under the box, never the server's English or 「此值无效」.
+  "company_admin_email_taken",
+  "bank_account_invalid",
+  // JB379 (事项32): 人员所属雇主 is 本公司 or a 劳务分包商 - said under the box.
+  "employer_not_labour",
+  // MR 新建申请 / 修改 (JB367-2, 客户 12-07 事项20 第 2 点, 图29): every field
+  // refusal of the form, worded beside its field - 「Complete the request
+  // before submitting.」 alone, in English, named nothing.
+  ...MATERIAL_REQUEST_FIELD_CODES,
+  // A material's 允许偏差 outside 3-5 % (JB349).
+  "tolerance_range",
 ]);
 
 /**

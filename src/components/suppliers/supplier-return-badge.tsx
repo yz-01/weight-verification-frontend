@@ -48,6 +48,7 @@ import {
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useUnitExportValues, useUnitName } from "@/hooks/use-material-units";
 import type { MaterialOutgoing } from "@/interfaces/contractor-ops";
+import { companyModulesOff } from "@/lib/company-modules";
 import { useDateFormat } from "@/lib/dates";
 import { absoluteUrl } from "@/lib/share";
 import { cn } from "@/lib/utils";
@@ -72,10 +73,12 @@ export function SupplierReturnBadge({
   className?: string;
 }) {
   const t = useTranslations("supplierReturns");
-  const { can } = useAuth();
+  const { can, user } = useAuth();
   const [open, setOpen] = useState(false);
   const count = supplier?.completed_return_count ?? 0;
-  if (!supplier || count <= 0) return null;
+  // The returns are 材料出场's: a company without it has no such mark
+  // (JB381, 客户 12-07 事项 34 「相关…操作入口全部同步关闭」).
+  if (!supplier || count <= 0 || companyModulesOff(user).has("material_outgoing")) return null;
   const look = cn(
     "inline-flex shrink-0 items-center gap-1 rounded-full border border-tone-amber/35 bg-tone-amber/12 px-1.5 py-0 text-2xs font-medium leading-5 text-tone-amber-fg",
     className,

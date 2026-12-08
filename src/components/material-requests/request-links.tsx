@@ -30,6 +30,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
+import { useExecutionDifference } from "@/components/material-requests/execution-difference";
 import { useUnitLabel } from "@/components/material-requests/request-form";
 import { LoadFailed, StatusBadge } from "@/components/shared/page-primitives";
 import { recordClosureKey } from "@/components/shared/record-closure";
@@ -109,6 +110,8 @@ const EXECUTION_TONE = { PENDING: "warning", IN_PROGRESS: "info", COMPLETED: "po
 function RequestLine({ row }: { row: LinkableRequest }) {
   const t = useTranslations("materialRequest");
   const unitLabel = useUnitLabel();
+  // JB349: 不足 / 超量 / 还差 against each line's 允许偏差, as on the office's detail.
+  const difference = useExecutionDifference();
   const execution = row.status === "APPROVED" ? row.execution_status : "";
   const received = row.execution_lines ?? [];
   return (
@@ -135,6 +138,7 @@ function RequestLine({ row }: { row: LinkableRequest }) {
                   approved: line.approved_quantity,
                   unit: unitLabel(line.unit),
                 }),
+                difference(line) ? `· ${difference(line)?.text}` : "",
               ]
                 .filter(Boolean)
                 .join(" "),

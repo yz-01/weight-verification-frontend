@@ -45,6 +45,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 import { OutgoingDecision } from "@/components/dashboard/approval-opener";
+import { OperatorStatementRowsTable } from "@/components/equipment-hours/operator-hours-statements";
 import { RentalStatementWindow } from "@/components/equipment-hours/rental-statements";
 import { LabourStatementRowsTable } from "@/components/labour/labour-statements";
 import { useAuth } from "@/components/providers/auth-provider";
@@ -82,6 +83,7 @@ import { recordTarget } from "@/lib/record-routes";
 import { saveRefusalLine } from "@/lib/save-refusal";
 import { getSupplierReturns } from "@/services/contractor.service";
 import { getLabourStatements, type LabourStatementSummary } from "@/services/labour-statement.service";
+import { getOperatorStatements, type OperatorStatementSummary } from "@/services/operator-hours.service";
 import { getRentalStatements, type RentalStatementRow } from "@/services/rental-statement.service";
 import {
   createReturnCheck,
@@ -145,6 +147,9 @@ export const RETURN_CHECK_STALE_KEYS = [
   ["receipts", "net-totals"],
   ["rental-statements"],
   ["labour-statements"],
+  // JB356: the 工时结算单 tabs, the archive and the hours rows' tags.
+  ["operator-hours"],
+  ["equipment-hours"],
   // JB298: Multi Engine's Progress Claim tabs, the overview card, the report.
   ["evidence-packages"],
   // JB315: a Sundry Claim 结算 marks its 杂费报销 「已收款」.
@@ -240,6 +245,7 @@ export function ReconcileSettleButton({
   const t295 = useTranslations("jb295");
   const t298 = useTranslations("jb298");
   const t315 = useTranslations("jb315");
+  const t356 = useTranslations("jb356");
   const { can, user } = useAuth();
   const [open, setOpen] = useState<"check" | "settle" | null>(null);
   if (locked && !user?.is_field_staff) {
@@ -266,6 +272,8 @@ export function ReconcileSettleButton({
                   ? t315("checkTitle")
                   : kind === "CLAIM"
                   ? t298("checkTitle")
+                  : kind === "OPERATOR"
+                  ? t356("checkTitle")
                   : kind === "LABOUR"
                     ? t295("checkTitle")
                     : kind === "RENTAL"
@@ -392,11 +400,15 @@ function CheckPicker({ kind, onSaved }: { kind: ReconKind; onSaved: (check: Retu
   });
   const [picked, setPicked] = useState<PendingReturnSupplier | null>(null);
   const t295 = useTranslations("jb295");
+  const t356 = useTranslations("jb356");
   // JB295: 本公司 / 未填所属公司 come without a name; the screen words them.
+  // JB356: a 工时结算单's 本公司 too.
   const list = (suppliers.data?.results ?? []).map((row) =>
     kind === "LABOUR" && !row.name
       ? { ...row, name: row.id === "self" ? t295("company.self") : t295("company.none") }
-      : row,
+      : kind === "OPERATOR" && !row.name
+        ? { ...row, name: t356("company.self") }
+        : row,
   );
   // 「只有一家就直接选好」.
   const supplier = picked ?? (list.length === 1 ? list[0] : null);
@@ -409,6 +421,8 @@ function CheckPicker({ kind, onSaved }: { kind: ReconKind; onSaved: (check: Retu
         ? tj("noCompanies")
         : kind === "LABOUR"
           ? t295("checkNoPending")
+          : kind === "OPERATOR"
+            ? t356("checkNoPending")
           : kind === "CLAIM"
             ? t298("checkNoPending")
             : kind === "SUNDRY"
@@ -421,6 +435,8 @@ function CheckPicker({ kind, onSaved }: { kind: ReconKind; onSaved: (check: Retu
         ? tj("chooseCompany")
         : kind === "LABOUR"
           ? t295("checkChooseCompany")
+          : kind === "OPERATOR"
+            ? t356("checkChooseCompany")
           : kind === "CLAIM"
             ? t298("checkChooseSub")
             : kind === "SUNDRY"
@@ -434,6 +450,8 @@ function CheckPicker({ kind, onSaved }: { kind: ReconKind; onSaved: (check: Retu
             ? tj("issueHelp")
             : kind === "LABOUR"
               ? t295("checkHelp")
+              : kind === "OPERATOR"
+                ? t356("checkHelp")
               : kind === "CLAIM"
                 ? t298("checkHelp")
                 : kind === "SUNDRY"
@@ -474,6 +492,9 @@ function CheckPicker({ kind, onSaved }: { kind: ReconKind; onSaved: (check: Retu
       ) : null}
       {supplier && kind === "LABOUR" ? (
         <CompanyPendingLabourStatements key={supplier.id} company={supplier} project={project} onSaved={onSaved} />
+      ) : null}
+      {supplier && kind === "OPERATOR" ? (
+        <CompanyPendingOperatorStatements key={supplier.id} company={supplier} project={project} onSaved={onSaved} />
       ) : null}
       {supplier && isPackageKind(kind) ? (
         <SubcontractorPendingClaims
@@ -660,6 +681,47 @@ function CompanyPendingLabourStatements({
           tickFirst={t295("checkTickFirst")}
           truncated={null}
           table={(selection) => <LabourStatementRowsTable rows={rows} selection={selection} />}
+          onSaved={onSaved}
+        />
+      ) : null}
+    </section>
+  );
+}
+
+/** One company's 工时结算单 waiting to be checked (JB356). */
+function CompanyPendingOperatorStatements({
+  company,
+  project,
+  onSaved,
+}: {
+  company: { id: string; name: string };
+  project: string;
+  onSaved: (check: ReturnCheck) => void;
+}) {
+  const t356 = useTranslations("jb356");
+  const query = { status: "CHECKING" as const, company: company.id, ...(project ? { project } : {}) };
+  const statements = useQuery({
+    queryKey: ["operator-hours", "statements", "pending-check", query],
+    queryFn: () => getOperatorStatements(query),
+  });
+  const rows = statements.data?.rows ?? [];
+  return (
+    <section className="space-y-3" data-slot="operator-check-pick">
+      <div>
+        <h3 className="text-base font-semibold">{t356("checkPickTitle", { name: company.name })}</h3>
+        <p className="text-sm text-muted-foreground">{t356("checkPickHelp")}</p>
+      </div>
+      <QueryFailedNote query={statements} what={t356("statementsWhat")} />
+      {statements.isLoading ? <Spinner /> : null}
+      {statements.isSuccess && !rows.length ? <EmptyNote>{t356("checkNoPending")}</EmptyNote> : null}
+      {rows.length ? (
+        <CheckConfirmForm
+          kind="OPERATOR"
+          party={company}
+          ids={rows.map((row) => row.id)}
+          tickFirst={t356("checkTickFirst")}
+          truncated={null}
+          table={(selection) => <OperatorStatementRowsTable rows={rows} selection={selection} />}
           onSaved={onSaved}
         />
       ) : null}
@@ -1604,6 +1666,7 @@ function SettlePicker({ kind, onSaved }: { kind: ReconKind; onSaved: (settlement
   const t295 = useTranslations("jb295");
   const t298 = useTranslations("jb298");
   const t315 = useTranslations("jb315");
+  const t356 = useTranslations("jb356");
   const common = useTranslations("common");
   const df = useDateFormat();
   const { user } = useAuth();
@@ -1662,6 +1725,8 @@ function SettlePicker({ kind, onSaved }: { kind: ReconKind; onSaved: (settlement
           <h3 className="text-sm font-semibold">
             {kind === "LABOUR"
               ? t295("checkChooseCompany")
+              : kind === "OPERATOR"
+                ? t356("checkChooseCompany")
               : kind === "CLAIM"
                 ? t298("checkChooseSub")
                 : kind === "SUNDRY"
@@ -1798,6 +1863,7 @@ export function ReturnCheckWindow({
   const t295 = useTranslations("jb295");
   const t298 = useTranslations("jb298");
   const t315 = useTranslations("jb315");
+  const t356 = useTranslations("jb356");
   const locale = useLocale();
   const df = useDateFormat();
   const check = useQuery({ queryKey: ["return-checks", "detail", kind, id], queryFn: () => getReturnCheck(id, kind) });
@@ -1811,6 +1877,8 @@ export function ReturnCheckWindow({
         ? tj("rentalWindowTitle", { number: data.check_no })
         : shown === "LABOUR"
           ? t295("checkWindowTitle", { number: data.check_no })
+          : shown === "OPERATOR"
+            ? t356("checkWindowTitle", { number: data.check_no })
           : shown === "CLAIM"
             ? t298("checkWindowTitle", { number: data.check_no })
             : shown === "SUNDRY"
@@ -1818,11 +1886,11 @@ export function ReturnCheckWindow({
               : t("windowTitle", { number: data.check_no })
     : t("title");
   // JB298: like the statements, a claim check has no PDF of its own here.
-  const noPdf = shown === "RENTAL" || shown === "LABOUR" || isPackageKind(shown);
+  const noPdf = shown === "RENTAL" || shown === "LABOUR" || shown === "OPERATOR" || isPackageKind(shown);
   const count = data
     ? (shown === "ISSUE"
         ? (data.issues ?? []).length
-        : shown === "RENTAL" || shown === "LABOUR"
+        : shown === "RENTAL" || shown === "LABOUR" || shown === "OPERATOR"
           ? (data.statements ?? []).length
           : isPackageKind(shown)
             ? (data.claims ?? []).length
@@ -1871,6 +1939,8 @@ export function ReturnCheckWindow({
                       ? tj("rentalStatementsTitle", { count })
                       : shown === "LABOUR"
                         ? t295("checkStatementsTitle", { count })
+                        : shown === "OPERATOR"
+                          ? t356("checkStatementsTitle", { count })
                         : shown === "CLAIM"
                           ? t298("checkClaimsTitle", { count })
                           : shown === "SUNDRY"
@@ -1880,7 +1950,7 @@ export function ReturnCheckWindow({
                 <p className="text-sm text-muted-foreground">
                   {shown === "ISSUE"
                     ? tj("issuesHelp")
-                    : shown === "RENTAL" || shown === "LABOUR"
+                    : shown === "RENTAL" || shown === "LABOUR" || shown === "OPERATOR"
                       ? tj("rentalStatementsHelp")
                       : isPackageKind(shown)
                         ? t298("checkClaimsHelp")
@@ -1891,6 +1961,9 @@ export function ReturnCheckWindow({
               {shown === "RENTAL" ? <StatementRowsTable rows={data.statements ?? []} /> : null}
               {shown === "LABOUR" ? (
                 <LabourStatementRowsTable rows={(data.statements ?? []) as unknown as LabourStatementSummary[]} />
+              ) : null}
+              {shown === "OPERATOR" ? (
+                <OperatorStatementRowsTable rows={(data.statements ?? []) as unknown as OperatorStatementSummary[]} />
               ) : null}
               {isPackageKind(shown) ? <ClaimRowsTable kind={shown} rows={data.claims ?? []} /> : null}
               {shown === "RETURN" ? <SupplierReturnsTable rows={data.returns} /> : null}

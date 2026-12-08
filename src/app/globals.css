@@ -731,6 +731,38 @@
   .prose-measure {
     max-width: 72ch;
   }
+
+  /* A field's box as wide as what is typed into it (JB357-12, 客户 12-07
+   * 事项 10 第 12 点: 「合理缩短输入框，按照实际资料长度设置宽度」).
+   * `FieldWrapper` is `data-slot="field"`; its label, hint and error keep the
+   * cell's full width, only the control is held back.
+   *
+   * By type, for every form at once: a date, a time, a month or a number is
+   * never wider than 12rem; a phone number or a date with time 16rem. */
+  [data-slot="field"]:not([data-size]) > :is(input[type="date"], input[type="time"], input[type="month"], input[type="number"]) {
+    max-width: 12rem;
+  }
+  [data-slot="field"]:not([data-size]) > :is(input[type="tel"], input[type="datetime-local"]) {
+    max-width: 16rem;
+  }
+  /* By the form's own say (`size` on the field): xs a code / postcode /
+   * percent, sm a date / amount / quantity, md a phone / short name, lg an
+   * e-mail or a name; `full` takes the whole row (备注, addresses). */
+  [data-slot="field"][data-size="xs"] > :not(label, p) {
+    max-width: 8rem;
+  }
+  [data-slot="field"][data-size="sm"] > :not(label, p) {
+    max-width: 12rem;
+  }
+  [data-slot="field"][data-size="md"] > :not(label, p) {
+    max-width: 16rem;
+  }
+  [data-slot="field"][data-size="lg"] > :not(label, p) {
+    max-width: 24rem;
+  }
+  [data-slot="field"][data-size="full"] {
+    grid-column: 1 / -1;
+  }
 }
 
 /* Phone safe areas: the field app's bars clear the notch and home indicator. */
@@ -740,6 +772,44 @@
 @utility pt-safe {
   padding-top: max(0.75rem, env(safe-area-inset-top));
 }
+
+/* JB361 (客户 12-07 事项 14: 「顶部及底部功能按键位置偏移，部分页面内容被遮挡…手机
+ * 安全区域适配」): the phone app's safe areas, as variables its bars pad with.
+ *
+ * The real insets only in the Home Screen app (standalone - the media query,
+ * or `data-standalone` from the before-paint script, `lib/field-viewport`),
+ * where the field app's viewport is `viewport-fit=cover`: the top bar clears
+ * the notch, the bottom bar the home indicator. In a browser tab they stay 0:
+ * the browser's own bars own the edges, and nothing is padded twice. While
+ * the keyboard is up (`data-keyboard`) the bottom one is 0: the keyboard
+ * covers the home indicator. Phone pages use these, never env() directly
+ * (guard: jb361-phone-layout.test.tsx). */
+:root {
+  --mse-safe-top: 0px;
+  --mse-safe-right: 0px;
+  --mse-safe-bottom: 0px;
+  --mse-safe-left: 0px;
+}
+@media (display-mode: standalone) {
+  :root {
+    --mse-safe-top: env(safe-area-inset-top, 0px);
+    --mse-safe-right: env(safe-area-inset-right, 0px);
+    --mse-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --mse-safe-left: env(safe-area-inset-left, 0px);
+  }
+}
+:root[data-standalone] {
+  --mse-safe-top: env(safe-area-inset-top, 0px);
+  --mse-safe-right: env(safe-area-inset-right, 0px);
+  --mse-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --mse-safe-left: env(safe-area-inset-left, 0px);
+}
+:root[data-keyboard] {
+  --mse-safe-bottom: 0px;
+}
+
+/* While the phone's keyboard is up (`FieldViewport`): `keyboard:hidden`. */
+@custom-variant keyboard (&:where([data-keyboard] *));
 
 .mse-map-marker {
   background: transparent;
@@ -1004,4 +1074,21 @@
     stroke-dashoffset: 0 !important;
     transform: none !important;
   }
+}
+
+/* One rhythm for every form (JB357-12, 客户 12-07 事项 10 第 12 点: 「减少不必
+ * 要的空白及栏目间距…请统一优化整个系统」). A form drawn with its own grid or
+ * stack of fields, rather than through `FormSection`, gets the same gaps
+ * `FormSection` has: 0.5rem between rows of fields, 0.75rem between columns.
+ * Only where the gap was the loose one (gap-4 and up, space-y-4 and up) and
+ * the children are fields - a grid of cards or a tighter form is left alone.
+ * Outside the layers on purpose, so it is said once over the forms' own
+ * utility classes. */
+.grid:is(.gap-4, .gap-5, .gap-6):has(> [data-slot="field"]) {
+  row-gap: 0.5rem;
+  column-gap: 0.75rem;
+}
+:is(.space-y-4, .space-y-5, .space-y-6):has(> [data-slot="field"]) > :not(:last-child) {
+  margin-block-start: 0;
+  margin-block-end: 0.75rem;
 }

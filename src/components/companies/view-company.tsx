@@ -1,14 +1,17 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Pencil, UserPlus } from "lucide-react";
+import { LayoutGrid, Pencil, UserPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { useState } from "react";
 
 import { useAuth } from "@/components/providers/auth-provider";
 import { CompanyLockedSettingsPanel } from "@/components/companies/company-locked-settings";
 import { CompanyMenuNamesPanel } from "@/components/companies/company-menu-names-panel";
+import { CompanyModulesDialog } from "@/components/companies/company-modules-dialog";
 import { CompanyModulesPanel } from "@/components/companies/company-modules-panel";
+import { CompanyTestRecyclerPanel } from "@/components/companies/company-test-recycler-panel";
 import { CompanyOnboarding } from "@/components/companies/company-onboarding";
 import { PlatformReasonLine } from "@/components/platform-access/closed";
 import { CompanyAccessPanel } from "@/components/platform-access/company-access-panel";
@@ -26,6 +29,7 @@ import { Button } from "@/components/ui/button";
 import { LOCALE_LABELS, resolveLocale } from "@/i18n/config";
 import type { CompanyStatus } from "@/interfaces/company";
 import { getCompany } from "@/services/companies.service";
+import { companyStatusKey, statusRepeatsTrial } from "@/lib/company-status";
 import { useDateFormat } from "@/lib/dates";
 import { companyAccountsOpen, companyViewOpen } from "@/lib/platform-access";
 
@@ -42,6 +46,9 @@ const STATUS_TONE: Record<
 
 export function ViewCompany({ id }: { id: string }) {
   const t = useTranslations();
+  // JB357-2 (客户 12-07 事项10 第 2 点 「业务模块独立配置入口仍未看到」): the
+  // company's own page says it at the top, as 订阅管理's 「⋮」 does (JB319).
+  const [modulesOpen, setModulesOpen] = useState(false);
   const df = useDateFormat();
   const { can } = useAuth();
 
@@ -131,6 +138,17 @@ export function ViewCompany({ id }: { id: string }) {
                 </Button>
               )
             ) : null}
+            {can("company.view") ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setModulesOpen(true)}
+                data-company-modules-entry
+              >
+                <LayoutGrid className="h-4 w-4" />
+                {t("jb319.modulesMenu")}
+              </Button>
+            ) : null}
             {can("company.update") ? (
               <Button asChild size="sm">
                 <Link href={`/companies/${data.id}/edit`}>
@@ -142,16 +160,23 @@ export function ViewCompany({ id }: { id: string }) {
           </div>
         }
       />
+      <CompanyModulesDialog
+        company={modulesOpen ? { id: data.id, name: data.name } : null}
+        onClose={() => setModulesOpen(false)}
+      />
 
       {can("user.create") && accountsClosed && <PlatformReasonLine text={t("mseAccess.reason.accounts")} />}
       <div className="surface-panel rounded-xl">
         <div className="flex flex-wrap items-center gap-3 px-6 py-5">
           <h2 className="text-base font-semibold text-foreground">{data.name}</h2>
           <TypeBadge label={t(`companies.type.${data.type}`)} />
-          <StatusBadge
-            label={t(`companies.status.${data.status}`)}
-            tone={STATUS_TONE[data.status]}
-          />
+          {/* JB358: a stopped trial owes nothing - its trial badge says 「试用已结束」. */}
+          {!statusRepeatsTrial(data) && (
+            <StatusBadge
+              label={t(companyStatusKey(data))}
+              tone={STATUS_TONE[data.status]}
+            />
+          )}
           <StatusBadge
             label={t(`companies.reviewStatus.${data.review_status}`)}
             tone={data.review_status === "APPROVED" ? "positive" : data.review_status === "REJECTED" ? "danger" : "warning"}
@@ -347,6 +372,8 @@ export function ViewCompany({ id }: { id: string }) {
         <CompanyAccessPanel companyId={data.id} />
         {/* 业务模块 (JB250, 客户 11-24 事项 1): MSE switches modules per company. */}
         <CompanyModulesPanel companyId={data.id} />
+        {/* 测试用回收商 (JB365, 客户 12-07 事项 18): MSE's 测试称重 may weigh here. */}
+        <CompanyTestRecyclerPanel company={data} />
         {/* 菜单名称 (JB251, 客户 11-24 事项 2): MSE lets the company rename its menu. */}
         <CompanyMenuNamesPanel companyId={data.id} />
         {/* 锁起来的设定 (JB99): the contractor's own page no longer has them. */}

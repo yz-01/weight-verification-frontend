@@ -26,16 +26,25 @@ export type MaterialRequestReviewView = "decide" | "takeOver" | "own" | "waiting
 
 export function materialRequestReviewView(
   row: Pick<MaterialRequest, "status" | "submitted_by"> &
-    Partial<Pick<MaterialRequest, "assigned_reviewer" | "awaiting_manager" | "assigned_reviewer_active">>,
+    Partial<
+      Pick<
+        MaterialRequest,
+        "assigned_reviewer" | "awaiting_manager" | "assigned_reviewer_active" | "may_submit_to_head_office"
+      >
+    >,
   readerId: string | null | undefined,
   canReview: boolean,
 ): MaterialRequestReviewView {
   if (row.status !== "SUBMITTED") return "none";
   if (readerId && row.submitted_by === readerId) return "own";
   // With the project manager first (I12, ID29): theirs to send on; head
-  // office and everybody else wait for it.
+  // office and everybody else wait for it. The server says who that is
+  // (JB367): the manager it was sent to, or - he gone (停用、删除、调离项目) -
+  // another project manager of the project.
   if (row.awaiting_manager) {
-    if (readerId && row.assigned_reviewer === readerId) return "manager";
+    if (readerId && row.may_submit_to_head_office) return "manager";
+    if (row.may_submit_to_head_office === undefined && readerId && row.assigned_reviewer === readerId) return "manager";
+    if (row.may_submit_to_head_office === false && readerId && row.assigned_reviewer === readerId) return "waiting";
     return readerId && canReview && row.assigned_reviewer_active === false ? "decide" : "waiting";
   }
   if (!readerId || !canReview) return "waiting";

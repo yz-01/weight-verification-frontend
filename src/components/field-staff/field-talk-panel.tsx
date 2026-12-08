@@ -217,9 +217,18 @@ function TalkRoom({
   if (target.kind === "DIRECT") {
     // The whole screen, like a chat app (JB127, 客户 11-07 事项 7: 「把他的页面
     // 扩大好像微信上聊天」): bubbles above, the box at the bottom.
+    //
+    // JB361 (客户 12-07 事项 14): exactly the visible part of the page
+    // (`--mse-vvh` / `--mse-vvt` from `FieldViewport`, else the dynamic
+    // viewport): with the keyboard up the box sits right above it and the
+    // title stays in view; inside Safari's bars nothing hides behind them.
+    // The notch and the home indicator only in the Home Screen app.
     return (
-      <section className="fixed inset-0 z-50 flex flex-col bg-background" data-talk-room>
-        <div className="flex min-w-0 shrink-0 items-center gap-3 border-b px-3 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
+      <section
+        className="fixed inset-x-0 top-[var(--mse-vvt,0px)] z-50 flex h-[var(--mse-vvh,100dvh)] flex-col bg-background"
+        data-talk-room
+      >
+        <div className="flex min-w-0 shrink-0 items-center gap-3 border-b pb-3 pl-[max(0.75rem,var(--mse-safe-left))] pr-[max(0.75rem,var(--mse-safe-right))] pt-[calc(0.75rem+var(--mse-safe-top))]">
           <Button size="icon" variant="outline" title={back("back")} onClick={onBack}>
             <ArrowLeft />
           </Button>
@@ -415,7 +424,9 @@ export function FindPeople({ onBack, onStarted }: { onBack: () => void; onStarte
       {start.isError ? <p role="alert" className="text-sm text-destructive">{t("startFailed")}</p> : null}
       {/* A card of its own, so the list scrolls behind it and its 「还差这些
           没填」 never sits on a name (Lucas 11-05, 图1). */}
-      <div className="sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 rounded-xl border border-panel-border bg-card p-3 shadow-panel">
+      {/* JB361: above the bottom bar (and, in the Home Screen app, the home
+          indicator); with the keyboard up the bar is away, so it sits low. */}
+      <div className="sticky bottom-[calc(5.5rem+var(--mse-safe-bottom))] z-20 rounded-xl border border-panel-border bg-card p-3 shadow-panel keyboard:bottom-2">
         <Button
           className="h-12 w-full"
           disabled={start.isPending}
