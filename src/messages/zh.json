@@ -10013,7 +10013,7 @@
       "company_required_field": "上方「客户开通资料」还有必填的没填，请看标红的栏位。",
       "company_admin_email_taken": "这个客户管理员登录邮箱已经有账号，请换一个邮箱。",
       "bank_account_invalid": "账号只能是数字（可以有空格或 -），{min_digits} 到 {max_digits} 位。",
-      "employer_not_labour": "人员所属雇主只能选本公司或劳务分包商；名单里没有的请手动填写。"
+      "employer_not_labour": "只能选本公司或劳务分包商；名单里没有的请手动填写。"
     },
     "backToDashboard": "返回仪表板",
     "field": {
@@ -27001,7 +27001,8 @@
       "onCard": "人员所属雇主：{name}"
     },
     "labourSubcontractor": "劳务分包商",
-    "labourHint": "现场人员管理的「人员所属雇主」只列标为「劳务分包商」的公司。"
+    "labourHint": "现场人员管理的「人员所属雇主」和人员名单的「所属公司」只列标为「劳务分包商」的公司。",
+    "rosterListHint": "名单只列供应商资料里勾了「劳务分包商」的公司。"
   },
   "jb377": {
     "opening": {

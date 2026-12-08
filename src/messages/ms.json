@@ -10013,7 +10013,7 @@
       "company_required_field": "Beberapa butiran pembukaan wajib masih kosong. Isi ruangan yang ditanda merah.",
       "company_admin_email_taken": "E-mel log masuk pentadbir pelanggan ini sudah mempunyai akaun. Gunakan e-mel lain.",
       "bank_account_invalid": "Nombor akaun hanya digit (ruang atau - dibenarkan), {min_digits} hingga {max_digits} digit.",
-      "employer_not_labour": "Majikan hanya boleh syarikat sendiri atau subkontraktor buruh. Taip nama jika tiada dalam senarai."
+      "employer_not_labour": "Hanya syarikat sendiri atau subkontraktor buruh. Taip nama jika tiada dalam senarai."
     },
     "backToDashboard": "Kembali ke papan pemuka",
     "field": {
@@ -27001,7 +27001,8 @@
       "onCard": "Majikan: {name}"
     },
     "labourSubcontractor": "Subkontraktor buruh",
-    "labourHint": "「Majikan」 kakitangan tapak hanya menyenaraikan syarikat bertanda 「Subkontraktor buruh」."
+    "labourHint": "「Majikan」 kakitangan tapak dan 「Syarikat」 senarai pekerja hanya menyenaraikan syarikat bertanda 「Subkontraktor buruh」.",
+    "rosterListHint": "Senarai hanya menunjukkan syarikat yang ditanda 「Subkontraktor buruh」 dalam Pembekal."
   },
   "jb377": {
     "opening": {

@@ -131,6 +131,7 @@ function CompanyChoice({
 }) {
   const t = useTranslations("siteWorkers");
   const common = useTranslations("common");
+  const root = useTranslations();
   const [term, setTerm] = useState("");
   const search = useDebounce(term.trim(), 300);
   const companies = useQuery({
@@ -145,7 +146,7 @@ function CompanyChoice({
   ];
   return (
     <>
-      <FieldWrapper label={t("field.company")} optional={common("optional")}>
+      <FieldWrapper label={t("field.company")} optional={common("optional")} hint={root("jb379.rosterListHint")}>
         <OptionCombobox
           value={supplier || NONE}
           onChange={(value) => {

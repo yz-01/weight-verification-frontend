@@ -10013,7 +10013,7 @@
       "company_required_field": "上方「客戶開通資料」還有必填的沒填，請看標紅的欄位。",
       "company_admin_email_taken": "這個客戶管理員登入郵箱已經有賬號，請換一個郵箱。",
       "bank_account_invalid": "賬號只能是數字（可以有空格或 -），{min_digits} 到 {max_digits} 位。",
-      "employer_not_labour": "人員所屬雇主只能選本公司或勞務分包商；名單裡沒有的請手動填寫。"
+      "employer_not_labour": "只能選本公司或勞務分包商；名單裡沒有的請手動填寫。"
     },
     "backToDashboard": "返回儀表板",
     "field": {
@@ -27001,7 +27001,8 @@
       "onCard": "人員所屬雇主：{name}"
     },
     "labourSubcontractor": "勞務分包商",
-    "labourHint": "現場人員管理的「人員所屬雇主」只列標為「勞務分包商」的公司。"
+    "labourHint": "現場人員管理的「人員所屬雇主」和人員名單的「所屬公司」只列標為「勞務分包商」的公司。",
+    "rosterListHint": "名單只列供應商資料裡勾了「勞務分包商」的公司。"
   },
   "jb377": {
     "opening": {

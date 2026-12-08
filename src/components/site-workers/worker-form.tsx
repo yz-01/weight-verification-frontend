@@ -100,6 +100,7 @@ export function WorkerFormDialog({ open, ...props }: FormProps & { open: boolean
 function WorkerFormBody({ worker, defaultProject, onClose, onSaved }: FormProps) {
   const t = useTranslations("siteWorkers");
   const common = useTranslations("common");
+  const root = useTranslations();
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState<Draft>(() => draftOf(worker, defaultProject));
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -306,7 +307,12 @@ function WorkerFormBody({ worker, defaultProject, onClose, onSaved }: FormProps)
           <FieldWrapper label={t("field.cidb")} optional={common("optional")} error={errors.cidb_no}>
             <Input value={draft.cidb_no} onChange={(event) => set("cidb_no", event.target.value)} />
           </FieldWrapper>
-          <FieldWrapper label={t("field.company")} optional={common("optional")} error={errors.supplier}>
+          <FieldWrapper
+            label={t("field.company")}
+            optional={common("optional")}
+            error={errors.supplier}
+            hint={root("jb379.rosterListHint")}
+          >
             <OptionCombobox
               value={draft.supplier || "__none__"}
               onChange={(value) => {

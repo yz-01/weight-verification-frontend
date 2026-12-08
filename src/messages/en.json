@@ -10013,7 +10013,7 @@
       "company_required_field": "Some required opening details are still empty. Fill in the boxes marked in red.",
       "company_admin_email_taken": "This customer administrator login e-mail already has an account. Use another e-mail.",
       "bank_account_invalid": "An account number is digits only (spaces or - are fine), {min_digits} to {max_digits} digits.",
-      "employer_not_labour": "The employer can only be your own company or a labour subcontractor. Type the name if it is not on the list."
+      "employer_not_labour": "Only your own company or a labour subcontractor. Type the name if it is not on the list."
     },
     "backToDashboard": "Back to dashboard",
     "field": {
@@ -27001,7 +27001,8 @@
       "onCard": "Employer: {name}"
     },
     "labourSubcontractor": "Labour subcontractor",
-    "labourHint": "Field staff's 「Employer」 lists only companies marked 「Labour subcontractor」."
+    "labourHint": "Field staff's 「Employer」 and the roster's 「Company」 list only companies marked 「Labour subcontractor」.",
+    "rosterListHint": "The list shows only the companies ticked 「Labour subcontractor」 in Suppliers."
   },
   "jb377": {
     "opening": {
