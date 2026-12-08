@@ -18,6 +18,7 @@ import { fieldWorkspaceSignIn } from "@/lib/field-install";
 import { replacePage } from "@/lib/portal";
 import { keepShellPageStored } from "@/lib/shell-cache";
 import { FieldLocationTracker } from "@/components/field-staff/field-location-tracker";
+import { FieldPresenceStatus } from "@/components/field-staff/field-presence-status";
 import { FieldAlertsHint } from "@/components/field-staff/field-alerts-hint";
 import { FieldInstallBanner } from "@/components/field-staff/field-install-banner";
 import { FieldManifestToken } from "@/components/field-staff/field-manifest-token";
@@ -129,6 +130,13 @@ export function FieldStaffShell({ children }: { children: React.ReactNode }) {
           </p>
         ) : null}
       </header>
+      {/* JB376 (客户 12-07 事项 29): where the server says this phone is - 在工地内
+          / 在工地外 / 定位不准，暂时保持… - and the last reading's accuracy. */}
+      {!waiting && (
+        <div className="px-4">
+          <FieldPresenceStatus />
+        </div>
+      )}
       <FieldInstallBanner />
       {/* Sound and the icon's number: what this phone still needs (JB36). */}
       <FieldAlertsHint />

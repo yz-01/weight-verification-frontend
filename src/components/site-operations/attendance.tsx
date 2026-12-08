@@ -211,6 +211,10 @@ export function Attendance() {
         cell: ({ row }) => (
           <span className="font-medium text-foreground">
             {row.original.user_name}
+            {/* JB351 「人员账号识别」: a deleted account, told apart by name. */}
+            {row.original.user_removed && (
+              <span className="ml-1 font-normal text-muted-foreground">{t("jb351.removedAccount")}</span>
+            )}
           </span>
         ),
       },

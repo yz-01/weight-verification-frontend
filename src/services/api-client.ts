@@ -976,6 +976,11 @@ const FIELD_TAKES_REFUSAL = new Set([
   // Walk 12-04: 新增现场人员 with the number of somebody already on the
   // chosen project names him under the phone box, not 「已经有现场人员账号在用」.
   "field_already_on_project",
+  // JB375 (客户 12-07 事项 28): a fence's name, shape or 主要区域 refused -
+  // the sentence (with the name, or what the shape lacks) under the box.
+  "geofence_name_taken",
+  "geofence_invalid_shape",
+  "geofence_primary_conflict",
 ]);
 
 /**

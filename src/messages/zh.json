@@ -2473,6 +2473,8 @@
       "cctv_evidence_retention_days": "图片和视频保存天数",
       "cctv_max_upload_bytes": "单个文件上传上限（字节）",
       "cwe_offline_alert_after_seconds": "离线多久后提醒（秒）",
+      "field_geofence_confirm_readings": "确认进场 / 离场要连续几次准确定位",
+      "field_geofence_accuracy_cap_m": "定位误差上限（米），超过不算",
       "signup_notify_emails": "新注册申请通知邮箱"
     },
     "guide": {
@@ -10067,6 +10069,10 @@
       "permit_withdraw_not_allowed": "只有申请人或批准准证的人可以撤回 {incident_no}。",
       "permit_withdraw_reason_required": "请写撤回的原因。",
       "equipment_hours_month_confirmed": "{month} 的租赁金额已经确认，这个月的工时不能再改。请先在设备租赁费用按【取消确认】，再改工时。",
+      "geofence_name_taken": "这个项目已经有一个叫「{name}」的围栏（停用的也算），请换一个名字。",
+      "geofence_invalid_shape": "{problem, select, centre {圆形范围要有圆心：在地图上点一下，或填写纬度和经度。} radius {圆形范围要有半径（米）。} points {多点范围至少要 3 个边界点，请在地图上继续加点。} too_many_points {多点范围最多 {max} 个边界点，请去掉一些点。} other {围栏的范围还没画好，请检查地图。}}",
+      "geofence_primary_conflict": "刚刚有另一个围栏被设为主要区域。请关掉这个窗口，重新打开再保存。",
+      "attendance_already_in": "你已经在「{project}」进场了（{since}），离开以前不会再记一次进场。",
       "material_request_incomplete": "申请还没填好，请看标红的栏位，改好再提交。",
       "company_required_field": "上方「客户开通资料」还有必填的没填，请看标红的栏位。",
       "company_admin_email_taken": "这个客户管理员登录邮箱已经有账号，请换一个邮箱。",
@@ -27081,6 +27087,26 @@
       "alignCenter": "居中",
       "alignRight": "靠右"
     }
+  },
+  "jb376": {
+    "status": {
+      "inside": "在工地内（已进场 {time}）",
+      "outside": "在工地外",
+      "uncertainIn": "定位不准，暂时保持在场",
+      "uncertainOut": "定位不准，暂时保持在工地外",
+      "confirmingEntry": "正在确认进场（{count}/{needed}）",
+      "confirmingExit": "正在确认离场（{count}/{needed}）",
+      "accuracy": "定位误差约 {metres} 米",
+      "inaccurate": "定位误差约 {metres} 米，超过 {cap} 米，这次不算。到空旷处，或在手机设置里打开「精确位置」。",
+      "noAccuracy": "手机没有给出定位误差，这次不算。",
+      "stale": "这次定位太旧，不算。",
+      "clock": "手机的时间不对，这次定位不算。请把手机时间设为自动。",
+      "notSent": "位置没有送到后台：{reason}",
+      "noFence": "这个项目还没有设定工地位置，进出场暂时不会自动记录。"
+    }
+  },
+  "jb351": {
+    "removedAccount": "（已删除）"
   },
   "jb356": {
     "menu": "操作人员工时结算",

@@ -27,6 +27,8 @@
  * both rather than guessing at one.
  */
 
+import { pushReading, readingFrom } from "@/lib/presence-readings";
+
 export interface LocationFix {
   latitude: string;
   longitude: string;
@@ -217,6 +219,9 @@ export function requestLocation(
     navigator.geolocation.getCurrentPosition(
       (position) => {
         clearTimeout(watchdog);
+        // JB376 (客户 12-07 事项 4 / 29): a form's fix is a reading like any
+        // other - the phone app sends it with the tracker's, to be judged.
+        pushReading(readingFrom(position.coords, position.timestamp));
         resolve({
           latitude: position.coords.latitude.toFixed(7),
           longitude: position.coords.longitude.toFixed(7),
