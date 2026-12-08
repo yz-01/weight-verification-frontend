@@ -9362,6 +9362,7 @@
       "export_too_large": "这次选择的数据量太大，无法导出。请先用筛选缩小范围。",
       "export_too_many_with_photos": "这次导出有 {count} 笔带照片的记录，一次最多 {limit} 笔。请用日期、项目或供应商缩小筛选范围后再导出。",
       "report_too_many_records": "这份报表有 {count} 笔记录，一份 PDF（每笔带完整证据页）最多 {limit} 笔。请把日期范围改短，或分几次导出。",
+      "daily_report_choice_invalid": "勾选的记录或照片已经不在这几天里（可能刚被删除）。请按「重新整理」再保存。",
       "export_unavailable": "PDF 导出暂时不可用，请改用表格格式。",
       "feedback_not_found": "找不到该客户反馈。",
       "field_device_already_bound": "此现场人员账号已绑定一台设备。如需换机，请先让管理员重置设备。",
@@ -13310,7 +13311,7 @@
       "issuer_name": "发料负责人",
       "issue_lines": "领用材料",
       "handover_gps": "领用 GPS 位置",
-      "report_name": "日报告名称",
+      "report_name": "日报天气",
       "report_period": "报告日期",
       "report_records": "进度记录",
       "report_photos": "照片数量",
@@ -26379,6 +26380,21 @@
     "keepSignature": "已签名：{name} · {when}。不重新签名，就保留原来的签名。",
     "noSignature": "未签名",
     "signerAction": "电子签名"
+  },
+  "jb352": {
+    "help": "选好日期（默认今天），这几天这个项目的全部进度记录和照片会自动收进来，每条带它的备注，默认全部勾选，不要的取消勾选。保存时定格。",
+    "photosHint": "「填写日报告」会收进所选日期（默认今天）的全部进度记录和照片，默认全部勾选，不要的可以取消勾选。",
+    "choiceHint": "勾选的记录和照片会放进日报告（预览、PDF 导出、打印和资料包都一样）；取消勾选的不会出现。",
+    "chosenCounts": "已勾选 {records} 条记录 · {photos} 张照片（共 {allRecords} 条 · {allPhotos} 张）",
+    "selectAll": "全选",
+    "selectNone": "全不选",
+    "recordTick": "勾选这条记录",
+    "recordOut": "不放进日报告",
+    "groupPhotos": "照片：已勾选 {chosen} / {total} 张",
+    "deletedLocked": "已删除，取消勾选后不能再勾选。",
+    "titleWithProject": "日报告 · {project}",
+    "weatherPastDay": "开始日期不是今天，取不到那天的天气，请自己填写。",
+    "reference": "日报告 {days}"
   },
   "jb330": {
     "button": "设备检验",

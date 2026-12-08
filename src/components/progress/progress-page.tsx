@@ -292,10 +292,12 @@ export function PhotoSearch({
 /**
  * 现场照片: every progress photograph, newest first, found by day and
  * 施工分类. 「填写日报告」 writes the report of the days shown - every record
- * and photograph of them, nothing ticked (H15, HD12).
+ * and photograph of them (H15, HD12), each with a tick box in the form, all
+ * ticked to begin with (JB352).
  */
 export function SitePhotosTab() {
   const t = useTranslations("progressPage");
+  const t352 = useTranslations("jb352");
   const tOps = useTranslations("contractorOps");
   const { can } = useAuth();
   const list = useListQuery(["project", "phase", "date_from", "date_to"]);
@@ -376,7 +378,8 @@ export function SitePhotosTab() {
 
       {canWrite && (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed bg-muted/20 p-3 text-sm">
-          <span className="text-muted-foreground">{t("photos.reportHint")}</span>
+          {/* JB352: the report collects these days, all ticked; the writer unticks what should not go in. */}
+          <span className="text-muted-foreground">{t352("photosHint")}</span>
           <Button className="ml-auto" onClick={() => setWriting(true)}>
             <PenLine />
             {t("reports.write")}

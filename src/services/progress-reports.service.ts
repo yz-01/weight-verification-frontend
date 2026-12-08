@@ -27,6 +27,13 @@ export const getDailyReports = (query: ListQuery = {}) =>
 export const getDailyReport = (id: string) =>
   api.get<DailyReport>(`/api/daily-reports/${id}/get_report/`);
 
+/**
+ * A report for its form (JB352): with `candidates` - everything it collected,
+ * each record and photograph with its tick.
+ */
+export const getDailyReportForForm = (id: string) =>
+  api.get<DailyReport>(`/api/daily-reports/${id}/get_report/`, { candidates: "1" });
+
 /** An opened report's book: its project's reports of its month (JB175). */
 export const getDailyReportMonthBook = (query: DailyReportMonthBookQuery) =>
   api.get<DailyReportMonthBook>("/api/daily-reports/get_month_book/", query);
