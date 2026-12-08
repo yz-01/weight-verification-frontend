@@ -55,6 +55,7 @@ import { ApiError } from "@/interfaces/api";
 import type {
   SessionVerdict,
   WeighSessionAttachment,
+  WeighSessionDetail,
 } from "@/interfaces/weighing";
 import { useDateFormat } from "@/lib/dates";
 import { getDeviceMedia } from "@/services/integration.service";
@@ -118,7 +119,12 @@ export function ViewWeighSession({ id }: { id: string }) {
     mutationFn: () => verifySessionChain(id),
   });
 
-  const refreshSession = () => {
+  const refreshSession = (ticket?: WeighSessionDetail) => {
+    // W1-10 (JB365 walk 12-07): after 【确认地磅单】 the open window kept
+    // 「待操作员确认」 and all three buttons, and a person pressed again. The
+    // server answers with the ticket as it now is: show that at once, then
+    // reload everything around it.
+    if (ticket) queryClient.setQueryData(["weigh-sessions", "detail", id], ticket);
     void queryClient.invalidateQueries({
       queryKey: ["weigh-sessions", "detail", id],
     });
@@ -127,18 +133,18 @@ export function ViewWeighSession({ id }: { id: string }) {
 
   const confirmMutation = useMutation({
     mutationFn: () => confirmWeighTicket(id, note),
-    onSuccess: () => {
+    onSuccess: (ticket) => {
       setConfirmOpen(false);
       setNote("");
-      refreshSession();
+      refreshSession(ticket);
     },
   });
   const voidMutation = useMutation({
     mutationFn: () => voidWeighTicket(id, reason),
-    onSuccess: () => {
+    onSuccess: (ticket) => {
       setVoidOpen(false);
       setReason("");
-      refreshSession();
+      refreshSession(ticket);
     },
   });
   const reweighMutation = useMutation({
