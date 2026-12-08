@@ -210,7 +210,12 @@ export function FieldWrapper({
       {hint && !error && (
         <p className="text-xs text-muted-foreground">{hint}</p>
       )}
-      {error && <p className="text-xs font-medium text-destructive">{error}</p>}
+      {/* `data-field-error`: a form scrolls to the first one after a refusal (JB367-2). */}
+      {error && (
+        <p data-field-error className="text-xs font-medium text-destructive">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

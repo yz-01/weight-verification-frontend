@@ -58,6 +58,14 @@ export interface LinkableExecutionLine {
   unit: string;
   approved_quantity: string;
   received_quantity: string;
+  /** JB349: as `MaterialRequestExecutionLine` - the line against its 允许偏差. */
+  tolerance_percent?: string;
+  lower_bound?: string;
+  upper_bound?: string;
+  difference?: string;
+  within_tolerance?: boolean;
+  line_complete?: boolean;
+  over_tolerance?: boolean;
 }
 
 export interface RecordRequestLink extends LinkableRequest {

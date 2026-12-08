@@ -259,7 +259,9 @@ describe("a material request's execution follows the deliveries (JB253)", () => 
     expect(html).not.toContain("完成说明（选填）");
     expect(html).not.toContain("等待项目经理 mike 确认完成");
     expect(html).not.toContain("要按「确认完成」");
-    expect(html).toContain("按「材料管理」材料进场的实际签收数量自动对比");
+    // JB349 (客户 12-07 事项 2 第 4 点): the explanation says the rule that
+    // counts since JB316 - the deliveries linked to this MR, within the tolerance.
+    expect(html).toContain("执行情况按关联这张 MR 的材料进场（已验收）数量自动计算");
   });
 
   it("shows each material received against approved", () => {

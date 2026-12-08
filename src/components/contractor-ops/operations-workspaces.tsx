@@ -99,6 +99,7 @@ import {
   SupplierPendingTag,
 } from "@/components/contractor-ops/return-supplier";
 import { compactStamp } from "@/lib/compact-stamp";
+import { DEFAULT_TOLERANCE, TOLERANCE_CHOICES, percentText } from "@/lib/mr-tolerance";
 import { returnNeedsSupplier } from "@/lib/return-supplier";
 import { useDateFormat } from "@/lib/dates";
 import { isSignOffCancelled } from "@/lib/sign-off";
@@ -418,6 +419,9 @@ export function CategoryDialog({
   // 2026-10 A4, D1 (Q1, Q13): what the phone fills in when this category is
   // chosen - its one unit, its suppliers, its designated manufacturers.
   const [defaultUnit, setDefaultUnit] = useState(row?.default_unit ?? "");
+  // 允许偏差 (JB349, 客户 12-07 事项 2: 「具体允许偏差比例可按材料类别设定为3%至5%」):
+  // a material's MR lines within it count as received in full; 5 % to start.
+  const [tolerance, setTolerance] = useState(row?.tolerance_percent ?? DEFAULT_TOLERANCE);
   const [supplierIds, setSupplierIds] = useState<string[]>(row?.suppliers ?? []);
   const [manufacturerIds, setManufacturerIds] = useState<string[]>(row?.manufacturers ?? []);
   const [supplierTerm, setSupplierTerm] = useState("");
@@ -490,6 +494,8 @@ export function CategoryDialog({
             ...form,
             ...names,
             default_unit: defaultUnit,
+            // A material's own (top level); a specification takes its material's.
+            ...(form.parent ? {} : { tolerance_percent: tolerance }),
             suppliers: supplierIds,
             manufacturers: manufacturerIds,
           }
@@ -848,6 +854,29 @@ export function CategoryDialog({
                 </Select>
                 <QueryFailedNote query={units} what={modules("units.what")} />
               </FieldWrapper>
+              {!form.parent && (
+                <FieldWrapper label={tRoot("jb349.tolerance")} hint={tRoot("jb349.toleranceHint")}>
+                  <Select value={tolerance} onValueChange={setTolerance}>
+                    <SelectTrigger className="w-full sm:w-64" aria-label={tRoot("jb349.tolerance")} data-slot="material-tolerance">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {TOLERANCE_CHOICES.map((value) => (
+                        <SelectItem key={value} value={value}>
+                          {tRoot("jb349.toleranceOption", { percent: percentText(value) })}
+                        </SelectItem>
+                      ))}
+                      {/* A value set another way (4.5) stays chosen. */}
+                      {!(TOLERANCE_CHOICES as readonly string[]).includes(tolerance) && (
+                        <SelectItem value={tolerance}>{tRoot("jb349.toleranceOption", { percent: percentText(tolerance) })}</SelectItem>
+                      )}
+                    </SelectContent>
+                  </Select>
+                  <p className="mt-1.5 text-xs text-muted-foreground" data-slot="material-tolerance-line">
+                    {tRoot("jb349.toleranceLine", { percent: percentText(tolerance) })}
+                  </p>
+                </FieldWrapper>
+              )}
               <FieldWrapper label={modules("material.suppliers")} hint={modules("material.suppliersHint")}>
                 <MultiPickList
                   selected={supplierIds}

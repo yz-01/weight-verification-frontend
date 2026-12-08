@@ -39,14 +39,18 @@ export const getMaterialRequestTotalRecords = (
     ...(supplier ? { supplier } : {}),
   });
 
-export async function createMaterialRequest(draft: MaterialRequestDraft) {
+/**
+ * 新建申请. `silent`: the form says a refusal itself - each field's reason
+ * beside the field and one toast naming them (JB367-2).
+ */
+export async function createMaterialRequest(draft: MaterialRequestDraft, { silent = false }: { silent?: boolean } = {}) {
   const data = new FormData();
   for (const [key, value] of Object.entries(draft)) {
     if (key === "attachments") continue;
     if (value !== undefined && value !== "") data.append(key, String(value));
   }
   draft.attachments.forEach((file) => data.append("attachments", file));
-  const row = await api.post<MaterialRequest>("/api/material-requests/create_request/", data);
+  const row = await api.post<MaterialRequest>("/api/material-requests/create_request/", data, { silent });
   toastSuccess("materialRequest.toast.submitted");
   return row;
 }

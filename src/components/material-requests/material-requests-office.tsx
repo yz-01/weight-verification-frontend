@@ -119,6 +119,8 @@ import {
   supplierNames,
 } from "@/interfaces/material-request";
 import { awaitingFieldTasksAddress } from "@/lib/awaiting-field-tasks";
+import { ExecutionDifference } from "@/components/material-requests/execution-difference";
+import { differenceKind } from "@/lib/mr-tolerance";
 import { useDateFormat } from "@/lib/dates";
 import { recordConversationKey } from "@/lib/record-chat";
 import {
@@ -1232,8 +1234,12 @@ export function ExecutionLines({ lines }: { lines: MaterialRequestExecutionLine[
               approved: line.approved_quantity,
               unit: unitLabel(line.unit),
             })}
-            {/* JB316: what came above approved stays on this MR - said, not moved. */}
-            {overBy(line) ? (
+            {/* JB349 (客户 12-07 事项 2): the difference against the line's 允许偏差 -
+                不足 / 超量 / 还差 - the received figure kept as it is. A server from
+                before JB349 sends none: JB316's 「多收」 then, as before. */}
+            {differenceKind(line) ? (
+              <ExecutionDifference line={line} />
+            ) : overBy(line) ? (
               <span className="ml-1.5 text-xs font-normal text-warning">
                 {t("jb316.overBy", { quantity: overBy(line), unit: unitLabel(line.unit) })}
               </span>

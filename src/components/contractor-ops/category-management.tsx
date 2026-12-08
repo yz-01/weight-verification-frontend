@@ -103,6 +103,7 @@ import { useDateFormat } from "@/lib/dates";
 import { categoryTree } from "@/lib/category-tree";
 import { useUnitName } from "@/hooks/use-material-units";
 import { materialLineLabel } from "@/lib/material-totals";
+import { percentText } from "@/lib/mr-tolerance";
 import { recordStatusLabel } from "@/lib/record-status";
 import {
   createCategoryGroup,
@@ -823,6 +824,12 @@ export function CategoryManagement() {
                             })}
                           </p>
                         ) : null}
+                        {/* 允许偏差 (JB349, 客户 12-07 事项 2): set in the material's dialog. */}
+                        {isMaterial && row.column && !row.column.parent && (
+                          <p className="mt-0.5 text-xs font-normal text-muted-foreground" data-slot="material-tolerance-line">
+                            {root("jb349.toleranceLine", { percent: percentText(row.column.tolerance_percent) })}
+                          </p>
+                        )}
                         {/* 单价 (JB167): the price now, and one set for a later day. */}
                         {isMaterial && (
                           <PriceLine

@@ -3495,7 +3495,8 @@
       "objectType": "Record type",
       "reason": "Reason",
       "requestPath": "Request path",
-      "result": "Result"
+      "result": "Result",
+      "tolerance_percent": "Tolerance (%)"
     },
     "filter": {
       "action": "Action",
@@ -10012,6 +10013,7 @@
       "permit_withdraw_not_allowed": "Only the applicant or a permit approver can withdraw {incident_no}.",
       "permit_withdraw_reason_required": "Say why the application is withdrawn.",
       "equipment_hours_month_confirmed": "The rental amounts of {month} are confirmed, so its hours cannot change. Cancel the month's confirmation in Equipment rental first, then change the hours.",
+      "material_request_incomplete": "The request is not complete. Look at the fields marked in red, put them right and submit again.",
       "company_required_field": "Some required opening details are still empty. Fill in the boxes marked in red.",
       "company_admin_email_taken": "This customer administrator login e-mail already has an account. Use another e-mail.",
       "bank_account_invalid": "An account number is digits only (spaces or - are fine), {min_digits} to {max_digits} digits.",
@@ -10077,6 +10079,32 @@
       "supplier_inactive": "This supplier is switched off. Choose another supplier.",
       "trip_number_recorded": "Already recorded - use Correct to change it",
       "archived_final": "This record has been archived. Nobody can change or delete it any more.",
+      "mr_not_set_up": "This material is not set up yet. Set it up in Category Management first.",
+      "mr_spec_required": "Choose the specification.",
+      "mr_unit_required": "Choose the unit.",
+      "mr_unit_not_listed": "This unit is not on the unit list (it may be switched off). Choose the unit again.",
+      "mr_unit_follows_spec": "The unit comes with the specification and cannot be changed.",
+      "mr_lines_too_many": "One request holds at most 30 materials. Split it into two requests.",
+      "mr_line_invalid": "This material's details are not complete. Remove it and add it again.",
+      "mr_quantity_rule": "Enter a quantity above 0, whole or up to three decimal places.",
+      "mr_material_required": "Choose the material.",
+      "mr_supplier_not_listed": "Choose suppliers from the company's supplier list (not a switched-off one).",
+      "mr_manufacturer_not_listed": "Choose the owner's named manufacturer from the supplier list (not a switched-off one), or leave it empty.",
+      "mr_project_required": "Choose a project.",
+      "mr_type_not_listed": "Choose a request type of this project.",
+      "mr_subject_too_long": "Keep the subject under 200 characters.",
+      "mr_subject_required": "Enter what this request is for.",
+      "mr_content_or_file": "Write what is requested, or attach a file.",
+      "mr_text_too_long": "Too long: at most 10,000 characters.",
+      "mr_file_or_remark": "Attach a file or write a remark.",
+      "mr_file_kind": "Only photos, PDF, Word, Excel, PowerPoint, CSV, TXT, DWG or ZIP can be attached. Take the other files off.",
+      "mr_reviewer_required": "Choose who approves this request.",
+      "mr_manager_first": "A site request goes to the project manager first, who sends it on to head office. Choose the project manager from the list.",
+      "mr_reviewer_not_eligible": "The person chosen cannot approve requests on this project. Choose again from the list.",
+      "mr_too_many_files": "Attach at most 20 files.",
+      "mr_file_too_big": "Each file must be under 25 MB.",
+      "mr_file_not_on_request": "That file is no longer on this request. Close the window and open it again.",
+      "tolerance_range": "Choose a tolerance from 3% to 5% (at most one decimal).",
       "company_admin_email_taken": "This e-mail already has an account. Use another e-mail.",
       "bank_account_invalid": "An account number is digits only (spaces or - are fine), 5 to 20 digits.",
       "employer_not_labour": "Only your own company or a labour subcontractor. Type the name below if it is not on the list."
@@ -20727,7 +20755,7 @@
       "legacy": "{quantity} {unit} of it from older records (before linking existed), counted by material - not linked"
     },
     "jb253": {
-      "explain": "A material request's execution is compared automatically with the quantities signed for in Material In (same project, material, specification and unit) - nobody confirms it by hand. It shows \"Completed\" once everything is received; until then a reminder goes out every 24 hours.",
+      "explain": "Execution is counted automatically from the accepted Material In linked to this MR, each material and specification on its own; a delivered quantity within the tolerance above or below the approved quantity counts as received in full. Once everything is received it shows \"Completed\" and leaves the phone's Material In \"Linked request\" list; until then a reminder goes out every 24 hours.",
       "received": "Received",
       "receivedOf": "Received {received} / approved {approved} {unit}",
       "completedHow": "Completed by",
@@ -26995,6 +27023,20 @@
       "alignCenter": "Centre",
       "alignRight": "Align right"
     }
+  },
+  "jb367b": {
+    "fixFields": "The request is not complete. Put right the fields marked in red: {fields}",
+    "lineField": "{line}: {field}"
+  },
+  "jb349": {
+    "tolerance": "Tolerance",
+    "toleranceOption": "±{percent}%",
+    "toleranceLine": "Tolerance ±{percent}% (a delivered quantity within {percent}% above or below the approved quantity counts as received in full)",
+    "toleranceHint": "Set for each material. An MR line counts as received in full once its deliveries are within this percentage above or below the approved quantity; with every line in, the MR shows Completed by itself.",
+    "short": "short {quantity} (within the {percent}% tolerance)",
+    "overWithin": "over {quantity} (within the tolerance)",
+    "overBeyond": "over {quantity} (beyond the tolerance)",
+    "stillToCome": "{quantity} still to come"
   },
   "jb379": {
     "employer": {

@@ -3495,7 +3495,8 @@
       "objectType": "記錄類型",
       "reason": "原因",
       "requestPath": "請求路徑",
-      "result": "結果"
+      "result": "結果",
+      "tolerance_percent": "允許偏差（%）"
     },
     "filter": {
       "action": "操作類別",
@@ -10012,6 +10013,7 @@
       "permit_withdraw_not_allowed": "只有申請人或批准準證的人可以撤回 {incident_no}。",
       "permit_withdraw_reason_required": "請寫撤回的原因。",
       "equipment_hours_month_confirmed": "{month} 的租賃金額已經確認，這個月的工時不能再改。請先在設備租賃費用按【取消確認】，再改工時。",
+      "material_request_incomplete": "申請還沒填好，請看標紅的欄位，改好再提交。",
       "company_required_field": "上方「客戶開通資料」還有必填的沒填，請看標紅的欄位。",
       "company_admin_email_taken": "這個客戶管理員登入郵箱已經有賬號，請換一個郵箱。",
       "bank_account_invalid": "賬號只能是數字（可以有空格或 -），{min_digits} 到 {max_digits} 位。",
@@ -10077,6 +10079,32 @@
       "supplier_inactive": "這家供應商已停用，請選別的供應商。",
       "trip_number_recorded": "已經有數字，要改請按「更正」",
       "archived_final": "這筆記錄已確認歸檔，任何人都不能再修改或刪除。",
+      "mr_not_set_up": "該材料尚未建立，請先到分類管理設定。",
+      "mr_spec_required": "請選規格。",
+      "mr_unit_required": "請選單位。",
+      "mr_unit_not_listed": "這個單位不在單位列表裡（可能已停用），請重新選單位。",
+      "mr_unit_follows_spec": "單位跟著規格，不能改。",
+      "mr_lines_too_many": "一張申請最多 30 種材料，請分成兩張申請。",
+      "mr_line_invalid": "這一項材料的資料不完整，請刪掉這一項再重新加。",
+      "mr_quantity_rule": "數量須大於 0，可整數或最多三位小數。",
+      "mr_material_required": "請選材料。",
+      "mr_supplier_not_listed": "請從公司的供應商名單裡選（已停用的不能選）。",
+      "mr_manufacturer_not_listed": "請從供應商名單裡選業主指定廠商（已停用的不能選），或不選。",
+      "mr_project_required": "請選項目。",
+      "mr_type_not_listed": "請選這個項目的申請類型。",
+      "mr_subject_too_long": "申請事項最多 200 個字。",
+      "mr_subject_required": "請填寫申請事項。",
+      "mr_content_or_file": "請寫申請內容，或附一個檔案。",
+      "mr_text_too_long": "字數太多，最多 10000 個字。",
+      "mr_file_or_remark": "請附一個檔案，或寫備註。",
+      "mr_file_kind": "只能上傳照片、PDF、Word、Excel、PowerPoint、CSV、TXT、DWG 或 ZIP，請拿掉其他檔案。",
+      "mr_reviewer_required": "請選提交給誰審批。",
+      "mr_manager_first": "現場人員的申請先交專案經理，專案經理確認後再轉給總部。請從名單裡選專案經理。",
+      "mr_reviewer_not_eligible": "所選的人不能批准這個項目的申請，請從名單裡重新選擇。",
+      "mr_too_many_files": "最多附 20 個檔案。",
+      "mr_file_too_big": "每個檔案不能超過 25 MB。",
+      "mr_file_not_on_request": "這個檔案已經不在這張申請上，請關掉視窗重新打開。",
+      "tolerance_range": "允許偏差要在 3% 到 5% 之間（最多一位小數）。",
       "company_admin_email_taken": "這個郵箱已經有賬號，請換一個郵箱。",
       "bank_account_invalid": "賬號只能是數字（可以有空格或 -），5 到 20 位。",
       "employer_not_labour": "只能選本公司或勞務分包商；名單裡沒有的請在下面手動填寫。"
@@ -20727,7 +20755,7 @@
       "legacy": "其中 {quantity} {unit} 是舊記錄（關聯功能上線前）按材料自動歸入，不是關聯"
     },
     "jb253": {
-      "explain": "材料申請的執行情況按「材料管理」材料進場的實際簽收數量自動對比（同一專案、材料、規格、單位），不用人工確認。全部收齊後自動顯示「已完成」；還沒收齊之前，系統每 24 小時提醒一次。",
+      "explain": "執行情況按關聯這張 MR 的材料進場（已驗收）數量自動計算，每種材料、規格各自算；收貨在批准數量上下允許偏差以內就算收齊。全部收齊後自動顯示「已完成」，並從手機材料進場的「關聯申請」名單拿掉；沒收齊之前，系統每 24 小時提醒一次。",
       "received": "收貨情況",
       "receivedOf": "已收 {received} / 批准 {approved} {unit}",
       "completedHow": "完成方式",
@@ -26995,6 +27023,20 @@
       "alignCenter": "置中",
       "alignRight": "靠右"
     }
+  },
+  "jb367b": {
+    "fixFields": "申請還沒填好，請改好標紅的欄位：{fields}",
+    "lineField": "{line} 的{field}"
+  },
+  "jb349": {
+    "tolerance": "允許偏差",
+    "toleranceOption": "±{percent}%",
+    "toleranceLine": "允許偏差 ±{percent}%（收貨數量在批准數量上下 {percent}% 以內算收齊）",
+    "toleranceHint": "每種材料各自設定。MR 每種材料、規格的收貨數量在批准數量上下這個比例以內就算收齊；全部收齊後 MR 自動顯示「已完成」。",
+    "short": "不足 {quantity}（在允許偏差 {percent}% 內）",
+    "overWithin": "超量 {quantity}（在允許偏差內）",
+    "overBeyond": "超量 {quantity}（超出允許偏差）",
+    "stillToCome": "還差 {quantity}"
   },
   "jb379": {
     "employer": {
