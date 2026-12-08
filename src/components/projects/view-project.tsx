@@ -87,6 +87,7 @@ import {
   getProjectResponsibilities,
   updateProjectResponsibility,
 } from "@/services/contractor-ops.service";
+import { companyModulesOff } from "@/lib/company-modules";
 import { useDateFormat } from "@/lib/dates";
 import { roleLabel } from "@/lib/role-labels";
 import { contactOf } from "@/lib/team-contact";
@@ -317,7 +318,9 @@ export function ViewProject({ id }: { id: string }) {
         <>
           {/* 「项目权限」 (JB131, 客户 11-07 事项 6). */}
           <ProjectPermissions projectId={id} />
-          <ProjectDockets projectId={id} />
+          {/* 送货单 are 材料进场's (JB383, 客户 12-07 事项 34 / 36): not
+              shown - nor read - when the company does not have it. */}
+          {!companyModulesOff(user).has("material_receipts") && <ProjectDockets projectId={id} />}
           {/* 可用供应商 (JB115): who this project may receive from. Last on the
               page (JB124): the guide says 「要拉到最下面」. */}
           <ProjectSuppliersPanel projectId={id} />

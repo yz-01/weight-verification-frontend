@@ -212,12 +212,11 @@ export function HeadquartersPresence({ data }: { data: HeadquartersOverview }) {
         <p className="py-3 text-center text-sm text-muted-foreground">{t("nobodyOnSite")}</p>
       ) : (
         <ul className="space-y-1.5">
-          {rows.map((row) => (
-            <li key={row.id}>
-              <Link
-                href={cardHref("on_site_now", { project: row.id, date: data.date }) ?? "/attendance"}
-                className="block rounded-md px-1 py-0.5 hover:bg-muted/40"
-              >
+          {rows.map((row) => {
+            // JB381 (客户 12-07 事项 34): with 人员进场 off the row opens nothing.
+            const href = cardHref("on_site_now", { project: row.id, date: data.date, off: data.modules_off });
+            const inner = (
+              <>
                 <span className="flex items-center justify-between gap-2 text-sm">
                   <span className="truncate">{row.name}</span>
                   <span className="font-semibold tabular-nums">{format.number(row.on_site_now)}</span>
@@ -228,9 +227,20 @@ export function HeadquartersPresence({ data }: { data: HeadquartersOverview }) {
                     style={{ width: `${largest ? (row.on_site_now / largest) * 100 : 0}%` }}
                   />
                 </span>
-              </Link>
-            </li>
-          ))}
+              </>
+            );
+            return (
+              <li key={row.id}>
+                {href ? (
+                  <Link href={href} className="block rounded-md px-1 py-0.5 hover:bg-muted/40">
+                    {inner}
+                  </Link>
+                ) : (
+                  <div className="block px-1 py-0.5">{inner}</div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

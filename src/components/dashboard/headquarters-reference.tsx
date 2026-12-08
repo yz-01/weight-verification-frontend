@@ -228,7 +228,7 @@ export function HeadquartersKpis({ data }: { data: HeadquartersOverview }) {
             icon={icon}
             tone={tone === "rose" && value === 0 ? "slate" : tone}
             size="sm"
-            href={cardHref(card, { project: cardProject(data, card) ?? everyProject, date: data.date })}
+            href={cardHref(card, { project: cardProject(data, card) ?? everyProject, date: data.date, off: data.modules_off })}
             detail={<Delta today={value} yesterday={before} />}
           />
         );

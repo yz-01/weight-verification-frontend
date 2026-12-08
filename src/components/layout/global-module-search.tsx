@@ -44,6 +44,8 @@ export function GlobalModuleSearch() {
       user?.features,
       user?.permissions,
       user?.is_superuser,
+      // JB381: the menu's own entries, closed modules' headings gone.
+      user?.modules_off,
     );
     return groups.flatMap((group) =>
       group.items.flatMap((item) => {
@@ -69,7 +71,7 @@ export function GlobalModuleSearch() {
         ];
       }),
     );
-  }, [navLabel, t, user?.features, user?.is_superuser, user?.permissions, user?.portal]);
+  }, [navLabel, t, user?.features, user?.is_superuser, user?.modules_off, user?.permissions, user?.portal]);
 
   // Every settings section too (JB70: 「助理副密码」 was not found): one
   // result each, 「设定 · 页面 · 区块」, opening the page at that section.

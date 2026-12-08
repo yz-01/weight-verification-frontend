@@ -554,7 +554,7 @@ export async function request<T>(
         !isCredentialExchange(path)
       ) {
         endSession();
-      } else if (!attempt.silent && quietErrors === 0) {
+      } else if (!attempt.silent && quietErrors === 0 && !moduleOffRead(attempt.method, code)) {
         toast.error(message);
       }
       throw failure;
@@ -564,6 +564,19 @@ export async function request<T>(
     if (declared.length) await markOriginalsDeclared(declared);
     return envelope.data;
   }
+}
+
+/**
+ * A read refused only because the company does not have the module it belongs
+ * to (JB250 `company_module_switched_off`). JB383 (客户 12-07 事项 36: 「目前系统
+ * 在没有点击任何操作按钮的情况下，自动弹出…“你们公司没有开通这个模块”…正常浏览
+ * 已开通的模块时，不应该出现此提示」): a page reads in the background - a part
+ * of a record window, a count - and nobody asked for that module, so it says
+ * nothing. A page of the module itself already says so on screen (「这个功能你的
+ * 公司没有开通…」), and a button pressed (not a read) still says why.
+ */
+export function moduleOffRead(method: Method | undefined, code: string): boolean {
+  return (method ?? "GET") === "GET" && code === "company_module_switched_off";
 }
 
 /**

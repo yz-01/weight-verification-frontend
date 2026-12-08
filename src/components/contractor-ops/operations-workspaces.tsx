@@ -98,6 +98,7 @@ import {
   ReturnSupplierNeeded,
   SupplierPendingTag,
 } from "@/components/contractor-ops/return-supplier";
+import { companyModulesOff } from "@/lib/company-modules";
 import { compactStamp } from "@/lib/compact-stamp";
 import { DEFAULT_TOLERANCE, TOLERANCE_CHOICES, percentText } from "@/lib/mr-tolerance";
 import { PENDING_HQ, outgoingStatusText } from "@/lib/head-office-approval";
@@ -1345,7 +1346,9 @@ export function FieldTasksWorkspace({
             // B15: the site sends the request to the manager, who checks it,
             // talks it through, and sends it on to the consultant from this
             // same item - once. A request already sent on links to it.
-            const sentOn = row.consultant_application ?? null;
+            // JB381 (客户 12-07 事项 34): no way into 顾问申请 when the company
+            // does not have it.
+            const sentOn = companyModulesOff(user).has("consultant_applications") ? null : row.consultant_application ?? null;
             const canPrepareApplication =
               taskType === "CONSULTANT" &&
               can("consultant.submit") &&

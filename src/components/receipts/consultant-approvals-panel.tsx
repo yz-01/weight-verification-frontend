@@ -18,17 +18,25 @@ import { FileCheck2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 
+import { useAuth } from "@/components/providers/auth-provider";
 import { QueryFailedNote } from "@/components/shared/page-primitives";
 import { ShellPanel } from "@/components/shared/record-detail-shell";
 import type { ReceiptConsultantApproval } from "@/interfaces/contractor";
+import { companyModulesOff } from "@/lib/company-modules";
 import { useDateFormat } from "@/lib/dates";
 import { getReceiptConsultantApprovals } from "@/services/contractor.service";
 
 export function ConsultantApprovalsPanel({ receiptId }: { receiptId: string }) {
+  const { user } = useAuth();
+  // JB383 (客户 12-07 事项 36): a company without 顾问申请 has no such block
+  // and never reads it.
+  const consultantOff = companyModulesOff(user).has("consultant_applications");
   const query = useQuery({
     queryKey: ["receipt-consultant-approvals", receiptId],
     queryFn: () => getReceiptConsultantApprovals(receiptId),
+    enabled: !consultantOff,
   });
+  if (consultantOff) return null;
   return <ConsultantApprovalsList rows={query.data ?? []} loading={query.isLoading} query={query} />;
 }
 
