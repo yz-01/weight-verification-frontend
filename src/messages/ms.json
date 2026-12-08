@@ -27791,5 +27791,45 @@
     "save": "Simpan foto",
     "saved": "Foto disimpan ke perkara ini.",
     "waitHint": "Selepas pembetul menekan Hantar pembetulan, anda boleh mengambil foto selepas pembetulan dan mengesahkannya selesai di sini."
+  },
+  "jb385": {
+    "field": "Jenis perniagaan",
+    "hint": "Pilih perniagaan syarikat anda. Apabila MSE membuka akaun, sistem membuka fungsi yang anda perlukan.",
+    "line": {
+      "CONSTRUCTION": "Pengurusan Pembinaan (Construction Management)",
+      "PROPERTY": "Pengurusan Hartanah (Property Management)",
+      "none": "Belum ditetapkan"
+    },
+    "opens": {
+      "CONSTRUCTION": "Semua modul pengurusan pembinaan.",
+      "PROPERTY": "Papan pemuka, Tugasan saya, Pembersihan sampah, Isu pintu pagar, Dokumen, Kakitangan lapangan, serta Pembekal, Pusat laporan, Pemberitahuan, Semakan dan penyelesaian, Bukti bayaran dan laporan ESG."
+    },
+    "ticksFrom": "Modul sudah ditanda untuk “{line}”. Anda masih boleh mengubahnya.",
+    "companyField": "Jenis perniagaan (dipilih semasa pendaftaran)",
+    "stats": {
+      "menu": "Statistik operasi",
+      "title": "Statistik operasi",
+      "everyCustomer": "Lihat setiap pelanggan",
+      "rule": "“Aktif” = ada yang log masuk, guna telefon atau simpan sesuatu dalam {days} hari lepas. “Pengguna telefon” = kakitangan lapangan yang guna telefon dalam {days} hari lepas. “Sudah bayar” = ada bil langganan yang dibayar (penuh atau sebahagian).",
+      "customers": "Jumlah pelanggan berdaftar",
+      "active": "Pelanggan aktif",
+      "phoneUsers": "Pengguna telefon",
+      "onTrial": "Dalam percubaan",
+      "paid": "Sudah bayar",
+      "unpaid": "Belum bayar",
+      "none": "Belum ada pelanggan.",
+      "neverUsed": "Belum digunakan",
+      "isActive": "Aktif",
+      "notActive": "Tidak aktif",
+      "col": {
+        "customer": "Pelanggan",
+        "businessLine": "Jenis perniagaan",
+        "lastUsed": "Terakhir digunakan",
+        "phoneUsers": "Pengguna telefon",
+        "trialStart": "Mula percubaan",
+        "trialEnd": "Tamat percubaan",
+        "paid": "Bayaran"
+      }
+    }
   }
 }

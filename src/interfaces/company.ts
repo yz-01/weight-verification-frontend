@@ -121,6 +121,8 @@ export interface SubscriptionPlan {
 export interface CompanyRow {
   /** JB339: 「试用中 / 试用已结束 / 正式 / 已停用」 (the list sends it too). */
   trial_state?: "TRIAL" | "TRIAL_ENDED" | "PAID" | "STOPPED";
+  /** JB385: 业务类型 chosen on the sign-up page ("" = 未设定). */
+  business_line?: "CONSTRUCTION" | "PROPERTY" | "";
   id: string;
   code: string;
   name: string;
@@ -222,6 +224,8 @@ export interface CompanyDetail {
   trial_ends_on: string | null;
   /** JB339: 「试用中 / 试用已结束 / 正式 / 已停用」 and the days left. Absent before JB339. */
   trial_state?: "TRIAL" | "TRIAL_ENDED" | "PAID" | "STOPPED";
+  /** JB385: 业务类型 chosen on the sign-up page ("" = 未设定). */
+  business_line?: "CONSTRUCTION" | "PROPERTY" | "";
   trial_days_left?: number | null;
   /** JB339: the self sign-up this company was opened from; `null` for every other. */
   signup_application?: {

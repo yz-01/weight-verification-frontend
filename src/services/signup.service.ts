@@ -15,8 +15,18 @@ import { api, toastSuccess } from "@/services/api-client";
  * terms tick and the terms version it showed (JB357); the server still
  * takes the older optional fields from a page loaded before.
  */
+/**
+ * 业务类型 (JB385, 客户 12-09 事项 2: 「客户申请试用账号时，必须选择业务类型」):
+ * 建筑工程管理 / 物业管理. "" is 「未设定」 (sent before the choice existed, or a
+ * company MSE opened itself).
+ */
+export const BUSINESS_LINES = ["CONSTRUCTION", "PROPERTY"] as const;
+export type BusinessLine = (typeof BUSINESS_LINES)[number];
+
 export interface SignupForm {
   company_name: string;
+  /** JB385: required; the page sends one of the two. */
+  business_line: BusinessLine | "";
   contact_name: string;
   phone: string;
   email: string;
@@ -72,6 +82,8 @@ export type SignupStatus = "PENDING" | "APPROVED" | "REJECTED";
 export interface SignupApplication {
   id: string;
   company_name: string;
+  /** JB385: 业务类型 chosen on the page ("" = 未设定). */
+  business_line?: BusinessLine | "";
   registration_no: string;
   contact_name: string;
   designation: string;
@@ -111,12 +123,18 @@ export interface SignupTrialSetting {
   /** Each contractor package's own modules, as 业务模块配置 shows them (walk 12-04). */
   plan_modules?: Record<string, string[]>;
   always_on: string[];
+  /**
+   * JB385: the modules each 业务类型 starts switched off ("" = 未设定 = none);
+   * the window's ticks start from the application's choice.
+   */
+  business_line_disabled?: Record<string, string[]>;
 }
 
 export interface ApprovePayload {
   plan?: string | null;
   trial_days?: number | null;
   trial_ends_on?: string | null;
+  /** The window's unticked modules; left out, the server takes the 业务类型's. */
   disabled_modules: string[];
   note?: string;
 }

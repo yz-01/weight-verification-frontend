@@ -27791,5 +27791,45 @@
     "save": "保存照片",
     "saved": "照片已保存到這條整改。",
     "waitHint": "等整改人按【提交整改】後，你在這裡按【整改後拍照】和【確認整改完成】。"
+  },
+  "jb385": {
+    "field": "業務類型",
+    "hint": "選你公司做的業務。MSE 開通時，系統按它打開要用的功能。",
+    "line": {
+      "CONSTRUCTION": "建築工程管理（Construction Management）",
+      "PROPERTY": "物業管理（Property Management）",
+      "none": "未設定"
+    },
+    "opens": {
+      "CONSTRUCTION": "開放全部建築工程管理功能。",
+      "PROPERTY": "儀表盤、我的任務、垃圾清運、門崗事項、文件管理、現場人員管理，及供應商、報表中心、通知中心、核對結算、付款憑證、ESG 報告。"
+    },
+    "ticksFrom": "已按「{line}」勾好要開的模組，可以再改。",
+    "companyField": "業務類型（註冊時選擇）",
+    "stats": {
+      "menu": "運營統計",
+      "title": "運營統計",
+      "everyCustomer": "查看每家客戶",
+      "rule": "「活躍」= 最近 {days} 天裡有人登入、用過手機或儲存過資料。「手機端實際使用人數」= 最近 {days} 天裡用過手機的現場人員。「已付費」= 有月費帳單已付款（全部或部分）。",
+      "customers": "註冊客戶總數",
+      "active": "實際活躍客戶",
+      "phoneUsers": "手機端實際使用人數",
+      "onTrial": "試用中",
+      "paid": "已付費",
+      "unpaid": "未付費",
+      "none": "還沒有客戶。",
+      "neverUsed": "還沒用過",
+      "isActive": "活躍",
+      "notActive": "不活躍",
+      "col": {
+        "customer": "客戶",
+        "businessLine": "業務類型",
+        "lastUsed": "最後使用時間",
+        "phoneUsers": "手機端使用人數",
+        "trialStart": "試用開始",
+        "trialEnd": "試用到期",
+        "paid": "付費"
+      }
+    }
   }
 }

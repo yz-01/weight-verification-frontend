@@ -334,6 +334,9 @@ export const PORTAL_NAVIGATION = {
           "nav.submodule.dashboardSystemStatus",
           "/dashboard/system-status",
         ),
+        // 运营统计 (JB385, 客户 12-09 事项 2: 「msetrace 平台总后台 请完善以下运营
+        // 统计」): customers, 业务类型, 活跃, 最后使用, 手机端, 试用, 付费.
+        child("1.2.12", "jb385.stats.menu", "/dashboard/operating"),
       ],
       ),
       ownPage: true,

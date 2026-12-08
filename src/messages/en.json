@@ -27791,5 +27791,45 @@
     "save": "Save photos",
     "saved": "Photos saved to this item.",
     "waitHint": "When the rectifier presses Submit rectification, you can take photos after rectification and confirm it done here."
+  },
+  "jb385": {
+    "field": "Business type",
+    "hint": "Choose what your company does. When MSE opens the account, the system turns on what you need.",
+    "line": {
+      "CONSTRUCTION": "Construction Management",
+      "PROPERTY": "Property Management",
+      "none": "Not set"
+    },
+    "opens": {
+      "CONSTRUCTION": "Every construction management module.",
+      "PROPERTY": "Dashboard, My tasks, Waste clearance, Gate issues, Documents, Field staff, plus Suppliers, Report center, Notifications, Checking and settlement, Payment proofs and the ESG report."
+    },
+    "ticksFrom": "The modules are ticked for “{line}”. You can still change them.",
+    "companyField": "Business type (chosen at sign-up)",
+    "stats": {
+      "menu": "Operating statistics",
+      "title": "Operating statistics",
+      "everyCustomer": "See every customer",
+      "rule": "“Active” = someone signed in, used a phone or saved something in the last {days} days. “Phone users” = field staff who used a phone in the last {days} days. “Paid” = a subscription bill paid (in full or in part).",
+      "customers": "Registered customers",
+      "active": "Active customers",
+      "phoneUsers": "Phone users",
+      "onTrial": "On trial",
+      "paid": "Paid",
+      "unpaid": "Unpaid",
+      "none": "No customers yet.",
+      "neverUsed": "Not used yet",
+      "isActive": "Active",
+      "notActive": "Not active",
+      "col": {
+        "customer": "Customer",
+        "businessLine": "Business type",
+        "lastUsed": "Last used",
+        "phoneUsers": "Phone users",
+        "trialStart": "Trial start",
+        "trialEnd": "Trial end",
+        "paid": "Payment"
+      }
+    }
   }
 }

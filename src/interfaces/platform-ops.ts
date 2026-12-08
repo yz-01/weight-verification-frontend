@@ -516,3 +516,44 @@ export interface ScheduledJobPayload {
   next_run_at: string;
   is_active: boolean;
 }
+
+/** 运营统计 (JB385, 客户 12-09 事项 2); the rules are the server's (platform_ops/operating_stats.py). */
+export type BusinessLineKey = "CONSTRUCTION" | "PROPERTY" | "";
+
+export interface OperatingStatsRow {
+  id: string;
+  code: string;
+  name: string;
+  business_line: BusinessLineKey;
+  status: string;
+  trial_state: "TRIAL" | "TRIAL_ENDED" | "PAID" | "STOPPED";
+  /** Opened from a self sign-up (注册申请). */
+  signed_up: boolean;
+  opened_on: string | null;
+  /** 最后使用时间: sign-in, phone or saved record, whichever is latest. */
+  last_used_at: string | null;
+  last_desktop_at: string | null;
+  last_phone_at: string | null;
+  /** Used within the last `active_days` days. */
+  active: boolean;
+  /** Phone accounts used within the last `active_days` days. */
+  phone_users: number;
+  trial_started_on: string | null;
+  trial_ends_on: string | null;
+  paid: boolean;
+}
+
+export interface OperatingStats {
+  generated_at: string;
+  active_days: number;
+  totals: {
+    customers: number;
+    by_business_line: Record<BusinessLineKey, number>;
+    active: number;
+    phone_users: number;
+    on_trial: number;
+    paid: number;
+    unpaid: number;
+  };
+  companies: OperatingStatsRow[];
+}

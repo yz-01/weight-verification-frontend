@@ -191,6 +191,13 @@ export function ViewCompany({ id }: { id: string }) {
         <div className="divide-y border-t">
           <FormSection title={t("companies.section.identity")}>
             <ReadField label={t("companies.field.code")} value={data.code} />
+            {/* JB385 (客户 12-09 事项 2): the 业务类型 chosen on the sign-up page. */}
+            {data.type === "CONTRACTOR" && (
+              <ReadField
+                label={t("jb385.companyField")}
+                value={<span data-company-business-line={data.business_line ?? ""}>{t(`jb385.line.${data.business_line || "none"}`)}</span>}
+              />
+            )}
             <ReadField
               label={t("companies.field.registrationNo")}
               value={data.registration_no}

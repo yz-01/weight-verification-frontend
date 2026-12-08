@@ -27791,5 +27791,45 @@
     "save": "保存照片",
     "saved": "照片已保存到这条整改。",
     "waitHint": "等整改人按【提交整改】后，你在这里按【整改后拍照】和【确认整改完成】。"
+  },
+  "jb385": {
+    "field": "业务类型",
+    "hint": "选你公司做的业务。MSE 开通时，系统按它打开要用的功能。",
+    "line": {
+      "CONSTRUCTION": "建筑工程管理（Construction Management）",
+      "PROPERTY": "物业管理（Property Management）",
+      "none": "未设定"
+    },
+    "opens": {
+      "CONSTRUCTION": "开放全部建筑工程管理功能。",
+      "PROPERTY": "仪表盘、我的任务、垃圾清运、门岗事项、文件管理、现场人员管理，及供应商、报表中心、通知中心、核对结算、付款凭证、ESG 报告。"
+    },
+    "ticksFrom": "已按「{line}」勾好要开的模块，可以再改。",
+    "companyField": "业务类型（注册时选择）",
+    "stats": {
+      "menu": "运营统计",
+      "title": "运营统计",
+      "everyCustomer": "查看每家客户",
+      "rule": "「活跃」= 最近 {days} 天里有人登录、用过手机或保存过资料。「手机端实际使用人数」= 最近 {days} 天里用过手机的现场人员。「已付费」= 有月费账单已付款（全部或部分）。",
+      "customers": "注册客户总数",
+      "active": "实际活跃客户",
+      "phoneUsers": "手机端实际使用人数",
+      "onTrial": "试用中",
+      "paid": "已付费",
+      "unpaid": "未付费",
+      "none": "还没有客户。",
+      "neverUsed": "还没用过",
+      "isActive": "活跃",
+      "notActive": "不活跃",
+      "col": {
+        "customer": "客户",
+        "businessLine": "业务类型",
+        "lastUsed": "最后使用时间",
+        "phoneUsers": "手机端使用人数",
+        "trialStart": "试用开始",
+        "trialEnd": "试用到期",
+        "paid": "付费"
+      }
+    }
   }
 }
