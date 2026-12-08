@@ -616,6 +616,11 @@ export interface EquipmentHoursPhotoOfflineJob extends OfflineJobBase {
      * where the photo was taken.
      */
     driverLink?: { token: string; device: string };
+    /**
+     * JB355 扫码操作 / 预备司机: the machine's QR as scanned (or its typed
+     * number) - replayed to the scan endpoints, which read the machine from it.
+     */
+    scanned?: string;
   };
 }
 

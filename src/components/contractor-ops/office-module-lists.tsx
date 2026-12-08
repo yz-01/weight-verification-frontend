@@ -172,6 +172,8 @@ import {
   EquipmentInspectionPanel,
   InspectionStateBadge,
 } from "@/components/document-workflow/equipment-inspection";
+import { MachineDriversPanel } from "@/components/equipment-hours/device-drivers";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { LIST_FITS } from "@/lib/list-fits";
 import { PENDING_HQ, outgoingStatusText } from "@/lib/head-office-approval";
 
@@ -1108,6 +1110,36 @@ export function SiteEquipmentOffice() {
         ),
       },
       {
+        // 司机 (JB355, 客户 12-07 事项 8): 「绑定成功后，设备清单及设备详情立即
+        // 显示司机姓名，无须等待开工打卡」 - the bound drivers at once, and who is
+        // running it when someone is clocked in.
+        id: "drivers",
+        meta: { label: tRoot("jb355.column") },
+        header: () => <PlainHeader label={tRoot("jb355.column")} />,
+        cell: ({ row }) => {
+          const names = row.original.driver_names ?? [];
+          const running = row.original.operating_driver_name;
+          return (
+            <div className="min-w-0 max-w-40" data-testid="equipment-drivers">
+              {names.length > 0 ? (
+                <p className="line-clamp-2 text-sm font-medium text-foreground" title={names.join(tRoot("common.listSeparator"))}>
+                  {names.join(tRoot("common.listSeparator"))}
+                </p>
+              ) : row.original.clockable !== false ? (
+                <p className="text-xs text-muted-foreground">{tRoot("jb355.columnNone")}</p>
+              ) : (
+                <span className="text-muted-foreground">—</span>
+              )}
+              {running ? (
+                <p className="truncate text-xs font-medium text-tone-green-fg">
+                  {tRoot("jb355.operatingLine", { name: running })}
+                </p>
+              ) : null}
+            </div>
+          );
+        },
+      },
+      {
         accessorKey: "status",
         meta: { label: t("field.status") },
         header: sortable(t("field.status")),
@@ -1534,8 +1566,15 @@ export function SiteEquipmentOffice() {
           onClose={() => setEditing(null)}
           onSaved={() => {
             refresh();
+            const edited = editing.id;
             setEditing(null);
-            closeMachine();
+            // JB355 (客户 12-07 事项 8 「保存后自动更新相关资料」): the machine's
+            // own window stays open with what was saved; any other closes.
+            if (shownMachine?.id === edited) {
+              void getSiteEquipmentItem(edited).then(setViewingMachine);
+            } else {
+              closeMachine();
+            }
             // The entry it was completed for can now be accepted (C8).
             if (shownMovement) {
               void getEquipmentMovements({ id: shownMovement.id, page_size: 1 }).then(
@@ -1592,6 +1631,8 @@ export function MachineRecordDialog({
   // JB330 (事项 8): 【设备检验】 from here too, and an inspection opened in place.
   const [inspecting, setInspecting] = useState(false);
   const [inspectionDocument, setInspectionDocument] = useState<string | null>(null);
+  // JB355: its entries and exits in a pop-up, on this page.
+  const [movementsOpen, setMovementsOpen] = useState(false);
   return (
     <>
     <RecordDetailDialog
@@ -1711,17 +1752,21 @@ export function MachineRecordDialog({
                   {t("action.edit")}
                 </Button>
               )}
-              {/* Its entries and exits (B2) - on their own page, so not from a
-                  window that must not leave its page (Lucas 10-30: 「不要跳转页面」). */}
+              {/* Its entries and exits (B2), listed in place (Lucas 10-30:
+                  「不要跳转页面」); from 设备清单 in a pop-up - JB355 (客户 12-07
+                  事项 8): 「设备登记、进退场及检验管理」 on this one page, 「无须退出
+                  页面或切换其他模块」. */}
               {!movementsLink && <div className="w-full"><MachineMovements machine={machine} /></div>}
               {movementsLink && (
-                <Link
-                  href={`/site-equipment?equipment=${machine.id}`}
-                  onClick={onClose}
-                  className="self-stretch text-center text-sm text-primary underline-offset-2 hover:underline"
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="self-stretch"
+                  data-slot="machine-movements-open"
+                  onClick={() => setMovementsOpen(true)}
                 >
                   {t("equipment.movementsLink")}
-                </Link>
+                </Button>
               )}
               {/* JB346 (客户 12-03 事项 24 「双向追溯」): its 设备工时, the page
                   opened on this machine. */}
@@ -1737,20 +1782,42 @@ export function MachineRecordDialog({
           ) : null
         }
         // 「设备档案：利用现有右侧空白区域，显示完整检验资料、报告附件及历史检验记录」
-        // (JB330, 客户 12-03 事项 8).
+        // (JB330, 客户 12-03 事项 8). JB355 (客户 12-07 事项 8): the machine's
+        // drivers above it - bound, running it now, and every driver action in
+        // a pop-up; each save reads the machine (and the register) again.
         aside={
-          <EquipmentInspectionPanel
-            machine={machine}
-            canFile={can("inspection.record")}
-            onInspect={() => setInspecting(true)}
-            onOpen={(inspection) => setInspectionDocument(inspection.document)}
-          />
+          <>
+            <MachineDriversPanel
+              machine={machine}
+              onChanged={() => {
+                void getSiteEquipmentItem(machine.id).then(onChanged);
+              }}
+            />
+            <EquipmentInspectionPanel
+              machine={machine}
+              canFile={can("inspection.record")}
+              onInspect={() => setInspecting(true)}
+              onOpen={(inspection) => setInspectionDocument(inspection.document)}
+            />
+          </>
         }
       />
     </RecordDetailDialog>
     {inspecting && <EquipmentInspectionDialog machine={machine} onClose={() => setInspecting(false)} />}
     {inspectionDocument && (
       <DocumentInPlace id={inspectionDocument} onClose={() => setInspectionDocument(null)} />
+    )}
+    {movementsOpen && (
+      <Dialog open onOpenChange={(open) => !open && setMovementsOpen(false)}>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg" data-testid="machine-movements-dialog">
+          <DialogHeader>
+            <DialogTitle>
+              {tRoot("jb355.movements.title", { machine: `${machine.site_no || machine.code} ${machine.name}` })}
+            </DialogTitle>
+          </DialogHeader>
+          <MachineMovements machine={machine} emptyLabel={tRoot("jb355.movements.empty")} />
+        </DialogContent>
+      </Dialog>
     )}
     </>
   );
@@ -2095,7 +2162,7 @@ function MovementRecordDialog({
  * the page (分类管理 → 查看记录): each opens its own record - 验收, 确认归档,
  * 更正, 沟通 - over it (Lucas 10-30: 「我的原记录是指可以归档验收那些」).
  */
-function MachineMovements({ machine }: { machine: SiteEquipment }) {
+function MachineMovements({ machine, emptyLabel }: { machine: SiteEquipment; emptyLabel?: string }) {
   const t = useTranslations("contractorOps");
   const tHq = useTranslations("jb369");
   const df = useDateFormat();
@@ -2106,7 +2173,10 @@ function MachineMovements({ machine }: { machine: SiteEquipment }) {
     queryFn: () => getEquipmentMovements({ equipment: machine.id, page_size: 50 }),
   });
   const rows = movements.data?.results ?? [];
-  if (rows.length === 0) return null;
+  // In its own pop-up (JB355) an empty list says so; in place it is left out.
+  if (rows.length === 0) {
+    return emptyLabel && movements.isSuccess ? <p className="text-sm text-muted-foreground">{emptyLabel}</p> : null;
+  }
   return (
     <div className="space-y-1">
       <p className="text-xs font-semibold text-muted-foreground">{t("equipment.movementsLink")}</p>

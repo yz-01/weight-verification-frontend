@@ -21,7 +21,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { DriverMyRecords } from "@/components/equipment-hours/equipment-phone-records";
-import { EquipmentHoursCapture, driverQueueOwner } from "@/components/equipment-hours/equipment-hours-capture";
+import { EquipmentHoursCapture, clockWay, driverQueueOwner } from "@/components/equipment-hours/equipment-hours-capture";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { RefusedRecordsView } from "@/components/shared/offline-status";
 import { FieldWrapper } from "@/components/shared/page-primitives";
@@ -56,6 +56,7 @@ export function driverLinkEnding(code: string): Ending | null {
 
 export function DriverClockLink({ token: rawToken }: { token: string }) {
   const t = useTranslations("driverClock");
+  const tWay = useTranslations("jb355.phone");
   const common = useTranslations("common");
   const queryClient = useQueryClient();
   const token = workerLinkToken(rawToken);
@@ -157,8 +158,19 @@ export function DriverClockLink({ token: rawToken }: { token: string }) {
             {tab === "records" && <DriverMyRecords token={token} device={device} />}
             {/* Kept mounted: a photo half taken is not lost by a look at the records. */}
             <div className={cn("space-y-4", tab === "records" && "hidden")}>
-              <p className="text-xs text-muted-foreground">{t("photoHint")}</p>
-              <EquipmentHoursCapture driver={{ token, device }} />
+              {/* JB355: a fixed driver does not scan (「无须扫描二维码」). */}
+              <p className="text-xs text-muted-foreground">
+                {clockWay(state.mode, state.is_standby) === "fixed" ? tWay("photoHintFixed") : t("photoHint")}
+              </p>
+              <EquipmentHoursCapture
+                driver={{
+                  token,
+                  device,
+                  mode: state.mode || undefined,
+                  isStandby: Boolean(state.is_standby),
+                  qualifications: state.qualifications ?? [],
+                }}
+              />
             </div>
           </>
         )}
