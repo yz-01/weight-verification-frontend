@@ -27060,6 +27060,9 @@
     "order": {
       "descriptionArrange": "The builder sent order {order}. The collection time is agreed - send a driver.",
       "descriptionSent": "A driver is on the way for order {order}."
+    },
+    "tare": {
+      "recorded": "Tare recorded"
     }
   }
 }

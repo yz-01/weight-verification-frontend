@@ -22,6 +22,7 @@ import type { SessionVerdict, WeighSessionRow } from "@/interfaces/weighing";
 import { getWeighSessions, exportWeighSessions } from "@/services/weighing.service";
 import { useDateFormat } from "@/lib/dates";
 import { TestChip } from "@/components/weighing/test-chip";
+import { ticketStatusKey } from "@/lib/weigh-ticket-words";
 
 const FILTER_KEYS = ["verdict", "requires_review"];
 
@@ -108,7 +109,7 @@ export function WeighSessions() {
         ),
         cell: ({ row }) => (
           <StatusBadge
-            label={t(`weighing.ticketStatus.${row.original.ticket_status}`)}
+            label={t(ticketStatusKey(row.original))}
             tone={
               row.original.ticket_status === "CONFIRMED"
                 ? "positive"

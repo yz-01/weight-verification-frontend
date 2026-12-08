@@ -27060,6 +27060,9 @@
     "order": {
       "descriptionArrange": "建築商發來了訂單 {order}。收運時間已經確認，請安排司機。",
       "descriptionSent": "訂單 {order} 已派車。"
+    },
+    "tare": {
+      "recorded": "皮重已記錄"
     }
   }
 }

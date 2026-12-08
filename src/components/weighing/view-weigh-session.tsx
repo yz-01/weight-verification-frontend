@@ -71,6 +71,7 @@ import {
 import { FileThumbs } from "@/components/shared/file-thumbs";
 import { RecordSendLog } from "@/components/shared/record-send-log";
 import { TestChip } from "@/components/weighing/test-chip";
+import { ticketStatusKey } from "@/lib/weigh-ticket-words";
 
 const VERDICT_TONE: Record<SessionVerdict, "positive" | "danger" | "warning"> = {
   VALID: "positive",
@@ -254,7 +255,7 @@ export function ViewWeighSession({ id }: { id: string }) {
             tone={VERDICT_TONE[record.verdict]}
           />
           <StatusBadge
-            label={t(`weighing.ticketStatus.${record.ticket_status}`)}
+            label={t(ticketStatusKey(record))}
             tone={
               record.ticket_status === "CONFIRMED"
                 ? "positive"
@@ -312,7 +313,7 @@ export function ViewWeighSession({ id }: { id: string }) {
           <FormSection title={t("weighing.section.outcome")}>
             <ReadField
               label={t("weighing.field.ticketStatus")}
-              value={t(`weighing.ticketStatus.${record.ticket_status}`)}
+              value={t(ticketStatusKey(record))}
             />
             <ReadField
               label={t("weighing.field.grossWeight")}
