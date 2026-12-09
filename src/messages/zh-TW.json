@@ -8000,7 +8000,7 @@
       "report": "報表",
       "rows": "行數",
       "subtitle": "建築商總部的歷史報表檔案庫：每份報表保存當時生成的文件，點文件名或「查看」即可預覽、列印、再次下載或發送，不會用現在的資料重新生成。",
-      "title": "報表導出歷史",
+      "title": "報表歷史記錄",
       "tabReports": "報表",
       "tabLog": "操作記錄",
       "filter": {
@@ -20924,7 +20924,7 @@
     "openInViewer": "用手機的閱讀器打開"
   },
   "fileActions": {
-    "reportQueued": "報表正在準備，好了會通知你。準備好後可在「報表導出歷史」下載。",
+    "reportQueued": "報表正在準備，好了會通知你。準備好後可在「報表歷史記錄」下載。",
     "originalVersion": "修改前原單",
     "originalVersionHint": "這筆記錄第一次提交時的樣子（版本 1），同一個編號；不計入任何累計。",
     "originalVersionTitle": "{reference} · 修改前原單",
