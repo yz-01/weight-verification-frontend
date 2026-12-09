@@ -8000,7 +8000,7 @@
       "report": "报表",
       "rows": "行数",
       "subtitle": "建筑商总部的历史报表档案库：每份报表保存当时生成的文件，点文件名或「查看」即可预览、打印、再次下载或发送，不会用现在的资料重新生成。",
-      "title": "报表导出历史",
+      "title": "报表历史记录",
       "tabReports": "报表",
       "tabLog": "操作记录",
       "filter": {
@@ -20924,7 +20924,7 @@
     "openInViewer": "用手机的阅读器打开"
   },
   "fileActions": {
-    "reportQueued": "报表正在准备，好了会通知你。准备好后可在「报表导出历史」下载。",
+    "reportQueued": "报表正在准备，好了会通知你。准备好后可在「报表历史记录」下载。",
     "originalVersion": "修改前原单",
     "originalVersionHint": "这笔记录第一次提交时的样子（版本 1），同一个编号；不计入任何累计。",
     "originalVersionTitle": "{reference} · 修改前原单",
