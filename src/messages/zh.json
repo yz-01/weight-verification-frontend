@@ -3928,6 +3928,8 @@
       "recycler_reassigned": "更换回收商",
       "recycler_settings_update": "修改回收商设置",
       "regenerate_external_link": "重新生成外部链接",
+      "revoke_external_link": "停用外部链接",
+      "external_withdraw_evidence": "清运商从链接删除照片",
       "remark_added": "新增备注",
       "remedial_item_closed": "关闭这条整改",
       "remedial_item_raised": "开一条整改",
@@ -9268,6 +9270,10 @@
   "errors": {
     "api": {
       "disposal_link_phone_required": "请先填你的手机号码（例如 012-345 6789），再拍照或提交。",
+      "disposal_lorry_photos_full": "这一车的照片已经拍满（最多 4 张）。拍好的照片都已收到，不用再拍，可以直接提交。",
+      "disposal_link_already_off": "这条链接已经停用了。要给清运商新链接，请按【重新生成链接】。",
+      "disposal_link_photo_lorry_sent": "这一车已经送出，照片不能再删除。",
+      "disposal_link_photo_not_from_link": "只能删除你用这条链接拍的、还没送出那一车的照片。",
       "already_decided": "这一笔已经处理过了（已批准或已退回），请刷新看最新状态。",
       "record_not_waiting_for_project": "这一笔已经不在等项目处理（可能已提交总部、已批准或已退回）。请刷新看最新状态。",
       "submit_to_head_office_not_allowed": "只有负责这一笔的项目经理可以提交总部审批。",
@@ -27537,6 +27543,29 @@
       "confirmTitle": "确认 {number} 已结算",
       "confirmBody": "密码正确。{supplier} 的 {number}（共 {trips} 车，{amount}，付款编号 {paymentNo}）。确认以后自动归档到「结算完毕」，不能再改。",
       "proofFirst": "先上传付款凭证，再确认已结算。"
+    }
+  },
+  "jb391": {
+    "phone": {
+      "hint": "每张照片和这次提交都会写上这个号码和「{company}」。只用来认出是谁拍的、谁提交的，不用验证码。每个新的清运任务都要重新填写。",
+      "hintNoCompany": "每张照片和这次提交都会写上这个号码。只用来认出是谁拍的、谁提交的，不用验证码。每个新的清运任务都要重新填写。"
+    },
+    "revoke": {
+      "button": "停用链接",
+      "title": "停用这条清运链接？",
+      "body": "停用后，清运商手上的链接马上打不开，也不能再拍照或提交。已经拍的照片和已送的车次都保留。以后要再给他们，请按【重新生成链接】。",
+      "confirm": "停用链接",
+      "done": "链接已停用。"
+    },
+    "remove": {
+      "title": "删除这张照片？",
+      "body": "删除后，这张照片不再算在这一车里，你可以重拍。办公室的记录会写下你删除过一张照片。",
+      "confirm": "删除照片",
+      "busy": "正在删除…"
+    },
+    "timelineEvent": {
+      "EXTERNAL_LINK_REVOKED": "已停用外部链接",
+      "EVIDENCE_WITHDRAWN": "清运商删除了一张照片"
     }
   },
   "jb382": {
