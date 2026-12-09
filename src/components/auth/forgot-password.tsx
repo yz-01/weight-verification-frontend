@@ -2,7 +2,7 @@
 
 import { useForm } from "@tanstack/react-form";
 import { ArrowLeft, CheckCircle2, Loader2, Send } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -18,6 +18,7 @@ import { portalLoginPath } from "@/lib/portal";
 import { forgotPassword } from "@/services/auth.service";
 
 export function ForgotPassword({ portal }: { portal?: Portal }) {
+  const locale = useLocale();
   const t = useTranslations();
   const [sent, setSent] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -37,6 +38,8 @@ export function ForgotPassword({ portal }: { portal?: Portal }) {
           {
             subject: t("email.reset.subject"),
             body: t("email.reset.body"),
+            // 客户 12-09 事项 7: the mail's 「发出时间」 line in the same words.
+            language: locale,
           },
           portal,
         );

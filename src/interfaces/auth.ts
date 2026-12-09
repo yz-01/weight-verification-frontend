@@ -423,6 +423,12 @@ export interface PermissionSwitchState {
   locked_on?: string[];
   /** A 公司管理员's switches, opened by somebody who is not one: shown, not changed. */
   admin_account?: boolean;
+  /**
+   * JB387 (客户 12-09 事项 4): the built-in 公司管理员 role's id when the reader
+   * is the account that opened the company, editing himself while he is not
+   * one - he may give it back to himself with his own PIN. Else ``null``.
+   */
+  restore_admin_role?: string | null;
 }
 
 export interface PermissionSwitchPayload {

@@ -3711,6 +3711,7 @@
       "user_removed": "移除未使用用户",
       "user_status_changed": "变更用户状态",
       "user_updated": "修改用户资料",
+      "company_admin_restored": "恢复公司管理员身份",
       "version_changelog_added": "新增版本说明",
       "version_created": "建立系统版本",
       "version_updated": "修改系统版本",
@@ -3918,6 +3919,7 @@
       "record_pdf_exported": "导出记录 PDF",
       "rectification_assigned": "指派整改",
       "rectification_more_work": "整改退回补做",
+      "hazard_acceptance_photos": "整改后拍照",
       "rectification_reassigned": "整改改派",
       "rectification_submitted": "提交整改",
       "recycle_order_cancelled": "取消回收单",
@@ -9473,6 +9475,9 @@
       "report_export_file_altered": "这份存档文件和生成时记录的指纹（SHA-256）不一致，系统不会把它当作原件打开。请联系管理员。",
       "report_export_file_missing": "这份是本功能上线前生成的，当时没有保存文件。",
       "reset_link_invalid": "此重设链接无效或已过期，请重新申请。",
+      "reset_link_replaced": "这个链接已经被较新的邮件取代了。请打开最新一封邮件（{sent_at} 发出）里的链接。",
+      "reset_link_used": "这个链接已经用过了，密码已经设好，请直接登录。如果忘记密码，请按「忘记密码」重新申请。",
+      "reset_link_expired": "这个链接已经过期了，请按「忘记密码」重新申请一个新链接。",
       "role_in_use": "此角色仍有人在使用，请先把他们改为其他角色。",
       "role_is_system": "内置角色不可移除。",
       "role_not_found": "找不到这个角色。",
@@ -9797,6 +9802,7 @@
       "project_archive_use_action": "「已归档」不能在修改里选。请先把状态改成「已完工」并保存，再在项目页按【归档项目】。",
       "project_status_move_refused": "项目现在的状态不能直接改成你选的状态。请重新打开修改页面，从状态列表里选。",
       "hazard_not_awaiting_check": "这一项已经有人处理过了，现在不是等验收的状态。请刷新页面，看最新的情况。",
+      "hazard_acceptance_photo_required": "请先拍至少一张整改后的照片，再按【保存照片】。",
       "hazard_confirmed_by_other": "{incident_no} 由负责确认的人 {confirmer} 来验收或退回。你可以查看，但不能操作；需要的话请联系他。",
       "visitor_host_required": "请先选访客要找的人，再按确认。",
       "visitor_host_not_on_project": "这个人不在这个项目里。请从名单里选这个项目的人。",
@@ -22629,6 +22635,7 @@
       "role_update": "修改角色权限",
       "role_delete": "删除角色",
       "user_change_role": "修改用户角色",
+      "user_restore_admin": "恢复自己的公司管理员身份",
       "user_change_status": "停用、恢复或删除账号",
       "consultant_review": "顾问审批签核",
       "consultant_link_document": "把文件管理的文件加进顾问申请",
@@ -27769,6 +27776,60 @@
       "generatedBy": "生成人",
       "none": "无",
       "empty": "没有数据"
+    }
+  },
+  "jb387": {
+    "builtIn": "（系统内置）",
+    "restoreHint": "你是开这个公司账号的人，可以把自己改回公司管理员：上面选「总部」，这里选「公司管理员（系统内置）」，按「保存」，再输入你自己的六位数签核密码。"
+  },
+  "jb388": {
+    "takePhotos": "整改后拍照",
+    "confirm": "确认整改完成",
+    "photo": "整改后照片",
+    "note": "备注",
+    "photoDescription": "拍下 {incident} 整改后的现场。照片会保存在这条整改里，大家都看得到。拍完再按【确认整改完成】。",
+    "save": "保存照片",
+    "saved": "照片已保存到这条整改。",
+    "waitHint": "等整改人按【提交整改】后，你在这里按【整改后拍照】和【确认整改完成】。"
+  },
+  "jb385": {
+    "field": "业务类型",
+    "hint": "选你公司做的业务。MSE 开通时，系统按它打开要用的功能。",
+    "line": {
+      "CONSTRUCTION": "建筑工程管理（Construction Management）",
+      "PROPERTY": "物业管理（Property Management）",
+      "none": "未设定"
+    },
+    "opens": {
+      "CONSTRUCTION": "开放全部建筑工程管理功能。",
+      "PROPERTY": "仪表盘、我的任务、垃圾清运、门岗事项、文件管理、现场人员管理，及供应商、报表中心、通知中心、核对结算、付款凭证、ESG 报告。"
+    },
+    "ticksFrom": "已按「{line}」勾好要开的模块，可以再改。",
+    "companyField": "业务类型（注册时选择）",
+    "stats": {
+      "menu": "运营统计",
+      "title": "运营统计",
+      "everyCustomer": "查看每家客户",
+      "rule": "「活跃」= 最近 {days} 天里有人登录、用过手机或保存过资料。「手机端实际使用人数」= 最近 {days} 天里用过手机的现场人员。「已付费」= 有月费账单已付款（全部或部分）。",
+      "customers": "注册客户总数",
+      "active": "实际活跃客户",
+      "phoneUsers": "手机端实际使用人数",
+      "onTrial": "试用中",
+      "paid": "已付费",
+      "unpaid": "未付费",
+      "none": "还没有客户。",
+      "neverUsed": "还没用过",
+      "isActive": "活跃",
+      "notActive": "不活跃",
+      "col": {
+        "customer": "客户",
+        "businessLine": "业务类型",
+        "lastUsed": "最后使用时间",
+        "phoneUsers": "手机端使用人数",
+        "trialStart": "试用开始",
+        "trialEnd": "试用到期",
+        "paid": "付费"
+      }
     }
   }
 }

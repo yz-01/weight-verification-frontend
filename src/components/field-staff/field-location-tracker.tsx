@@ -135,7 +135,9 @@ export function FieldLocationTracker() {
       return;
     }
 
-    void getSiteLocationPolicy()
+    // JB386 (客户 12-09 事项 3): quiet - read in the background on every page,
+    // with its own fallback below; a refusal here popped up on every screen.
+    void getSiteLocationPolicy({ silent: true })
       .then((policy) => {
         const configuredInterval = policy.location_update_interval_seconds * 1000;
         const liveHeartbeat = Math.max(

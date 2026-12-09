@@ -45,6 +45,7 @@ import {
   setSignupTrialDays,
   type SignupApplication,
   type SignupStatus,
+  type SignupTrialSetting,
 } from "@/services/signup.service";
 import { getSubscriptionPlans } from "@/services/subscription.service";
 
@@ -301,6 +302,11 @@ function ApplicationDialog({
 
         <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
           <ReadField label={t("field.companyName")} value={application.company_name} />
+          {/* JB385 (客户 12-09 事项 2): the 业务类型 the applicant chose. */}
+          <ReadField
+            label={root("jb385.field")}
+            value={<span data-signup-business-line={application.business_line ?? ""}>{root(`jb385.line.${application.business_line || "none"}`)}</span>}
+          />
           <ReadField label={t("field.registrationNo")} value={application.registration_no || empty} />
           <ReadField label={t("field.contactName")} value={application.contact_name} />
           <ReadField label={t("field.designation")} value={application.designation || empty} />
@@ -359,6 +365,17 @@ function ApplicationDialog({
   );
 }
 
+/**
+ * The modules 【通过】 starts switched off (JB385): the ones the application's
+ * 业务类型 leaves out - none for 建筑工程管理 or 「未设定」.
+ */
+export function startingDisabled(
+  setting: Pick<SignupTrialSetting, "business_line_disabled"> | undefined,
+  line: string | undefined,
+): string[] {
+  return setting?.business_line_disabled?.[line ?? ""] ?? [];
+}
+
 function ApproveForm({
   application,
   onDone,
@@ -385,7 +402,10 @@ function ApproveForm({
   const [byDate, setByDate] = useState(false);
   const [days, setDays] = useState<string | null>(null);
   const [endsOn, setEndsOn] = useState("");
-  const [disabled, setDisabled] = useState<string[]>([]);
+  // JB385 (Lucas 12-09): the ticks start from the application's 业务类型 until
+  // MSE changes one.
+  const [changed, setDisabled] = useState<string[] | null>(null);
+  const disabled = changed ?? startingDisabled(setting.data, application.business_line);
   const [note, setNote] = useState("");
   const chosenPlan = plan ?? setting.data?.default_plan ?? contractorPlans[0]?.id ?? "";
   const chosenDays = days ?? String(setting.data?.trial_days ?? 30);
@@ -461,6 +481,11 @@ function ApproveForm({
       <div className="space-y-2">
         <p className="text-sm font-medium">{t("modulesTitle")}</p>
         <p className="text-xs text-muted-foreground">{t("modulesHelp")}</p>
+        {application.business_line ? (
+          <p className="text-sm text-muted-foreground" data-signup-ticks-from={application.business_line}>
+            {root("jb385.ticksFrom", { line: root(`jb385.line.${application.business_line}`) })}
+          </p>
+        ) : null}
         <div className="grid gap-x-4 gap-y-2 sm:grid-cols-2">
           {choices.map((key) => (
             <label key={key} className="flex items-start gap-2 text-sm" data-module={key}>

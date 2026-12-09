@@ -108,8 +108,14 @@ export const letterheadPreviewObjectUrl = (output: "png" | "pdf", language: stri
     silent: true,
   });
 
-export const getSiteLocationPolicy = () =>
-  api.get<SiteLocationPolicy>("/api/contractor-site-settings/get_location_policy/");
+/**
+ * How often a phone reports and how long a fix counts as live. `silent`: the
+ * phone's location tracker reads it in the background on every page and falls
+ * back to a minute, so a refusal there must not pop up (JB386, 客户 12-09 事项 3
+ * 「甚至尚未执行相关操作，系统就自动弹出这个提示」).
+ */
+export const getSiteLocationPolicy = (options?: { silent?: boolean }) =>
+  api.get<SiteLocationPolicy>("/api/contractor-site-settings/get_location_policy/", undefined, options);
 
 /** 公司设置's 紧急联系人 / 紧急联系电话, read only (JB206-9). */
 export interface EmergencyContact {

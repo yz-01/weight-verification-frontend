@@ -19,10 +19,12 @@ import { PASSWORD_MIN_LENGTH } from "@/lib/password-rule";
 import { portalPaths } from "@/lib/portal";
 import { TERMS_VERSION } from "@/lib/terms-version";
 import {
+  BUSINESS_LINES,
   resendSignupCode,
   startSignup,
   submitSignup,
   verifySignupCode,
+  type BusinessLine,
   type SignupSent,
 } from "@/services/signup.service";
 
@@ -82,6 +84,8 @@ export function Signup() {
 
   const [step, setStep] = useState<Step>("form");
   const [form, setForm] = useState(EMPTY);
+  // JB385 (客户 12-09 事项 2): 「必须选择业务类型」 - nothing is picked for him.
+  const [line, setLine] = useState<BusinessLine | "">("");
   const [agreed, setAgreed] = useState(false);
   const [sent, setSent] = useState<SignupSent | null>(null);
   const [token, setToken] = useState("");
@@ -132,6 +136,7 @@ export function Signup() {
     run(async () => {
       const answer = await startSignup({
         ...form,
+        business_line: line,
         agree_terms: agreed,
         terms_version: TERMS_VERSION,
         language: locale,
@@ -224,6 +229,9 @@ export function Signup() {
           <FieldWrapper label={t("field.companyName")} required error={fieldErrors.company_name}>
             <Input value={form.company_name} onChange={set("company_name")} autoComplete="organization" autoFocus />
           </FieldWrapper>
+          <FieldWrapper label={root("jb385.field")} required hint={root("jb385.hint")} error={fieldErrors.business_line}>
+            <BusinessLineChoice value={line} onChange={setLine} />
+          </FieldWrapper>
           <FieldWrapper label={t("field.contactName")} required error={fieldErrors.contact_name}>
             <Input value={form.contact_name} onChange={set("contact_name")} autoComplete="name" />
           </FieldWrapper>
@@ -254,6 +262,7 @@ export function Signup() {
             disabledReason={waitReason}
             requires={[
               [form.company_name.trim(), t("field.companyName")],
+              [line, root("jb385.field")],
               [form.contact_name.trim(), t("field.contactName")],
               [form.phone.trim(), t("field.phone")],
               [form.email.trim(), t("field.email")],
@@ -365,6 +374,53 @@ export function Signup() {
         </form>
       )}
     </AuthCard>
+  );
+}
+
+/**
+ * 业务类型 (JB385, 客户 12-09 事项 2): two big choices, one tap each, with what
+ * each opens said under it - 建筑工程管理 every module, 物业管理 the client's list.
+ */
+export function BusinessLineChoice({
+  value,
+  onChange,
+}: {
+  value: BusinessLine | "";
+  onChange: (value: BusinessLine) => void;
+}) {
+  const t = useTranslations("jb385");
+  return (
+    <div role="radiogroup" aria-label={t("field")} className="grid gap-2" data-business-line-choice>
+      {BUSINESS_LINES.map((option) => {
+        const chosen = value === option;
+        return (
+          <button
+            key={option}
+            type="button"
+            role="radio"
+            aria-checked={chosen}
+            data-business-line={option}
+            onClick={() => onChange(option)}
+            className={`min-h-12 rounded-lg border px-3 py-2.5 text-left transition-colors ${
+              chosen
+                ? "border-primary bg-primary/8 ring-1 ring-primary"
+                : "border-panel-border hover:bg-muted/40"
+            }`}
+          >
+            <span className="flex items-center gap-2 text-sm font-medium text-foreground">
+              <span
+                aria-hidden
+                className={`inline-flex size-4 shrink-0 rounded-full border ${
+                  chosen ? "border-primary bg-primary shadow-[inset_0_0_0_3px_var(--background)]" : "border-muted-foreground/50"
+                }`}
+              />
+              {t(`line.${option}`)}
+            </span>
+            <span className="mt-1 block pl-6 text-xs text-muted-foreground">{t(`opens.${option}`)}</span>
+          </button>
+        );
+      })}
+    </div>
   );
 }
 

@@ -7,6 +7,7 @@ import type {
 } from "@/interfaces/admin-notification";
 import type {
   AdminDashboardData,
+  OperatingStats,
   JobRun,
   MonitoringOverview,
   NotificationHistoryGroup,
@@ -226,6 +227,11 @@ export async function sendAdminNotification(input: {
     { count: result.sent },
   );
   return result;
+}
+
+/** 运营统计 (JB385, 客户 12-09 事项 2): MSE's customers, one row each. */
+export function getOperatingStats(): Promise<OperatingStats> {
+  return api.get<OperatingStats>("/api/platform-ops/get_operating_stats/");
 }
 
 export function getAdminDashboard(): Promise<AdminDashboardData> {

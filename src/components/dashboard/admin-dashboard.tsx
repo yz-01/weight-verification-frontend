@@ -34,6 +34,7 @@ import {
 } from "recharts";
 
 import { useAuth } from "@/components/providers/auth-provider";
+import { OperatingStatsPanel } from "@/components/dashboard/operating-stats";
 import { PlatformHiddenPins } from "@/components/platform-access/closed";
 import {
   LocationMap,
@@ -88,6 +89,8 @@ export const ADMIN_DASHBOARD_SECTION_FEATURE: Partial<
   cwe: "cloud_weighing",
   notifications: "notification_center",
   "system-status": "platform_monitoring",
+  // JB385: the customers are 公司管理's (the server asks company.view).
+  operating: "company_management",
 };
 
 export function adminDashboardSectionVisible(
@@ -730,6 +733,8 @@ export function AdminDashboard({
           format={format}
         />
       )}
+      {/* 运营统计 (JB385, 客户 12-09 事项 2): the figures here, each customer on its own page. */}
+      {show("operating") && <OperatingStatsPanel full={section === "operating"} />}
 
       {(show("trends") || (section !== undefined && show("pending"))) && (
         <div

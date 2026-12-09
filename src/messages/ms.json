@@ -3711,6 +3711,7 @@
       "user_removed": "Pengguna belum digunakan dibuang",
       "user_status_changed": "Status pengguna diubah",
       "user_updated": "Butiran pengguna dikemas kini",
+      "company_admin_restored": "Peranan Pentadbir Syarikat dipulihkan",
       "version_changelog_added": "Catatan keluaran ditambah",
       "version_created": "Versi sistem dicipta",
       "version_updated": "Versi sistem dikemas kini",
@@ -3918,6 +3919,7 @@
       "record_pdf_exported": "PDF rekod dieksport",
       "rectification_assigned": "Pembetulan ditugaskan",
       "rectification_more_work": "Pembetulan dikembalikan untuk kerja tambahan",
+      "hazard_acceptance_photos": "Foto selepas pembetulan",
       "rectification_reassigned": "Pembetulan ditugaskan semula",
       "rectification_submitted": "Pembetulan dihantar",
       "recycle_order_cancelled": "Pesanan kitar semula dibatalkan",
@@ -9473,6 +9475,9 @@
       "report_export_file_altered": "Fail arkib ini tidak lagi sepadan dengan cap jari (SHA-256) yang direkodkan semasa ia dijana, jadi ia tidak akan dibuka sebagai yang asal. Sila hubungi pentadbir anda.",
       "report_export_file_missing": "Laporan ini dijana sebelum fungsi ini dilancarkan, jadi failnya tidak disimpan pada masa itu.",
       "reset_link_invalid": "Pautan ini tidak sah atau telah tamat tempoh. Minta yang baharu.",
+      "reset_link_replaced": "E-mel yang lebih baharu telah menggantikan pautan ini. Buka e-mel terkini (dihantar {sent_at}) dan gunakan pautannya.",
+      "reset_link_used": "Pautan ini sudah digunakan dan kata laluan anda sudah ditetapkan. Log masuk, atau gunakan \"Lupa kata laluan\" untuk pautan baharu.",
+      "reset_link_expired": "Pautan ini telah tamat tempoh. Gunakan \"Lupa kata laluan\" untuk mendapatkan pautan baharu.",
       "role_in_use": "Peranan ini masih diberikan kepada orang. Pindahkan mereka ke peranan lain dahulu.",
       "role_is_system": "Peranan terbina dalam tidak boleh dibuang.",
       "role_not_found": "Peranan itu tidak dijumpai.",
@@ -9797,6 +9802,7 @@
       "project_archive_use_action": "Diarkibkan tidak boleh dipilih di sini. Tukar status kepada Selesai dan simpan, kemudian tekan Arkib projek di halaman projek.",
       "project_status_move_refused": "Projek tidak boleh terus bertukar daripada status semasa kepada status yang dipilih. Buka halaman sunting semula dan pilih daripada senarai status.",
       "hazard_not_awaiting_check": "Seseorang telah menguruskan perkara ini, jadi ia tidak lagi menunggu semakan. Muat semula halaman untuk melihat keadaan terkini.",
+      "hazard_acceptance_photo_required": "Ambil sekurang-kurangnya satu foto selepas pembetulan, kemudian tekan Simpan foto.",
       "hazard_confirmed_by_other": "{incident_no} disemak atau dipulangkan oleh orang yang mengesahkannya {confirmer}. Anda boleh membacanya tetapi tidak boleh bertindak; hubungi mereka jika perlu.",
       "visitor_host_required": "Pilih orang yang ingin ditemui pelawat, kemudian tekan sahkan.",
       "visitor_host_not_on_project": "Orang itu tidak bekerja di projek ini. Pilih orang daripada projek ini dalam senarai.",
@@ -22629,6 +22635,7 @@
       "role_update": "Ubah kebenaran peranan",
       "role_delete": "Padam peranan",
       "user_change_role": "Ubah peranan pengguna",
+      "user_restore_admin": "Pulihkan peranan Pentadbir Syarikat anda sendiri",
       "user_change_status": "Gantung, aktifkan semula atau padam akaun",
       "consultant_review": "Tandatangani keputusan perunding",
       "consultant_link_document": "Tambah fail arkib ke permohonan perunding",
@@ -27769,6 +27776,60 @@
       "generatedBy": "Dijana oleh",
       "none": "Tiada",
       "empty": "Tiada data"
+    }
+  },
+  "jb387": {
+    "builtIn": " (terbina dalam)",
+    "restoreHint": "Anda yang membuka akaun syarikat ini, jadi anda boleh menjadi Pentadbir Syarikat semula: pilih “Ibu pejabat” di atas, pilih “Pentadbir Syarikat (terbina dalam)” di sini, tekan “Simpan”, kemudian masukkan PIN pengesahan enam digit anda sendiri."
+  },
+  "jb388": {
+    "takePhotos": "Foto selepas pembetulan",
+    "confirm": "Sahkan pembetulan selesai",
+    "photo": "Foto selepas pembetulan",
+    "note": "Catatan",
+    "photoDescription": "Ambil foto {incident} selepas pembetulan. Foto kekal dalam perkara ini untuk dilihat semua. Kemudian tekan Sahkan pembetulan selesai.",
+    "save": "Simpan foto",
+    "saved": "Foto disimpan ke perkara ini.",
+    "waitHint": "Selepas pembetul menekan Hantar pembetulan, anda boleh mengambil foto selepas pembetulan dan mengesahkannya selesai di sini."
+  },
+  "jb385": {
+    "field": "Jenis perniagaan",
+    "hint": "Pilih perniagaan syarikat anda. Apabila MSE membuka akaun, sistem membuka fungsi yang anda perlukan.",
+    "line": {
+      "CONSTRUCTION": "Pengurusan Pembinaan (Construction Management)",
+      "PROPERTY": "Pengurusan Hartanah (Property Management)",
+      "none": "Belum ditetapkan"
+    },
+    "opens": {
+      "CONSTRUCTION": "Semua modul pengurusan pembinaan.",
+      "PROPERTY": "Papan pemuka, Tugasan saya, Pembersihan sampah, Isu pintu pagar, Dokumen, Kakitangan lapangan, serta Pembekal, Pusat laporan, Pemberitahuan, Semakan dan penyelesaian, Bukti bayaran dan laporan ESG."
+    },
+    "ticksFrom": "Modul sudah ditanda untuk “{line}”. Anda masih boleh mengubahnya.",
+    "companyField": "Jenis perniagaan (dipilih semasa pendaftaran)",
+    "stats": {
+      "menu": "Statistik operasi",
+      "title": "Statistik operasi",
+      "everyCustomer": "Lihat setiap pelanggan",
+      "rule": "“Aktif” = ada yang log masuk, guna telefon atau simpan sesuatu dalam {days} hari lepas. “Pengguna telefon” = kakitangan lapangan yang guna telefon dalam {days} hari lepas. “Sudah bayar” = ada bil langganan yang dibayar (penuh atau sebahagian).",
+      "customers": "Jumlah pelanggan berdaftar",
+      "active": "Pelanggan aktif",
+      "phoneUsers": "Pengguna telefon",
+      "onTrial": "Dalam percubaan",
+      "paid": "Sudah bayar",
+      "unpaid": "Belum bayar",
+      "none": "Belum ada pelanggan.",
+      "neverUsed": "Belum digunakan",
+      "isActive": "Aktif",
+      "notActive": "Tidak aktif",
+      "col": {
+        "customer": "Pelanggan",
+        "businessLine": "Jenis perniagaan",
+        "lastUsed": "Terakhir digunakan",
+        "phoneUsers": "Pengguna telefon",
+        "trialStart": "Mula percubaan",
+        "trialEnd": "Tamat percubaan",
+        "paid": "Bayaran"
+      }
     }
   }
 }

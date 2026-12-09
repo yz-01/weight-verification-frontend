@@ -146,7 +146,7 @@ export function FieldStaffGps({
   });
   const locationPolicy = useQuery({
     queryKey: ["site-location-policy"],
-    queryFn: getSiteLocationPolicy,
+    queryFn: () => getSiteLocationPolicy(),
     enabled: mayReadPolicy,
   });
   const lastPositions = useQuery({
