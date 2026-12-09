@@ -10039,6 +10039,8 @@
       "rate_missing": "{count} rows have no rate and count 0: {names}.",
       "operator_rate_duplicate_date": "There is already a rate for this on {date}; one a day. Choose another effective date to change it.",
       "operator_statement_locked": "Operator hours statement {statement_no} is checked or cancelled already and cannot be changed.",
+      "operator_hours_rented": "These hours are all on rented machines ({count} rows). A rented machine's cost, operator included, is settled on the equipment rental statement, not here. Operator hours statements are only for operators of the main contractor's own machines.",
+      "operator_statement_rented": "Operator hours statement {statement_no} has {count} rows on rented machines. Their cost is settled on the equipment rental statement, so it cannot be checked or settled. Cancel this statement and generate it again.",
       "operator_check_other_company": "Operator hours statement {reference} is another company's. One check is one company's statements.",
       "disposal_settlement_payment_missing": "{settlement_no} has no payment voucher and payment number yet, so it cannot be confirmed settled. Upload the payment voucher and enter the payment number first.",
       "disposal_payment_no_required": "Enter the payment number.",
@@ -27860,5 +27862,12 @@
         "paid": "Payment"
       }
     }
+  },
+  "jb393": {
+    "ownOnly": "Only the hours of operators of the main contractor's own machines are settled here. A rented machine's cost, operator included, is settled on the equipment rental statement; its hours stay on Equipment operator hours.",
+    "skippedRented": "{count} rows are on rented machines: they are settled on the equipment rental statement, not here.",
+    "rentedTag": "Has rented machine hours",
+    "rentedCancel": "This statement has {count} rows on rented machines. Their cost is settled on the equipment rental statement, so it cannot be checked or settled. Press 【Cancel statement】 and generate it again.",
+    "rentedChecked": "This statement has {count} rows on rented machines. Their cost is settled on the equipment rental statement, so it cannot be settled."
   }
 }

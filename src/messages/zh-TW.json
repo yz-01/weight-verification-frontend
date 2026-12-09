@@ -10039,6 +10039,8 @@
       "rate_missing": "{count} 筆工時未設單價，按 0 算：{names}。",
       "operator_rate_duplicate_date": "這個單價在 {date} 已經有一條了，同一天只能有一條。要改就換一個生效日期。",
       "operator_statement_locked": "工時結算單 {statement_no} 已經核對過或已作廢，不能再改。",
+      "operator_hours_rented": "這些工時都是租賃設備的（{count} 筆）。租賃設備的費用（含操作員）在設備租賃月結單裡結算，不在這裡結算。操作人員工時結算只結算總包自有設備的操作人員。",
+      "operator_statement_rented": "工時結算單 {statement_no} 裡有 {count} 筆是租賃設備的工時，費用在設備租賃月結單裡結算，不能核對或結算。請把這張單作廢，再重新生成。",
       "operator_check_other_company": "工時結算單 {reference} 是另一家公司的。一次核對只能勾同一家公司的結算單。",
       "disposal_settlement_payment_missing": "{settlement_no} 還沒有上傳付款憑證和付款編號，不能確認結算完畢。請先上傳付款憑證並填寫付款編號。",
       "disposal_payment_no_required": "請填寫付款編號。",
@@ -27860,5 +27862,12 @@
         "paid": "付費"
       }
     }
+  },
+  "jb393": {
+    "ownOnly": "這裡只結算總包自有設備的操作人員工時。租賃設備的費用（含操作員）在設備租賃月結單裡結算，它的工時在設備操作員工時照常查看。",
+    "skippedRented": "{count} 筆是租賃設備的工時，在設備租賃月結單裡結算，這裡不算。",
+    "rentedTag": "含租賃設備工時",
+    "rentedCancel": "這張單裡有 {count} 筆是租賃設備的工時，費用在設備租賃月結單裡結算，不能核對或結算。請按【作廢】，再重新生成。",
+    "rentedChecked": "這張單裡有 {count} 筆是租賃設備的工時，費用在設備租賃月結單裡結算，不能結算。"
   }
 }

@@ -10039,6 +10039,8 @@
       "rate_missing": "{count} 笔工时未设单价，按 0 算：{names}。",
       "operator_rate_duplicate_date": "这个单价在 {date} 已经有一条了，同一天只能有一条。要改就换一个生效日期。",
       "operator_statement_locked": "工时结算单 {statement_no} 已经核对过或已作废，不能再改。",
+      "operator_hours_rented": "这些工时都是租赁设备的（{count} 笔）。租赁设备的费用（含操作员）在设备租赁月结单里结算，不在这里结算。操作人员工时结算只结算总包自有设备的操作人员。",
+      "operator_statement_rented": "工时结算单 {statement_no} 里有 {count} 笔是租赁设备的工时，费用在设备租赁月结单里结算，不能核对或结算。请把这张单作废，再重新生成。",
       "operator_check_other_company": "工时结算单 {reference} 是另一家公司的。一次核对只能勾同一家公司的结算单。",
       "disposal_settlement_payment_missing": "{settlement_no} 还没有上传付款凭证和付款编号，不能确认结算完毕。请先上传付款凭证并填写付款编号。",
       "disposal_payment_no_required": "请填写付款编号。",
@@ -27860,5 +27862,12 @@
         "paid": "付费"
       }
     }
+  },
+  "jb393": {
+    "ownOnly": "这里只结算总包自有设备的操作人员工时。租赁设备的费用（含操作员）在设备租赁月结单里结算，它的工时在设备操作员工时照常查看。",
+    "skippedRented": "{count} 笔是租赁设备的工时，在设备租赁月结单里结算，这里不算。",
+    "rentedTag": "含租赁设备工时",
+    "rentedCancel": "这张单里有 {count} 笔是租赁设备的工时，费用在设备租赁月结单里结算，不能核对或结算。请按【作废】，再重新生成。",
+    "rentedChecked": "这张单里有 {count} 笔是租赁设备的工时，费用在设备租赁月结单里结算，不能结算。"
   }
 }
