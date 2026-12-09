@@ -10,6 +10,7 @@ import {
   Eye,
   Hash,
   Link2,
+  Link2Off,
   Loader2,
   PackageCheck,
   Pencil,
@@ -21,7 +22,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import type { ColumnDef } from "@tanstack/react-table";
 import { useSearchParams } from "next/navigation";
@@ -127,11 +128,13 @@ import {
   endDisposalEarly,
   fillDisposalTripNumbers,
   addExternalDisposalSiteEvidence,
+  removeExternalDisposalEvidence,
   getDisposalRequest,
   getDisposalRequests,
   getExternalDisposalTask,
   getInternalDisposalTask,
   regenerateDisposalExternalLink,
+  revokeDisposalExternalLink,
   reportDisposalAnomaly,
   exportDisposalRequests,
   recordDisposalNumbers,
@@ -735,6 +738,18 @@ function RegenerateLinkDialog({ row, onClose, onSaved }: { row: DisposalRequest;
   const expiryPast = linkExpiryPast(expires);
   const save = useMutation({ mutationFn: () => regenerateDisposalExternalLink(row.id, new Date(expires).toISOString()), onSuccess: (data) => { setLink(data.external_url); onSaved(); } });
   return <Dialog open onOpenChange={(open) => !open && onClose()}><DialogContent className="sm:max-w-lg"><DialogHeader><DialogTitle>{t("regenerate.title")}</DialogTitle><DialogDescription>{link ? t("regenerate.copyNow") : t("regenerate.description")}</DialogDescription></DialogHeader>{link ? <div className="space-y-3"><div className="break-all rounded-lg border bg-muted/30 p-3 font-mono text-sm">{link}</div><Button className="w-full" onClick={() => void navigator.clipboard.writeText(link)}><Copy />{t("action.copyLink")}</Button></div> : <FieldWrapper label={t("field.linkExpiry")} required error={expiryPast ? w("expiryPast") : serverFieldError(save.error, "expires_at")}><Input type="datetime-local" min={nowLinkInput()} value={expires} aria-invalid={expiryPast || Boolean(serverFieldError(save.error, "expires_at"))} onChange={(event) => setExpires(event.target.value)} /></FieldWrapper>}<DialogFooter><Button variant="outline" onClick={onClose}>{link ? t("action.close") : t("action.cancel")}</Button>{!link && <Button requires={[[expires, t("field.linkExpiry")]]} disabledReason={expiryPast ? w("expiryPast") : undefined} disabled={save.isPending || expiryPast} onClick={() => save.mutate()}><RefreshCw />{t("action.regenerateLink")}</Button>}</DialogFooter></DialogContent></Dialog>;
+}
+
+/** 【停用链接】 is offered while the hauler's link works (JB391). */
+export function revokeLinkShown(row: Pick<DisposalRequest, "assignment_type" | "external_link_is_valid">, manage: boolean): boolean {
+  return manage && row.assignment_type !== "INTERNAL" && Boolean(row.external_link_is_valid);
+}
+
+function RevokeLinkDialog({ row, onClose, onSaved }: { row: DisposalRequest; onClose: () => void; onSaved: () => void }) {
+  const t = useTranslations("siteDisposal");
+  const w = useTranslations("jb391");
+  const save = useMutation({ mutationFn: () => revokeDisposalExternalLink(row.id), onSuccess: onSaved });
+  return <Dialog open onOpenChange={(open) => !open && onClose()}><DialogContent className="sm:max-w-lg"><DialogHeader><DialogTitle>{w("revoke.title")}</DialogTitle><DialogDescription>{w("revoke.body")}</DialogDescription></DialogHeader><DialogFooter><Button variant="outline" onClick={onClose}>{t("action.close")}</Button><Button variant="destructive" data-disposal-revoke-confirm disabled={save.isPending} onClick={() => save.mutate()}>{save.isPending ? <Loader2 className="animate-spin" /> : <Link2Off />}{w("revoke.confirm")}</Button></DialogFooter></DialogContent></Dialog>;
 }
 
 function CancelDisposalDialog({ row, onClose, onSaved }: { row: DisposalRequest; onClose: () => void; onSaved: () => void }) {
@@ -1394,6 +1409,7 @@ function DisposalDetailDialog({
 }) {
   const t = useTranslations("siteDisposal");
   const w363 = useTranslations("jb363");
+  const w391 = useTranslations("jb391");
   const df = useDateFormat();
   const { can } = useAuth();
   const qc = useQueryClient();
@@ -1487,7 +1503,9 @@ function DisposalDetailDialog({
                   ? t(`timelineEvent.${item.event}`)
                   : w363.has(`timelineEvent.${item.event}`)
                     ? w363(`timelineEvent.${item.event}`)
-                    : item.event,
+                    : w391.has(`timelineEvent.${item.event}`)
+                      ? w391(`timelineEvent.${item.event}`)
+                      : item.event,
                 meta: `${item.actor_name || t("externalActor")} · ${df.dateTime(item.happened_at)}`,
                 note: item.note || undefined,
                 tone: "info",
@@ -1519,7 +1537,7 @@ function DisposalDetailDialog({
   );
 }
 
-type DisposalStep = "reviewing" | "submitting" | "assigning" | "regenerating" | "supplier" | "numbers" | "fillNumbers" | "siteEvidence" | "lorrySheet" | "anomaly" | "cancelling";
+type DisposalStep = "reviewing" | "submitting" | "assigning" | "regenerating" | "revoking" | "supplier" | "numbers" | "fillNumbers" | "siteEvidence" | "lorrySheet" | "anomaly" | "cancelling";
 
 /** Approved and not yet finished: the only time the job takes photographs. */
 const RUNNING: DisposalRequestStatus[] = ["APPROVED", "ASSIGNED", "IN_PROGRESS", "RETURNED"];
@@ -1546,6 +1564,7 @@ function DisposalActions({
   const w363 = useTranslations("jb363");
   const fillWords = useTranslations("jb286");
   const settlementWords = useTranslations("jb287");
+  const w391 = useTranslations("jb391");
   const { can, user } = useAuth();
   const steps = disposalSteps(row, {
     manage: can("disposal.manage"),
@@ -1577,6 +1596,9 @@ function DisposalActions({
       {/* 「项目后台保留「生成外部清运商链接」功能」; the 内部工作人员 choice is gone. */}
       {steps.haulerLink && <Button size="sm" data-disposal-hauler-link onClick={() => onStep("assigning")}><Link2 />{w363("link.button")}</Button>}
       {can("disposal.manage") && row.assignment_type === "EXTERNAL" && ["ASSIGNED", "IN_PROGRESS", "RETURNED"].includes(row.status) && <Button size="sm" variant="outline" onClick={() => onStep("regenerating")}><RefreshCw />{t("action.regenerateLink")}</Button>}
+      {/* JB391 (客户 12-09: 「目前手机端的外部链接也无法撤除」): the hauler's link
+          can be turned off; 【重新生成链接】 hands out a working one again. */}
+      {revokeLinkShown(row, can("disposal.manage")) && <Button size="sm" variant="outline" data-disposal-revoke-link onClick={() => onStep("revoking")}><Link2Off />{w391("revoke.button")}</Button>}
       {/* JB286 (客户 11-26 事项 27: 「更改供应商换去以前是 补数字」): once a lorry
           is in, 【补录数字】 stands where 【更改供应商】 stood (图 40); the
           company is still changed, from after 加进资料包. */}
@@ -1639,6 +1661,8 @@ function DisposalStepDialogs({
       return <AssignExecutorDialog row={row} onClose={onClose} onSaved={onChanged} />;
     case "regenerating":
       return <RegenerateLinkDialog row={row} onClose={onClose} onSaved={onChanged} />;
+    case "revoking":
+      return <RevokeLinkDialog row={row} onClose={onClose} onSaved={done} />;
     case "supplier":
       return <SetSupplierDialog row={row} onClose={onClose} onSaved={done} />;
     case "cancelling":
@@ -2311,7 +2335,11 @@ const DISPOSAL_STATES: DisposalRequestStatus[] = [
 /** What the person carrying out the job may upload (not request / office photos). */
 type ExecutionEvidenceKind = Exclude<DisposalEvidenceKind, "REQUEST" | "CONFIRMATION" | "VEHICLE_EXIT" | "GATE_PASS">;
 
-const EXECUTION_EVIDENCE: DisposalEvidenceKind[] = ["LOADING", "UNLOADING", "DISPOSAL_DO", "OTHER", "DISPOSAL_PROOF"];
+// JB391 (客户 12-09: 「后台已经收到地磅单照片，手机端却仍然提示缺少照片」): the
+// 地磅单或处理收据 (JB363's DISPOSAL_RECEIPT) is one of them, as on the server
+// (`EXECUTION_EVIDENCE_KINDS`). Left out, `currentLoad` dropped every receipt,
+// the slot read empty and 【提交处理结果】 stayed grey.
+const EXECUTION_EVIDENCE: DisposalEvidenceKind[] = ["LOADING", "UNLOADING", "DISPOSAL_DO", "OTHER", "DISPOSAL_PROOF", "DISPOSAL_RECEIPT"];
 
 /**
  * General waste photographs, per submission (L6 / B24).
@@ -2426,32 +2454,96 @@ export function haulerWeightOk(value: string): boolean {
 /**
  * JB382 (客户 12-07 事项 35): 「系统必须识别并记录实际提交人的手机号码」. The
  * hauler's link asks for the sender's 手机号码 - a Malaysian mobile, the
- * server's rule - and this phone remembers it for the next load.
+ * server's rule.
+ *
+ * JB391 (客户 12-09): 「每次新的清运任务必须由司机自行填写手机号码，不自动沿用上一次
+ * 填写的号码，无须验证码」. What the driver typed - the number, the plate and
+ * the weight - is kept on the phone for THIS task only (`HAULER_DRAFT_PREFIX`
+ * + the task's id), so reopening the link from Safari or WhatsApp does not
+ * lose it, and another task starts empty. JB382's one number for every task
+ * (`LEGACY_HAULER_PHONE_KEY`) is never read again and is cleared.
  */
-export const HAULER_PHONE_KEY = "mse.haulerPhone";
+export const HAULER_DRAFT_PREFIX = "mse.haulerLink.";
+export const LEGACY_HAULER_PHONE_KEY = "mse.haulerPhone";
+
+/**
+ * What the driver typed on one task's link; the weight and the 备注 belong to
+ * the lorry `trip` (客户再追加 12-09: 「司机手机号码、车牌、实际重量、备注…的数据同步」).
+ */
+export type HaulerDraft = { phone: string; plate: string; weight: string; note: string; trip: string };
+
+const EMPTY_HAULER_DRAFT: HaulerDraft = { phone: "", plate: "", weight: "", note: "", trip: "" };
+
+/** JB382's one number for every task: cleared when any task's link opens (客户再追加 图 1). */
+export function clearLegacyHaulerPhone(store: DraftStore | null = phoneStore()) {
+  try {
+    store?.removeItem(LEGACY_HAULER_PHONE_KEY);
+  } catch {
+    // Nothing kept, nothing to clear.
+  }
+}
+
+type DraftStore = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+
+function phoneStore(): DraftStore | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+export function readHaulerDraft(taskId: string, store: DraftStore | null = phoneStore()): HaulerDraft {
+  if (!store || !taskId) return EMPTY_HAULER_DRAFT;
+  try {
+    const kept: unknown = JSON.parse(store.getItem(HAULER_DRAFT_PREFIX + taskId) ?? "null");
+    if (!kept || typeof kept !== "object") return EMPTY_HAULER_DRAFT;
+    const value = kept as Partial<Record<keyof HaulerDraft, unknown>>;
+    return {
+      phone: typeof value.phone === "string" ? value.phone : "",
+      plate: typeof value.plate === "string" ? value.plate : "",
+      weight: typeof value.weight === "string" ? value.weight : "",
+      note: typeof value.note === "string" ? value.note : "",
+      trip: typeof value.trip === "string" ? value.trip : "",
+    };
+  } catch {
+    return EMPTY_HAULER_DRAFT;
+  }
+}
+
+export function writeHaulerDraft(taskId: string, draft: HaulerDraft, store: DraftStore | null = phoneStore()) {
+  if (!store || !taskId) return;
+  try {
+    store.setItem(HAULER_DRAFT_PREFIX + taskId, JSON.stringify(draft));
+    store.removeItem(LEGACY_HAULER_PHONE_KEY);
+  } catch {
+    // A private window keeps nothing: the driver types it again after a reload.
+  }
+}
+
+/**
+ * Whether the driver may delete this photo from the link (JB391, Lucas 12-09
+ * chose B): one he took through a link (it carries a 手机号码) on the lorry not
+ * yet sent. The server decides again; this only draws the ✕.
+ */
+export function haulerMayRemove(
+  item: { trip?: string | null; submitter_phone?: string | null },
+  currentTripId: string | null | undefined,
+): boolean {
+  return Boolean(currentTripId && item.trip === currentTripId && item.submitter_phone);
+}
+
+/** 当次清运任务的供应商名称 (JB391): the name the server stamps every photo with. */
+export function haulerSupplier(task: Pick<ExternalDisposalTask, "collector_company_name"> & { supplier_name?: string | null }): string {
+  return (task.supplier_name ?? task.collector_company_name ?? "").trim();
+}
 
 export function haulerPhoneOk(value: string): boolean {
   // As the server's rule: 01 and 8-9 more digits, or +601 and 8-9 more.
   const typed = value.replace(/[\s-]/g, "");
   const local = typed.startsWith("+60") ? `0${typed.slice(3)}` : typed;
   return /^01\d+$/.test(local) && (local.length === 10 || local.length === 11);
-}
-
-function rememberedHaulerPhone(): string {
-  if (typeof window === "undefined") return "";
-  try {
-    return window.localStorage.getItem(HAULER_PHONE_KEY) ?? "";
-  } catch {
-    return "";
-  }
-}
-
-function rememberHaulerPhone(value: string) {
-  try {
-    window.localStorage.setItem(HAULER_PHONE_KEY, value.trim());
-  } catch {
-    // A private window keeps nothing: the driver types it again next time.
-  }
 }
 
 /**
@@ -2464,12 +2556,18 @@ export function haulerSubmitters(
   company: string,
 ): Array<{ phone: string; company: string }> {
   const seen = new Map<string, { phone: string; company: string }>();
+  // JB391 (客户 12-09: 「提交人显示的是最初填写的手机号码，后来修改的手机号码…没有
+  // 更新」): the number the lorry was sent with comes first - the 提交人 -
+  // then any other number its photographs were taken with.
+  if (trip.submitter_phone) {
+    const shot = trip.evidence.find((item) => item.submitter_phone === trip.submitter_phone && item.submitter_company);
+    seen.set(`${trip.submitter_phone}|${shot?.submitter_company ?? company}`, { phone: trip.submitter_phone, company: shot?.submitter_company || company });
+  }
   for (const item of trip.evidence) {
-    if (item.submitter_phone) {
+    if (item.submitter_phone && !(item.submitter_phone === trip.submitter_phone)) {
       seen.set(`${item.submitter_phone}|${item.submitter_company ?? ""}`, { phone: item.submitter_phone, company: item.submitter_company || company });
     }
   }
-  if (!seen.size && trip.submitter_phone) seen.set(trip.submitter_phone, { phone: trip.submitter_phone, company });
   return [...seen.values()];
 }
 
@@ -2485,24 +2583,18 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
   const tTrips = useTranslations("siteDisposal.trips");
   const w363 = useTranslations("jb363");
   const w382 = useTranslations("jb382");
+  const w391 = useTranslations("jb391");
   const reasonText = useLinkErrorText();
   const qc = useQueryClient();
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState<DisposalEvidenceKind | null>(null);
-  const [note, setNote] = useState("");
-  // JB382: the sender's 手机号码, remembered on this phone.
-  const [phone, setPhone] = useState(rememberedHaulerPhone);
-  const phoneOk = haulerPhoneOk(phone);
-  const changePhone = (value: string) => {
-    setPhone(value);
-    if (haulerPhoneOk(value)) rememberHaulerPhone(value);
-  };
-  // JB363 (客户 12-07 事项 19 三): 「填写车辆车牌号码。填写实际重量（kg）。」 - both
-  // required now (T-224 / D-116 had the office type the weight afterwards).
-  // The plate is kept after a load is sent - the phone on this link is one
-  // driver's, and his next load is usually the same lorry; the weight is not.
-  const [plate, setPlate] = useState("");
-  const [weight, setWeight] = useState("");
+  // 客户再追加 (12-09, 图 1: another company's job showed the number typed
+  // for the last one): the old shared number goes as soon as a link opens.
+  useEffect(() => clearLegacyHaulerPhone(), []);
+  // JB382: the sender's 手机号码; JB363: 车牌号码 and 实际重量（kg）, both
+  // required. JB391: kept on this phone for this task only (`readHaulerDraft`)
+  // - read once the task is known, written on every change.
+  const [draft, setDraft] = useState<(HaulerDraft & { id: string }) | null>(null);
   // Which lorry was just sent, so the driver sees it went (X11).
   const [justSent, setJustSent] = useState<number | null>(null);
   // One source of truth (FABLE_AUDIT_B4 #8): every answer goes into this
@@ -2516,6 +2608,22 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
     refetchInterval: (query) => linkPollInterval(query.state.data, query.state.error),
   });
   const current = taskQuery.data ?? null;
+  const taskId = current?.id ?? "";
+  const kept = draft && draft.id === taskId ? draft : { ...readHaulerDraft(taskId), id: taskId };
+  const phone = kept.phone;
+  const phoneOk = haulerPhoneOk(phone);
+  // The plate is kept after a load is sent - the phone on this link is one
+  // driver's, and his next load is usually the same lorry; the weight is not.
+  const plate = kept.plate;
+  const loadId = current?.current_trip?.id ?? "";
+  const weight = kept.trip === loadId ? kept.weight : "";
+  const note = kept.trip === loadId ? kept.note : "";
+  const keep = (patch: Partial<HaulerDraft>) => {
+    if (!taskId) return;
+    const next = { phone, plate, weight, note, trip: loadId, ...patch };
+    setDraft({ ...next, id: taskId });
+    writeHaulerDraft(taskId, next);
+  };
   const remember = (saved: ExternalDisposalTask) => qc.setQueryData(taskKey, saved);
   const start = useMutation({ mutationFn: () => startExternalDisposalTask(token), onSuccess: remember, onError: (reason) => setError(reasonText(reason, t("error.action"))) });
   const submit = useMutation({
@@ -2523,11 +2631,14 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
       submitExternalDisposalTask(token, { plate_no: normalisePlate(plate), actual_weight_kg: weight.trim(), note, submitter_phone: phone.trim() }),
     onSuccess: (saved) => {
       setJustSent(load.current?.seq ?? null);
-      setNote("");
-      setWeight("");
+      keep({ weight: "", note: "" });
       remember(saved);
     },
-    onError: (reason) => setError(reasonText(reason, t("error.action"))),
+    onError: (reason) => {
+      setError(reasonText(reason, t("error.action")));
+      // JB391: whatever the answer, the page shows what the server holds.
+      void taskQuery.refetch();
+    },
   });
   const upload = async (slot: HaulerPhotoSlot, image?: File) => {
     if (!image || !current) return;
@@ -2538,10 +2649,33 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
     try {
       const location = await getCoordinates();
       await addExternalDisposalEvidence(token, { kind, slot, image, submitter_phone: phone.trim(), ...location, client_event_id: crypto.randomUUID() });
-      await taskQuery.refetch();
     } catch (reason) {
       setError(isLocationRefusal(reason) ? t("error.location") : reasonText(reason, t("error.action")));
-    } finally { setUploading(null); }
+    } finally {
+      // JB391 (客户 12-09: 「照片上传成功后，手机端没有正确识别上传结果」): read the
+      // task again after every photo, refused or lost on the way too, so the
+      // slots show what the server holds - never a photo missing that is there.
+      await taskQuery.refetch();
+      setUploading(null);
+    }
+  };
+
+  // JB391 (Lucas 12-09: B): the driver deletes a photo of the lorry not yet
+  // sent, after one question; the page then reads the task again.
+  const [removing, setRemoving] = useState<DisposalEvidence | null>(null);
+  const [removeBusy, setRemoveBusy] = useState(false);
+  const removePhoto = async (item: DisposalEvidence) => {
+    setError("");
+    setRemoveBusy(true);
+    try {
+      remember(await removeExternalDisposalEvidence(token, { evidence: item.id, submitter_phone: phone.trim() }));
+    } catch (reason) {
+      setError(reasonText(reason, t("error.action")));
+    } finally {
+      await taskQuery.refetch();
+      setRemoveBusy(false);
+      setRemoving(null);
+    }
   };
 
   // JB285: 车辆出场 / Gate Pass from the outside company's phone.
@@ -2553,10 +2687,12 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
     try {
       const location = await getCoordinates();
       await addExternalDisposalSiteEvidence(token, { kind, image, submitter_phone: phone.trim(), ...location, client_event_id: crypto.randomUUID() });
-      await taskQuery.refetch();
     } catch (reason) {
       setError(isLocationRefusal(reason) ? t("error.location") : reasonText(reason, t("error.action")));
-    } finally { setExitBusy(false); }
+    } finally {
+      await taskQuery.refetch();
+      setExitBusy(false);
+    }
   };
 
   const load = currentLoad(current ?? { evidence: [], trips: [] });
@@ -2584,8 +2720,10 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
         label={label}
         fileCount={taken.length}
         previewUrl={last ? (last.watermarked || last.image || undefined) : undefined}
+        fallbackUrl={last?.image || undefined}
         disabled={uploading !== null || full || !phoneOk}
         onCapture={(file) => void upload(slot, file)}
+        onClear={last && haulerMayRemove(last, load.current?.id) && phoneOk && !removeBusy ? () => setRemoving(last) : undefined}
       />
     );
   };
@@ -2629,12 +2767,35 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
               watermark and on the lorry, with the hauler company. */}
           <section className="surface-panel mt-4 space-y-2 rounded-xl p-4" data-hauler-phone>
             <FieldWrapper label={w382("phone.label")} required>
-              <Input type="tel" inputMode="tel" autoComplete="tel" value={phone} placeholder="012-345 6789" onChange={(e) => changePhone(e.target.value)} />
+              <Input type="tel" inputMode="tel" autoComplete="off" value={phone} placeholder="012-345 6789" onChange={(e) => keep({ phone: e.target.value })} />
             </FieldWrapper>
-            <p className="text-xs text-muted-foreground">{w382("phone.hint", { company: current.collector_company_name || current.company_name })}</p>
+            {/* JB391: 当次清运任务的供应商名称 - never the builder's own name. */}
+            <p className="text-xs text-muted-foreground" data-hauler-phone-hint>{haulerSupplier(current) ? w391("phone.hint", { company: haulerSupplier(current) }) : w391("phone.hintNoCompany")}</p>
             {!phoneOk && <p className="text-sm font-medium text-warning">{phone.trim() ? w382("phone.invalid") : w382("phone.first")}</p>}
           </section>
-          <SiteExitCapture shots={siteExitShots(current.evidence, load.current?.id)} busy={exitBusy || uploading !== null || !phoneOk} onCapture={(kind, file) => void uploadExit(kind, file)} />
+          <SiteExitCapture shots={siteExitShots(current.evidence, load.current?.id)}
+            busy={exitBusy || uploading !== null || !phoneOk}
+            onCapture={(kind, file) => void uploadExit(kind, file)}
+            onRemove={phoneOk && !removeBusy ? (item) => { if (haulerMayRemove(item, load.current?.id)) setRemoving(item); } : undefined}
+            mayRemove={(item) => haulerMayRemove(item, load.current?.id)}
+          />
+          {removing && (
+            <Dialog open onOpenChange={(open) => !open && !removeBusy && setRemoving(null)}>
+              <DialogContent className="sm:max-w-md" data-hauler-remove-dialog>
+                <DialogHeader>
+                  <DialogTitle>{w391("remove.title")}</DialogTitle>
+                  <DialogDescription>{w391("remove.body")}</DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                  <Button variant="outline" disabled={removeBusy} disabledReason={removeBusy ? w391("remove.busy") : undefined} onClick={() => setRemoving(null)}>{site("action.cancel")}</Button>
+                  <Button variant="destructive" data-hauler-remove-confirm disabled={removeBusy} disabledReason={removeBusy ? w391("remove.busy") : undefined} onClick={() => void removePhoto(removing)}>
+                    {removeBusy ? <Loader2 className="animate-spin" /> : <Trash2 />}
+                    {w391("remove.confirm")}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          )}
           <section className="mt-6">
             {/* JB363 (客户 12-07 事项 19 三): 「必须至少拍摄两张照片，分别作为处理场地
                 及处理凭证的证据」 - two labelled cameras, each required, both
@@ -2654,9 +2815,9 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
           </section>
           <section className="surface-panel mt-6 space-y-4 rounded-xl p-4">
             <h2 className="panel-title">{t("submitTitle")}</h2>
-            <FieldWrapper label={w363("hauler.plate")} required><Input value={plate} autoCapitalize="characters" autoComplete="off" onChange={(e) => setPlate(e.target.value)} /></FieldWrapper>
-            <FieldWrapper label={w363("hauler.weight")} required><Input inputMode="decimal" type="number" min="0" step="0.01" value={weight} onChange={(e) => setWeight(e.target.value)} /></FieldWrapper>
-            <FieldWrapper label={t("field.note")}><Textarea value={note} onChange={(e) => setNote(e.target.value)} /></FieldWrapper>
+            <FieldWrapper label={w363("hauler.plate")} required><Input value={plate} autoCapitalize="characters" autoComplete="off" onChange={(e) => keep({ plate: e.target.value })} /></FieldWrapper>
+            <FieldWrapper label={w363("hauler.weight")} required><Input inputMode="decimal" type="number" min="0" step="0.01" value={weight} onChange={(e) => keep({ weight: e.target.value })} /></FieldWrapper>
+            <FieldWrapper label={t("field.note")}><Textarea value={note} onChange={(e) => keep({ note: e.target.value })} /></FieldWrapper>
             <Button
               size="lg"
               className="h-14 w-full text-base"
@@ -2712,14 +2873,19 @@ export function siteExitShots<E extends { kind: DisposalEvidenceKind; trip?: str
  * 「手机端也没有拍照正式出厂证据」): 车辆出场 and Gate Pass, one tap each, sent
  * at once. The safety manager signs the 出门条 only after one is in.
  */
-function SiteExitCapture({
+function SiteExitCapture<E extends { kind: DisposalEvidenceKind; watermarked?: string | null; image?: string | null }>({
   shots,
   busy,
   onCapture,
+  onRemove,
+  mayRemove,
 }: {
-  shots: Array<{ kind: DisposalEvidenceKind; watermarked?: string | null; image?: string | null }>;
+  shots: E[];
   busy: boolean;
   onCapture: (kind: DisposalSiteEvidenceKind, file: File) => void;
+  /** JB391: the hauler's link deletes its own photo of the unsent lorry. */
+  onRemove?: (item: E) => void;
+  mayRemove?: (item: E) => boolean;
 }) {
   const t = useTranslations("siteDisposal");
   const w = useTranslations("jb285");
@@ -2739,8 +2905,10 @@ function SiteExitCapture({
               label={t(kind === "VEHICLE_EXIT" ? "siteEvidence.vehicleExit" : "siteEvidence.gatePass")}
               fileCount={taken.length}
               previewUrl={last ? (last.watermarked || last.image || undefined) : undefined}
+              fallbackUrl={last?.image || undefined}
               disabled={busy || shots.length >= DISPOSAL_PHOTO_MAX}
               onCapture={(file) => onCapture(kind, file)}
+              onClear={last && onRemove && mayRemove?.(last) ? () => onRemove(last) : undefined}
             />
           );
         })}

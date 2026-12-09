@@ -58,6 +58,12 @@ export function FieldLocationTracker() {
   const sendAtOnce = useRef(true);
   const intervalMs = useRef(60_000);
   const mounted = useRef(true);
+  /**
+   * JB392 (客户 12-09 图: 「位置没有送到后台：你们公司没有开通这个模块」 on every
+   * page): the company has no location module, so the server refuses every
+   * report. Stop asking and say nothing - there is nothing the worker can do.
+   */
+  const moduleOff = useRef(false);
 
   const clearWatcher = useCallback(() => {
     if (watchId.current !== null && "geolocation" in navigator) {
@@ -85,6 +91,7 @@ export function FieldLocationTracker() {
    * phone whose every report failed looked as if all was well (事项 4, ah ong).
    */
   const send = useCallback(async () => {
+    if (moduleOff.current) return;
     const now = Date.now();
     if (sending.current && now - sendStartedAt.current < 30_000) return;
     const readings = takeReadings(now);
@@ -111,6 +118,13 @@ export function FieldLocationTracker() {
       }
       void queryClient.invalidateQueries({ queryKey: ["field-staff-gps"] });
     } catch (sendError) {
+      if (sendError instanceof ApiError && sendError.code === "company_module_switched_off") {
+        moduleOff.current = true;
+        clearWatcher();
+        setPresenceStatus({ answer: null, error: "" });
+        if (mounted.current) setState("active");
+        return;
+      }
       putBack(readings);
       if (!mounted.current) return;
       setPresenceStatus({
@@ -120,9 +134,10 @@ export function FieldLocationTracker() {
     } finally {
       sending.current = false;
     }
-  }, [queryClient, t]);
+  }, [clearWatcher, queryClient, t]);
 
   const start = useCallback((background = false) => {
+    if (moduleOff.current) return;
     clearWatcher();
     setError("");
     if (!background) setState("starting");

@@ -3928,6 +3928,8 @@
       "recycler_reassigned": "Recycler changed",
       "recycler_settings_update": "Recycler settings changed",
       "regenerate_external_link": "Outside link made again",
+      "revoke_external_link": "Outside link turned off",
+      "external_withdraw_evidence": "Hauler deleted a photo from the link",
       "remark_added": "Remark added",
       "remedial_item_closed": "Remedial item closed",
       "remedial_item_raised": "Remedial item raised",
@@ -9268,6 +9270,10 @@
   "errors": {
     "api": {
       "disposal_link_phone_required": "Enter your mobile number (for example 012-345 6789) before taking photos or submitting.",
+      "disposal_lorry_photos_full": "This load already has its most photos (4). The photos you took have all arrived - no need to take more; you can submit now.",
+      "disposal_link_already_off": "This link is already turned off. To give the hauler a new link, press Regenerate link.",
+      "disposal_link_photo_lorry_sent": "This load has been sent; its photos can no longer be deleted.",
+      "disposal_link_photo_not_from_link": "Only photos you took with this link, of the load not yet sent, can be deleted.",
       "already_decided": "This record has already been decided (approved or returned). Refresh to see where it stands.",
       "record_not_waiting_for_project": "This record is no longer waiting for the project (it may have been sent to head office, approved or returned). Refresh to see where it stands.",
       "submit_to_head_office_not_allowed": "Only the project manager handling this record can submit it to head office.",
@@ -27539,6 +27545,29 @@
       "confirmTitle": "Confirm {number} settled",
       "confirmBody": "PIN correct. {number} of {supplier} ({trips} trips, {amount}, payment No. {paymentNo}). Once confirmed it is filed under \"Settled\" and can no longer change.",
       "proofFirst": "Upload the payment voucher first, then confirm settled."
+    }
+  },
+  "jb391": {
+    "phone": {
+      "hint": "Every photo and this submission carry this number and \"{company}\". It only shows who took and sent them - no code is sent. Each new disposal task asks for it again.",
+      "hintNoCompany": "Every photo and this submission carry this number. It only shows who took and sent them - no code is sent. Each new disposal task asks for it again."
+    },
+    "revoke": {
+      "button": "Turn off link",
+      "title": "Turn off this hauler link?",
+      "body": "The hauler's link stops working at once: no more photos or submissions. Photos already taken and loads already sent stay. To give them a link again, press Regenerate link.",
+      "confirm": "Turn off link",
+      "done": "Link turned off."
+    },
+    "remove": {
+      "title": "Delete this photo?",
+      "body": "It no longer counts for this load and you can take it again. The office record notes that you deleted a photo.",
+      "confirm": "Delete photo",
+      "busy": "Deleting…"
+    },
+    "timelineEvent": {
+      "EXTERNAL_LINK_REVOKED": "External link turned off",
+      "EVIDENCE_WITHDRAWN": "Hauler deleted a photo"
     }
   },
   "jb382": {

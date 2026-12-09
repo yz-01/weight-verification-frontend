@@ -1346,6 +1346,13 @@ export async function regenerateDisposalExternalLink(
   return row;
 }
 
+/** 【停用链接】 (JB391, 客户 12-09: 「目前手机端的外部链接也无法撤除」). */
+export async function revokeDisposalExternalLink(id: string) {
+  const row = await api.post<DisposalRequest>(`/api/site-disposals/${id}/revoke_external_link/`, {});
+  toastSuccess("jb391.revoke.done");
+  return row;
+}
+
 export const getInternalDisposalTask = (id: string) =>
   api.get<DisposalRequest>(`/api/site-disposals/${id}/execute_internal/`);
 
@@ -1671,6 +1678,16 @@ export const addExternalDisposalSiteEvidence = (
   }
   return externalDisposalFetch<{ evidence: DisposalEvidence }>(token, data);
 };
+
+/**
+ * JB391 (Lucas 12-09: B): the driver deletes a photo he took through this link,
+ * on the lorry not yet sent. Kept on the server as deleted, for the history;
+ * the answer is the task as it now stands.
+ */
+export const removeExternalDisposalEvidence = (
+  token: string,
+  payload: { evidence: string; submitter_phone: string },
+) => externalDisposalFetch<ExternalDisposalTask>(token, { operation: "remove_evidence", ...payload });
 
 /** JB363 (客户 12-07 事项 19 三): the link's two required photographs. */
 export type HaulerPhotoSlot = "site_photo" | "receipt_photo";
