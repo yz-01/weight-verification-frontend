@@ -1346,6 +1346,13 @@ export async function regenerateDisposalExternalLink(
   return row;
 }
 
+/** 【停用链接】 (JB391, 客户 12-09: 「目前手机端的外部链接也无法撤除」). */
+export async function revokeDisposalExternalLink(id: string) {
+  const row = await api.post<DisposalRequest>(`/api/site-disposals/${id}/revoke_external_link/`, {});
+  toastSuccess("jb391.revoke.done");
+  return row;
+}
+
 export const getInternalDisposalTask = (id: string) =>
   api.get<DisposalRequest>(`/api/site-disposals/${id}/execute_internal/`);
 

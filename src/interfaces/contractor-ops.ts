@@ -1692,6 +1692,8 @@ export interface ExternalDisposalTask {
   request_note: string;
   status: DisposalRequestStatus;
   collector_company_name: string;
+  /** JB391: this task's clearance company - the name on every photo's stamp. */
+  supplier_name?: string;
   collector_contact_name: string;
   external_expires_at: string;
   execution_started_at: string | null;

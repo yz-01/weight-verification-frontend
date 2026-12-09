@@ -26,7 +26,7 @@ vi.mock("@/components/providers/auth-provider", () => ({
   useAuth: () => ({ user: null, can: () => true }),
 }));
 
-const { DisposalTripsPanel, haulerPhoneOk, haulerSubmitters, HAULER_PHONE_KEY } = await import(
+const { DisposalTripsPanel, haulerPhoneOk, haulerSubmitters, HAULER_DRAFT_PREFIX } = await import(
   "@/components/contractor-ops/site-disposal-workspaces"
 );
 
@@ -82,10 +82,12 @@ describe("the 手机号码 box on the hauler's link", () => {
     for (const bad of ["", "12345", "0312345678", "abc", "+6512345678"]) expect(haulerPhoneOk(bad)).toBe(false);
   });
 
-  it("is required, remembered on the phone, and sent with every photo and the lorry", () => {
-    expect(HAULER_PHONE_KEY).toBe("mse.haulerPhone");
-    expect(source).toContain("window.localStorage.setItem(HAULER_PHONE_KEY");
-    expect(source).toContain("useState(rememberedHaulerPhone)");
+  it("is required, kept for this task only (JB391), and sent with every photo and the lorry", () => {
+    // JB391 (客户 12-09): 「每次新的清运任务必须由司机自行填写手机号码，不自动沿用上一次
+    // 填写的号码」 - no longer one number remembered for every task.
+    expect(HAULER_DRAFT_PREFIX).toBe("mse.haulerLink.");
+    expect(source).toContain("store.setItem(HAULER_DRAFT_PREFIX + taskId");
+    expect(source).not.toContain("useState(rememberedHaulerPhone)");
     // Each of the three calls carries it.
     expect(source).toMatch(/addExternalDisposalEvidence\(token, \{[^}]*submitter_phone: phone\.trim\(\)/);
     expect(source).toMatch(/addExternalDisposalSiteEvidence\(token, \{[^}]*submitter_phone: phone\.trim\(\)/);

@@ -105,6 +105,12 @@ interface FieldCameraProps {
    * open a link on a phone with a poor connection.
    */
   previewUrl?: string;
+  /**
+   * Tried when `previewUrl` cannot be read (JB391: the hauler's link reopened
+   * in Safari drew a blank frame). With neither readable the tile says how
+   * many are taken instead of drawing an empty picture.
+   */
+  fallbackUrl?: string;
   facingMode?: FacingMode;
   /**
    * "button" draws a plain button instead of the photo tile, for a screen
@@ -139,6 +145,7 @@ export function FieldCamera({
   fileCount = 0,
   file,
   previewUrl: storedPreviewUrl,
+  fallbackUrl,
   facingMode = "environment",
   trigger = "tile",
   icon,
@@ -186,7 +193,9 @@ export function FieldCamera({
   );
   // A local file wins: it is the shot just taken, and on a slow link it is on
   // screen well before the server's copy can be read back.
-  const previewUrl = blobUrl || storedPreviewUrl || "";
+  // JB391: an address the browser could not read is skipped, never drawn blank.
+  const [unreadable, setUnreadable] = useState<string[]>([]);
+  const previewUrl = [blobUrl, storedPreviewUrl, fallbackUrl].find((url) => url && !unreadable.includes(url)) || "";
   // A blob URL is a handle the page owns, so it has to be released when the
   // photograph is replaced or the tile goes away. Leaving them to accumulate
   // pins every retaken shot in memory for the life of the page, on the one
@@ -398,6 +407,7 @@ export function FieldCamera({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={previewUrl}
+                onError={() => setUnreadable((seen) => (seen.includes(previewUrl) ? seen : [...seen, previewUrl]))}
                 alt={`${label} - ${t("preview")}`}
                 className="aspect-4/3 w-full object-cover"
               />

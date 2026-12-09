@@ -3928,6 +3928,7 @@
       "recycler_reassigned": "Pengitar semula ditukar",
       "recycler_settings_update": "Tetapan pengitar semula diubah",
       "regenerate_external_link": "Pautan luar dijana semula",
+      "revoke_external_link": "Pautan luar dimatikan",
       "remark_added": "Catatan ditambah",
       "remedial_item_closed": "Perkara pembaikan ditutup",
       "remedial_item_raised": "Perkara pembaikan dibuka",
@@ -9268,6 +9269,8 @@
   "errors": {
     "api": {
       "disposal_link_phone_required": "Masukkan nombor telefon anda (contohnya 012-345 6789) sebelum mengambil foto atau menghantar.",
+      "disposal_lorry_photos_full": "Muatan ini sudah ada foto maksimum (4). Foto yang anda ambil sudah diterima - tidak perlu ambil lagi; anda boleh hantar sekarang.",
+      "disposal_link_already_off": "Pautan ini sudah dimatikan. Untuk beri pautan baharu kepada pengangkut, tekan Jana semula pautan.",
       "already_decided": "Rekod ini sudah diputuskan (diluluskan atau dikembalikan). Muat semula untuk melihat statusnya.",
       "record_not_waiting_for_project": "Rekod ini tidak lagi menunggu projek (mungkin sudah dihantar kepada ibu pejabat, diluluskan atau dikembalikan). Muat semula untuk melihat statusnya.",
       "submit_to_head_office_not_allowed": "Hanya pengurus projek yang mengendalikan rekod ini boleh menghantarnya kepada ibu pejabat.",
@@ -27537,6 +27540,22 @@
       "confirmTitle": "Sahkan {number} selesai",
       "confirmBody": "PIN betul. {number} daripada {supplier} ({trips} trip, {amount}, No. bayaran {paymentNo}). Selepas disahkan ia difailkan di bawah \"Selesai\" dan tidak boleh diubah lagi.",
       "proofFirst": "Muat naik baucar bayaran dahulu, kemudian sahkan selesai."
+    }
+  },
+  "jb391": {
+    "phone": {
+      "hint": "Setiap foto dan penghantaran ini membawa nombor ini dan \"{company}\". Ia hanya menunjukkan siapa yang mengambil dan menghantar - tiada kod dihantar. Setiap tugas pelupusan baharu memintanya semula.",
+      "hintNoCompany": "Setiap foto dan penghantaran ini membawa nombor ini. Ia hanya menunjukkan siapa yang mengambil dan menghantar - tiada kod dihantar. Setiap tugas pelupusan baharu memintanya semula."
+    },
+    "revoke": {
+      "button": "Matikan pautan",
+      "title": "Matikan pautan pengangkut ini?",
+      "body": "Pautan pengangkut berhenti berfungsi serta-merta: tiada lagi foto atau penghantaran. Foto yang sudah diambil dan muatan yang sudah dihantar kekal. Untuk beri pautan semula, tekan Jana semula pautan.",
+      "confirm": "Matikan pautan",
+      "done": "Pautan dimatikan."
+    },
+    "timelineEvent": {
+      "EXTERNAL_LINK_REVOKED": "Pautan luar dimatikan"
     }
   },
   "jb382": {

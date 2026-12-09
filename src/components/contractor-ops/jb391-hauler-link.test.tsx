@@ -1,0 +1,203 @@
+/**
+ * JB391 (客户 12-09 第二批): the outside hauler's link on a phone.
+ *
+ * 「后台已经收到地磅单照片，手机端却仍然提示缺少照片，导致提交按钮无法使用」
+ * 「重新通过 Safari 打开原有链接后…之前填写的车牌号码及实际重量也消失了」
+ * 「每次新的清运任务必须由司机自行填写手机号码，不自动沿用上一次填写的号码，无须验证码」
+ * 「每条外部链接必须自动关联当次清运任务所指定的供应商名称，不可固定为同一家供应商」
+ * 「目前手机端的外部链接也无法撤除」
+ *
+ * Rendered to static markup (no DOM); the wiring read from the source.
+ */
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+import { describe, expect, it, vi } from "vitest";
+
+import type { DisposalEvidence, DisposalEvidenceKind, DisposalTrip } from "@/interfaces/contractor-ops";
+import en from "@/messages/en.json";
+import ms from "@/messages/ms.json";
+import zhTW from "@/messages/zh-TW.json";
+import zh from "@/messages/zh.json";
+
+vi.mock("@/components/providers/auth-provider", () => ({
+  useAuth: () => ({ user: null, can: () => true }),
+}));
+
+const {
+  currentLoad,
+  haulerSlots,
+  haulerSubmitters,
+  haulerSupplier,
+  readHaulerDraft,
+  writeHaulerDraft,
+  revokeLinkShown,
+  HAULER_DRAFT_PREFIX,
+  LEGACY_HAULER_PHONE_KEY,
+} = await import("@/components/contractor-ops/site-disposal-workspaces");
+
+const source = readFileSync(
+  path.join(process.cwd(), "src/components/contractor-ops/site-disposal-workspaces.tsx"),
+  "utf8",
+);
+const camera = readFileSync(path.join(process.cwd(), "src/components/shared/field-camera.tsx"), "utf8");
+const service = readFileSync(path.join(process.cwd(), "src/services/contractor-ops.service.ts"), "utf8");
+
+function shot(id: string, kind: DisposalEvidenceKind, trip = "t1", phone = "", company = ""): DisposalEvidence {
+  return {
+    id,
+    kind,
+    image: `https://files.test/${id}.jpg`,
+    watermarked: `https://files.test/${id}-wm.jpg`,
+    note: "",
+    captured_at: "2026-12-09T08:49:43Z",
+    uploaded_at: "2026-12-09T08:49:43Z",
+    latitude: "3.1140500",
+    longitude: "101.7288530",
+    accuracy_m: null,
+    device_id: "",
+    client_event_id: "",
+    submitted_by_name: null,
+    submitter_phone: phone,
+    submitter_company: company,
+    trip,
+  };
+}
+
+/** A phone's storage, in memory. */
+function memoryStore(seed: Record<string, string> = {}) {
+  const items = new Map(Object.entries(seed));
+  return {
+    items,
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => void items.set(key, value),
+    removeItem: (key: string) => void items.delete(key),
+  };
+}
+
+describe("the photos the server holds are the photos the phone shows", () => {
+  it("counts the 地磅单 / 处理收据 photo on the lorry being sent (后台图 A: proof + 3 receipts + Gate Pass)", () => {
+    const task = {
+      evidence: [
+        shot("p", "DISPOSAL_PROOF"),
+        shot("r1", "DISPOSAL_RECEIPT"),
+        shot("r2", "DISPOSAL_RECEIPT"),
+        shot("r3", "DISPOSAL_RECEIPT"),
+        shot("g", "GATE_PASS"),
+      ],
+      trips: [{ id: "t1", seq: 1, status: "PLANNED" as const }],
+    };
+    const load = currentLoad(task);
+    expect(load.photos.map((item) => item.id)).toEqual(["p", "r1", "r2", "r3"]);
+    const slots = haulerSlots(load.photos);
+    expect(slots.site_photo).toHaveLength(1);
+    expect(slots.receipt_photo).toHaveLength(3);
+  });
+
+  it("reads the task again after every photo, answered or not, and after a refused submission", () => {
+    const uploads = source.slice(source.indexOf("const upload = async"), source.indexOf("const load = currentLoad(current"));
+    expect(uploads.match(/finally \{\s*(\/\/[^\n]*\n\s*)*await taskQuery\.refetch\(\);/g)).toHaveLength(2);
+    expect(uploads).not.toMatch(/client_event_id: crypto\.randomUUID\(\) \}\);\s*await taskQuery\.refetch\(\);/);
+    expect(source).toMatch(/onError: \(reason\) => \{\s*setError\(reasonText\(reason, t\("error\.action"\)\)\);[\s\S]{0,120}void taskQuery\.refetch\(\);/);
+  });
+
+  it("draws a stored picture it cannot read from the original, never a blank frame", () => {
+    expect(camera).toContain("fallbackUrl?: string;");
+    expect(camera).toContain("[blobUrl, storedPreviewUrl, fallbackUrl].find((url) => url && !unreadable.includes(url))");
+    expect(camera).toContain("onError={() => setUnreadable(");
+    expect(source.match(/fallbackUrl=\{last\?\.image \|\| undefined\}/g)).toHaveLength(2);
+  });
+});
+
+describe("what the driver typed is kept for this task only", () => {
+  it("keeps the number, plate and weight across a reopen of the same task", () => {
+    const store = memoryStore();
+    writeHaulerDraft("task-1", { phone: "0192222223", plate: "MMT123", weight: "2430", trip: "t1" }, store);
+    expect(readHaulerDraft("task-1", store)).toEqual({ phone: "0192222223", plate: "MMT123", weight: "2430", trip: "t1" });
+    expect(store.items.has(`${HAULER_DRAFT_PREFIX}task-1`)).toBe(true);
+  });
+
+  it("starts a new task empty - no number carried from the last one, and JB382's shared number is gone", () => {
+    const store = memoryStore({ [LEGACY_HAULER_PHONE_KEY]: "0192222223" });
+    expect(readHaulerDraft("task-2", store).phone).toBe("");
+    writeHaulerDraft("task-1", { phone: "0192469666", plate: "", weight: "", trip: "" }, store);
+    expect(readHaulerDraft("task-2", store)).toEqual({ phone: "", plate: "", weight: "", trip: "" });
+    expect(store.items.has(LEGACY_HAULER_PHONE_KEY)).toBe(false);
+    expect(source).not.toContain("getItem(LEGACY_HAULER_PHONE_KEY");
+  });
+
+  it("is read by task id, and the weight only for the lorry it was typed for", () => {
+    expect(source).toContain("const kept = draft && draft.id === taskId ? draft : { ...readHaulerDraft(taskId), id: taskId };");
+    expect(source).toContain("const weight = kept.trip === loadId ? kept.weight : \"\";");
+    expect(source).toContain("onChange={(e) => keep({ phone: e.target.value })}");
+    expect(source).toContain("onChange={(e) => keep({ plate: e.target.value })}");
+    expect(source).toContain("onChange={(e) => keep({ weight: e.target.value })}");
+  });
+
+  it("survives a broken or private store", () => {
+    expect(readHaulerDraft("task-1", null)).toEqual({ phone: "", plate: "", weight: "", trip: "" });
+    expect(readHaulerDraft("task-1", memoryStore({ [`${HAULER_DRAFT_PREFIX}task-1`]: "{not json" }))).toEqual({ phone: "", plate: "", weight: "", trip: "" });
+    expect(() => writeHaulerDraft("task-1", { phone: "1", plate: "", weight: "", trip: "" }, {
+      getItem: () => null,
+      setItem: () => { throw new Error("quota"); },
+      removeItem: () => undefined,
+    })).not.toThrow();
+  });
+});
+
+describe("the supplier is this task's", () => {
+  it("names the task's supplier, never the builder company", () => {
+    expect(haulerSupplier({ supplier_name: "JKK", collector_company_name: "Old Co" })).toBe("JKK");
+    expect(haulerSupplier({ collector_company_name: "Typed Co" })).toBe("Typed Co");
+    expect(haulerSupplier({ supplier_name: "", collector_company_name: "" })).toBe("");
+    expect(source).not.toContain("current.collector_company_name || current.company_name");
+    expect(source).toContain('w391("phone.hint", { company: haulerSupplier(current) })');
+  });
+});
+
+describe("the office reads who sent the lorry", () => {
+  it("puts the number the lorry was sent with first, then the photos' numbers", () => {
+    const trip = {
+      submitter_phone: "+60192469666",
+      evidence: [shot("p", "DISPOSAL_PROOF", "t1", "+60192222223", "JKK"), shot("r", "DISPOSAL_RECEIPT", "t1", "+60192222223", "JKK")],
+    } as unknown as DisposalTrip;
+    expect(haulerSubmitters(trip, "JKK")).toEqual([
+      { phone: "+60192469666", company: "JKK" },
+      { phone: "+60192222223", company: "JKK" },
+    ]);
+  });
+});
+
+describe("【停用链接】", () => {
+  it("is offered while the link works, to whoever manages disposals", () => {
+    expect(revokeLinkShown({ assignment_type: "EXTERNAL", external_link_is_valid: true }, true)).toBe(true);
+    expect(revokeLinkShown({ assignment_type: "EXTERNAL", external_link_is_valid: false }, true)).toBe(false);
+    expect(revokeLinkShown({ assignment_type: "EXTERNAL", external_link_is_valid: true }, false)).toBe(false);
+    expect(revokeLinkShown({ assignment_type: "INTERNAL", external_link_is_valid: true }, true)).toBe(false);
+    expect(service).toContain("/api/site-disposals/${id}/revoke_external_link/");
+    expect(source).toContain('case "revoking":');
+  });
+});
+
+describe("words", () => {
+  it("are in all four languages, with 你 and no 您", () => {
+    for (const messages of [zh, zhTW, en, ms]) {
+      expect(messages.jb391.phone.hint).toContain("{company}");
+      expect(messages.jb391.phone.hintNoCompany).toBeTruthy();
+      expect(messages.jb391.revoke.button).toBeTruthy();
+      expect(messages.jb391.revoke.done).toBeTruthy();
+      expect(messages.jb391.timelineEvent.EXTERNAL_LINK_REVOKED).toBeTruthy();
+      expect(messages.errors.api.disposal_lorry_photos_full).toBeTruthy();
+      expect(messages.errors.api.disposal_link_already_off).toBeTruthy();
+      expect(messages.audit.operation.revoke_external_link).toBeTruthy();
+    }
+    for (const messages of [zh, zhTW]) {
+      expect(JSON.stringify(messages.jb391)).not.toContain("您");
+      expect(messages.errors.api.disposal_lorry_photos_full).not.toContain("您");
+    }
+    // 「无须验证码」 and 「不自动沿用上一次填写的号码」, said on the page.
+    expect(zh.jb391.phone.hint).toContain("不用验证码");
+    expect(zh.jb391.phone.hint).toContain("每个新的清运任务都要重新填写");
+    expect(zh.jb391.phone.hint).not.toContain("下次会记住");
+  });
+});
