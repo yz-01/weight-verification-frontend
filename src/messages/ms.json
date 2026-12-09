@@ -27872,5 +27872,10 @@
   },
   "jb394": {
     "emailHelp": "Notis perniagaan (kelulusan, tugasan, penyelesaian dan lain-lain) tidak lagi dihantar melalui e-mel; ia hanya dipaparkan dalam sistem dan di telefon. Suis ini hanya untuk e-mel langganan, bil, akaun syarikat dan penyelenggaraan."
+  },
+  "jb395": {
+    "made": "Laporan telah dibuat semula. Ia baris paling atas dalam sejarah laporan di bawah.",
+    "failed": "Tidak dapat mengeksport semula. Cuba sekali lagi.",
+    "busy": "Sedang dieksport semula…"
   }
 }

@@ -27872,5 +27872,10 @@
   },
   "jb394": {
     "emailHelp": "Business notices (approvals, tasks, settlements and so on) are no longer e-mailed; they show only in the system and on the phone. This switch only covers subscription, billing, company account and maintenance e-mails."
+  },
+  "jb395": {
+    "made": "The report has been made again. It is the top row of the report history below.",
+    "failed": "Could not export it again. Try once more.",
+    "busy": "Exporting it again…"
   }
 }
