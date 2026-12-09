@@ -2787,8 +2787,8 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
                   <DialogDescription>{w391("remove.body")}</DialogDescription>
                 </DialogHeader>
                 <DialogFooter>
-                  <Button variant="outline" disabled={removeBusy} onClick={() => setRemoving(null)}>{site("action.cancel")}</Button>
-                  <Button variant="destructive" data-hauler-remove-confirm disabled={removeBusy} onClick={() => void removePhoto(removing)}>
+                  <Button variant="outline" disabled={removeBusy} disabledReason={removeBusy ? w391("remove.busy") : undefined} onClick={() => setRemoving(null)}>{site("action.cancel")}</Button>
+                  <Button variant="destructive" data-hauler-remove-confirm disabled={removeBusy} disabledReason={removeBusy ? w391("remove.busy") : undefined} onClick={() => void removePhoto(removing)}>
                     {removeBusy ? <Loader2 className="animate-spin" /> : <Trash2 />}
                     {w391("remove.confirm")}
                   </Button>

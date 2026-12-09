@@ -27560,7 +27560,8 @@
     "remove": {
       "title": "刪除這張照片？",
       "body": "刪除後，這張照片不再算在這一車裡，你可以重拍。辦公室的記錄會寫下你刪除過一張照片。",
-      "confirm": "刪除照片"
+      "confirm": "刪除照片",
+      "busy": "正在刪除…"
     },
     "timelineEvent": {
       "EXTERNAL_LINK_REVOKED": "已停用外部連結",

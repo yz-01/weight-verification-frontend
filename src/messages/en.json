@@ -27560,7 +27560,8 @@
     "remove": {
       "title": "Delete this photo?",
       "body": "It no longer counts for this load and you can take it again. The office record notes that you deleted a photo.",
-      "confirm": "Delete photo"
+      "confirm": "Delete photo",
+      "busy": "Deleting…"
     },
     "timelineEvent": {
       "EXTERNAL_LINK_REVOKED": "External link turned off",

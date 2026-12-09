@@ -27560,7 +27560,8 @@
     "remove": {
       "title": "Padam foto ini?",
       "body": "Foto ini tidak lagi dikira untuk muatan ini dan anda boleh ambil semula. Rekod pejabat mencatat bahawa anda memadam satu foto.",
-      "confirm": "Padam foto"
+      "confirm": "Padam foto",
+      "busy": "Sedang memadam…"
     },
     "timelineEvent": {
       "EXTERNAL_LINK_REVOKED": "Pautan luar dimatikan",
