@@ -145,6 +145,11 @@ export interface OperatorStatementSummary extends OperatorStatementTotals {
   check_no: string;
   settlement_no: string;
   cancelled_at: string | null;
+  /**
+   * JB393: hours rows of rented machines a statement made before the fix
+   * holds - it is not checked / settled (the 设备租赁月结单 settles them).
+   */
+  rented_count?: number;
 }
 
 export interface OperatorStatement extends OperatorStatementSummary {
@@ -176,6 +181,8 @@ export interface OperatorStatementSkipped {
   no_operator: number;
   /** 缺开工 / 缺收工: no hours yet. */
   incomplete: number;
+  /** JB393: on rented machines - settled on the 设备租赁月结单. */
+  rented?: number;
 }
 
 export interface OperatorStatementPreview extends OperatorStatementTotals {

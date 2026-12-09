@@ -287,6 +287,7 @@ function PendingHours({
   onGenerate: (choices: Partial<OperatorStatementChoices>) => void;
 }) {
   const t = useTranslations("jb356");
+  const tRented = useTranslations("jb393");
   const df = useDateFormat();
   const router = useRouter();
   const [company, setCompany] = useState(ALL);
@@ -324,6 +325,9 @@ function PendingHours({
   const hidden = rows.data?.amounts_hidden ?? false;
   return (
     <section className="space-y-3" data-slot="operator-pending">
+      <p className="text-base text-muted-foreground" data-slot="operator-own-machines-only">
+        {tRented("ownOnly")}
+      </p>
       <FilterBar>
         <FilterField label={t("col.company")} className="sm:w-56">
           <Select
@@ -558,6 +562,7 @@ function StatementList({
 
 function StatementTable({ rows, onOpen }: { rows: readonly OperatorStatementSummary[]; onOpen: (id: string) => void }) {
   const t = useTranslations("jb356");
+  const tRented = useTranslations("jb393");
   const df = useDateFormat();
   return (
     <div className="overflow-x-auto rounded-xl border">
@@ -600,6 +605,11 @@ function StatementTable({ rows, onOpen }: { rows: readonly OperatorStatementSumm
               <TableCell className="tabular text-right font-semibold">{ohMoney(row.amount_total)}</TableCell>
               <TableCell>
                 <StatusBadge label={t(`status.${row.status}`)} tone={STATUS_TONE[row.status]} />
+                {row.rented_count ? (
+                  <span className="mt-1 block" data-slot="operator-statement-rented-tag">
+                    <StatusBadge label={tRented("rentedTag")} tone="danger" />
+                  </span>
+                ) : null}
               </TableCell>
               <TableCell>{row.check_no || "—"}</TableCell>
               <TableCell>{row.settlement_no || "—"}</TableCell>
@@ -999,9 +1009,16 @@ function monthEnd(month: string): string {
 }
 
 /** What was left out and why (「防止遗漏结算、重复结算」). */
-function SkippedNote({ skipped }: { skipped: { in_statement: number; in_statement_numbers: string[]; no_operator: number; incomplete: number } }) {
+function SkippedNote({
+  skipped,
+}: {
+  skipped: { in_statement: number; in_statement_numbers: string[]; no_operator: number; incomplete: number; rented?: number };
+}) {
   const t = useTranslations("jb356");
+  const tRented = useTranslations("jb393");
   const lines = [
+    // JB393: rented machines' hours are the 设备租赁月结单's.
+    skipped.rented ? tRented("skippedRented", { count: skipped.rented }) : "",
     skipped.in_statement
       ? t("statement.skippedIn", { count: skipped.in_statement, numbers: skipped.in_statement_numbers.join("、") })
       : "",
@@ -1098,6 +1115,7 @@ export function StatementLines({
 /** One 工时结算单: facts, sessions, 合计, 核对 / 结算, the A4 PDF, 【作废】. */
 export function OperatorStatementWindow({ id, onClose }: { id: string; onClose: () => void }) {
   const t = useTranslations("jb356");
+  const tRented = useTranslations("jb393");
   const tCheck = useTranslations("jb278");
   const locale = useLocale();
   const df = useDateFormat();
@@ -1205,6 +1223,14 @@ export function OperatorStatementWindow({ id, onClose }: { id: string; onClose: 
               ) : null}
             </dl>
             {data.links ? <ReconciliationVouchers links={data.links} /> : null}
+            {data.rented_count && (data.status === "CHECKING" || data.status === "CHECKED") ? (
+              <p
+                className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-base font-medium"
+                data-slot="operator-statement-rented"
+              >
+                {tRented(data.status === "CHECKING" ? "rentedCancel" : "rentedChecked", { count: data.rented_count })}
+              </p>
+            ) : null}
             <section className="space-y-2">
               <div>
                 <h3 className="text-lg font-semibold">{t("statement.linesTitle", { count: data.row_count })}</h3>

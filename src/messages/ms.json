@@ -10033,6 +10033,8 @@
       "rate_missing": "{count} baris tiada kadar dan dikira 0: {names}.",
       "operator_rate_duplicate_date": "Sudah ada kadar untuk ini pada {date}; satu sehari. Pilih tarikh berkuat kuasa lain untuk mengubahnya.",
       "operator_statement_locked": "Penyata jam operator {statement_no} sudah disemak atau dibatalkan dan tidak boleh diubah.",
+      "operator_hours_rented": "Jam ini semuanya pada mesin sewaan ({count} baris). Kos mesin sewaan, termasuk operator, diselesaikan dalam penyata sewaan peralatan, bukan di sini. Penyata jam operator hanya untuk operator mesin milik kontraktor utama sendiri.",
+      "operator_statement_rented": "Penyata jam operator {statement_no} ada {count} baris pada mesin sewaan. Kosnya diselesaikan dalam penyata sewaan peralatan, jadi ia tidak boleh disemak atau diselesaikan. Batalkan penyata ini dan jana semula.",
       "operator_check_other_company": "Penyata jam operator {reference} milik syarikat lain. Satu semakan hanya untuk penyata satu syarikat.",
       "disposal_settlement_payment_missing": "{settlement_no} belum ada baucar bayaran dan nombor bayaran, jadi tidak boleh disahkan selesai. Muat naik baucar bayaran dan masukkan nombor bayaran dahulu.",
       "disposal_payment_no_required": "Masukkan nombor bayaran.",
@@ -27831,5 +27833,12 @@
         "paid": "Bayaran"
       }
     }
+  },
+  "jb393": {
+    "ownOnly": "Di sini hanya jam operator mesin milik kontraktor utama sendiri diselesaikan. Kos mesin sewaan, termasuk operator, diselesaikan dalam penyata sewaan peralatan; jamnya kekal di Jam operator peralatan.",
+    "skippedRented": "{count} baris pada mesin sewaan: diselesaikan dalam penyata sewaan peralatan, bukan di sini.",
+    "rentedTag": "Ada jam mesin sewaan",
+    "rentedCancel": "Penyata ini ada {count} baris pada mesin sewaan. Kosnya diselesaikan dalam penyata sewaan peralatan, jadi ia tidak boleh disemak atau diselesaikan. Tekan 【Batalkan penyata】 dan jana semula.",
+    "rentedChecked": "Penyata ini ada {count} baris pada mesin sewaan. Kosnya diselesaikan dalam penyata sewaan peralatan, jadi ia tidak boleh diselesaikan."
   }
 }
