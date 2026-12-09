@@ -111,6 +111,11 @@ interface RequestOptions {
   platformCompany?: string;
   /** JB239: a 公司设置 pass already renewed once for this request. */
   companySettingsRenewed?: boolean;
+  /**
+   * JB395: the project a request kept to be sent again was sent with
+   * (`X-MSE-Project`), instead of the one chosen now; `""` sends none.
+   */
+  project?: string;
 }
 
 function buildUrl(path: string, query?: ListQuery): string {
@@ -387,7 +392,7 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
   if (auth) {
     const token = getAccessToken();
     if (token) headers.Authorization = `Bearer ${token}`;
-    const projectId = getActiveProjectId();
+    const projectId = options.project ?? getActiveProjectId();
     if (projectId) headers["X-MSE-Project"] = projectId;
     if (options.signOffPin) headers["X-Sign-Off-PIN"] = options.signOffPin;
     if (options.fileHeaders) Object.assign(headers, options.fileHeaders);

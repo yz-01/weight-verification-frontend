@@ -182,7 +182,7 @@ export function CompanyLockedSettingsPanel({ companyId }: { companyId: string })
         <Toggle label={t("notificationSettings.approval")} description={t("notificationSettings.approvalHelp")} checked={form.approval_notifications} disabled={off} onChange={(checked) => set({ approval_notifications: checked })} />
         <Toggle label={t("notificationSettings.rectification")} description={t("notificationSettings.rectificationHelp")} checked={form.rectification_notifications} disabled={off} onChange={(checked) => set({ rectification_notifications: checked })} />
         <Toggle label={t("notificationSettings.expiry")} description={t("notificationSettings.expiryHelp")} checked={form.expiry_notifications} disabled={off} onChange={(checked) => set({ expiry_notifications: checked })} />
-        <Toggle label={t("notificationSettings.email")} description={t("notificationSettings.emailHelp")} checked={form.email_notifications} disabled={off} onChange={(checked) => set({ email_notifications: checked })} />
+        <Toggle label={t("notificationSettings.email")} description={tAll("jb394.emailHelp")} checked={form.email_notifications} disabled={off} onChange={(checked) => set({ email_notifications: checked })} />
         {/* No 「通知项目经理」 (JB214-3c, Lucas 11-16 Q2 = A): a project manager
             gets exactly what waits on him (JB97), so the switch could only
             have stopped that. The saved value stays in the data, unused. */}

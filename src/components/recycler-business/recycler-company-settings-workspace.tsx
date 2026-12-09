@@ -76,6 +76,8 @@ export function RecyclerCompanySettingsWorkspace() {
   const common = useTranslations("common");
   // The background's words are the builder's 公司资料 ones (JB164), one text.
   const profileWords = useTranslations("siteControl.profile");
+  // JB394 (客户 12-09): business notices are no longer e-mailed; say so where the switch is.
+  const tMail = useTranslations("jb394");
   const { can, refresh } = useAuth();
   const queryClient = useQueryClient();
   const canManage = can("company_settings.manage");
@@ -252,7 +254,7 @@ export function RecyclerCompanySettingsWorkspace() {
         <SectionHeading icon={BellRing} title={t("notifications.title")} description={t("notifications.help")} />
         <div className="grid gap-3 md:grid-cols-3">
           <Toggle label={t("notifications.system")} help={t("notifications.systemHelp")} checked={settings.system_notifications} disabled={!canManage} onChange={(value) => setSetting("system_notifications", value)} />
-          <Toggle label={t("notifications.email")} help={t("notifications.emailHelp")} checked={settings.email_notifications} disabled={!canManage} onChange={(value) => setSetting("email_notifications", value)} />
+          <Toggle label={t("notifications.email")} help={tMail("emailHelp")} checked={settings.email_notifications} disabled={!canManage} onChange={(value) => setSetting("email_notifications", value)} />
           <Toggle label={t("notifications.push")} help={t("notifications.pushHelp")} checked={settings.push_notifications} disabled={!canManage} onChange={(value) => setSetting("push_notifications", value)} />
         </div>
       </section>
