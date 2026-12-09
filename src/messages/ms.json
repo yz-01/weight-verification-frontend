@@ -27869,5 +27869,10 @@
     "rentedTag": "Ada jam mesin sewaan",
     "rentedCancel": "Penyata ini ada {count} baris pada mesin sewaan. Kosnya diselesaikan dalam penyata sewaan peralatan, jadi ia tidak boleh disemak atau diselesaikan. Tekan 【Batalkan penyata】 dan jana semula.",
     "rentedChecked": "Penyata ini ada {count} baris pada mesin sewaan. Kosnya diselesaikan dalam penyata sewaan peralatan, jadi ia tidak boleh diselesaikan."
+  },
+  "jb395": {
+    "made": "Laporan telah dibuat semula. Ia baris paling atas dalam sejarah laporan di bawah.",
+    "failed": "Tidak dapat mengeksport semula. Cuba sekali lagi.",
+    "busy": "Sedang dieksport semula…"
   }
 }

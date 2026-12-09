@@ -44,7 +44,20 @@ export interface ContractorReportJob {
   failure: "" | "failed" | "interrupted";
   /** The report page it was exported from, for 「重新导出」. */
   return_to: string;
+  /**
+   * JB395: the export request as it was sent, which 「重新导出」 sends again;
+   * `null` on a job from before - it opens the report page instead.
+   */
+  replay?: ContractorReportJobReplay | null;
   created_at: string;
+}
+
+export interface ContractorReportJobReplay {
+  path: string;
+  query: Record<string, string>;
+  body: Record<string, unknown>;
+  /** The project it was sent with (`X-MSE-Project`); `""` for none. */
+  project: string;
 }
 
 export interface ContractorReportFilters {

@@ -5,6 +5,7 @@ import type {
   ContractorReportFilterOptions,
   ContractorReportFilters,
   ContractorReportJob,
+  ContractorReportJobReplay,
   ContractorReportOptions,
   ContractorReportType,
   ReportLevelRow,
@@ -54,6 +55,27 @@ export async function getContractorReportJobs(): Promise<ContractorReportJob[]> 
     "/api/contractor-reports/get_export_jobs/",
   );
   return data.results;
+}
+
+/**
+ * 「重新导出」 on a report that was not made (JB395, Lucas 12-09: 「不能直接重新
+ * 生成吗」): the same export sent again as it was sent - the same address,
+ * conditions, format, words and project - naming the job it stands in for.
+ * A big one answers 「准备中」 (`REPORT_QUEUED`); a small one is the file.
+ */
+export function retryContractorReportJob(
+  job: Pick<ContractorReportJob, "id"> & { replay: ContractorReportJobReplay },
+): Promise<void> {
+  const { replay } = job;
+  return download(replay.path, {
+    method: "POST",
+    query: replay.query as unknown as ListQuery,
+    body: { ...replay.body, retry_of: job.id },
+    project: replay.project,
+    fallbackFilename: replay.body.format === "EXCEL" || replay.body.format === "excel"
+      ? "report.xlsx"
+      : "report.pdf",
+  });
 }
 
 export function getContractorReportHistory(

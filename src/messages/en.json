@@ -27869,5 +27869,10 @@
     "rentedTag": "Has rented machine hours",
     "rentedCancel": "This statement has {count} rows on rented machines. Their cost is settled on the equipment rental statement, so it cannot be checked or settled. Press 【Cancel statement】 and generate it again.",
     "rentedChecked": "This statement has {count} rows on rented machines. Their cost is settled on the equipment rental statement, so it cannot be settled."
+  },
+  "jb395": {
+    "made": "The report has been made again. It is the top row of the report history below.",
+    "failed": "Could not export it again. Try once more.",
+    "busy": "Exporting it again…"
   }
 }
