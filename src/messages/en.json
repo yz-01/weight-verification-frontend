@@ -27869,5 +27869,8 @@
     "rentedTag": "Has rented machine hours",
     "rentedCancel": "This statement has {count} rows on rented machines. Their cost is settled on the equipment rental statement, so it cannot be checked or settled. Press 【Cancel statement】 and generate it again.",
     "rentedChecked": "This statement has {count} rows on rented machines. Their cost is settled on the equipment rental statement, so it cannot be settled."
+  },
+  "jb394": {
+    "emailHelp": "Business notices (approvals, tasks, settlements and so on) are no longer e-mailed; they show only in the system and on the phone. This switch only covers subscription, billing, company account and maintenance e-mails."
   }
 }

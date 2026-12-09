@@ -27869,5 +27869,8 @@
     "rentedTag": "Ada jam mesin sewaan",
     "rentedCancel": "Penyata ini ada {count} baris pada mesin sewaan. Kosnya diselesaikan dalam penyata sewaan peralatan, jadi ia tidak boleh disemak atau diselesaikan. Tekan 【Batalkan penyata】 dan jana semula.",
     "rentedChecked": "Penyata ini ada {count} baris pada mesin sewaan. Kosnya diselesaikan dalam penyata sewaan peralatan, jadi ia tidak boleh diselesaikan."
+  },
+  "jb394": {
+    "emailHelp": "Notis perniagaan (kelulusan, tugasan, penyelesaian dan lain-lain) tidak lagi dihantar melalui e-mel; ia hanya dipaparkan dalam sistem dan di telefon. Suis ini hanya untuk e-mel langganan, bil, akaun syarikat dan penyelenggaraan."
   }
 }
