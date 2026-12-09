@@ -128,6 +128,7 @@ import {
   endDisposalEarly,
   fillDisposalTripNumbers,
   addExternalDisposalSiteEvidence,
+  removeExternalDisposalEvidence,
   getDisposalRequest,
   getDisposalRequests,
   getExternalDisposalTask,
@@ -2508,6 +2509,18 @@ export function writeHaulerDraft(taskId: string, draft: HaulerDraft, store: Draf
   }
 }
 
+/**
+ * Whether the driver may delete this photo from the link (JB391, Lucas 12-09
+ * chose B): one he took through a link (it carries a 手机号码) on the lorry not
+ * yet sent. The server decides again; this only draws the ✕.
+ */
+export function haulerMayRemove(
+  item: { trip?: string | null; submitter_phone?: string | null },
+  currentTripId: string | null | undefined,
+): boolean {
+  return Boolean(currentTripId && item.trip === currentTripId && item.submitter_phone);
+}
+
 /** 当次清运任务的供应商名称 (JB391): the name the server stamps every photo with. */
 export function haulerSupplier(task: Pick<ExternalDisposalTask, "collector_company_name"> & { supplier_name?: string | null }): string {
   return (task.supplier_name ?? task.collector_company_name ?? "").trim();
@@ -2632,6 +2645,24 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
     }
   };
 
+  // JB391 (Lucas 12-09: B): the driver deletes a photo of the lorry not yet
+  // sent, after one question; the page then reads the task again.
+  const [removing, setRemoving] = useState<DisposalEvidence | null>(null);
+  const [removeBusy, setRemoveBusy] = useState(false);
+  const removePhoto = async (item: DisposalEvidence) => {
+    setError("");
+    setRemoveBusy(true);
+    try {
+      remember(await removeExternalDisposalEvidence(token, { evidence: item.id, submitter_phone: phone.trim() }));
+    } catch (reason) {
+      setError(reasonText(reason, t("error.action")));
+    } finally {
+      await taskQuery.refetch();
+      setRemoveBusy(false);
+      setRemoving(null);
+    }
+  };
+
   // JB285: 车辆出场 / Gate Pass from the outside company's phone.
   const [exitBusy, setExitBusy] = useState(false);
   const uploadExit = async (kind: DisposalSiteEvidenceKind, image: File) => {
@@ -2677,6 +2708,7 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
         fallbackUrl={last?.image || undefined}
         disabled={uploading !== null || full || !phoneOk}
         onCapture={(file) => void upload(slot, file)}
+        onClear={last && haulerMayRemove(last, load.current?.id) && phoneOk && !removeBusy ? () => setRemoving(last) : undefined}
       />
     );
   };
@@ -2726,7 +2758,29 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
             <p className="text-xs text-muted-foreground" data-hauler-phone-hint>{haulerSupplier(current) ? w391("phone.hint", { company: haulerSupplier(current) }) : w391("phone.hintNoCompany")}</p>
             {!phoneOk && <p className="text-sm font-medium text-warning">{phone.trim() ? w382("phone.invalid") : w382("phone.first")}</p>}
           </section>
-          <SiteExitCapture shots={siteExitShots(current.evidence, load.current?.id)} busy={exitBusy || uploading !== null || !phoneOk} onCapture={(kind, file) => void uploadExit(kind, file)} />
+          <SiteExitCapture shots={siteExitShots(current.evidence, load.current?.id)}
+            busy={exitBusy || uploading !== null || !phoneOk}
+            onCapture={(kind, file) => void uploadExit(kind, file)}
+            onRemove={phoneOk && !removeBusy ? (item) => { if (haulerMayRemove(item, load.current?.id)) setRemoving(item); } : undefined}
+            mayRemove={(item) => haulerMayRemove(item, load.current?.id)}
+          />
+          {removing && (
+            <Dialog open onOpenChange={(open) => !open && !removeBusy && setRemoving(null)}>
+              <DialogContent className="sm:max-w-md" data-hauler-remove-dialog>
+                <DialogHeader>
+                  <DialogTitle>{w391("remove.title")}</DialogTitle>
+                  <DialogDescription>{w391("remove.body")}</DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                  <Button variant="outline" disabled={removeBusy} onClick={() => setRemoving(null)}>{site("action.cancel")}</Button>
+                  <Button variant="destructive" data-hauler-remove-confirm disabled={removeBusy} onClick={() => void removePhoto(removing)}>
+                    {removeBusy ? <Loader2 className="animate-spin" /> : <Trash2 />}
+                    {w391("remove.confirm")}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          )}
           <section className="mt-6">
             {/* JB363 (客户 12-07 事项 19 三): 「必须至少拍摄两张照片，分别作为处理场地
                 及处理凭证的证据」 - two labelled cameras, each required, both
@@ -2804,14 +2858,19 @@ export function siteExitShots<E extends { kind: DisposalEvidenceKind; trip?: str
  * 「手机端也没有拍照正式出厂证据」): 车辆出场 and Gate Pass, one tap each, sent
  * at once. The safety manager signs the 出门条 only after one is in.
  */
-function SiteExitCapture({
+function SiteExitCapture<E extends { kind: DisposalEvidenceKind; watermarked?: string | null; image?: string | null }>({
   shots,
   busy,
   onCapture,
+  onRemove,
+  mayRemove,
 }: {
-  shots: Array<{ kind: DisposalEvidenceKind; watermarked?: string | null; image?: string | null }>;
+  shots: E[];
   busy: boolean;
   onCapture: (kind: DisposalSiteEvidenceKind, file: File) => void;
+  /** JB391: the hauler's link deletes its own photo of the unsent lorry. */
+  onRemove?: (item: E) => void;
+  mayRemove?: (item: E) => boolean;
 }) {
   const t = useTranslations("siteDisposal");
   const w = useTranslations("jb285");
@@ -2834,6 +2893,7 @@ function SiteExitCapture({
               fallbackUrl={last?.image || undefined}
               disabled={busy || shots.length >= DISPOSAL_PHOTO_MAX}
               onCapture={(file) => onCapture(kind, file)}
+              onClear={last && onRemove && mayRemove?.(last) ? () => onRemove(last) : undefined}
             />
           );
         })}

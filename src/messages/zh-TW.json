@@ -3929,6 +3929,7 @@
       "recycler_settings_update": "修改回收商設置",
       "regenerate_external_link": "重新生成外部連接",
       "revoke_external_link": "停用外部連結",
+      "external_withdraw_evidence": "清運商從連結刪除照片",
       "remark_added": "新增備註",
       "remedial_item_closed": "關閉這條整改",
       "remedial_item_raised": "開一條整改",
@@ -9271,6 +9272,8 @@
       "disposal_link_phone_required": "請先填你的手機號碼（例如 012-345 6789），再拍照或提交。",
       "disposal_lorry_photos_full": "這一車的照片已經拍滿（最多 4 張）。拍好的照片都已收到，不用再拍，可以直接提交。",
       "disposal_link_already_off": "這條連結已經停用了。要給清運商新連結，請按【重新生成鏈接】。",
+      "disposal_link_photo_lorry_sent": "這一車已經送出，照片不能再刪除。",
+      "disposal_link_photo_not_from_link": "只能刪除你用這條連結拍的、還沒送出那一車的照片。",
       "already_decided": "這一筆已經處理過了（已批准或已退回），請重新整理看最新狀態。",
       "record_not_waiting_for_project": "這一筆已經不在等項目處理（可能已提交總部、已批准或已退回）。請重新整理看最新狀態。",
       "submit_to_head_office_not_allowed": "只有負責這一筆的項目經理可以提交總部審批。",
@@ -27554,8 +27557,14 @@
       "confirm": "停用連結",
       "done": "連結已停用。"
     },
+    "remove": {
+      "title": "刪除這張照片？",
+      "body": "刪除後，這張照片不再算在這一車裡，你可以重拍。辦公室的記錄會寫下你刪除過一張照片。",
+      "confirm": "刪除照片"
+    },
     "timelineEvent": {
-      "EXTERNAL_LINK_REVOKED": "已停用外部連結"
+      "EXTERNAL_LINK_REVOKED": "已停用外部連結",
+      "EVIDENCE_WITHDRAWN": "清運商刪除了一張照片"
     }
   },
   "jb382": {

@@ -32,6 +32,7 @@ const {
   readHaulerDraft,
   writeHaulerDraft,
   revokeLinkShown,
+  haulerMayRemove,
   HAULER_DRAFT_PREFIX,
   LEGACY_HAULER_PHONE_KEY,
 } = await import("@/components/contractor-ops/site-disposal-workspaces");
@@ -96,7 +97,7 @@ describe("the photos the server holds are the photos the phone shows", () => {
 
   it("reads the task again after every photo, answered or not, and after a refused submission", () => {
     const uploads = source.slice(source.indexOf("const upload = async"), source.indexOf("const load = currentLoad(current"));
-    expect(uploads.match(/finally \{\s*(\/\/[^\n]*\n\s*)*await taskQuery\.refetch\(\);/g)).toHaveLength(2);
+    expect(uploads.match(/finally \{\s*(\/\/[^\n]*\n\s*)*await taskQuery\.refetch\(\);/g)).toHaveLength(3); // photo, exit photo, delete
     expect(uploads).not.toMatch(/client_event_id: crypto\.randomUUID\(\) \}\);\s*await taskQuery\.refetch\(\);/);
     expect(source).toMatch(/onError: \(reason\) => \{\s*setError\(reasonText\(reason, t\("error\.action"\)\)\);[\s\S]{0,120}void taskQuery\.refetch\(\);/);
   });
@@ -199,5 +200,39 @@ describe("words", () => {
     expect(zh.jb391.phone.hint).toContain("不用验证码");
     expect(zh.jb391.phone.hint).toContain("每个新的清运任务都要重新填写");
     expect(zh.jb391.phone.hint).not.toContain("下次会记住");
+  });
+});
+
+describe("the driver deletes a photo of the lorry not yet sent (Lucas 12-09: B)", () => {
+  it("offers the delete only on his link photos of the current lorry", () => {
+    expect(haulerMayRemove({ trip: "t1", submitter_phone: "+60192222223" }, "t1")).toBe(true);
+    expect(haulerMayRemove({ trip: "t0", submitter_phone: "+60192222223" }, "t1")).toBe(false);
+    expect(haulerMayRemove({ trip: "t1", submitter_phone: "" }, "t1")).toBe(false);
+    expect(haulerMayRemove({ trip: null, submitter_phone: "+60192222223" }, "t1")).toBe(false);
+    expect(haulerMayRemove({ trip: "t1", submitter_phone: "+60192222223" }, null)).toBe(false);
+  });
+
+  it("asks once, sends remove_evidence, and reads the task again whatever the answer", () => {
+    expect(service).toContain('operation: "remove_evidence"');
+    const remove = source.slice(source.indexOf("const removePhoto = async"), source.indexOf("// JB285: 车辆出场 / Gate Pass from the outside company's phone."));
+    expect(remove).toContain("removeExternalDisposalEvidence(token, { evidence: item.id, submitter_phone: phone.trim() })");
+    expect(remove).toMatch(/finally \{\s*await taskQuery\.refetch\(\);/);
+    // The tile's ✕ opens the question; only the dialog's button deletes.
+    expect(source).toContain("onClear={last && haulerMayRemove(last, load.current?.id) && phoneOk && !removeBusy ? () => setRemoving(last) : undefined}");
+    expect(source).toContain("onClear={last && onRemove && mayRemove?.(last) ? () => onRemove(last) : undefined}");
+    expect(source).toContain('data-hauler-remove-confirm disabled={removeBusy} onClick={() => void removePhoto(removing)}');
+    expect(source.match(/removePhoto\(/g)).toHaveLength(1);
+  });
+
+  it("has its words in four languages", () => {
+    for (const messages of [zh, zhTW, en, ms]) {
+      expect(messages.jb391.remove.title).toBeTruthy();
+      expect(messages.jb391.remove.confirm).toBeTruthy();
+      expect(messages.jb391.timelineEvent.EVIDENCE_WITHDRAWN).toBeTruthy();
+      expect(messages.errors.api.disposal_link_photo_lorry_sent).toBeTruthy();
+      expect(messages.errors.api.disposal_link_photo_not_from_link).toBeTruthy();
+      expect(messages.audit.operation.external_withdraw_evidence).toBeTruthy();
+    }
+    expect(zh.jb391.timelineEvent.EVIDENCE_WITHDRAWN).toBe("清运商删除了一张照片");
   });
 });

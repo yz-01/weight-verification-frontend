@@ -96,7 +96,8 @@ describe("the 手机号码 box on the hauler's link", () => {
     expect(source).toContain("disabled={uploading !== null || full || !phoneOk}");
     expect(source).toContain("busy={exitBusy || uploading !== null || !phoneOk}");
     expect(source).toContain('[phoneOk, w382("phone.label")]');
-    expect(service.match(/submitter_phone: string/g)?.length).toBe(3);
+    // JB391: and the delete of a photo from the link (the timeline names the number).
+    expect(service.match(/submitter_phone: string/g)?.length).toBe(4);
   });
 
   it("has its words in all four languages, and the refusal is worded", () => {

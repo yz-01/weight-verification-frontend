@@ -1679,6 +1679,16 @@ export const addExternalDisposalSiteEvidence = (
   return externalDisposalFetch<{ evidence: DisposalEvidence }>(token, data);
 };
 
+/**
+ * JB391 (Lucas 12-09: B): the driver deletes a photo he took through this link,
+ * on the lorry not yet sent. Kept on the server as deleted, for the history;
+ * the answer is the task as it now stands.
+ */
+export const removeExternalDisposalEvidence = (
+  token: string,
+  payload: { evidence: string; submitter_phone: string },
+) => externalDisposalFetch<ExternalDisposalTask>(token, { operation: "remove_evidence", ...payload });
+
 /** JB363 (客户 12-07 事项 19 三): the link's two required photographs. */
 export type HaulerPhotoSlot = "site_photo" | "receipt_photo";
 
