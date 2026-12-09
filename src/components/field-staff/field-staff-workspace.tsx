@@ -42,7 +42,7 @@ import {
   FieldRecordsPanel,
   type FieldRecordMode,
 } from "@/components/field-staff/field-records-panel";
-import { FieldDraft, useClearDraft, useDraftState } from "@/components/field-staff/field-draft";
+import { useClearDraft, useDraftState } from "@/components/field-staff/field-draft";
 import { FieldHazardsPanel } from "@/components/site-operations/field-hazards";
 import { FieldCamera } from "@/components/shared/field-camera";
 import { LocationField } from "@/components/field-staff/location-field";
@@ -548,7 +548,10 @@ function FieldStaffWorkspaceContent({
           }}
         />
       )}
-      {shownTab === "attendance" && <FieldDraft scope="attendance"><FieldAttendancePanel /></FieldDraft>}
+      {/* JB392 (Lucas 12-09: 「人员进场不应该会有草稿也不应该删除不了，其他的草稿请不要影响到」):
+          人员进场 keeps what is filled in only while the page is open - no
+          draft on the phone, no 「已保存在这台设备 · 删除草稿」 box. */}
+      {shownTab === "attendance" && <FieldAttendancePanel />}
       {/* 「沟通」 on every phone, 「设备操作」 on the operator's (JB104). */}
       {shownTab === "talk" && <FieldTalkPanel />}
       {shownTab === "operate" && <EquipmentOperatePanel />}

@@ -119,7 +119,9 @@ describe("the watch the client named, restarted without a tap", () => {
   });
 
   it("a refused report is shown on the status line, not swallowed", () => {
-    expect(tracker).toMatch(/catch \(sendError\) \{\s*putBack\(readings\);[\s\S]*?setPresenceStatus\(\{\s*error:/);
+    // JB392: a module the company does not have is the one refusal that stops
+    // quietly (checked first); every other refusal is still put back and shown.
+    expect(tracker).toMatch(/catch \(sendError\) \{[\s\S]*?company_module_switched_off[\s\S]*?putBack\(readings\);[\s\S]*?setPresenceStatus\(\{\s*error:/);
   });
 
   it("walk W2-01: a project with no fence never blocks the phone, and the sheet keeps its buttons", () => {
