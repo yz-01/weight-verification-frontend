@@ -22,7 +22,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import type { ColumnDef } from "@tanstack/react-table";
 import { useSearchParams } from "next/navigation";
@@ -2466,10 +2466,22 @@ export function haulerWeightOk(value: string): boolean {
 export const HAULER_DRAFT_PREFIX = "mse.haulerLink.";
 export const LEGACY_HAULER_PHONE_KEY = "mse.haulerPhone";
 
-/** What the driver typed on one task's link; the weight belongs to the lorry `trip`. */
-export type HaulerDraft = { phone: string; plate: string; weight: string; trip: string };
+/**
+ * What the driver typed on one task's link; the weight and the 备注 belong to
+ * the lorry `trip` (客户再追加 12-09: 「司机手机号码、车牌、实际重量、备注…的数据同步」).
+ */
+export type HaulerDraft = { phone: string; plate: string; weight: string; note: string; trip: string };
 
-const EMPTY_HAULER_DRAFT: HaulerDraft = { phone: "", plate: "", weight: "", trip: "" };
+const EMPTY_HAULER_DRAFT: HaulerDraft = { phone: "", plate: "", weight: "", note: "", trip: "" };
+
+/** JB382's one number for every task: cleared when any task's link opens (客户再追加 图 1). */
+export function clearLegacyHaulerPhone(store: DraftStore | null = phoneStore()) {
+  try {
+    store?.removeItem(LEGACY_HAULER_PHONE_KEY);
+  } catch {
+    // Nothing kept, nothing to clear.
+  }
+}
 
 type DraftStore = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
@@ -2492,6 +2504,7 @@ export function readHaulerDraft(taskId: string, store: DraftStore | null = phone
       phone: typeof value.phone === "string" ? value.phone : "",
       plate: typeof value.plate === "string" ? value.plate : "",
       weight: typeof value.weight === "string" ? value.weight : "",
+      note: typeof value.note === "string" ? value.note : "",
       trip: typeof value.trip === "string" ? value.trip : "",
     };
   } catch {
@@ -2575,7 +2588,9 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
   const qc = useQueryClient();
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState<DisposalEvidenceKind | null>(null);
-  const [note, setNote] = useState("");
+  // 客户再追加 (12-09, 图 1: another company's job showed the number typed
+  // for the last one): the old shared number goes as soon as a link opens.
+  useEffect(() => clearLegacyHaulerPhone(), []);
   // JB382: the sender's 手机号码; JB363: 车牌号码 and 实际重量（kg）, both
   // required. JB391: kept on this phone for this task only (`readHaulerDraft`)
   // - read once the task is known, written on every change.
@@ -2602,9 +2617,10 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
   const plate = kept.plate;
   const loadId = current?.current_trip?.id ?? "";
   const weight = kept.trip === loadId ? kept.weight : "";
+  const note = kept.trip === loadId ? kept.note : "";
   const keep = (patch: Partial<HaulerDraft>) => {
     if (!taskId) return;
-    const next = { phone, plate, weight, trip: loadId, ...patch };
+    const next = { phone, plate, weight, note, trip: loadId, ...patch };
     setDraft({ ...next, id: taskId });
     writeHaulerDraft(taskId, next);
   };
@@ -2615,8 +2631,7 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
       submitExternalDisposalTask(token, { plate_no: normalisePlate(plate), actual_weight_kg: weight.trim(), note, submitter_phone: phone.trim() }),
     onSuccess: (saved) => {
       setJustSent(load.current?.seq ?? null);
-      setNote("");
-      keep({ weight: "" });
+      keep({ weight: "", note: "" });
       remember(saved);
     },
     onError: (reason) => {
@@ -2802,7 +2817,7 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
             <h2 className="panel-title">{t("submitTitle")}</h2>
             <FieldWrapper label={w363("hauler.plate")} required><Input value={plate} autoCapitalize="characters" autoComplete="off" onChange={(e) => keep({ plate: e.target.value })} /></FieldWrapper>
             <FieldWrapper label={w363("hauler.weight")} required><Input inputMode="decimal" type="number" min="0" step="0.01" value={weight} onChange={(e) => keep({ weight: e.target.value })} /></FieldWrapper>
-            <FieldWrapper label={t("field.note")}><Textarea value={note} onChange={(e) => setNote(e.target.value)} /></FieldWrapper>
+            <FieldWrapper label={t("field.note")}><Textarea value={note} onChange={(e) => keep({ note: e.target.value })} /></FieldWrapper>
             <Button
               size="lg"
               className="h-14 w-full text-base"

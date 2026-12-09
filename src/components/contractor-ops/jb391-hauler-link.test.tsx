@@ -33,6 +33,7 @@ const {
   writeHaulerDraft,
   revokeLinkShown,
   haulerMayRemove,
+  clearLegacyHaulerPhone,
   HAULER_DRAFT_PREFIX,
   LEGACY_HAULER_PHONE_KEY,
 } = await import("@/components/contractor-ops/site-disposal-workspaces");
@@ -113,16 +114,16 @@ describe("the photos the server holds are the photos the phone shows", () => {
 describe("what the driver typed is kept for this task only", () => {
   it("keeps the number, plate and weight across a reopen of the same task", () => {
     const store = memoryStore();
-    writeHaulerDraft("task-1", { phone: "0192222223", plate: "MMT123", weight: "2430", trip: "t1" }, store);
-    expect(readHaulerDraft("task-1", store)).toEqual({ phone: "0192222223", plate: "MMT123", weight: "2430", trip: "t1" });
+    writeHaulerDraft("task-1", { phone: "0192222223", plate: "MMT123", weight: "2430", note: "", trip: "t1" }, store);
+    expect(readHaulerDraft("task-1", store)).toEqual({ phone: "0192222223", plate: "MMT123", weight: "2430", note: "", trip: "t1" });
     expect(store.items.has(`${HAULER_DRAFT_PREFIX}task-1`)).toBe(true);
   });
 
   it("starts a new task empty - no number carried from the last one, and JB382's shared number is gone", () => {
     const store = memoryStore({ [LEGACY_HAULER_PHONE_KEY]: "0192222223" });
     expect(readHaulerDraft("task-2", store).phone).toBe("");
-    writeHaulerDraft("task-1", { phone: "0192469666", plate: "", weight: "", trip: "" }, store);
-    expect(readHaulerDraft("task-2", store)).toEqual({ phone: "", plate: "", weight: "", trip: "" });
+    writeHaulerDraft("task-1", { phone: "0192469666", plate: "", weight: "", note: "", trip: "" }, store);
+    expect(readHaulerDraft("task-2", store)).toEqual({ phone: "", plate: "", weight: "", note: "", trip: "" });
     expect(store.items.has(LEGACY_HAULER_PHONE_KEY)).toBe(false);
     expect(source).not.toContain("getItem(LEGACY_HAULER_PHONE_KEY");
   });
@@ -136,9 +137,9 @@ describe("what the driver typed is kept for this task only", () => {
   });
 
   it("survives a broken or private store", () => {
-    expect(readHaulerDraft("task-1", null)).toEqual({ phone: "", plate: "", weight: "", trip: "" });
-    expect(readHaulerDraft("task-1", memoryStore({ [`${HAULER_DRAFT_PREFIX}task-1`]: "{not json" }))).toEqual({ phone: "", plate: "", weight: "", trip: "" });
-    expect(() => writeHaulerDraft("task-1", { phone: "1", plate: "", weight: "", trip: "" }, {
+    expect(readHaulerDraft("task-1", null)).toEqual({ phone: "", plate: "", weight: "", note: "", trip: "" });
+    expect(readHaulerDraft("task-1", memoryStore({ [`${HAULER_DRAFT_PREFIX}task-1`]: "{not json" }))).toEqual({ phone: "", plate: "", weight: "", note: "", trip: "" });
+    expect(() => writeHaulerDraft("task-1", { phone: "1", plate: "", weight: "", note: "", trip: "" }, {
       getItem: () => null,
       setItem: () => { throw new Error("quota"); },
       removeItem: () => undefined,
@@ -234,5 +235,49 @@ describe("the driver deletes a photo of the lorry not yet sent (Lucas 12-09: B)"
       expect(messages.audit.operation.external_withdraw_evidence).toBeTruthy();
     }
     expect(zh.jb391.timelineEvent.EVIDENCE_WITHDRAWN).toBe("清运商删除了一张照片");
+  });
+});
+
+describe("客户再追加 (12-09, two companies): nothing of one task is read on another", () => {
+  const sw = readFileSync(path.join(process.cwd(), "public/sw.js"), "utf8");
+  const linkPage = readFileSync(path.join(process.cwd(), "src/app/disposal-task/[token]/page.tsx"), "utf8");
+  const workspace = source.slice(source.indexOf("export function ExternalDisposalWorkspace"), source.indexOf("/** The 车辆出场 / Gate Pass photographs already taken"));
+
+  it("two jobs both numbered DISP-PRJ-0001-001, opened one after the other in one browser, keep apart", () => {
+    // 图 1: GCC's job (supplier JKK) typed 0192469666; then wwe con's job (AAA) opened.
+    const store = memoryStore({ [LEGACY_HAULER_PHONE_KEY]: "0192469666" });
+    const gcc = "6f1c2a8e-0000-4000-8000-000000000001";
+    const wwe = "6f1c2a8e-0000-4000-8000-000000000002";
+    writeHaulerDraft(gcc, { phone: "0192469666", plate: "MMT123", weight: "2430", note: "tip A", trip: "t-gcc" }, store);
+    expect(readHaulerDraft(wwe, store)).toEqual({ phone: "", plate: "", weight: "", note: "", trip: "" });
+    expect(readHaulerDraft(gcc, store).note).toBe("tip A");
+    // Kept by the job's id (a UUID), never by its number, which two companies share.
+    expect([...store.items.keys()].sort()).toEqual([`${HAULER_DRAFT_PREFIX}${gcc}`]);
+    expect(workspace).toContain("const taskId = current?.id ?? \"\";");
+    expect(workspace).not.toMatch(/HAULER_DRAFT_PREFIX \+ [a-z.]*reference_no/);
+  });
+
+  it("clears JB382's shared number as soon as any link opens, without typing", () => {
+    const store = memoryStore({ [LEGACY_HAULER_PHONE_KEY]: "0192469666" });
+    clearLegacyHaulerPhone(store);
+    expect(store.items.has(LEGACY_HAULER_PHONE_KEY)).toBe(false);
+    expect(workspace).toContain("useEffect(() => clearLegacyHaulerPhone(), []);");
+  });
+
+  it("keeps no other copy: the answers are cached per link, nothing in sessionStorage or IndexedDB", () => {
+    expect(workspace).toContain('const taskKey = ["external-disposal", token];');
+    expect(workspace).not.toMatch(/sessionStorage|indexedDB|localStorage/);
+    expect(linkPage).not.toMatch(/sessionStorage|indexedDB|localStorage/);
+    // The service worker keeps neither the link page nor any API answer.
+    expect(sw).not.toContain("/disposal-task");
+    expect(sw).toContain('url.origin !== self.location.origin || url.pathname.startsWith("/api/")');
+  });
+
+  it("keeps the 备注 with the task's lorry and clears it once the lorry is sent", () => {
+    expect(workspace).toContain('const note = kept.trip === loadId ? kept.note : "";');
+    expect(workspace).toContain("onChange={(e) => keep({ note: e.target.value })}");
+    expect(workspace).toContain('keep({ weight: "", note: "" });');
+    expect(workspace).toMatch(/submitExternalDisposalTask\(token, \{[^}]*note,/);
+    expect(workspace).not.toContain("setNote(");
   });
 });
