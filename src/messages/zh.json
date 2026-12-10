@@ -4164,6 +4164,8 @@
       "permit_withdrawn": "撤回准证申请",
       "equipment_rental_terms_ended_on_exit": "设备退场确认，租赁条件结束",
       "test_recycler_switch": "测试用回收商 开 / 关",
+      "test_hq_auto_approve_switch": "测试账号：总部审批自动批准 开 / 关",
+      "test_account_auto_approved": "系统自动批准（测试账号）",
       "test_weighing": "测试称重"
     },
     "objectType": {
@@ -10095,6 +10097,7 @@
       "test_weighing_no_waiting_order": "这台地磅门口没有在等的订单。请先让回收商在「地磅门口」登记订单。",
       "test_weighing_weight_invalid": "重量不对，请输入一个合理的重量（kg）。",
       "test_recycler_not_recycler": "只有回收商可以标「测试用回收商」。",
+      "test_hq_auto_approve_not_contractor": "只有建筑商可以打开「测试账号：总部审批自动批准」。",
       "settlement_payment_over_outstanding": "付款金额超过了还没付的金额。这张结算单还欠 {currency} {outstanding}，请输入不超过这个数的金额。",
       "geofence_name_taken": "这个项目已经有一个叫「{name}」的围栏（停用的也算），请换一个名字。",
       "geofence_invalid_shape": "{problem, select, centre {圆形范围要有圆心：在地图上点一下，或填写纬度和经度。} radius {圆形范围要有半径（米）。} points {多点范围至少要 3 个边界点，请在地图上继续加点。} too_many_points {多点范围最多 {max} 个边界点，请去掉一些点。} other {围栏的范围还没画好，请检查地图。}}",
@@ -27877,5 +27880,13 @@
     "made": "报表已经重新做好，就在下面报表历史记录的最上面一行。",
     "failed": "重新导出没有成功，请再试一次。",
     "busy": "正在重新导出…"
+  },
+  "jb396": {
+    "testAccount": {
+      "title": "测试账号",
+      "help": "只给测试账号用：打开后，这家公司所有需要总部审批的事项由系统自动批准，不用等总部人工审批。正式客户不要打开。",
+      "switch": "测试账号：总部审批自动批准",
+      "saveFailed": "保存失败，请再试一次。"
+    }
   }
 }

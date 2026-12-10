@@ -68,6 +68,14 @@ export function setTestRecycler(
   return api.post(`/api/companies/${id}/set_test_recycler/`, { enabled });
 }
 
+/** JB396: 「测试账号：总部审批自动批准」 on MSE's company page. */
+export function setTestHqAutoApprove(
+  id: string,
+  enabled: boolean,
+): Promise<{ id: string; test_hq_auto_approve: boolean }> {
+  return api.post(`/api/companies/${id}/set_test_hq_auto_approve/`, { enabled });
+}
+
 export function getCompanyModules(id: string): Promise<CompanyModules> {
   return api.get<CompanyModules>(`/api/companies/${id}/get_modules/`);
 }

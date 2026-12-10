@@ -4164,6 +4164,8 @@
       "permit_withdrawn": "Permohonan permit ditarik balik",
       "equipment_rental_terms_ended_on_exit": "Syarat sewaan tamat semasa keluar disahkan",
       "test_recycler_switch": "Pengitar semula ujian hidup / mati",
+      "test_hq_auto_approve_switch": "Akaun ujian: kelulusan automatik ibu pejabat hidup / mati",
+      "test_account_auto_approved": "Diluluskan oleh sistem (akaun ujian)",
       "test_weighing": "Timbangan ujian"
     },
     "objectType": {
@@ -10095,6 +10097,7 @@
       "test_weighing_no_waiting_order": "Tiada pesanan menunggu di jambatan timbang ini. Minta pengitar semula mendaftarkannya di pintu dahulu.",
       "test_weighing_weight_invalid": "Berat tidak betul. Taip berat yang munasabah dalam kg.",
       "test_recycler_not_recycler": "Hanya pengitar semula boleh ditanda Pengitar semula ujian.",
+      "test_hq_auto_approve_not_contractor": "Hanya kontraktor boleh menghidupkan \"Akaun ujian: kelulusan ibu pejabat diluluskan secara automatik\".",
       "settlement_payment_over_outstanding": "Bayaran ini melebihi baki yang belum dibayar. Penyelesaian ini masih berhutang {currency} {outstanding}; masukkan jumlah sehingga itu sahaja.",
       "geofence_name_taken": "Projek ini sudah ada pagar bernama “{name}” (pagar yang dimatikan juga dikira). Pilih nama lain.",
       "geofence_invalid_shape": "{problem, select, centre {Sempadan bulat perlu titik tengah: ketik pada peta, atau isi latitud dan longitud.} radius {Sempadan bulat perlu radius dalam meter.} points {Sempadan berbilang titik perlu sekurang-kurangnya 3 titik sempadan. Teruskan menambah titik pada peta.} too_many_points {Sempadan berbilang titik paling banyak {max} titik. Buang sebahagian.} other {Pagar belum dilukis lagi. Semak pada peta.}}",
@@ -27877,5 +27880,13 @@
     "made": "Laporan telah dibuat semula. Ia baris paling atas dalam sejarah laporan di bawah.",
     "failed": "Tidak dapat mengeksport semula. Cuba sekali lagi.",
     "busy": "Sedang dieksport semula…"
+  },
+  "jb396": {
+    "testAccount": {
+      "title": "Akaun ujian",
+      "help": "Untuk akaun ujian sahaja: apabila dihidupkan, semua perkara syarikat ini yang perlu kelulusan ibu pejabat diluluskan oleh sistem serta-merta, tanpa menunggu ibu pejabat. Jangan hidupkan untuk pelanggan sebenar.",
+      "switch": "Akaun ujian: kelulusan ibu pejabat diluluskan secara automatik",
+      "saveFailed": "Tidak dapat disimpan. Cuba lagi."
+    }
   }
 }

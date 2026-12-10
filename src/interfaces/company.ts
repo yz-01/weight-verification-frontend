@@ -273,6 +273,9 @@ export interface CompanyDetail {
   } | null;
   /** JB365: 「测试用回收商」 - MSE may run a 测试称重 on its weighbridges. */
   is_test_recycler?: boolean;
+  /** JB396: 「测试账号：总部审批自动批准」 - MSE only; every head-office
+   * approval of this company is made by the system at once. */
+  test_hq_auto_approve?: boolean;
   created_at: string;
   updated_at: string;
   /** JB220, MSE callers only: what the customer has opened, and until when. */
