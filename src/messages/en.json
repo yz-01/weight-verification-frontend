@@ -11429,14 +11429,14 @@
         "on_site_now": "On site now"
       },
       "activity": "Today on site (by project)",
-      "activityHint": "Each project's latest site record",
-      "activityHintMine": "The latest site record from each project you are assigned to",
+      "activityHint": "The latest photo taken today at each project",
+      "activityHintMine": "The latest photo taken today at each of your assigned projects",
       "view": {
         "photos": "Photos",
         "map": "Map"
       },
       "noProjects": "No projects yet.",
-      "noPhoto": "No site photo yet",
+      "noPhoto": "No site photo today",
       "notices": "Notifications",
       "seeAll": "See all",
       "noNotices": "Nothing new.",

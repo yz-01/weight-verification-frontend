@@ -11429,14 +11429,14 @@
         "on_site_now": "Di tapak sekarang"
       },
       "activity": "Hari ini di tapak (ikut projek)",
-      "activityHint": "Rekod tapak terkini setiap projek",
-      "activityHintMine": "Rekod tapak terkini daripada setiap projek yang ditugaskan kepada anda",
+      "activityHint": "Foto tapak terkini yang diambil hari ini bagi setiap projek",
+      "activityHintMine": "Foto tapak terkini yang diambil hari ini bagi setiap projek di bawah jagaan anda",
       "view": {
         "photos": "Foto",
         "map": "Peta"
       },
       "noProjects": "Belum ada projek.",
-      "noPhoto": "Belum ada foto tapak",
+      "noPhoto": "Belum ada foto tapak hari ini",
       "notices": "Pemberitahuan",
       "seeAll": "Lihat semua",
       "noNotices": "Tiada yang baharu.",

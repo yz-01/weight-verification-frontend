@@ -53,7 +53,7 @@ const DATA = {
     {
       ...counts, id: "p1", code: "P-1", name: "Puchong 工地", status: "ACTIVE", address: "", city: "", state: "Selangor",
       latitude: null, longitude: null, has_location: false,
-      latest_photo: {
+      today_photo: {
         id: "a1", image: "https://cdn.example/a1.jpg", captured_at: "2026-10-21T01:12:00Z", project_id: "p1",
         project: "Puchong 工地", photographer: "张伟", record_kind: "MATERIAL_RECEIPT", record_id: "r1",
         headline: { title: "钢筋", quantity: "20.000", unit: "TONNE" },
@@ -61,7 +61,8 @@ const DATA = {
     },
     {
       ...counts, id: "p2", code: "P-2", name: "Kajang 项目", status: "ACTIVE", address: "", city: "", state: "Selangor",
-      latitude: null, longitude: null, has_location: false, latest_photo: null,
+      latitude: null, longitude: null, has_location: false, today_photo: null,
+      latest_photo: { id: "old", image: "https://cdn.example/old.jpg", captured_at: "2026-09-01T02:00:00Z" },
     },
   ],
   other: counts,
@@ -160,7 +161,8 @@ describe("the head-office dashboard (J32)", () => {
     expect(html).toContain("a1.jpg");
     expect(html).toContain("钢筋 · 20 吨（Ton）");
     expect(html).toContain("张伟");
-    expect(html).toContain("还没有现场照片");
+    expect(html).toContain("今天还没有现场照片");
+    expect(html).not.toContain("old.jpg");
   });
 
   it("splits who is on site by what the system knows", () => {

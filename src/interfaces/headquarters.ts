@@ -116,6 +116,7 @@ export interface HeadquartersProject extends HeadquartersCounts {
   longitude: string | null;
   has_location: boolean;
   latest_photo: HeadquartersPhoto | null;
+  today_photo?: HeadquartersPhoto | null;
   /** Its active fences as stored (J23-3), the main one first. */
   fences?: HeadquartersFence[];
   /** 材料目标 (I18, ID42): this project's targets and where they stand. */
