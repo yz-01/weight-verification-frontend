@@ -11429,14 +11429,14 @@
         "on_site_now": "当前在场人数"
       },
       "activity": "今日现场动态（各项目）",
-      "activityHint": "来自全公司各项目的最新现场记录",
-      "activityHintMine": "来自你负责的各项目的最新现场记录",
+      "activityHint": "全公司各项目今天拍摄的最新现场照片",
+      "activityHintMine": "你负责的各项目今天拍摄的最新现场照片",
       "view": {
         "photos": "照片",
         "map": "地图"
       },
       "noProjects": "还没有项目。",
-      "noPhoto": "还没有现场照片",
+      "noPhoto": "今天还没有现场照片",
       "notices": "通知中心",
       "seeAll": "查看全部",
       "noNotices": "没有新通知。",

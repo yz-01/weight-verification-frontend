@@ -253,7 +253,7 @@ export function HeadquartersSiteActivity({
   const df = useDateFormat();
   const [view, setView] = useState<"photos" | "map">("photos");
   const projects = [...data.projects].sort((a, b) =>
-    (b.latest_photo?.captured_at ?? "").localeCompare(a.latest_photo?.captured_at ?? ""),
+    (b.today_photo?.captured_at ?? "").localeCompare(a.today_photo?.captured_at ?? ""),
   );
   return (
     <section className="surface-panel space-y-3 rounded-2xl p-4 sm:p-5" data-site-activity>
@@ -261,7 +261,9 @@ export function HeadquartersSiteActivity({
         <div className="flex items-center gap-2">
           <Camera className="size-5 text-primary" aria-hidden />
           <h2 className="text-base font-semibold">{t("activity")}</h2>
-          <span className="text-xs text-muted-foreground">{t(data.all_projects ? "activityHint" : "activityHintMine")}</span>
+          {view === "photos" && (
+            <span className="text-xs text-muted-foreground">{t(data.all_projects ? "activityHint" : "activityHintMine")}</span>
+          )}
         </div>
         <div className="flex rounded-full border p-0.5" role="tablist" aria-label={t("activity")}>
           {(["photos", "map"] as const).map((key) => (
@@ -290,9 +292,8 @@ export function HeadquartersSiteActivity({
         // A row that scrolls sideways when there are many (要做 3).
         <ul className="flex snap-x gap-3 overflow-x-auto pb-2" data-activity-cards>
           {projects.map((project) => {
-            const photo = project.latest_photo;
+            const photo = project.today_photo;
             const headline = photo?.headline;
-            const today = photo ? photo.captured_at.slice(0, 10) === data.date : false;
             return (
               <li key={project.id} className="w-60 shrink-0 snap-start sm:w-64">
                 <button
@@ -337,7 +338,7 @@ export function HeadquartersSiteActivity({
                     </span>
                     {photo ? (
                       <span className="flex min-h-4 items-center justify-between gap-2 text-xs text-muted-foreground">
-                        <span className="tabular-nums">{today ? df.time(photo.captured_at) : df.dateTime(photo.captured_at)}</span>
+                        <span className="tabular-nums">{df.time(photo.captured_at)}</span>
                         <span className="truncate">{photo.photographer}</span>
                       </span>
                     ) : (

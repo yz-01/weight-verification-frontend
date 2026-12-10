@@ -41,6 +41,6 @@ describe("the company dashboard says its figures are a total", () => {
   it("fits every site photo whole into the same frame (事项2-4)", () => {
     const source = readFileSync(join(__dirname, "headquarters-reference.tsx"), "utf8");
     expect(source).toContain('className="object-contain"');
-    expect(source).not.toMatch(/latest_photo[\s\S]{0,800}object-cover/);
+    expect(source).not.toMatch(/today_photo[\s\S]{0,800}object-cover/);
   });
 });
