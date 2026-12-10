@@ -4164,6 +4164,8 @@
       "permit_withdrawn": "Permit application withdrawn",
       "equipment_rental_terms_ended_on_exit": "Rental terms ended at the confirmed exit",
       "test_recycler_switch": "Test recycler on / off",
+      "test_hq_auto_approve_switch": "Test account: head-office auto-approval on / off",
+      "test_account_auto_approved": "Approved by the system (test account)",
       "test_weighing": "Test weighing"
     },
     "objectType": {
@@ -10095,6 +10097,7 @@
       "test_weighing_no_waiting_order": "No order is waiting at this weighbridge. Ask the recycler to queue it at the weighbridge gate first.",
       "test_weighing_weight_invalid": "The weight is not right. Type a sensible weight in kg.",
       "test_recycler_not_recycler": "Only a recycler can be marked Test recycler.",
+      "test_hq_auto_approve_not_contractor": "Only a contractor can have \"Test account: head-office approvals approved automatically\".",
       "settlement_payment_over_outstanding": "This payment is more than what is still owed. This settlement still owes {currency} {outstanding}; enter an amount up to that.",
       "geofence_name_taken": "This project already has a fence called “{name}” (a switched-off one counts too). Choose another name.",
       "geofence_invalid_shape": "{problem, select, centre {A circular boundary needs its centre: tap the map, or type the latitude and longitude.} radius {A circular boundary needs a radius in metres.} points {A multi-point boundary needs at least 3 boundary points. Keep adding points on the map.} too_many_points {A multi-point boundary takes at most {max} points. Remove some.} other {The fence is not drawn yet. Check it on the map.}}",
@@ -27877,5 +27880,13 @@
     "made": "The report has been made again. It is the top row of the report history below.",
     "failed": "Could not export it again. Try once more.",
     "busy": "Exporting it again…"
+  },
+  "jb396": {
+    "testAccount": {
+      "title": "Test account",
+      "help": "For test accounts only: once on, everything of this company that needs head-office approval is approved by the system at once, without waiting for head office. Never turn it on for a real customer.",
+      "switch": "Test account: head-office approvals approved automatically",
+      "saveFailed": "Could not save. Try again."
+    }
   }
 }

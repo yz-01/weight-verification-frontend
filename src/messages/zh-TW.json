@@ -4164,6 +4164,8 @@
       "permit_withdrawn": "撤回準證申請",
       "equipment_rental_terms_ended_on_exit": "設備退場確認，租賃條件結束",
       "test_recycler_switch": "測試用回收商 開 / 關",
+      "test_hq_auto_approve_switch": "測試帳號：總部審批自動批准 開 / 關",
+      "test_account_auto_approved": "系統自動批准（測試帳號）",
       "test_weighing": "測試稱重"
     },
     "objectType": {
@@ -10095,6 +10097,7 @@
       "test_weighing_no_waiting_order": "這台地磅門口沒有在等的訂單。請先讓回收商在「地磅門口」登記訂單。",
       "test_weighing_weight_invalid": "重量不對，請輸入一個合理的重量（kg）。",
       "test_recycler_not_recycler": "只有回收商可以標「測試用回收商」。",
+      "test_hq_auto_approve_not_contractor": "只有建築商可以打開「測試帳號：總部審批自動批准」。",
       "settlement_payment_over_outstanding": "付款金額超過了還沒付的金額。這張結算單還欠 {currency} {outstanding}，請輸入不超過這個數的金額。",
       "geofence_name_taken": "這個項目已經有一個叫「{name}」的圍欄（停用的也算），請換一個名字。",
       "geofence_invalid_shape": "{problem, select, centre {圓形範圍要有圓心：在地圖上點一下，或填寫緯度和經度。} radius {圓形範圍要有半徑（公尺）。} points {多點範圍至少要 3 個邊界點，請在地圖上繼續加點。} too_many_points {多點範圍最多 {max} 個邊界點，請去掉一些點。} other {圍欄的範圍還沒畫好，請檢查地圖。}}",
@@ -27877,5 +27880,13 @@
     "made": "報表已經重新做好，就在下面報表歷史記錄的最上面一行。",
     "failed": "重新導出沒有成功，請再試一次。",
     "busy": "正在重新導出…"
+  },
+  "jb396": {
+    "testAccount": {
+      "title": "測試帳號",
+      "help": "只給測試帳號用：打開後，這家公司所有需要總部審批的事項由系統自動批准，不用等總部人工審批。正式客戶不要打開。",
+      "switch": "測試帳號：總部審批自動批准",
+      "saveFailed": "保存失敗，請再試一次。"
+    }
   }
 }
