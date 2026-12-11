@@ -27888,5 +27888,10 @@
       "switch": "Akaun ujian: kelulusan ibu pejabat diluluskan secara automatik",
       "saveFailed": "Tidak dapat disimpan. Cuba lagi."
     }
+  },
+  "jb400": {
+    "hint": "Diisi daripada rekod hujan projek ini; hari ini ialah cuaca semasa. Anda boleh mengubahnya.",
+    "none": "Tiada apa untuk diisi bagi hari-hari ini. Taip sendiri, atau biarkan kosong.",
+    "refill": "Isi semula daripada rekod hujan"
   }
 }

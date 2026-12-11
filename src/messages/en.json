@@ -27888,5 +27888,10 @@
       "switch": "Test account: head-office approvals approved automatically",
       "saveFailed": "Could not save. Try again."
     }
+  },
+  "jb400": {
+    "hint": "Filled in from this project's rain records; today is the live weather. You can change it.",
+    "none": "Nothing to fill in for these days. Type it yourself, or leave it empty.",
+    "refill": "Fill in again from the rain records"
   }
 }
