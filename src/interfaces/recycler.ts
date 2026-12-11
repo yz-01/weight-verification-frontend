@@ -34,10 +34,16 @@ export interface Vehicle {
   model: string;
   make_model: string;
   payload_capacity_kg: string | null;
-  /** Only used by yards weighing against a stored tare. Set via its own action. */
+  /** Only used by yards weighing against a stored tare. Since JB404 it comes
+   * only from the weighbridge (never typed): `tare_source_session_no` is the
+   * empty weighing it came from; `tare_is_manual` marks one typed before 12-12,
+   * shown but no longer used. */
   tare_weight_kg: string | null;
   tare_measured_at: string | null;
   has_stored_tare: boolean;
+  tare_is_manual?: boolean;
+  tare_source_session?: string | null;
+  tare_source_session_no?: string | null;
   max_laden_kg: string | null;
   road_tax_expires_on: string | null;
   insurance_expires_on: string | null;
@@ -530,6 +536,9 @@ export interface GateBinding {
   released_manually_at: string | null;
   manual_release_reason: string;
   release: GateRelease;
+  /** JB404: a test recycler's test weighbridge sends the weight by itself
+   * about this many seconds after the registration; null on a real one. */
+  test_weighbridge_seconds?: number | null;
 }
 
 export interface ScanDispatchPayload {
@@ -643,6 +652,8 @@ export interface TransactionCurrencySummary {
   total_amount: string | null;
   amount_paid: string | null;
   outstanding: string | null;
+  /** JB404: paid above a settlement's total, summed (0 when none). */
+  overpaid_amount?: string | null;
 }
 
 export interface TransactionStateSummary {
@@ -720,6 +731,8 @@ export interface Settlement {
   currency: string;
   amount_paid: string;
   outstanding: string | null;
+  /** JB404: 多付 - paid above the total, else "0.00". */
+  overpaid_amount?: string | null;
   issued_at: string | null;
   locked_at: string | null;
   notes: string;

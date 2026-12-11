@@ -40,6 +40,7 @@ import { useListQuery } from "@/hooks/use-list-query";
 import type { Settlement } from "@/interfaces/recycler";
 import { useDateFormat } from "@/lib/dates";
 import { isRouteAllowed } from "@/lib/navigation";
+import { balanceText, paymentStatus, settlementBalance } from "@/lib/settlement-balance";
 import { exportTransactions, getSettlements } from "@/services/recycler.service";
 import { FileThumbs, pictureByName } from "@/components/shared/file-thumbs";
 import { RecordSendLog } from "@/components/shared/record-send-log";
@@ -141,15 +142,22 @@ export function PaymentProofs() {
         meta: { label: t("paymentProofs.field.paymentStatus") },
         header: () => t("paymentProofs.field.paymentStatus"),
         cell: ({ row }) => {
-          const total = Number(row.original.total_amount ?? 0);
-          const paid = Number(row.original.amount_paid ?? 0);
-          const status =
-            paid <= 0 ? "UNPAID" : total > 0 && paid >= total ? "PAID" : "PARTIAL";
+          // JB404 (客户 12-12 事项 7): 已付款 when paid ≥ total; the 差额
+          // under it (多付 RM X when more was paid), never a negative 未付.
+          const status = paymentStatus(row.original.total_amount, row.original.amount_paid);
+          const balance = settlementBalance(row.original.total_amount, row.original.amount_paid);
           return (
-            <StatusBadge
-              label={t(`paymentProofs.status.${status}`)}
-              tone={status === "PAID" ? "positive" : status === "PARTIAL" ? "warning" : "neutral"}
-            />
+            <div className="space-y-0.5">
+              <StatusBadge
+                label={t(`paymentProofs.status.${status}`)}
+                tone={status === "PAID" ? "positive" : status === "PARTIAL" ? "warning" : "neutral"}
+              />
+              {balance && balance.kind !== "PAID_IN_FULL" && status !== "UNPAID" && (
+                <p className="tabular text-xs text-muted-foreground">
+                  {balanceText(t, row.original.total_amount, row.original.amount_paid, row.original.currency)}
+                </p>
+              )}
+            </div>
           );
         },
       },

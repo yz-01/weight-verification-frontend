@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import { Eye, Info, Pencil, Scale, Trash2 } from "lucide-react";
+import { Eye, Pencil, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -12,30 +12,15 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DataTable, SortableHeader } from "@/components/shared/data-table";
 import {
-  FieldWrapper,
   ListHeader,
   StatusBadge,
   TypeBadge,
 } from "@/components/shared/page-primitives";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { useListQuery } from "@/hooks/use-list-query";
 import type { Vehicle, VehicleWorkStatus } from "@/interfaces/recycler";
 import { useDateFormat } from "@/lib/dates";
-import {
-  deleteVehicle,
-  getVehicles,
-  setVehicleTare,
-} from "@/services/recycler.service";
+import { deleteVehicle, getVehicles } from "@/services/recycler.service";
 
 const WORK_STATUSES: VehicleWorkStatus[] = [
   "AVAILABLE",
@@ -53,7 +38,6 @@ export function Vehicles() {
   const list = useListQuery(["work_status"]);
 
   const [removing, setRemoving] = useState<Vehicle | null>(null);
-  const [taring, setTaring] = useState<Vehicle | null>(null);
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ["vehicles", list.query],
@@ -106,14 +90,29 @@ export function Vehicles() {
             {t("vehicles.field.tareWeight")}
           </span>
         ),
+        // JB404 (Lucas 12-12 「固定皮重只能来自地磅」): read-only - the
+        // weighbridge's empty weighing it came from, or one typed before
+        // 12-12 that is shown but no longer used.
         cell: ({ row }) =>
           row.original.has_stored_tare ? (
-            <div className="min-w-0 text-right">
+            <div className="min-w-0 text-right" data-tare-source="weighbridge">
               <p className="tabular font-medium text-foreground">
                 {row.original.tare_weight_kg}
               </p>
               <p className="tabular text-xs text-muted-foreground">
+                {row.original.tare_source_session_no
+                  ? `${t("jb404.tare.fromTicket", { no: row.original.tare_source_session_no })} · `
+                  : ""}
                 {df.date(row.original.tare_measured_at)}
+              </p>
+            </div>
+          ) : row.original.tare_is_manual ? (
+            <div className="min-w-0 text-right" data-tare-source="manual">
+              <p className="tabular text-muted-foreground line-through">
+                {row.original.tare_weight_kg}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {t("jb404.tare.manualOld")}
               </p>
             </div>
           ) : (
@@ -170,17 +169,6 @@ export function Vehicles() {
                 <Eye className="h-3.5 w-3.5" />
               </Link>
             </Button>
-            {can("fleet.set_tare") && (
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 text-info hover:bg-info/10"
-                title={t("vehicles.tare.action")}
-                onClick={() => setTaring(row.original)}
-              >
-                <Scale className="h-3.5 w-3.5" />
-              </Button>
-            )}
             {can("fleet.manage") && (
               <>
                 <Button
@@ -252,10 +240,6 @@ export function Vehicles() {
         onClearFilters={list.clearFilters}
       />
 
-      {taring && (
-        <TareDialog vehicle={taring} onClose={() => setTaring(null)} />
-      )}
-
       {removing && (
         <ConfirmDialog
           open
@@ -279,90 +263,3 @@ function vehicleStatusTone(status: VehicleWorkStatus) {
   return "neutral" as const;
 }
 
-/**
- * Recording a lorry's empty weight.
- *
- * Its own dialog, not a field on the edit form, and it says plainly what the
- * number does. On a yard weighing against a stored tare it is subtracted from
- * every load this lorry ever brings in — the easiest way to defraud the system
- * from the inside, and the operator should be looking at that sentence while
- * they type.
- */
-function TareDialog({
-  vehicle,
-  onClose,
-}: {
-  vehicle: Vehicle;
-  onClose: () => void;
-}) {
-  const t = useTranslations();
-  const df = useDateFormat();
-  const queryClient = useQueryClient();
-  const [weight, setWeight] = useState(vehicle.tare_weight_kg ?? "");
-  const [reason, setReason] = useState("");
-
-  const save = useMutation({
-    mutationFn: () => setVehicleTare(vehicle.id, weight, reason.trim()),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["vehicles"] });
-      onClose();
-    },
-  });
-
-  return (
-    <Dialog open onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="sm:max-w-130 [&>button]:hidden">
-        <DialogHeader>
-          <DialogTitle>{t("vehicles.tare.title")}</DialogTitle>
-          <DialogDescription>{vehicle.plate_no}</DialogDescription>
-        </DialogHeader>
-
-        <p className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-xs text-warning">
-          <Info className="mt-0.5 size-3.5 shrink-0" />
-          {t("vehicles.tare.description")}
-        </p>
-
-        {vehicle.tare_measured_at && (
-          <p className="text-xs text-muted-foreground">
-            {t("vehicles.tare.measuredAt")}:{" "}
-            {df.dateTime(vehicle.tare_measured_at)}
-          </p>
-        )}
-
-        <FieldWrapper label={t("vehicles.tare.weight")} required>
-          <Input
-            type="number"
-            value={weight}
-            onChange={(event) => setWeight(event.target.value)}
-          />
-        </FieldWrapper>
-
-        <FieldWrapper label={t("common.reason")} required>
-          <Textarea
-            rows={2}
-            value={reason}
-            placeholder={t("common.reasonPlaceholder")}
-            onChange={(event) => setReason(event.target.value)}
-          />
-        </FieldWrapper>
-
-        <DialogFooter className="gap-2 sm:gap-2">
-          <Button
-            variant="outline"
-            onClick={onClose}
-          >
-            {t("common.cancel")}
-          </Button>
-          <Button
-            requires={[[weight, t("vehicles.tare.weight")], [reason, t("common.reason")]]}
-            disabled={save.isPending}
-            onClick={() => save.mutate()}
-          >
-            <Scale className="size-4" />
-            {t("vehicles.tare.confirm")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}

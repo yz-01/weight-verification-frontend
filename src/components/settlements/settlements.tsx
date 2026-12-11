@@ -15,6 +15,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { useListQuery } from "@/hooks/use-list-query";
 import type { Settlement, SettlementState } from "@/interfaces/recycler";
 import { useDateFormat } from "@/lib/dates";
+import { settlementBalance } from "@/lib/settlement-balance";
 import { getSettlements } from "@/services/recycler.service";
 import { TestChip } from "@/components/weighing/test-chip";
 
@@ -148,6 +149,15 @@ export function Settlements() {
         ),
         cell: ({ row }) => {
           const owed = Number(row.original.outstanding ?? 0);
+          // JB404: paid above the total reads 多付 RM X, never a negative 未付.
+          const balance = settlementBalance(row.original.total_amount, row.original.amount_paid);
+          if (balance?.kind === "OVERPAID") {
+            return (
+              <span className="tabular block text-right font-medium text-info">
+                {t("jb404.balance.overpaid", { currency: row.original.currency, amount: balance.amount })}
+              </span>
+            );
+          }
           return (
             <span
               className={

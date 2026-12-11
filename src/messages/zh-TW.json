@@ -4175,7 +4175,8 @@
       "test_recycler_switch": "測試用回收商 開 / 關",
       "test_hq_auto_approve_switch": "測試帳號：總部審批自動批准 開 / 關",
       "test_account_auto_approved": "系統自動批准（測試帳號）",
-      "test_weighing": "測試稱重"
+      "test_weighing": "測試稱重",
+      "test_weighbridge": "測試地磅自動稱重"
     },
     "objectType": {
       "SignOffAssistant": "助理副密碼",
@@ -13324,6 +13325,7 @@
       "unit_price": "單價",
       "amount_paid": "已付金額",
       "outstanding": "未付金額",
+      "overpaid_amount": "多付金額",
       "issued_at": "出具日期",
       "locked_at": "鎖定日期",
       "scale": "地磅",
@@ -27984,5 +27986,32 @@
     "tag": "內部工資",
     "windowTitle": "內部操作人員工資結算單 {number}",
     "checkCompany": "本公司（內部工資）"
+  },
+  "jb404": {
+    "testRecycler": {
+      "help": "打開後，這家回收商的地磅是測試地磅：在「地磅門口」登記車子後，測試地磅大約 10 秒後自己送出重量（第一次是毛重，第二次是皮重），沒有人輸入數字。做出來的地磅單和結算單都標「測試」，不計入佣金賬單。MSE 不參與稱重。真正的回收商不要打開。",
+      "switch": "測試用回收商（測試地磅自動送出重量）"
+    },
+    "gate": {
+      "testWeighbridge": "測試地磅：登記後約 {seconds} 秒自動送出重量"
+    },
+    "tare": {
+      "fromTicket": "地磅單 {no}",
+      "manualOld": "以前手動填寫，不再用於計算",
+      "onlyWeighbridge": "皮重只能由地磅稱出，不能手動填寫。"
+    },
+    "balance": {
+      "label": "差額",
+      "paidInFull": "已付清",
+      "unpaid": "未付 {currency} {amount}",
+      "overpaid": "多付 {currency} {amount}"
+    },
+    "payment": {
+      "anyAmount": "按實際付的金額填寫，多付或少付都照實記錄。"
+    },
+    "report": {
+      "overpaid": "多付",
+      "overpaidAmount": "多付金額"
+    }
   }
 }

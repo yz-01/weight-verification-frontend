@@ -56,11 +56,10 @@ describe("测试称重", () => {
     }
   });
 
-  it("the switch is on MSE's company page and the weighing in 当前称重状态", () => {
+  it("the switch stays on MSE's company page; MSE's 测试称重 is gone (JB404, 客户 12-12 事项 6)", () => {
     expect(read("src/components/companies/view-company.tsx")).toContain("<CompanyTestRecyclerPanel company={data} />");
     const workspace = read("src/components/weighing/admin-cwe-workspace.tsx");
-    const live = workspace.slice(workspace.indexOf("function LiveWeighing()"), workspace.indexOf("function AnomalyLedger()"));
-    expect(live).toContain("<TestWeighingPanel />");
+    expect(workspace).not.toContain("TestWeighingPanel");
     expect(read("src/components/weighing/print-ticket-button.tsx")).toContain('testWeighing: t("jb365.testWeighing.ticketLine")');
   });
 

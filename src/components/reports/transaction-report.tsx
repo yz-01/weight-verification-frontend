@@ -30,6 +30,7 @@ import { WASTE_TYPES } from "@/interfaces/contractor";
 import {
   SETTLEMENT_STATES,
   type SettlementState,
+  type TransactionCurrencySummary,
   type TransactionReport as TransactionReportData,
 } from "@/interfaces/recycler";
 import {
@@ -115,6 +116,7 @@ export function TransactionReport() {
         { key: "currency", label: t("reports.transaction.currency") },
         { key: "amount_paid", label: t("settlements.field.amountPaid") },
         { key: "outstanding", label: t("settlements.field.outstanding") },
+        { key: "overpaid_amount", label: t("jb404.report.overpaidAmount") },
         { key: "issued_at", label: t("settlements.field.issuedAt") },
       ],
     });
@@ -301,7 +303,7 @@ function ReportBody({
               formatter,
               row.outstanding,
               row.currency,
-            )}`}
+            )}${overpaidNote(t, formatter, row)}`}
           />
         ))}
       </section>
@@ -326,7 +328,7 @@ function ReportBody({
           weight(formatter, row.settled_weight_kg),
           money(formatter, row.total_amount, row.currency),
           money(formatter, row.amount_paid, row.currency),
-          money(formatter, row.outstanding, row.currency),
+          `${money(formatter, row.outstanding, row.currency)}${overpaidNote(t, formatter, row)}`,
         ])}
       />
 
@@ -488,4 +490,17 @@ function money(
       maximumFractionDigits: 2,
     })}`;
   }
+}
+
+/**
+ * JB404 (客户 12-12 事项 7): 多付 next to 未付, only when something was paid
+ * above a settlement's total. 未付 itself is never negative.
+ */
+function overpaidNote(
+  t: (key: string) => string,
+  formatter: ReturnType<typeof useFormatter>,
+  row: TransactionCurrencySummary,
+): string {
+  if (!(Number(row.overpaid_amount ?? 0) > 0)) return "";
+  return ` · ${t("jb404.report.overpaid")}: ${money(formatter, row.overpaid_amount ?? null, row.currency)}`;
 }
