@@ -20,7 +20,7 @@ import { Info, Save } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useRef, useState } from "react";
 
-import { RequestLinkPicker } from "@/components/material-requests/request-links";
+import { RequestLinkPicker, useRequestsOff } from "@/components/material-requests/request-links";
 import { FormFooterError } from "@/components/shared/form-shell";
 import { MaterialLinesEditor, useMaterialCatalogue } from "@/components/shared/material-lines";
 import { FieldWrapper, LoadFailed } from "@/components/shared/page-primitives";
@@ -58,6 +58,8 @@ export function ArchivedCorrectionDialog({
   const stored = receipt.lines ?? [];
   const [lines, setLines] = useState(() => draftsFromReceiptLines(stored));
   const [chosen, setChosen] = useState<string[] | null>(null);
+  // JB406: MR／其他申请 off - no 关联申请 here, and the links stay as they are.
+  const requestsOff = useRequestsOff();
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
   const seesAmounts = useSeesAmounts();
@@ -95,7 +97,7 @@ export function ArchivedCorrectionDialog({
       eventId.current ??= crypto.randomUUID();
       return correctArchivedReceipt(receipt.id, {
         lines: receiptLinesPayload(lines, materials),
-        requests: value,
+        requests: requestsOff ? undefined : value,
         reason: reason.trim(),
         client_event_id: eventId.current,
       });
@@ -144,24 +146,26 @@ export function ArchivedCorrectionDialog({
               receipt={receipt.id}
             />
           </FieldWrapper>
-          <FieldWrapper label={t("requests")}>
-            {links.isError ? (
-              // Without its current links the window cannot say what changes.
-              <LoadFailed what={t("requests")} onRetry={() => void links.refetch()} className="p-3" />
-            ) : (
-              <RequestLinkPicker
-                project={receipt.project ?? ""}
-                value={value}
-                onChange={(next) => {
-                  setError("");
-                  setChosen(next);
-                }}
-                disabled={save.isPending || links.isLoading}
-                pinned={current}
-                materials={fitMaterials}
-              />
-            )}
-          </FieldWrapper>
+          {!requestsOff && (
+            <FieldWrapper label={t("requests")}>
+              {links.isError ? (
+                // Without its current links the window cannot say what changes.
+                <LoadFailed what={t("requests")} onRetry={() => void links.refetch()} className="p-3" />
+              ) : (
+                <RequestLinkPicker
+                  project={receipt.project ?? ""}
+                  value={value}
+                  onChange={(next) => {
+                    setError("");
+                    setChosen(next);
+                  }}
+                  disabled={save.isPending || links.isLoading}
+                  pinned={current}
+                  materials={fitMaterials}
+                />
+              )}
+            </FieldWrapper>
+          )}
           <FieldWrapper label={t("reason")} required>
             <Textarea rows={2} maxLength={2000} value={reason} onChange={(event) => setReason(event.target.value)} />
           </FieldWrapper>

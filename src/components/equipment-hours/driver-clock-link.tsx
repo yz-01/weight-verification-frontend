@@ -41,7 +41,7 @@ import {
   type OfflineQueueEntry,
 } from "@/services/offline-sync.service";
 
-type Ending = "invalid" | "closed" | "otherDevice";
+type Ending = "invalid" | "closed" | "otherDevice" | "moduleOff";
 
 /** How often an open driver page asks whether its link is still on (JB246). */
 export const DRIVER_LINK_RECHECK_MS = 60_000;
@@ -51,6 +51,8 @@ export function driverLinkEnding(code: string): Ending | null {
   if (code === "driver_link_invalid") return "invalid";
   if (code === "driver_link_closed") return "closed";
   if (code === "driver_link_other_device") return "otherDevice";
+  // JB406 (客户 12-12 事项11): the company has no 设备管理 now.
+  if (code === "company_module_switched_off") return "moduleOff";
   return null;
 }
 
@@ -316,6 +318,16 @@ function Centered({ children }: { children: React.ReactNode }) {
 
 function Ended({ outcome }: { outcome: Ending }) {
   const t = useTranslations("driverClock");
+  const tOff = useTranslations("jb406.linkOff");
+  if (outcome === "moduleOff") {
+    return (
+      <Centered>
+        <Link2Off className="size-12 text-muted-foreground" />
+        <h1 className="text-center text-xl font-bold leading-tight">{tOff("title")}</h1>
+        <p className="max-w-sm text-center text-sm text-muted-foreground">{tOff("body")}</p>
+      </Centered>
+    );
+  }
   return (
     <Centered>
       {outcome === "otherDevice" ? (

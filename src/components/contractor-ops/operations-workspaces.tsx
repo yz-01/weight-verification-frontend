@@ -48,7 +48,12 @@ import { useRef, useState } from "react";
 
 import { AddToPackageButton } from "@/components/contractor-ops/add-to-package";
 import { CloseTaskButton } from "@/components/contractor-ops/close-task-button";
-import { RecordRequestLinksPanel, RequestLinkPicker, refreshLinkOptionsAfter } from "@/components/material-requests/request-links";
+import {
+  RecordRequestLinksPanel,
+  RequestLinkPicker,
+  refreshLinkOptionsAfter,
+  useRequestsOff,
+} from "@/components/material-requests/request-links";
 import { useAuth } from "@/components/providers/auth-provider";
 import {
   useCurrentProject,
@@ -4171,6 +4176,8 @@ export function OutgoingDialog({
   const [photos, setPhotos] = useDraftState("photos", createEmptyFieldEvidence);
   // JB279 (客户 11-26 事项 20): the MR / 其他申请 this return belongs to.
   const tLink = useTranslations("jb279.link");
+  // JB406: MR／其他申请 off - no picker, and a kept draft's ticks are not sent.
+  const requestsOff = useRequestsOff();
   const [linkedRequests, setLinkedRequests] = useDraftState<string[]>("materialRequests", []);
   const clearDraft = useClearDraft();
   const [location, setLocation] = useState<LocationValue | null>(null);
@@ -4260,7 +4267,7 @@ export function OutgoingDialog({
         longitude: location?.longitude,
         client_event_id: crypto.randomUUID(),
         field_task: fieldTaskId,
-        material_requests: linkedRequests.length ? linkedRequests.join(",") : undefined,
+        material_requests: !requestsOff && linkedRequests.length ? linkedRequests.join(",") : undefined,
         photos: evidencePhotos,
         photo_captions: photoCaptions,
       });
@@ -4470,9 +4477,11 @@ export function OutgoingDialog({
           </FieldWrapper>
           {/* JB279: 「必须能够选择并关联本项目对应的 MR／其他申请记录」 - optional
               here; the office links it before 确认归档 when the site did not. */}
-          <FieldWrapper label={tLink("phoneLabel")} hint={tLink("phoneHelp")} className="sm:col-span-2">
-            <RequestLinkPicker project={project} value={linkedRequests} onChange={setLinkedRequests} kind="MATERIAL_OUTGOING" />
-          </FieldWrapper>
+          {!requestsOff && (
+            <FieldWrapper label={tLink("phoneLabel")} hint={tLink("phoneHelp")} className="sm:col-span-2">
+              <RequestLinkPicker project={project} value={linkedRequests} onChange={setLinkedRequests} kind="MATERIAL_OUTGOING" />
+            </FieldWrapper>
+          )}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>

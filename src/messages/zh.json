@@ -28018,5 +28018,11 @@
       "overpaid": "多付",
       "overpaidAmount": "多付金额"
     }
+  },
+  "jb406": {
+    "linkOff": {
+      "title": "这个功能没有开通",
+      "body": "请联络工地办公室。"
+    }
   }
 }
