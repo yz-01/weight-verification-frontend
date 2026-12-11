@@ -2475,7 +2475,8 @@
       "cwe_offline_alert_after_seconds": "Beri amaran selepas luar talian selama (saat)",
       "field_geofence_confirm_readings": "Bacaan tepat berturut-turut untuk mengesahkan masuk / keluar",
       "field_geofence_accuracy_cap_m": "Ketepatan lokasi paling rendah yang masih dikira (m)",
-      "signup_notify_emails": "E-mel untuk pendaftaran baharu"
+      "signup_notify_emails": "E-mel untuk pendaftaran baharu",
+      "signup_auto_open": "Buka pendaftaran sendiri secara automatik"
     },
     "guide": {
       "advancedDescription": "Medan JSON, pengecaman, masa tamat, percubaan semula dan had kadar adalah untuk jurutera integrasi. Kebanyakan pengguna patut mengekalkan nilai lalai.",
@@ -2708,7 +2709,8 @@
     },
     "help": {
       "commission_enabled": "Jika dimatikan, tiada bil komisen platform baharu dibuat, sama ada secara automatik atau manual. Bil yang telah dikeluarkan masih perlu dibayar.",
-      "signup_notify_emails": "Pendaftaran baharu dihantar melalui e-mel ke alamat ini. Boleh lebih daripada satu, dipisahkan dengan koma; jika kosong, ia dihantar ke E-mel dalam Tetapan asas."
+      "signup_notify_emails": "Pendaftaran baharu dihantar melalui e-mel ke alamat ini. Boleh lebih daripada satu, dipisahkan dengan koma; jika kosong, ia dihantar ke E-mel dalam Tetapan asas.",
+      "signup_auto_open": "Hidup: setelah pelanggan mengesahkan e-mel, memilih jenis perniagaan dan menetapkan kata laluan, sistem terus membuka syarikat dan percubaannya, dan pelanggan boleh log masuk serta-merta - tanpa semakan. Mati: setiap pendaftaran menunggu Lulus di Permohonan pendaftaran."
     }
   },
   "adminTechnicalSupport": {
@@ -4150,6 +4152,7 @@
       "package_pdf_rebuilt": "PDF pakej dijana semula",
       "signup_submitted": "Pendaftaran dihantar",
       "signup_approved": "Pendaftaran diluluskan, percubaan dibuka",
+      "signup_auto_approved": "Pendaftaran dibuka secara automatik, percubaan dimulakan",
       "signup_rejected": "Pendaftaran ditolak",
       "trial_ended": "Percubaan tamat, dihentikan secara automatik",
       "trial_extended": "Percubaan dilanjutkan",
@@ -27887,6 +27890,25 @@
       "help": "Untuk akaun ujian sahaja: apabila dihidupkan, semua perkara syarikat ini yang perlu kelulusan ibu pejabat diluluskan oleh sistem serta-merta, tanpa menunggu ibu pejabat. Jangan hidupkan untuk pelanggan sebenar.",
       "switch": "Akaun ujian: kelulusan ibu pejabat diluluskan secara automatik",
       "saveFailed": "Tidak dapat disimpan. Cuba lagi."
+    }
+  },
+  "jb398": {
+    "signup": {
+      "title": "Akaun anda telah dibuka",
+      "body": "Akaun anda telah dibuka. Log masuk sekarang dengan e-mel ini dan kata laluan yang baru anda tetapkan.",
+      "trialUntil": "Percubaan percuma sehingga {date}",
+      "login": "Pergi log masuk"
+    },
+    "admin": {
+      "autoOpen": "Buka pendaftaran secara automatik",
+      "on": "Hidup",
+      "off": "Mati",
+      "onHelp": "Pendaftaran terus membuka percubaan, tanpa semakan",
+      "offHelp": "Pendaftaran menunggu sehingga anda tekan Lulus",
+      "notSaved": "Tidak disimpan. Sila cuba lagi.",
+      "autoOpenSavedOn": "Hidup: pendaftaran baharu terus membuka percubaan",
+      "autoOpenSavedOff": "Mati: pendaftaran baharu menunggu semakan anda",
+      "systemOpened": "Dibuka oleh sistem"
     }
   }
 }

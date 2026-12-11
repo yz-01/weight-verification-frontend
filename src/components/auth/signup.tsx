@@ -26,6 +26,7 @@ import {
   verifySignupCode,
   type BusinessLine,
   type SignupSent,
+  type SignupSubmitted,
 } from "@/services/signup.service";
 
 /**
@@ -63,6 +64,12 @@ export function secondsUntilResend(sentAt: number, waitSeconds: number, now: num
   return Math.max(0, Math.ceil(waitSeconds - (now - sentAt) / 1000));
 }
 
+/** JB398: the trial's last day as the sign-up e-mails write it (25/12/2026). */
+export function trialEndText(isoDate: string | undefined): string {
+  const found = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate ?? "");
+  return found ? `${found[3]}/${found[2]}/${found[1]}` : "";
+}
+
 /**
  * 自助注册 (JB339, 客户 12-03 事项 17 「让客户通过网页自行注册」; Lucas 12-04
  * 「做B」「注册和登录方面继续维持邮箱然后发送验证码，不要手机」).
@@ -74,6 +81,10 @@ export function secondsUntilResend(sentAt: number, waitSeconds: number, now: num
  * step says both cases plainly (事项 10 第 7 点) and the e-mail itself says
  * which one it is. A refusal for too many tries counts down to when the next
  * try is allowed (事项 10 第 8 点).
+ *
+ * JB398 (客户 12-12 事项 1 「应该能够马上登录体验」): with MSE's 「注册自动开通」
+ * on (the default) the last step opens the company and the page says the
+ * account is open, with 【去登录】; when it waits for MSE, the old words.
  */
 export function Signup() {
   const t = useTranslations("jb339.signup");
@@ -97,6 +108,7 @@ export function Signup() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [result, setResult] = useState<SignupSubmitted | null>(null);
 
   // The 「重新发送」 countdown.
   useEffect(() => {
@@ -173,7 +185,7 @@ export function Signup() {
         setFieldErrors({ confirm: root("validation.passwordMismatch") });
         return;
       }
-      await submitSignup({ application: sent.application, token }, password);
+      setResult(await submitSignup({ application: sent.application, token }, password));
       setStep("done");
     });
 
@@ -197,19 +209,7 @@ export function Signup() {
   );
 
   if (step === "done") {
-    return (
-      <AuthCard title={t("done.title")} subtitle={t("subtitle")} footer={footer}>
-        <div className="space-y-4" data-signup-done>
-          <div className="flex gap-3">
-            <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" />
-            <p className="text-base font-medium text-foreground">{t("done.body")}</p>
-          </div>
-          <Button asChild className="w-full">
-            <Link href={paths.login}>{t("done.back")}</Link>
-          </Button>
-        </div>
-      </AuthCard>
-    );
+    return <SignupDone result={result} loginHref={paths.login} footer={footer} />;
   }
 
   return (
@@ -429,5 +429,58 @@ function ErrorLine({ text }: { text: string }) {
     <p role="alert" className="rounded-lg border border-destructive/25 bg-destructive/8 px-3 py-2.5 text-sm text-destructive">
       {text}
     </p>
+  );
+}
+
+/**
+ * The last screen (JB398). The company is open (「注册自动开通」 on): say so,
+ * the trial's last day, 【去登录】. It waits for MSE (switch off, or the
+ * system could not open it): the JB339 words, 「MSE 会在 1 个工作日内审核」.
+ */
+export function SignupDone({
+  result,
+  loginHref,
+  footer,
+}: {
+  result: SignupSubmitted | null;
+  loginHref: string;
+  footer?: React.ReactNode;
+}) {
+  const t = useTranslations("jb339.signup");
+  const opened = useTranslations("jb398.signup");
+  if (result?.opened) {
+    return (
+      <AuthCard title={opened("title")} subtitle={t("subtitle")} footer={footer}>
+        <div className="space-y-4" data-signup-done="opened">
+          <div className="flex gap-3">
+            <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" />
+            <div className="space-y-1">
+              <p className="text-base font-medium text-foreground">{opened("body")}</p>
+              {result.trial_ends_on && (
+                <p className="text-sm text-muted-foreground">
+                  {opened("trialUntil", { date: trialEndText(result.trial_ends_on) })}
+                </p>
+              )}
+            </div>
+          </div>
+          <Button asChild className="w-full">
+            <Link href={loginHref}>{opened("login")}</Link>
+          </Button>
+        </div>
+      </AuthCard>
+    );
+  }
+  return (
+    <AuthCard title={t("done.title")} subtitle={t("subtitle")} footer={footer}>
+      <div className="space-y-4" data-signup-done>
+        <div className="flex gap-3">
+          <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" />
+          <p className="text-base font-medium text-foreground">{t("done.body")}</p>
+        </div>
+        <Button asChild className="w-full">
+          <Link href={loginHref}>{t("done.back")}</Link>
+        </Button>
+      </div>
+    </AuthCard>
   );
 }

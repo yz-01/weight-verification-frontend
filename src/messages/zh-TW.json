@@ -2475,7 +2475,8 @@
       "cwe_offline_alert_after_seconds": "離線多久後提醒（秒）",
       "field_geofence_confirm_readings": "確認進場 / 離場要連續幾次準確定位",
       "field_geofence_accuracy_cap_m": "定位誤差上限（公尺），超過不算",
-      "signup_notify_emails": "新註冊申請通知郵箱"
+      "signup_notify_emails": "新註冊申請通知郵箱",
+      "signup_auto_open": "註冊自動開通"
     },
     "guide": {
       "advancedDescription": "只有接入工程師需要調整的 JSON、識別參數、超時、重試和頻率設置。一般使用者可以保持默認值。",
@@ -2708,7 +2709,8 @@
     },
     "help": {
       "commission_enabled": "關掉後，系統不再開出新的平台佣金帳單（自動和手動都不開）。已經開出的帳單照樣要付。",
-      "signup_notify_emails": "有新的註冊申請時，發郵件到這些郵箱。可以填多個，用逗號分開；不填就發到「基本設置」的 Email。"
+      "signup_notify_emails": "有新的註冊申請時，發郵件到這些郵箱。可以填多個，用逗號分開；不填就發到「基本設置」的 Email。",
+      "signup_auto_open": "打開：客戶驗證郵箱、選好業務類型、設好密碼後，系統馬上開通公司和試用，客戶可以馬上登入，不用等你審核。關掉：每個註冊申請都要你在「註冊申請」按【通過】才開通。"
     }
   },
   "adminTechnicalSupport": {
@@ -4150,6 +4152,7 @@
       "package_pdf_rebuilt": "重新生成資料包 PDF",
       "signup_submitted": "提交註冊申請",
       "signup_approved": "通過註冊申請，開通試用",
+      "signup_auto_approved": "註冊後系統自動開通試用",
       "signup_rejected": "拒絕註冊申請",
       "trial_ended": "試用結束，自動停用",
       "trial_extended": "延長試用",
@@ -27887,6 +27890,25 @@
       "help": "只給測試帳號用：打開後，這家公司所有需要總部審批的事項由系統自動批准，不用等總部人工審批。正式客戶不要打開。",
       "switch": "測試帳號：總部審批自動批准",
       "saveFailed": "保存失敗，請再試一次。"
+    }
+  },
+  "jb398": {
+    "signup": {
+      "title": "帳號已開通",
+      "body": "你的帳號已開通，現在就可以登入。請用這個郵箱和你剛才設的密碼登入。",
+      "trialUntil": "免費試用到 {date}",
+      "login": "去登入"
+    },
+    "admin": {
+      "autoOpen": "註冊自動開通",
+      "on": "開",
+      "off": "關",
+      "onHelp": "客戶註冊後馬上開通試用，不用審核",
+      "offHelp": "客戶註冊後要你按【通過】才開通",
+      "notSaved": "沒有儲存，請再試一次。",
+      "autoOpenSavedOn": "已打開：新的註冊會馬上開通試用",
+      "autoOpenSavedOff": "已關掉：新的註冊要你審核後才開通",
+      "systemOpened": "系統自動開通"
     }
   }
 }

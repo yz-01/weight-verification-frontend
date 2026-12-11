@@ -31,6 +31,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useListQuery } from "@/hooks/use-list-query";
 import { useDateFormat } from "@/lib/dates";
@@ -42,6 +43,7 @@ import {
   getSignupApplications,
   getSignupTrialSetting,
   rejectSignup,
+  setSignupAutoOpen,
   setSignupTrialDays,
   type SignupApplication,
   type SignupStatus,
@@ -146,7 +148,13 @@ export function SignupApplications() {
     <div className="flex h-[calc(100dvh-5rem)] flex-col gap-4">
       {/* JB348 (客户 12-07 事项 13 第 4 点): the same tabs as 公司审核. */}
       <CompanyReviewTabs active="signups" />
-      <ListHeader title={t("title")} subtitle={t("subtitle")} action={<TrialDaysSetting />} />
+      <ListHeader title={t("title")} subtitle={t("subtitle")} action={
+          <div className="flex flex-col items-start gap-2 sm:items-end">
+            <AutoOpenSetting />
+            <TrialDaysSetting />
+          </div>
+        }
+      />
       <QueryFailedNote query={single} what={t("title")} />
       <DataTable
         columns={columns}
@@ -189,18 +197,64 @@ export function SignupApplications() {
 
 function DecisionLine({ row }: { row: SignupApplication }) {
   const t = useTranslations("jb339.admin");
+  // JB398: 已通过 by 「注册自动开通」 says so instead of a name.
+  const opened = useTranslations("jb398.admin");
   const df = useDateFormat();
   if (row.status === "PENDING") return <StatusBadge label={t("tab.PENDING")} tone="warning" />;
   return (
     <div className="space-y-0.5 text-xs">
       <StatusBadge label={t(`tab.${row.status}`)} tone={row.status === "APPROVED" ? "positive" : "danger"} />
       <p className="text-muted-foreground">
-        {row.decided_at ? df.dateTime(row.decided_at) : ""} {row.decided_by_name ?? ""}
+        {row.decided_at ? df.dateTime(row.decided_at) : ""}{" "}
+        {row.opened_automatically ? opened("systemOpened") : (row.decided_by_name ?? "")}
       </p>
       {row.status === "APPROVED" && row.trial_ends_on && (
         <p>{t("trialUntil", { date: df.date(row.trial_ends_on) })}</p>
       )}
       {row.status === "REJECTED" && <p className="text-destructive">{row.reject_reason}</p>}
+    </div>
+  );
+}
+
+/**
+ * JB398 (客户 12-12 事项 1; Lucas 12-12 「MSE 可以选开关」): 「注册自动开通」.
+ * On (the default), a sign-up opens its trial the moment it is sent and
+ * shows here under 已通过 as 「系统自动开通」; off, every sign-up waits for
+ * 【通过】 as before. The same switch is in 系统设置 › SaaS.
+ */
+function AutoOpenSetting() {
+  const t = useTranslations("jb398.admin");
+  const { can } = useAuth();
+  const queryClient = useQueryClient();
+  const setting = useQuery({ queryKey: ["signup-applications", "setting"], queryFn: getSignupTrialSetting });
+  const save = useMutation({
+    mutationFn: (on: boolean) => setSignupAutoOpen(on),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["signup-applications"] });
+      void queryClient.invalidateQueries({ queryKey: ["platform-config-catalogue"] });
+    },
+  });
+  if (!setting.data) return null;
+  const on = setting.data.auto_open !== false;
+  return (
+    <div className="flex max-w-md flex-col gap-1 text-sm sm:items-end" data-signup-auto-open={on ? "on" : "off"}>
+      <label className="flex items-center gap-2">
+        <span className="font-medium">{t("autoOpen")}</span>
+        {/* Only who may 【通过】 may switch it; others just read it. */}
+        {can("company.create") && (
+          <Switch
+            checked={on}
+            disabled={save.isPending}
+            onCheckedChange={(checked) => save.mutate(checked)}
+            aria-label={t("autoOpen")}
+          />
+        )}
+        <span>{on ? t("on") : t("off")}</span>
+      </label>
+      <p className="text-xs text-muted-foreground sm:text-right">{on ? t("onHelp") : t("offHelp")}</p>
+      {save.isError && (
+        <p className="text-xs text-destructive">{saveRefusalLine(save.error, t("notSaved"))}</p>
+      )}
     </div>
   );
 }

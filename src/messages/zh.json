@@ -2475,7 +2475,8 @@
       "cwe_offline_alert_after_seconds": "离线多久后提醒（秒）",
       "field_geofence_confirm_readings": "确认进场 / 离场要连续几次准确定位",
       "field_geofence_accuracy_cap_m": "定位误差上限（米），超过不算",
-      "signup_notify_emails": "新注册申请通知邮箱"
+      "signup_notify_emails": "新注册申请通知邮箱",
+      "signup_auto_open": "注册自动开通"
     },
     "guide": {
       "advancedDescription": "只有接入工程师需要调整的 JSON、识别参数、超时、重试和频率设置。一般使用者可以保持默认值。",
@@ -2708,7 +2709,8 @@
     },
     "help": {
       "commission_enabled": "关掉后，系统不再开出新的平台佣金账单（自动和手动都不开）。已经开出的账单照样要付。",
-      "signup_notify_emails": "有新的注册申请时，发邮件到这些邮箱。可以填多个，用逗号分开；不填就发到「基本设置」的 Email。"
+      "signup_notify_emails": "有新的注册申请时，发邮件到这些邮箱。可以填多个，用逗号分开；不填就发到「基本设置」的 Email。",
+      "signup_auto_open": "打开：客户验证邮箱、选好业务类型、设好密码后，系统马上开通公司和试用，客户可以马上登录，不用等你审核。关掉：每个注册申请都要你在「注册申请」按【通过】才开通。"
     }
   },
   "adminTechnicalSupport": {
@@ -4150,6 +4152,7 @@
       "package_pdf_rebuilt": "重新生成资料包 PDF",
       "signup_submitted": "提交注册申请",
       "signup_approved": "通过注册申请，开通试用",
+      "signup_auto_approved": "注册后系统自动开通试用",
       "signup_rejected": "拒绝注册申请",
       "trial_ended": "试用结束，自动停用",
       "trial_extended": "延长试用",
@@ -27887,6 +27890,25 @@
       "help": "只给测试账号用：打开后，这家公司所有需要总部审批的事项由系统自动批准，不用等总部人工审批。正式客户不要打开。",
       "switch": "测试账号：总部审批自动批准",
       "saveFailed": "保存失败，请再试一次。"
+    }
+  },
+  "jb398": {
+    "signup": {
+      "title": "账号已开通",
+      "body": "你的账号已开通，现在就可以登录。请用这个邮箱和你刚才设的密码登录。",
+      "trialUntil": "免费试用到 {date}",
+      "login": "去登录"
+    },
+    "admin": {
+      "autoOpen": "注册自动开通",
+      "on": "开",
+      "off": "关",
+      "onHelp": "客户注册后马上开通试用，不用审核",
+      "offHelp": "客户注册后要你按【通过】才开通",
+      "notSaved": "没有保存，请再试一次。",
+      "autoOpenSavedOn": "已打开：新的注册会马上开通试用",
+      "autoOpenSavedOff": "已关掉：新的注册要你审核后才开通",
+      "systemOpened": "系统自动开通"
     }
   }
 }
