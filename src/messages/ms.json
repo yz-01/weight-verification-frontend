@@ -27912,6 +27912,10 @@
     },
     "payment": {
       "anyAmount": "Masukkan jumlah yang benar-benar dibayar; lebih atau kurang direkodkan seperti adanya."
+    },
+    "report": {
+      "overpaid": "Terlebih bayar",
+      "overpaidAmount": "Jumlah terlebih bayar"
     }
   }
 }

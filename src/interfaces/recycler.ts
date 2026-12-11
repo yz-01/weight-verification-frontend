@@ -652,6 +652,8 @@ export interface TransactionCurrencySummary {
   total_amount: string | null;
   amount_paid: string | null;
   outstanding: string | null;
+  /** JB404: paid above a settlement's total, summed (0 when none). */
+  overpaid_amount?: string | null;
 }
 
 export interface TransactionStateSummary {

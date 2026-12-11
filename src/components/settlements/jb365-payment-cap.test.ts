@@ -67,12 +67,22 @@ describe("记录付款 records any amount and shows the 差额", () => {
     );
   });
 
+  it("the transaction report shows 多付 next to 未付 and exports it", () => {
+    const report = read("src/components/reports/transaction-report.tsx");
+    expect(report).toContain('{ key: "overpaid_amount", label: t("jb404.report.overpaidAmount") }');
+    expect(report.match(/overpaidNote\(t, formatter, row\)/g)?.length).toBe(2);
+    expect(report).toContain("if (!(Number(row.overpaid_amount ?? 0) > 0)) return \"\";");
+  });
+
   it("the words are in all four languages", () => {
     for (const messages of [zh, zhTW, en, ms]) {
       const balance = (messages as unknown as { jb404: { balance: Record<string, string> } }).jb404.balance;
       expect(balance.overpaid).toContain("{amount}");
       expect(balance.unpaid).toContain("{amount}");
       expect(balance.paidInFull).toBeTruthy();
+      const report = (messages as unknown as { jb404: { report: Record<string, string> } }).jb404.report;
+      expect(report.overpaid).toBeTruthy();
+      expect(report.overpaidAmount).toBeTruthy();
     }
   });
 });

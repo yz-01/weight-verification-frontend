@@ -27912,6 +27912,10 @@
     },
     "payment": {
       "anyAmount": "Enter what was actually paid; more or less than owed is recorded as it is."
+    },
+    "report": {
+      "overpaid": "Overpaid",
+      "overpaidAmount": "Overpaid"
     }
   }
 }

@@ -27912,6 +27912,10 @@
     },
     "payment": {
       "anyAmount": "按實際付的金額填寫，多付或少付都照實記錄。"
+    },
+    "report": {
+      "overpaid": "多付",
+      "overpaidAmount": "多付金額"
     }
   }
 }
