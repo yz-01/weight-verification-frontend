@@ -27908,6 +27908,7 @@
   "jb398": {
     "signup": {
       "title": "Akaun anda telah dibuka",
+      "subtitle": "Syarikat anda dan percubaan percumanya telah dibuka.",
       "body": "Akaun anda telah dibuka. Log masuk sekarang dengan e-mel ini dan kata laluan yang baru anda tetapkan.",
       "trialUntil": "Percubaan percuma sehingga {date}",
       "login": "Pergi log masuk"

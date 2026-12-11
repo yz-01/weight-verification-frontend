@@ -107,6 +107,9 @@ describe("the sign-up's last screen", () => {
     );
     expect(html).toContain("Your account is open");
     expect(html).toContain("Go to sign in");
+    // Not the waiting words 「MSE 审核后开通」 under 「账号已开通」 (walk 12-12).
+    expect(html).toContain("Your company and its free trial are open.");
+    expect(html).not.toContain("MSE reviews them");
   });
 });
 

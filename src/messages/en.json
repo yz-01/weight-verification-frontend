@@ -27908,6 +27908,7 @@
   "jb398": {
     "signup": {
       "title": "Your account is open",
+      "subtitle": "Your company and its free trial are open.",
       "body": "Your account is open. Sign in now with this e-mail and the password you just set.",
       "trialUntil": "Free trial until {date}",
       "login": "Go to sign in"

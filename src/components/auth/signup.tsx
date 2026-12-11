@@ -450,7 +450,8 @@ export function SignupDone({
   const opened = useTranslations("jb398.signup");
   if (result?.opened) {
     return (
-      <AuthCard title={opened("title")} subtitle={t("subtitle")} footer={footer}>
+      // Not 「MSE 审核后开通」 under 「账号已开通」: nobody reviews it (JB398 walk).
+      <AuthCard title={opened("title")} subtitle={opened("subtitle")} footer={footer}>
         <div className="space-y-4" data-signup-done="opened">
           <div className="flex gap-3">
             <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" />
