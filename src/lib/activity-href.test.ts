@@ -16,7 +16,7 @@ describe("dashboard activity links", () => {
   it("open the record itself where its screen can", () => {
     expect(activityHref({ kind: "SAFETY_INCIDENT", id: "i1" })).toBe("/hazard-rectifications?incident=i1");
     expect(activityHref({ kind: "MATERIAL_OUTGOING", id: "m1" })).toBe("/material-outgoing?record=m1");
-    expect(activityHref({ kind: "WASTE_DISPATCH", id: "d1" })).toBe("/dispatches/d1");
+    expect(activityHref({ kind: "WASTE_DISPATCH", id: "d1" })).toBe("/waste-outgoing?dispatch=d1");
     expect(activityHref({ kind: "EQUIPMENT_MOVEMENT", id: "e1" })).toBe("/site-equipment");
     expect(activityHref({ kind: "SAFETY_INCIDENT" })).toBe("/hazard-rectifications");
   });

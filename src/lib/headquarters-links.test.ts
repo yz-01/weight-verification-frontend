@@ -30,7 +30,7 @@ describe("公司总部 Dashboard links", () => {
       open_tasks: "/field-tasks?open=1",
       overdue_tasks: "/field-tasks?overdue=1",
       on_site_now: "/attendance",
-      waste_dispatches: "/dispatches?counted=1",
+      waste_dispatches: "/waste-outgoing",
       site_disposals: "/waste-clearance?kind=garbage&counted=1",
       site_scraps: "/waste-clearance?kind=scrap&counted=1",
     };
@@ -50,7 +50,7 @@ describe("公司总部 Dashboard links", () => {
       open_tasks: "/field-tasks?open=1&project=p1",
       overdue_tasks: "/field-tasks?overdue=1&project=p1",
       on_site_now: "/attendance?project=p1",
-      waste_dispatches: "/dispatches?counted=1&project=p1",
+      waste_dispatches: "/waste-outgoing?project=p1",
       site_disposals: "/waste-clearance?kind=garbage&counted=1&project=p1",
       site_scraps: "/waste-clearance?kind=scrap&counted=1&project=p1",
     };

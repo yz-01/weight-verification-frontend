@@ -40,6 +40,7 @@ import {
 import { Input } from "@/components/ui/input";
 import type { DispatchPhotoKind } from "@/interfaces/contractor";
 import { useDateFormat } from "@/lib/dates";
+import { builderOrderHref } from "@/lib/builder-order-href";
 import { dispatchEventWords } from "@/lib/dispatch-words";
 import { cn } from "@/lib/utils";
 import { photoMeta } from "@/lib/photo-meta";
@@ -202,10 +203,14 @@ export function ViewDispatch({
   // Keep the back link on the portal's canonical list page instead of sending
   // recycler users to the contractor-only dispatch list.
   const isRecycler = user?.portal === "MSE_SCRAP";
-  const backHref = isRecycler ? "/waste-orders" : "/dispatches";
+  // JB405 (客户 12-12 事项 8): a builder's orders are seen in 环保材料出场申请.
+  const isBuilder = user?.portal === "MSE_TRACE";
+  const backHref = isRecycler ? "/waste-orders" : isBuilder ? "/waste-outgoing" : "/dispatches";
   const backLabel = isRecycler
     ? t("nav.waste_orders")
-    : t("dispatches.title");
+    : isBuilder
+      ? t("nav.submodule.wasteOutgoing")
+      : t("dispatches.title");
 
   const closeUnsettled = useMutation({
     mutationFn: () => closeWithoutSettlement(id, reason.trim()),
@@ -284,7 +289,12 @@ export function ViewDispatch({
       {...frame}
       title={data.dispatch_no}
       // 预览 · 打印 · 导出 · 发送 on this one order (H16, HD13).
-      exportRecord={{ kind: "WASTE_DISPATCH", recordId: data.id, reference: data.dispatch_no, href: `/dispatches/${data.id}` }}
+      exportRecord={{
+        kind: "WASTE_DISPATCH",
+        recordId: data.id,
+        reference: data.dispatch_no,
+        href: isBuilder ? builderOrderHref(data.id) : `/dispatches/${data.id}`,
+      }}
       status={
         <>
           <StatusBadge

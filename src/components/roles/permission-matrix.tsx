@@ -11,6 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { PermissionEntry } from "@/interfaces/auth";
 import { permissionGroupLabel, permissionLabel } from "@/lib/permission-labels";
+import { useSignedInPortal } from "@/hooks/use-signed-in-portal";
 import { cn } from "@/lib/utils";
 import { getPermissionCatalogue } from "@/services/auth.service";
 
@@ -55,6 +56,8 @@ export function PermissionMatrix({
   initialPage?: "hq" | "project";
 }) {
   const t = useTranslations();
+  // JB405: the builder's words for a group (回收订单, not 废料订单).
+  const portal = useSignedInPortal();
   const headOffice = kind === "head_office";
   const plain = kind === "plain";
   // 项目权限 on by default for a builder office role's people: not ticked here.
@@ -242,7 +245,7 @@ export function PermissionMatrix({
             ) : null}
             <div className="mb-2 flex flex-wrap items-center gap-2">
               <h4 className="panel-title">
-                {permissionGroupLabel(group.key, group.label, t)}
+                {permissionGroupLabel(group.key, group.label, t, portal)}
               </h4>
               {!readOnly && codes.length > 0 && (
                 <button
@@ -273,7 +276,7 @@ export function PermissionMatrix({
                       data-default-on={entry.code}
                       className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/8 px-3 py-2 text-sm"
                     >
-                      <span className="min-w-0 leading-snug break-words">{permissionLabel(entry, t)}</span>
+                      <span className="min-w-0 leading-snug break-words">{permissionLabel(entry, t, portal)}</span>
                       <span className="shrink-0 rounded-full bg-primary/15 px-2 py-0.5 text-2xs font-medium text-primary">
                         {t("roles.pages.defaultOn")}
                       </span>
@@ -311,7 +314,7 @@ export function PermissionMatrix({
                         is the explanation, and cutting it off hides the part
                         that says what the box is for. */}
                     <span className="min-w-0 leading-snug break-words">
-                      {permissionLabel(entry, t)}
+                      {permissionLabel(entry, t, portal)}
                     </span>
                   </label>
                 );

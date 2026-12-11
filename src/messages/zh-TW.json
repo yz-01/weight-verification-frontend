@@ -3281,7 +3281,8 @@
       "MATERIAL_RETURN": "材料退場",
       "PERMIT": "施工准證",
       "GATE_INCIDENT": "門崗記錄",
-      "WASTE_DISPATCH": "廢料訂單",
+      "WASTE_DISPATCH": "回收訂單",
+      "WASTE_ORDER": "廢料訂單",
       "EQUIPMENT_HOURS": "設備操作員工時",
       "FIELD_TASK": "現場任務",
       "ATTENDANCE": "人員進場",
@@ -8372,7 +8373,7 @@
       "commissionRevenue": "佣金收入",
       "companies": "客戶公司",
       "contractors": "建築商",
-      "dispatches": "廢料訂單記錄",
+      "dispatches": "回收訂單記錄",
       "driverTasks": "司機任務",
       "fieldTasks": "現場任務",
       "onlineUsers": "當前在線",
@@ -11188,7 +11189,7 @@
         "overdue_rectifications": "逾期整改",
         "material_receipts_today": "今日材料進場"
       },
-      "wasteDispatches": "廢料訂單",
+      "wasteDispatches": "回收訂單",
       "siteDisposals": "垃圾清運",
       "records": "數量",
       "trips": "車次",
@@ -11201,7 +11202,7 @@
       "other": "公司層級／未關聯項目",
       "total": "合計",
       "drillHelp": "各項目的明細，加起來等於上面的總數。",
-      "todayRecordsHelp": "今天發生的現場記錄：材料進場及退場、材料出場、設備交接、工程進度、整改、現場任務提交、垃圾清運、廢料訂單、環保材料出場、門崗拍照記錄。在場人員另外計算，不算在這裡。",
+      "todayRecordsHelp": "今天發生的現場記錄：材料進場及退場、材料出場、設備交接、工程進度、整改、現場任務提交、垃圾清運、回收訂單、環保材料出場、門崗拍照記錄。在場人員另外計算，不算在這裡。",
       "overdueHelp": "過了截止時間、還沒閉環的（任務要確認人確認完成才算閉環，整改要驗收通過）。",
       "clearanceHelp": "至今的累計，各自按本身模組統計，兩類不相加。",
       "nothingToday": "今天還沒有現場記錄。",
@@ -11222,7 +11223,7 @@
       "SAFETY_INCIDENT": "整改",
       "FIELD_TASK": "現場任務",
       "DISPOSAL": "垃圾清運",
-      "WASTE_DISPATCH": "廢料訂單",
+      "WASTE_DISPATCH": "回收訂單",
       "WASTE_OUTGOING": "環保材料出場",
       "GATE_INCIDENT": "門崗拍照記錄",
       "CLAIM": "Progress Claim"
@@ -13711,7 +13712,7 @@
       "userProfiles": "用戶資料與查詢",
       "userStatistics": "用戶統計",
       "versionSettings": "版本管理",
-      "wasteDispatches": "廢料訂單",
+      "wasteDispatches": "回收訂單",
       "wasteOutgoing": "環保材料出場申請",
       "workforceGps": "人員實時位置",
       "myTasks": "我的待辦",
@@ -13760,7 +13761,7 @@
     "users": "用戶",
     "vehicles": "車輛",
     "version_management": "版本管理",
-    "waste_dispatches": "廢料訂單",
+    "waste_dispatches": "回收訂單",
     "waste_orders": "廢料訂單",
     "waste_outgoing": "環保材料出場申請",
     "weighbridges": "地磅",
@@ -15334,7 +15335,7 @@
         "photos": "現場照片",
         "progress_records": "工程進度",
         "safety_incidents": "整改 / EHS",
-        "waste_dispatches": "廢料訂單"
+        "waste_dispatches": "回收訂單"
       },
       "period": {
         "all": "全部",
@@ -16363,7 +16364,7 @@
       "estimateNote": "這些是工地的預估值。最終重量在貨物過磅後由回收商的地磅給出。",
       "estimatedWeight": "預估重量（公斤）",
       "loads": "車次",
-      "title": "廢料訂單",
+      "title": "回收訂單",
       "totalDispatches": "車次",
       "wasteType": "廢料類型"
     },
@@ -16411,7 +16412,7 @@
       "transactions": "交易筆數"
     },
     "what": {
-      "dispatches": "廢料訂單匯總",
+      "dispatches": "回收訂單匯總",
       "projects": "項目列表",
       "receipts": "材料進場匯總"
     }
@@ -20512,16 +20513,16 @@
   "wasteClearance": {
     "title": "垃圾清運",
     "countDisposals": "垃圾清運 {count} 筆",
-    "countDispatches": "廢料訂單 {count} 筆",
+    "countDispatches": "回收訂單 {count} 筆",
     "tab": {
       "all": "全部",
       "disposal": "垃圾清運",
-      "dispatch": "廢料訂單",
+      "dispatch": "回收訂單",
       "abnormal": "異常記錄"
     },
     "kind": {
       "disposal": "垃圾清運",
-      "dispatch": "廢料訂單"
+      "dispatch": "回收訂單"
     },
     "newDisposal": "新增清運申請",
     "column": {
@@ -20539,7 +20540,7 @@
     "lastPage": "已經是最後一頁。",
     "totals": {
       "disposals": "垃圾清運：{records} 筆 · {trips} 車次 · {weight} kg",
-      "dispatches": "廢料訂單：{records} 筆 · {trips} 車次 · 過磅 {weight} kg",
+      "dispatches": "回收訂單：{records} 筆 · {trips} 車次 · 過磅 {weight} kg",
       "apart": "兩類分開統計，不合計。"
     }
   },
@@ -26952,7 +26953,7 @@
       "deleted_at": "刪除時間",
       "delivery_note_no": "送貨單號",
       "description": "說明",
-      "dispatch_no": "廢料訂單號",
+      "dispatch_no": "回收訂單號",
       "drivers": "司機",
       "dropped": "已移除",
       "due_at": "截止時間",
@@ -27936,5 +27937,27 @@
   },
   "jb403": {
     "progress": "已拍 {current} 張。最少拍 1 張，不用拍滿 4 張，也可以繼續新增其他照片。"
+  },
+  "jb405": {
+    "permissionGroup": {
+      "dispatch": "回收訂單"
+    },
+    "permissionCode": {
+      "dispatch": {
+        "create": "登記回收訂單",
+        "update": "更新回收訂單",
+        "view": "查看回收訂單"
+      }
+    },
+    "approvalResource": {
+      "dispatch": "回收訂單"
+    },
+    "oldOrders": {
+      "button": "以前的訂單（{count}）",
+      "title": "以前的訂單",
+      "help": "這些是有「環保材料出場申請」之前直接建的回收訂單，只能查看。點一行打開。"
+    },
+    "openOrder": "查看回收訂單",
+    "opening": "正在打開回收訂單…"
   }
 }

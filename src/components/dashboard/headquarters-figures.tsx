@@ -142,7 +142,7 @@ export function HeadquartersFigures({ data }: { data: HeadquartersOverview }) {
           trips={totals.waste_dispatches.trips}
           weight={totals.waste_dispatches.weighed_kg}
           weightLabel={t("weighedKg")}
-          href={href("waste_dispatches") ?? "/dispatches"}
+          href={href("waste_dispatches") ?? "/waste-outgoing"}
         />
         )}
         {/* 垃圾清运 and 废料处理 apart (JB248: 「分别累计，不混合统计」). */}

@@ -41,11 +41,15 @@ describe("JB248 menus: 垃圾清运 on its own, 废料订单 back in 环保材�
     expect(isRouteAllowed("MSE_TRACE", FEATURES, "/site-disposals")).toBe(true);
   });
 
-  it("环保材料管理 lists 废料订单 again and no longer holds 垃圾清运", () => {
+  // JB405 (客户 12-12 事项 8) took 废料订单 off the menu again: the orders are
+  // seen in 环保材料出场申请; the address still opens (it forwards there).
+  it("环保材料管理 no longer holds 垃圾清运, nor 废料订单 (JB405)", () => {
     const recycling = entries().find((entry) => entry.feature === "recyclers");
     const hrefs = (recycling?.children ?? []).map((child) => child.href);
-    expect(hrefs).toContain("/dispatches");
+    expect(hrefs).toContain("/waste-outgoing");
+    expect(hrefs).not.toContain("/dispatches");
     expect(hrefs).not.toContain("/waste-clearance");
+    expect(isRouteAllowed("MSE_TRACE", FEATURES, "/dispatches")).toBe(true);
   });
 
   it("without 垃圾清运 the menu has no 垃圾清运 entry and the page is closed", () => {
@@ -67,7 +71,7 @@ describe("JB248 menus: 垃圾清运 on its own, 废料订单 back in 环保材�
     ]) {
       expect(read(file), file).not.toContain("kind=dispatch");
     }
-    expect(read("app/(dashboard)/dispatches/page.tsx")).toContain("<ContractorWasteOrders />");
+    expect(read("app/(dashboard)/dispatches/page.tsx")).toContain("<BuilderOrderRedirect />");
   });
 });
 
@@ -135,8 +139,9 @@ describe("JB249 「ESG 统计」: the place only", () => {
     expect(html).toContain("justify-between");
   });
 
-  it("is on 垃圾清运 and on 废料订单 in 环保材料管理", () => {
+  it("is on 垃圾清运 and on 环保材料出场申请's 回收订单 line (JB405: was 废料订单)", () => {
     expect(read("components/contractor-ops/waste-clearance.tsx")).toContain("<ClearanceStatsBar>");
-    expect(read("components/dispatches/contractor-waste-orders.tsx")).toContain("<ClearanceStatsBar>");
+    expect(read("components/contractor-ops/jb405-recycling-orders.tsx")).toContain("<ClearanceStatsBar>");
+    expect(read("components/contractor-ops/waste-outgoing-workspace.tsx")).toContain("<RecyclingOrderStats project={project} />");
   });
 });

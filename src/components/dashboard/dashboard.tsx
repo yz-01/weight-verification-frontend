@@ -219,7 +219,8 @@ function TraceDashboard({ features }: { features: string[] }) {
         },
         {
           key: "dispatches",
-          href: "/dispatches",
+          // JB405: the orders are seen in 环保材料出场申请 (no 废料订单 page).
+          href: "/waste-outgoing",
           icon: Truck,
           value: dispatches.data?.count,
           loading: dispatches.isLoading,
