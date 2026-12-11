@@ -27970,6 +27970,7 @@
     "opening": "Membuka pesanan kitar semula…"
   },
   "jb401": {
+    "opening": "Sedang dibuka, sila tunggu…",
     "button": "Gaji operator dalaman",
     "title": "Penyelesaian gaji operator dalaman",
     "help": "Selesaikan gaji semua operator syarikat sendiri: jam pada mesin sendiri dan mesin sewaan, sama ada sewaan sudah diselesaikan atau belum. Jam yang sudah dalam penyata jam operator atau penyata gaji dalaman tidak dimasukkan dua kali.",

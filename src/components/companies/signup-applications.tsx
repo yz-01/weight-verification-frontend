@@ -234,6 +234,7 @@ function AutoOpenSetting() {
       void queryClient.invalidateQueries({ queryKey: ["platform-config-catalogue"] });
     },
   });
+  if (setting.isError) return <QueryFailedNote query={setting} what={t("autoOpen")} />;
   if (!setting.data) return null;
   const on = setting.data.auto_open !== false;
   return (

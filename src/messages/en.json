@@ -27970,6 +27970,7 @@
     "opening": "Opening the recycling order…"
   },
   "jb401": {
+    "opening": "Opening, please wait…",
     "button": "Internal operator wages",
     "title": "Internal operator wages settlement",
     "help": "Settle the wages of all the company's own operators: hours on own and rented machines alike, whether or not the rental is settled. Hours already in an operator hours statement or an internal wages statement never go in twice.",

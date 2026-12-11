@@ -237,6 +237,7 @@ export function OperatorHoursStatementsPage() {
               variant="outline"
               data-slot="operator-wages-button"
               disabled={opening}
+              disabledReason={opening ? tWages("opening") : undefined}
               onClick={() => void openWages()}
             >
               {opening ? <Loader2 className="animate-spin" /> : <Wallet />}
