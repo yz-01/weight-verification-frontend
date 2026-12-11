@@ -10053,6 +10053,7 @@
       "operator_statement_locked": "Operator hours statement {statement_no} is checked or cancelled already and cannot be changed.",
       "operator_hours_rented": "These hours are all on rented machines ({count} rows). A rented machine's cost, operator included, is settled on the equipment rental statement, not here. Operator hours statements are only for operators of the main contractor's own machines.",
       "operator_wages_empty": "There are no wages of the company's own operators left to settle in these dates: {in_statement} already in an internal wages statement, {in_hours_statement} already settled in an operator hours statement, {not_own} whose operator is not the company's own, {incomplete} without a start or finish, {no_operator} without an operator.",
+      "operator_hours_in_wages": "The {count} rows in these dates are already settled in an internal wages statement ({numbers}), so they cannot go on an operator hours statement.",
       "operator_statement_rented": "Operator hours statement {statement_no} has {count} rows on rented machines. Their cost is settled on the equipment rental statement, so it cannot be checked or settled. Cancel this statement and generate it again.",
       "operator_check_other_company": "Operator hours statement {reference} is another company's. One check is one company's statements.",
       "disposal_settlement_payment_missing": "{settlement_no} has no payment voucher and payment number yet, so it cannot be confirmed settled. Upload the payment voucher and enter the payment number first.",

@@ -10053,6 +10053,7 @@
       "operator_statement_locked": "Penyata jam operator {statement_no} sudah disemak atau dibatalkan dan tidak boleh diubah.",
       "operator_hours_rented": "Jam ini semuanya pada mesin sewaan ({count} baris). Kos mesin sewaan, termasuk operator, diselesaikan dalam penyata sewaan peralatan, bukan di sini. Penyata jam operator hanya untuk operator mesin milik kontraktor utama sendiri.",
       "operator_wages_empty": "Tiada gaji operator syarikat sendiri yang tinggal untuk diselesaikan pada tarikh ini: {in_statement} sudah dalam penyata gaji dalaman, {in_hours_statement} sudah diselesaikan dalam penyata jam operator, {not_own} bukan operator syarikat sendiri, {incomplete} tiada masa mula atau tamat, {no_operator} tiada operator.",
+      "operator_hours_in_wages": "{count} baris dalam tarikh ini sudah diselesaikan dalam penyata gaji dalaman ({numbers}), jadi tidak boleh dimasukkan ke penyata jam operator.",
       "operator_statement_rented": "Penyata jam operator {statement_no} ada {count} baris pada mesin sewaan. Kosnya diselesaikan dalam penyata sewaan peralatan, jadi ia tidak boleh disemak atau diselesaikan. Batalkan penyata ini dan jana semula.",
       "operator_check_other_company": "Penyata jam operator {reference} milik syarikat lain. Satu semakan hanya untuk penyata satu syarikat.",
       "disposal_settlement_payment_missing": "{settlement_no} belum ada baucar bayaran dan nombor bayaran, jadi tidak boleh disahkan selesai. Muat naik baucar bayaran dan masukkan nombor bayaran dahulu.",

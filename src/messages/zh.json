@@ -10053,6 +10053,7 @@
       "operator_statement_locked": "工时结算单 {statement_no} 已经核对过或已作废，不能再改。",
       "operator_hours_rented": "这些工时都是租赁设备的（{count} 笔）。租赁设备的费用（含操作员）在设备租赁月结单里结算，不在这里结算。操作人员工时结算只结算总包自有设备的操作人员。",
       "operator_wages_empty": "这段日期没有可以结算的本公司操作人员工资：已经在内部工资结算单里的 {in_statement} 笔，已经在工时结算单里结算的 {in_hours_statement} 笔，操作人员不是本公司人员的 {not_own} 笔，缺开工或缺收工的 {incomplete} 笔，没有填操作人员的 {no_operator} 笔。",
+      "operator_hours_in_wages": "这段日期的 {count} 笔工时已经在内部工资结算单里结算（{numbers}），不能再开工时结算单。",
       "operator_statement_rented": "工时结算单 {statement_no} 里有 {count} 笔是租赁设备的工时，费用在设备租赁月结单里结算，不能核对或结算。请把这张单作废，再重新生成。",
       "operator_check_other_company": "工时结算单 {reference} 是另一家公司的。一次核对只能勾同一家公司的结算单。",
       "disposal_settlement_payment_missing": "{settlement_no} 还没有上传付款凭证和付款编号，不能确认结算完毕。请先上传付款凭证并填写付款编号。",
