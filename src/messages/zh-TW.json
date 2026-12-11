@@ -4111,6 +4111,7 @@
       "disposal_fee_set": "設定每車清運費用",
       "disposal_settlement_checked": "清運記錄確認核對",
       "disposal_settlement_settled": "清運結算完畢",
+      "disposal_settlement_cancelled": "取消準備結算（清運記錄退回未核對）",
       "disposal_settlement_pdf_previewed": "預覽清運結算單",
       "disposal_settlement_pdf_exported": "匯出清運結算單",
       "disposal_lorry_signed": "填寫車牌和清運簽名",
@@ -10048,6 +10049,8 @@
       "disposal_payment_no_required": "請填寫付款編號。",
       "disposal_payment_file_required": "請上傳付款憑證（照片或 PDF）。",
       "disposal_settlement_payment_locked": "{settlement_no} 已經結算完畢並鎖定，付款憑證不能再改。",
+      "disposal_settlement_cancel_settled": "{settlement_no} 已經結算完畢，不能取消準備結算。",
+      "disposal_settlement_cancelled": "{settlement_no} 已經取消準備結算，裡面的清運記錄已經退回「未核對」。",
       "disposal_fee_project_required": "請先選項目。清運費用按項目分別設定。",
       "material_request_spec_unmatched": "這筆記錄（{reference}）有材料和關聯的 MR 對不上：{materials}。請先在「關聯申請」的「規格核對」處理好（選好歸入 MR 的哪一項，或改正單位），才能確認歸檔。",
       "material_request_spec_choice_invalid": "請選擇關聯 MR 裡同一種材料、同一個單位的那一項。",
@@ -27888,5 +27891,23 @@
       "switch": "測試帳號：總部審批自動批准",
       "saveFailed": "保存失敗，請再試一次。"
     }
+  },
+  "jb402": {
+    "button": "取消準備結算",
+    "title": "取消準備結算 {number}",
+    "body": "取消後，這張結算單的 {count} 筆清運記錄會退回「未核對」，可以重新勾選核對。",
+    "reason": "取消原因（可不填）",
+    "reasonHint": "例如：車次要再核對",
+    "confirm": "確認取消",
+    "failed": "取消失敗，請再試一次。",
+    "noRight": "你沒有確認核對的權限，不能取消準備結算。",
+    "done": "{number} 已取消，{count} 筆清運記錄已退回「未核對」。",
+    "status": "已取消",
+    "cancelledNote": "已取消準備結算：{name} · {time}。裡面的清運記錄已經退回「未核對」。",
+    "reasonShown": "原因：{reason}",
+    "returned": "已從結算單 {number} 退回（取消準備結算）"
+  },
+  "jb403": {
+    "progress": "已拍 {current} 張。最少拍 1 張，不用拍滿 4 張，也可以繼續新增其他照片。"
   }
 }

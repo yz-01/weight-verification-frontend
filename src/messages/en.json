@@ -4111,6 +4111,7 @@
       "disposal_fee_set": "Set clearance fee per lorry",
       "disposal_settlement_checked": "Clearance records checked",
       "disposal_settlement_settled": "Clearance settlement settled",
+      "disposal_settlement_cancelled": "Ready-to-settle cancelled (records back in Unchecked)",
       "disposal_settlement_pdf_previewed": "Previewed clearance settlement",
       "disposal_settlement_pdf_exported": "Exported clearance settlement",
       "disposal_lorry_signed": "Lorry plate and clearance signatures filled",
@@ -10048,6 +10049,8 @@
       "disposal_payment_no_required": "Enter the payment number.",
       "disposal_payment_file_required": "Upload the payment voucher (photo or PDF).",
       "disposal_settlement_payment_locked": "{settlement_no} is settled and locked; its payment voucher can no longer change.",
+      "disposal_settlement_cancel_settled": "{settlement_no} has been settled; it can no longer be cancelled.",
+      "disposal_settlement_cancelled": "{settlement_no} was cancelled; its clearance records are back in Unchecked.",
       "disposal_fee_project_required": "Choose the project first. Clearance fees are set per project.",
       "material_request_spec_unmatched": "The specification of a material on this record ({reference}) does not match the linked MR: {materials}. Choose which MR line it belongs to under “Specification check” before archiving.",
       "material_request_spec_choice_invalid": "Choose a line of the linked MR with the same material and unit.",
@@ -27888,5 +27891,23 @@
       "switch": "Test account: head-office approvals approved automatically",
       "saveFailed": "Could not save. Try again."
     }
+  },
+  "jb402": {
+    "button": "Cancel ready-to-settle",
+    "title": "Cancel ready-to-settle {number}",
+    "body": "After cancelling, the {count} clearance records of this settlement go back to Unchecked and can be ticked and checked again.",
+    "reason": "Reason (optional)",
+    "reasonHint": "e.g. the trips need checking again",
+    "confirm": "Confirm cancel",
+    "failed": "Could not cancel. Please try again.",
+    "noRight": "You cannot check costs, so you cannot cancel ready-to-settle.",
+    "done": "{number} cancelled; {count} clearance records are back in Unchecked.",
+    "status": "Cancelled",
+    "cancelledNote": "Ready-to-settle cancelled: {name} · {time}. Its clearance records are back in Unchecked.",
+    "reasonShown": "Reason: {reason}",
+    "returned": "Returned from settlement {number} (ready-to-settle cancelled)"
+  },
+  "jb403": {
+    "progress": "{current} taken. At least 1 photo is needed, not all 4; you can add more."
   }
 }
