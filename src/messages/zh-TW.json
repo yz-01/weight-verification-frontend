@@ -2475,7 +2475,8 @@
       "cwe_offline_alert_after_seconds": "離線多久後提醒（秒）",
       "field_geofence_confirm_readings": "確認進場 / 離場要連續幾次準確定位",
       "field_geofence_accuracy_cap_m": "定位誤差上限（公尺），超過不算",
-      "signup_notify_emails": "新註冊申請通知郵箱"
+      "signup_notify_emails": "新註冊申請通知郵箱",
+      "sign_off_pin_grace_minutes": "簽核密碼免重複輸入時間（分鐘）"
     },
     "guide": {
       "advancedDescription": "只有接入工程師需要調整的 JSON、識別參數、超時、重試和頻率設置。一般使用者可以保持默認值。",
@@ -2708,7 +2709,8 @@
     },
     "help": {
       "commission_enabled": "關掉後，系統不再開出新的平台佣金帳單（自動和手動都不開）。已經開出的帳單照樣要付。",
-      "signup_notify_emails": "有新的註冊申請時，發郵件到這些郵箱。可以填多個，用逗號分開；不填就發到「基本設置」的 Email。"
+      "signup_notify_emails": "有新的註冊申請時，發郵件到這些郵箱。可以填多個，用逗號分開；不填就發到「基本設置」的 Email。",
+      "sign_off_pin_grace_minutes": "同一個人處理同一筆記錄，輸入簽核密碼後這段時間內下一步不再問。0 = 每一步都要輸入。"
     }
   },
   "adminTechnicalSupport": {

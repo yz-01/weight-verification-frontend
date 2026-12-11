@@ -2475,7 +2475,8 @@
       "cwe_offline_alert_after_seconds": "Beri amaran selepas luar talian selama (saat)",
       "field_geofence_confirm_readings": "Bacaan tepat berturut-turut untuk mengesahkan masuk / keluar",
       "field_geofence_accuracy_cap_m": "Ketepatan lokasi paling rendah yang masih dikira (m)",
-      "signup_notify_emails": "E-mel untuk pendaftaran baharu"
+      "signup_notify_emails": "E-mel untuk pendaftaran baharu",
+      "sign_off_pin_grace_minutes": "Minit sebelum PIN pengesahan diminta semula"
     },
     "guide": {
       "advancedDescription": "Medan JSON, pengecaman, masa tamat, percubaan semula dan had kadar adalah untuk jurutera integrasi. Kebanyakan pengguna patut mengekalkan nilai lalai.",
@@ -2708,7 +2709,8 @@
     },
     "help": {
       "commission_enabled": "Jika dimatikan, tiada bil komisen platform baharu dibuat, sama ada secara automatik atau manual. Bil yang telah dikeluarkan masih perlu dibayar.",
-      "signup_notify_emails": "Pendaftaran baharu dihantar melalui e-mel ke alamat ini. Boleh lebih daripada satu, dipisahkan dengan koma; jika kosong, ia dihantar ke E-mel dalam Tetapan asas."
+      "signup_notify_emails": "Pendaftaran baharu dihantar melalui e-mel ke alamat ini. Boleh lebih daripada satu, dipisahkan dengan koma; jika kosong, ia dihantar ke E-mel dalam Tetapan asas.",
+      "sign_off_pin_grace_minutes": "Orang yang sama yang mengendalikan rekod yang sama tidak diminta PIN pengesahan semula dalam tempoh minit ini. 0 = setiap langkah meminta."
     }
   },
   "adminTechnicalSupport": {

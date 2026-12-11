@@ -141,7 +141,6 @@ import {
   getDailyReports,
   updateDailyReport,
 } from "@/services/progress-reports.service";
-import { signOffBeforeEditing } from "@/services/sign-off.service";
 import { CORRECTED_ROW_CLASS, CorrectedTag } from "@/components/shared/record-correction";
 import { PhotoStrip } from "@/components/shared/photo-thumb";
 import { RecordSendLog, RecordSendTargetProvider } from "@/components/shared/record-send-log";
@@ -1057,13 +1056,11 @@ export function DailyReportDialog({
   const tWeather = useTranslations("headquarters.reference");
   const df = useDateFormat();
   const qc = useQueryClient();
-  // 「开始填写或修改前，必须输入签核密码」 (I29): the editor opens only after the
-  // PIN; the save sends it again and the server's check there is the one
-  // that counts. `undefined` while asking.
-  const signOff = useSignOffBeforeEditing(
-    report ? "daily_report.update" : "daily_report.create",
-    onClose,
-  );
+  // JB399 (客户 12-12 事项 2 「工程进度、日报告及其他业务报告，在开始填写、编辑及
+  // 预览时，无需输入签核密码，完成后最终确认时才输入一次」): the editor opens at
+  // once; 【保存】 (and 删除) ask for the PIN when the server answers
+  // `sign_off_pin_required` - once, and not again for the same person on the
+  // same report within the minutes MSE Admin set.
   const today = localDay(null);
   const startDay = initialDays?.from || initialDays?.to || today;
   const [project, setProject] = useState(report?.project ?? initialProject);
@@ -1171,9 +1168,8 @@ export function DailyReportDialog({
             report.id,
             // A saved report's line, left alone, is kept as it was saved.
             typedName === null ? payload : { ...payload, name: name.trim() },
-            signOff,
           )
-        : createDailyReport({ ...payload, name: name.trim(), project }, signOff);
+        : createDailyReport({ ...payload, name: name.trim(), project });
     },
     onSuccess: (saved) => {
       void qc.invalidateQueries({ queryKey: ["daily-reports"] });
@@ -1185,7 +1181,7 @@ export function DailyReportDialog({
   const [removeReason, setRemoveReason] = useState("");
   const [refusal, setRefusal] = useState("");
   const removal = useMutation({
-    mutationFn: () => deleteDailyReport(report!.id, removeReason.trim(), signOff),
+    mutationFn: () => deleteDailyReport(report!.id, removeReason.trim()),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["daily-reports"] });
       (onRemoved ?? onClose)();
@@ -1199,9 +1195,6 @@ export function DailyReportDialog({
             : t("removeFailed"),
       ),
   });
-
-  // The sign-off PIN dialog is on screen; the editor waits for it.
-  if (signOff === undefined) return null;
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -1444,43 +1437,6 @@ export function DailyReportDialog({
       </DialogContent>
     </Dialog>
   );
-}
-
-/**
- * Ask for the sign-off PIN once, when an editor opens (I29).
- *
- * `undefined` while the dialog is up; the PIN once it was right (`""` where
- * the server does not ask). Closing the PIN dialog closes the editor.
- */
-function useSignOffBeforeEditing(action: string, onCancel: () => void): string | undefined {
-  const [pin, setPin] = useState<string | undefined>(undefined);
-  const cancel = useRef(onCancel);
-  const mounted = useRef(false);
-  const asked = useRef(false);
-  useEffect(() => {
-    cancel.current = onCancel;
-  });
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
-  useEffect(() => {
-    // Once per editor, also when React runs effects twice in development.
-    if (asked.current) return;
-    asked.current = true;
-    signOffBeforeEditing(action)
-      .then((typed) => {
-        if (!mounted.current) return;
-        if (typed === null) cancel.current();
-        else setPin(typed);
-      })
-      .catch(() => {
-        if (mounted.current) cancel.current();
-      });
-  }, [action]);
-  return pin;
 }
 
 /** 「填写人：完整姓名（账号）· dd/mm/yyyy hh:mm · 已用签核密码确认」 */

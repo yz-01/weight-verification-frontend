@@ -78,8 +78,9 @@ export const dailyReportPdfFile = (id: string, lang: string, name: string) =>
   });
 
 /**
- * Write a daily report. `signOffPin` is the sign-off PIN typed when the
- * editor opened (I29): sent again so it is typed once; the server checks it.
+ * Write a daily report. Since JB399 the editor sends no PIN of its own: the
+ * server answers `sign_off_pin_required` and the shared dialog asks once, at
+ * 【保存】 (客户 12-12 事项 2). `signOffPin` stays for a caller that has one.
  */
 export async function createDailyReport(payload: DailyReportPayload, signOffPin?: string) {
   const row = await api.post<DailyReport>("/api/daily-reports/create_report/", payload, {

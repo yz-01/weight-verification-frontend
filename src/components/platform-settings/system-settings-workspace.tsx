@@ -130,6 +130,9 @@ const HELP: Record<string, string> = {
   "commission.enabled": "help.commission_enabled",
   // JB357 (客户 12-07 事项 10 第 13 点 「MSE 应能够自行设置及修改接收通知的邮箱」).
   "signup.notify_emails": "help.signup_notify_emails",
+  // JB399 (客户 12-12 事项 2; Lucas 12-12): N minutes in which the same person
+  // on the same record is not asked for the sign-off PIN again.
+  "sign_off.pin_grace_minutes": "help.sign_off_pin_grace_minutes",
   "notification.enabled_types": "notificationTypes.hint",
   "notification.automatic_rules": "reminderDays.hint",
   "qr.anomaly_rules": "duplicateWindow.hint",
