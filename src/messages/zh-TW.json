@@ -27904,6 +27904,7 @@
     "generatedToast": "已生成內部工資結算單 {number}。",
     "skippedInHours": "{count} 筆已經在工時結算單裡結算（{numbers}），這次不再開。",
     "skippedNotOwn": "{count} 筆的操作人員不是本公司人員（有所屬公司或僱主，或沒有登記），這次不開。",
+    "skippedInWages": "{count} 筆已經在內部工資結算單裡結算（{numbers}），這次不再開。",
     "kindLabel": "結算單種類",
     "kindHOURS": "工時結算單",
     "kindWAGES": "內部工資結算單",

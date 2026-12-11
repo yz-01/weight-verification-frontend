@@ -201,6 +201,9 @@ export interface OperatorStatementSkipped {
   in_hours_statement_numbers?: string[];
   /** JB401 (internal wages): the operator is not 本公司's own. */
   not_own?: number;
+  /** JB401 (Lucas 12-12: B; a 工时结算单 of 本公司): already paid in a 内部工资结算单 - with its numbers. */
+  in_wages_statement?: number;
+  in_wages_statement_numbers?: string[];
 }
 
 export interface OperatorStatementPreview extends OperatorStatementTotals {

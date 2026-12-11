@@ -27904,6 +27904,7 @@
     "generatedToast": "Internal wages statement {number} generated.",
     "skippedInHours": "{count} already settled in an operator hours statement ({numbers}) - left out.",
     "skippedNotOwn": "{count} whose operator is not the company's own (another employer, or not registered) - left out.",
+    "skippedInWages": "{count} already settled in an internal wages statement ({numbers}) - left out.",
     "kindLabel": "Statement kind",
     "kindHOURS": "Operator hours statements",
     "kindWAGES": "Internal wages statements",

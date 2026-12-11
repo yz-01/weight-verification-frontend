@@ -1142,6 +1142,8 @@ function SkippedNote({
     in_hours_statement?: number;
     in_hours_statement_numbers?: string[];
     not_own?: number;
+    in_wages_statement?: number;
+    in_wages_statement_numbers?: string[];
   };
 }) {
   const t = useTranslations("jb356");
@@ -1158,6 +1160,13 @@ function SkippedNote({
         })
       : "",
     skipped.not_own ? tWages("skippedNotOwn", { count: skipped.not_own }) : "",
+    // JB401 (Lucas 12-12: B): a 工时结算单 of 本公司 leaves out hours paid as internal wages.
+    skipped.in_wages_statement
+      ? tWages("skippedInWages", {
+          count: skipped.in_wages_statement,
+          numbers: (skipped.in_wages_statement_numbers ?? []).join("、"),
+        })
+      : "",
     skipped.in_statement
       ? t("statement.skippedIn", { count: skipped.in_statement, numbers: skipped.in_statement_numbers.join("、") })
       : "",

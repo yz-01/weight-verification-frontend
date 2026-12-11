@@ -27904,6 +27904,7 @@
     "generatedToast": "已生成内部工资结算单 {number}。",
     "skippedInHours": "{count} 笔已经在工时结算单里结算（{numbers}），这次不再开。",
     "skippedNotOwn": "{count} 笔的操作人员不是本公司人员（有所属公司或雇主，或没有登记），这次不开。",
+    "skippedInWages": "{count} 笔已经在内部工资结算单里结算（{numbers}），这次不再开。",
     "kindLabel": "结算单种类",
     "kindHOURS": "工时结算单",
     "kindWAGES": "内部工资结算单",

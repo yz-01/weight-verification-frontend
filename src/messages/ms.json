@@ -27904,6 +27904,7 @@
     "generatedToast": "Penyata gaji dalaman {number} dijana.",
     "skippedInHours": "{count} sudah diselesaikan dalam penyata jam operator ({numbers}) - tidak dimasukkan.",
     "skippedNotOwn": "{count} bukan operator syarikat sendiri (majikan lain, atau tidak berdaftar) - tidak dimasukkan.",
+    "skippedInWages": "{count} sudah diselesaikan dalam penyata gaji dalaman ({numbers}) - tidak dimasukkan.",
     "kindLabel": "Jenis penyata",
     "kindHOURS": "Penyata jam operator",
     "kindWAGES": "Penyata gaji dalaman",

@@ -163,6 +163,9 @@ describe("JB401 the generate window in wages mode", () => {
     expect(page).toContain('tWages("skippedInHours", {');
     expect(page).toContain('skipped.not_own ? tWages("skippedNotOwn", { count: skipped.not_own }) : ""');
     expect(zh.jb401.skippedInHours).toBe("{count} 笔已经在工时结算单里结算（{numbers}），这次不再开。");
+    // Lucas 12-12 B: a 工时结算单 of 本公司 leaves out hours paid as internal wages, naming the OPW.
+    expect(page).toContain('tWages("skippedInWages", {');
+    expect(zh.jb401.skippedInWages).toBe("{count} 笔已经在内部工资结算单里结算（{numbers}），这次不再开。");
   });
 
   it("nothing left: the server's refusal has words in all four languages", () => {
