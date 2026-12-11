@@ -4132,6 +4132,8 @@
       "operator_rate_set": "Operator hourly rate set",
       "operator_hours_statement_created": "Operator hours statement generated",
       "operator_hours_statement_cancelled": "Operator hours statement cancelled",
+      "operator_wages_statement_created": "Internal operator wages statement generated",
+      "operator_wages_statement_cancelled": "Internal operator wages statement cancelled",
       "operator_hours_statement_pdf_exported": "Operator hours statement PDF exported",
       "operator_hours_statement_pdf_previewed": "Operator hours statement PDF previewed",
       "operator_hours_checked": "Operator hours statements checked",
@@ -10042,6 +10044,7 @@
       "operator_rate_duplicate_date": "There is already a rate for this on {date}; one a day. Choose another effective date to change it.",
       "operator_statement_locked": "Operator hours statement {statement_no} is checked or cancelled already and cannot be changed.",
       "operator_hours_rented": "These hours are all on rented machines ({count} rows). A rented machine's cost, operator included, is settled on the equipment rental statement, not here. Operator hours statements are only for operators of the main contractor's own machines.",
+      "operator_wages_empty": "There are no wages of the company's own operators left to settle in these dates: {in_statement} already in an internal wages statement, {in_hours_statement} already settled in an operator hours statement, {not_own} whose operator is not the company's own, {incomplete} without a start or finish, {no_operator} without an operator.",
       "operator_statement_rented": "Operator hours statement {statement_no} has {count} rows on rented machines. Their cost is settled on the equipment rental statement, so it cannot be checked or settled. Cancel this statement and generate it again.",
       "operator_check_other_company": "Operator hours statement {reference} is another company's. One check is one company's statements.",
       "disposal_settlement_payment_missing": "{settlement_no} has no payment voucher and payment number yet, so it cannot be confirmed settled. Upload the payment voucher and enter the payment number first.",
@@ -22710,6 +22713,8 @@
       "labour_settle": "Settle labour statements",
       "operator_hours_rate": "Set an operator's hourly rates",
       "operator_hours_statement": "Generate or cancel an operator hours statement",
+      "operator_wages_open": "Open internal operator wages settlement",
+      "operator_wages_statement": "Generate or cancel an internal operator wages statement",
       "operator_hours_check": "Check operator hours statements",
       "operator_hours_settle": "Settle operator hours statements",
       "progress_claim_check": "Check Progress Claims",
@@ -27888,5 +27893,22 @@
       "switch": "Test account: head-office approvals approved automatically",
       "saveFailed": "Could not save. Try again."
     }
+  },
+  "jb401": {
+    "button": "Internal operator wages",
+    "title": "Internal operator wages settlement",
+    "help": "Settle the wages of all the company's own operators: hours on own and rented machines alike, whether or not the rental is settled. Hours already in an operator hours statement or an internal wages statement never go in twice.",
+    "company": "The company's own operators",
+    "generate": "Generate internal wages statement",
+    "generatePin": "Generating uses the PIN you just entered. Hours in a statement never go into a second one.",
+    "generatedToast": "Internal wages statement {number} generated.",
+    "skippedInHours": "{count} already settled in an operator hours statement ({numbers}) - left out.",
+    "skippedNotOwn": "{count} whose operator is not the company's own (another employer, or not registered) - left out.",
+    "kindLabel": "Statement kind",
+    "kindHOURS": "Operator hours statements",
+    "kindWAGES": "Internal wages statements",
+    "tag": "Internal wages",
+    "windowTitle": "Internal operator wages statement {number}",
+    "checkCompany": "Own company (internal wages)"
   }
 }

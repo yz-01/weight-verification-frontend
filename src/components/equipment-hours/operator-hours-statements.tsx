@@ -20,10 +20,18 @@
  * - 已结算: the companies first (counts and totals); a company opens its
  *   history, searched by dates / machine / operator - nothing listed until
  *   searched.
+ *
+ * JB401 (客户 12-12 事项 4): 「只需在现有页面增加一个【内部操作人员工资结算】按钮。点击
+ * 该按钮后，必须输入六位数签核密码，系统才解除设备租赁结算的关联拦截，允许结算本公司
+ * 所有操作人员的工资」 - the button asks the PIN first (`operator_wages.open`),
+ * then the same generate window in wages mode (`kind=WAGES`, the PIN sent
+ * again with 生成). The statement tabs answer one kind at a time
+ * (「工时结算单｜内部工资结算单」, `?kind=WAGES`; 工时结算单 when not set - the
+ * existing tabs unchanged).
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Ban, Building2, Eye, FileSpreadsheet, Loader2, Search } from "lucide-react";
+import { ArrowLeft, Ban, Building2, Eye, FileSpreadsheet, Loader2, Search, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -66,6 +74,7 @@ import { useUrlSelection } from "@/hooks/use-url-selection";
 import type { OperatorStatementStatus } from "@/interfaces/equipment-hours";
 import { useDateFormat, type DateFormatter } from "@/lib/dates";
 import { getEquipmentHoursDays } from "@/services/equipment-hours.service";
+import { signOffBeforeEditing } from "@/services/sign-off.service";
 import {
   cancelOperatorStatement,
   createOperatorStatement,
@@ -78,6 +87,7 @@ import {
   type OperatorArchiveCompany,
   type OperatorPeriodKind,
   type OperatorStatementChoices,
+  type OperatorStatementKind,
   type OperatorStatementLine,
   type OperatorStatementSummary,
 } from "@/services/operator-hours.service";
@@ -90,6 +100,14 @@ const WRAPPING_LINK = "h-auto max-w-full whitespace-normal break-words p-0 text-
 /** 「待结算工时｜待核对｜已核对｜已结算｜全部结算单」, kept in the address as `?tab=…`. */
 export type OperatorTab = "pending" | "checking" | "checked" | "settled" | "all";
 export const OPERATOR_TABS: readonly OperatorTab[] = ["pending", "checking", "checked", "settled", "all"];
+
+/** JB401: the PIN 【内部操作人员工资结算】 asks before it opens. */
+export const OPERATOR_WAGES_OPEN_PIN = "operator_wages.open";
+
+/** JB401: which statements the tabs list - `?kind=WAGES`, else 工时结算单. */
+export function statementKindOf(value: string | null): OperatorStatementKind {
+  return value === "WAGES" ? "WAGES" : "HOURS";
+}
 
 export function operatorTabOf(value: string | null): OperatorTab {
   return value === "checking" || value === "checked" || value === "settled" || value === "all" ? value : "pending";
@@ -139,14 +157,18 @@ export function OperatorHoursStatementsPage() {
   const qc = useQueryClient();
   const current = useCurrentProject();
   const tab = operatorTabOf(searchParams.get("tab"));
+  const kind = statementKindOf(searchParams.get("kind"));
   const [viewing, setViewing] = useUrlSelection("statement");
   const [project, setProject] = useState(searchParams.get("project") ?? "");
   const shownProject = current.active ? current.projectId : project;
-  const switchTab = (next: OperatorTab) => {
+  const switchTab = (next: OperatorTab, nextKind: OperatorStatementKind = kind) => {
     const params = new URLSearchParams(searchParams.toString());
     params.delete("page");
     if (next === "pending") params.delete("tab");
     else params.set("tab", next);
+    // JB401: 「工时结算单｜内部工资结算单」.
+    if (nextKind === "WAGES") params.set("kind", "WAGES");
+    else params.delete("kind");
     const query = params.toString();
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
   };
@@ -156,8 +178,9 @@ export function OperatorHoursStatementsPage() {
   // The tab badges: each status's count for the project.
   // query-failure: badges only - each tab's own list says when it fails.
   const counts = useQuery({
-    queryKey: ["operator-hours", "statements", "counts", shownProject],
-    queryFn: () => getOperatorStatements(shownProject ? { project: shownProject } : {}),
+    queryKey: ["operator-hours", "statements", "counts", shownProject, kind],
+    queryFn: () =>
+      getOperatorStatements({ ...(shownProject ? { project: shownProject } : {}), ...(kind === "WAGES" ? { kind } : {}) }),
     enabled: !refused,
   });
   const refresh = () => {
@@ -165,6 +188,22 @@ export function OperatorHoursStatementsPage() {
     void qc.invalidateQueries({ queryKey: ["equipment-hours"] });
   };
   const [generating, setGenerating] = useState<Partial<OperatorStatementChoices> | null>(null);
+  // JB401: the PIN typed when 【内部操作人员工资结算】 opened - sent again with 生成.
+  const [wagesPin, setWagesPin] = useState("");
+  const [opening, setOpening] = useState(false);
+  const tWages = useTranslations("jb401");
+  const openWages = async () => {
+    setOpening(true);
+    try {
+      // 「点击该按钮后，必须输入六位数签核密码」: nothing opens without it.
+      const pin = await signOffBeforeEditing(OPERATOR_WAGES_OPEN_PIN);
+      if (pin === null) return;
+      setWagesPin(pin);
+      setGenerating({ kind: "WAGES" });
+    } finally {
+      setOpening(false);
+    }
+  };
   const title = t("menu");
   if (refused) {
     return (
@@ -192,6 +231,16 @@ export function OperatorHoursStatementsPage() {
             <Button size="lg" variant="outline" data-slot="operator-generate-button" onClick={() => setGenerating({})}>
               <FileSpreadsheet />
               {t("statement.generate")}
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              data-slot="operator-wages-button"
+              disabled={opening}
+              onClick={() => void openWages()}
+            >
+              {opening ? <Loader2 className="animate-spin" /> : <Wallet />}
+              {tWages("button")}
             </Button>
             <ReconcileSettleButton
               kind="OPERATOR"
@@ -235,6 +284,28 @@ export function OperatorHoursStatementsPage() {
           })}
         </div>
         <p className="text-sm text-muted-foreground">{t(`tabHelp.${tab}`)}</p>
+        {tab !== "pending" ? (
+          <div
+            role="radiogroup"
+            aria-label={tWages("kindLabel")}
+            className="inline-flex flex-wrap self-start rounded-lg border bg-muted/40 p-1"
+            data-slot="operator-statement-kind"
+          >
+            {(["HOURS", "WAGES"] as const).map((each) => (
+              <Button
+                key={each}
+                role="radio"
+                aria-checked={kind === each}
+                variant={kind === each ? "default" : "ghost"}
+                className="h-10 px-4 text-base"
+                data-slot={`operator-kind-${each}`}
+                onClick={() => switchTab(tab, each)}
+              >
+                {tWages(`kind${each}`)}
+              </Button>
+            ))}
+          </div>
+        ) : null}
       </div>
       {!current.active ? (
         <FilterBar>
@@ -253,18 +324,21 @@ export function OperatorHoursStatementsPage() {
       {tab === "pending" ? (
         <PendingHours project={shownProject} onGenerate={(choices) => setGenerating(choices)} />
       ) : tab === "settled" ? (
-        <SettledArchive project={shownProject} onOpen={setViewing} />
+        <SettledArchive key={kind} project={shownProject} kind={kind} onOpen={setViewing} />
       ) : (
-        <StatementList project={shownProject} status={TAB_STATUS[tab]} tab={tab} onOpen={setViewing} />
+        <StatementList key={kind} project={shownProject} status={TAB_STATUS[tab]} tab={tab} kind={kind} onOpen={setViewing} />
       )}
       {generating ? (
         <GenerateStatementDialog
           initial={{ project: shownProject, ...generating }}
+          pin={generating.kind === "WAGES" ? wagesPin : undefined}
           onClose={() => setGenerating(null)}
           onSaved={(id) => {
+            const made = generating.kind === "WAGES" ? "WAGES" : "HOURS";
             setGenerating(null);
+            setWagesPin("");
             refresh();
-            switchTab("checking");
+            switchTab("checking", made);
             setViewing(id);
           }}
         />
@@ -481,11 +555,13 @@ function StatementList({
   project,
   status,
   tab,
+  kind = "HOURS",
   onOpen,
 }: {
   project: string;
   status: OperatorStatementStatus | "";
   tab: OperatorTab;
+  kind?: OperatorStatementKind;
   onOpen: (id: string) => void;
 }) {
   const t = useTranslations("jb356");
@@ -494,6 +570,7 @@ function StatementList({
   const [to, setTo] = useState("");
   const query = {
     status,
+    ...(kind === "WAGES" ? { kind } : {}),
     ...(project ? { project } : {}),
     ...(company !== ALL ? { company } : {}),
     ...(from ? { from } : {}),
@@ -563,6 +640,7 @@ function StatementList({
 function StatementTable({ rows, onOpen }: { rows: readonly OperatorStatementSummary[]; onOpen: (id: string) => void }) {
   const t = useTranslations("jb356");
   const tRented = useTranslations("jb393");
+  const tWages = useTranslations("jb401");
   const df = useDateFormat();
   return (
     <div className="overflow-x-auto rounded-xl border">
@@ -594,7 +672,14 @@ function StatementTable({ rows, onOpen }: { rows: readonly OperatorStatementSumm
                 if (clickOpensRow(event)) onOpen(row.id);
               }}
             >
-              <TableCell className="font-semibold">{row.statement_no}</TableCell>
+              <TableCell className="font-semibold">
+                {row.statement_no}
+                {row.kind === "WAGES" ? (
+                  <span className="mt-1 block" data-slot="operator-statement-wages-tag">
+                    <StatusBadge label={tWages("tag")} tone="info" />
+                  </span>
+                ) : null}
+              </TableCell>
               <TableCell>{row.project_name}</TableCell>
               <TableCell>{companyLabel(t, row.company_key, row.company_name)}</TableCell>
               <TableCell>{row.operator_name || t("filter.allOperators")}</TableCell>
@@ -639,15 +724,23 @@ function StatementTable({ rows, onOpen }: { rows: readonly OperatorStatementSumm
  * 查询，不默认展开全部历史记录」 - the companies with their counts and totals; a
  * company opens its search, and nothing is listed until 【查询】.
  */
-function SettledArchive({ project, onOpen }: { project: string; onOpen: (id: string) => void }) {
+function SettledArchive({
+  project,
+  kind = "HOURS",
+  onOpen,
+}: {
+  project: string;
+  kind?: OperatorStatementKind;
+  onOpen: (id: string) => void;
+}) {
   const t = useTranslations("jb356");
   const companies = useQuery({
-    queryKey: ["operator-hours", "archive", project],
-    queryFn: () => getOperatorArchiveCompanies(project || undefined),
+    queryKey: ["operator-hours", "archive", project, kind],
+    queryFn: () => getOperatorArchiveCompanies(project || undefined, kind === "WAGES" ? kind : undefined),
   });
   const [company, setCompany] = useState<OperatorArchiveCompany | null>(null);
   if (company) {
-    return <CompanyHistory project={project} company={company} onBack={() => setCompany(null)} onOpen={onOpen} />;
+    return <CompanyHistory project={project} kind={kind} company={company} onBack={() => setCompany(null)} onOpen={onOpen} />;
   }
   const rows = companies.data?.rows ?? [];
   return (
@@ -690,11 +783,13 @@ function SettledArchive({ project, onOpen }: { project: string; onOpen: (id: str
 
 function CompanyHistory({
   project,
+  kind = "HOURS",
   company,
   onBack,
   onOpen,
 }: {
   project: string;
+  kind?: OperatorStatementKind;
   company: OperatorArchiveCompany;
   onBack: () => void;
   onOpen: (id: string) => void;
@@ -716,6 +811,7 @@ function CompanyHistory({
     setAsked({
       status: "SETTLED",
       company: company.company,
+      ...(kind === "WAGES" ? { kind } : {}),
       ...(project ? { project } : {}),
       ...(from ? { from } : {}),
       ...(to ? { to } : {}),
@@ -799,19 +895,25 @@ function CompanyHistory({
 /** 【生成工时结算单】: the choices, 【先看一下】, then the PIN. */
 export function GenerateStatementDialog({
   initial,
+  pin,
   onClose,
   onSaved,
 }: {
   initial: Partial<OperatorStatementChoices>;
+  /** JB401: the PIN typed when 【内部操作人员工资结算】 opened, sent with 生成. */
+  pin?: string;
   onClose: () => void;
   onSaved: (id: string) => void;
 }) {
   const t = useTranslations("jb356");
+  const tWages = useTranslations("jb401");
   const tCommon = useTranslations("common");
   const df = useDateFormat();
   const today = isoDay(new Date());
+  // JB401: 【内部操作人员工资结算】 - 本公司's own operators, the company fixed.
+  const wages = initial.kind === "WAGES";
   const [project, setProject] = useState(initial.project ?? "");
-  const [company, setCompany] = useState(initial.company ?? "");
+  const [company, setCompany] = useState(wages ? "self" : (initial.company ?? ""));
   const [operator, setOperator] = useState(initial.operator ?? "");
   const [kind, setKind] = useState<OperatorPeriodKind>(initial.period_kind ?? "MONTH");
   const [day, setDay] = useState(initial.date ?? today);
@@ -825,8 +927,15 @@ export function GenerateStatementDialog({
         ? { from: month ? `${month}-01` : "", to: month ? monthEnd(month) : "" }
         : { from, to };
   const options = useQuery({
-    queryKey: ["operator-hours", "options", project, company, period.from, period.to],
-    queryFn: () => getOperatorStatementOptions({ project, company, from: period.from, to: period.to }),
+    queryKey: ["operator-hours", "options", project, company, period.from, period.to, wages],
+    queryFn: () =>
+      getOperatorStatementOptions({
+        project,
+        company,
+        from: period.from,
+        to: period.to,
+        ...(wages ? { kind: "WAGES" as const } : {}),
+      }),
     enabled: Boolean(project && period.from && period.to),
   });
   const choices: OperatorStatementChoices = {
@@ -835,12 +944,13 @@ export function GenerateStatementDialog({
     operator,
     period_kind: kind,
     ...(kind === "DAY" ? { date: day } : kind === "MONTH" ? { month } : { date_from: from, date_to: to }),
+    ...(wages ? { kind: "WAGES" as const } : {}),
   };
   const key = JSON.stringify(choices);
   const preview = useMutation({ mutationFn: () => previewOperatorStatement(choices) });
   const [asked, setAsked] = useState<string | null>(null);
   const save = useMutation({
-    mutationFn: () => createOperatorStatement(choices),
+    mutationFn: () => (wages ? createOperatorStatement(choices, pin) : createOperatorStatement(choices)),
     onSuccess: (statement) => onSaved(statement.id),
   });
   const shown = preview.data && asked === key ? preview.data : undefined;
@@ -860,8 +970,8 @@ export function GenerateStatementDialog({
     <Dialog open onOpenChange={(next) => !next && onClose()}>
       <DialogContent data-slot="operator-generate-dialog" className="max-h-[92dvh] overflow-y-auto sm:max-w-6xl">
         <DialogHeader>
-          <DialogTitle>{t("statement.generate")}</DialogTitle>
-          <DialogDescription>{t("statement.generateHelp")}</DialogDescription>
+          <DialogTitle>{wages ? tWages("title") : t("statement.generate")}</DialogTitle>
+          <DialogDescription>{wages ? tWages("help") : t("statement.generateHelp")}</DialogDescription>
         </DialogHeader>
         <div className="grid gap-3 sm:grid-cols-3">
           <FieldWrapper label={t("filter.project")} required>
@@ -870,11 +980,21 @@ export function GenerateStatementDialog({
               placeholder={t("filter.chooseProject")}
               onValueChange={(next) => {
                 setProject(next);
-                setCompany("");
+                setCompany(wages ? "self" : "");
                 setOperator("");
               }}
             />
           </FieldWrapper>
+          {wages ? (
+            <FieldWrapper label={t("col.company")}>
+              <p className="flex h-11 items-center rounded-md border bg-muted/40 px-3 text-base" data-slot="operator-wages-company">
+                {tWages("company")}
+                {options.data?.companies?.[0]
+                  ? ` ${t("statement.waiting", { count: options.data.companies[0].pending_count })}`
+                  : ""}
+              </p>
+            </FieldWrapper>
+          ) : (
           <FieldWrapper label={t("col.company")} required>
             <Select
               value={company || undefined}
@@ -897,6 +1017,7 @@ export function GenerateStatementDialog({
             </Select>
             {options.isError ? <QueryFailedNote query={options} what={t("col.company")} /> : null}
           </FieldWrapper>
+          )}
           <FieldWrapper label={t("col.operator")} optional={tCommon("optional")}>
             <Select value={operator || ALL} onValueChange={(value) => setOperator(value === ALL ? "" : value)} disabled={!company}>
               <SelectTrigger aria-label={t("col.operator")} className="h-11 text-base">
@@ -982,7 +1103,7 @@ export function GenerateStatementDialog({
             ) : null}
             <SkippedNote skipped={shown.skipped} />
             <DaySettledNote settled={shown.day_settled} />
-            <p className="text-sm text-muted-foreground">{t("statement.generatePin")}</p>
+            <p className="text-sm text-muted-foreground">{wages ? tWages("generatePin") : t("statement.generatePin")}</p>
             <div className="flex justify-end">
               <Button
                 size="lg"
@@ -992,7 +1113,7 @@ export function GenerateStatementDialog({
                 onClick={() => save.mutate()}
               >
                 {save.isPending ? <Loader2 className="animate-spin" /> : <FileSpreadsheet />}
-                {t("statement.generate")}
+                {wages ? tWages("generate") : t("statement.generate")}
               </Button>
             </div>
           </section>
@@ -1012,13 +1133,31 @@ function monthEnd(month: string): string {
 function SkippedNote({
   skipped,
 }: {
-  skipped: { in_statement: number; in_statement_numbers: string[]; no_operator: number; incomplete: number; rented?: number };
+  skipped: {
+    in_statement: number;
+    in_statement_numbers: string[];
+    no_operator: number;
+    incomplete: number;
+    rented?: number;
+    in_hours_statement?: number;
+    in_hours_statement_numbers?: string[];
+    not_own?: number;
+  };
 }) {
   const t = useTranslations("jb356");
   const tRented = useTranslations("jb393");
+  const tWages = useTranslations("jb401");
   const lines = [
     // JB393: rented machines' hours are the 设备租赁月结单's.
     skipped.rented ? tRented("skippedRented", { count: skipped.rented }) : "",
+    // JB401 (internal wages): paid in a 工时结算单 of 本公司 already; not 本公司's own.
+    skipped.in_hours_statement
+      ? tWages("skippedInHours", {
+          count: skipped.in_hours_statement,
+          numbers: (skipped.in_hours_statement_numbers ?? []).join("、"),
+        })
+      : "",
+    skipped.not_own ? tWages("skippedNotOwn", { count: skipped.not_own }) : "",
     skipped.in_statement
       ? t("statement.skippedIn", { count: skipped.in_statement, numbers: skipped.in_statement_numbers.join("、") })
       : "",
@@ -1122,12 +1261,16 @@ export function OperatorStatementWindow({ id, onClose }: { id: string; onClose: 
   const { can, user } = useAuth();
   const statement = useQuery({ queryKey: ["operator-hours", "statement", id], queryFn: () => getOperatorStatement(id) });
   const data = statement.data;
+  const tWages = useTranslations("jb401");
+  // JB401: 「内部操作人员工资结算单 OPW-…」.
+  const windowTitle = (number: string) =>
+    data?.kind === "WAGES" ? tWages("windowTitle", { number }) : t("statement.windowTitle", { number });
   const [open, setOpen] = useState<"check" | "settlement" | "cancel" | null>(null);
   return (
     <Dialog open onOpenChange={(next) => !next && onClose()}>
       <DialogContent data-slot="operator-statement-window" className="max-h-[92dvh] overflow-y-auto sm:max-w-6xl">
         <DialogHeader>
-          <DialogTitle>{data ? t("statement.windowTitle", { number: data.statement_no }) : t("statement.what")}</DialogTitle>
+          <DialogTitle>{data ? windowTitle(data.statement_no) : t("statement.what")}</DialogTitle>
           <DialogDescription>
             {data
               ? `${data.project_name} · ${companyLabel(t, data.company_key, data.company_name)} · ${periodText(t, df, data.period_kind, data.date_from, data.date_to)}`
@@ -1148,7 +1291,7 @@ export function OperatorStatementWindow({ id, onClose }: { id: string; onClose: 
                 label={t("statement.pdf")}
                 source={{
                   load: () => operatorStatementPdfFile(data.id, locale, data.statement_no),
-                  title: t("statement.windowTitle", { number: data.statement_no }),
+                  title: windowTitle(data.statement_no),
                   exportedOnServer: true,
                   recordKind: "OPERATOR_HOURS_STATEMENT",
                   recordId: data.id,
