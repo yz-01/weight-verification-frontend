@@ -1080,7 +1080,9 @@ export function DailyReportDialog({
   // 【按雨天记录重新带入】. Not required.
   const [autoWeather, setAutoWeather] = useState(!report || !report.name.trim());
   const [typedName, setName] = useState<string | null>(null);
-  const weatherLast = to && to >= from ? to : from;
+  // The days the line covers: as the collection below, at most MAX_REPORT_DAYS.
+  const weatherCap = from ? addDays(from, MAX_REPORT_DAYS - 1) : "";
+  const weatherLast = to && to >= from ? (weatherCap && to > weatherCap ? weatherCap : to) : from;
   const followsDays = autoWeather && typedName === null;
   // query-failure: no line is the answer when it cannot be built; the box stays his to fill (jb400.none)
   const weather = useQuery({
