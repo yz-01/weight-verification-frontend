@@ -39,7 +39,7 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, ChevronRight, ClipboardCheck, Eye, HandCoins, Loader2, Lock } from "lucide-react";
+import { ChevronDown, ChevronRight, ClipboardCheck, Eye, HandCoins, Loader2, Lock, Undo2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Fragment, useMemo, useRef, useState } from "react";
 
@@ -86,6 +86,7 @@ import { hasPayment, supplierRecipient } from "@/lib/disposal-payment";
 import { isSignOffCancelled } from "@/lib/sign-off";
 import { useMoneyStep } from "@/lib/money-steps";
 import {
+  cancelDisposalSettlement,
   createDisposalSettlement,
   disposalSettlementPdfFile,
   getDisposalPending,
@@ -722,6 +723,8 @@ export function SettlementRowsTable({
                       </Button>
                       <SettlementFileButtons row={row} />
                       {settled && row.old_without_voucher ? <PaymentButton row={row} /> : null}
+                      {/* JB402 (客户 12-12 事项5): beside 【查看】【预览】【打印】. */}
+                      {row.status === "READY" ? <CancelReadyButton row={row} /> : null}
                     </div>
                   </TableCell>
                 </TableRow>
@@ -977,9 +980,110 @@ export function SettleDialog({ row, pin, onClose }: { row: DisposalSettlementRow
   );
 }
 
+/**
+ * 【取消准备结算】 (JB402, 客户 12-12 事项5): 「无需输入六位数签核密码。取消后，该结算单
+ * 内的所有清运记录自动退回「未核对」页面，恢复可勾选状态，以便重新核对及结算。」 One
+ * small window - what happens, an optional reason, 【确认取消】 - no PIN. The
+ * people who 确认核对 may; anyone else sees it locked, saying why.
+ */
+export function CancelReadyButton({ row }: { row: DisposalSettlementRow }) {
+  const t = useTranslations("jb402");
+  const t287 = useTranslations("jb287");
+  const { can, user } = useAuth();
+  const checkStep = useMoneyStep("check");
+  const [open, setOpen] = useState(false);
+  if (!user || user.is_field_staff || row.status !== "READY") return null;
+  if (!row.may_cancel) {
+    const reason = !mayHandleDisposalFees(user, can) ? t287("settlement.noRight") : checkStep.off ? checkStep.reason : t("noRight");
+    return (
+      <Button size="sm" variant="outline" disabled disabledReason={reason} showReason>
+        <Lock />
+        {t("button")}
+      </Button>
+    );
+  }
+  return (
+    <>
+      <Button size="sm" variant="outline" data-slot="settlement-cancel-ready" onClick={() => setOpen(true)}>
+        <Undo2 className="size-3.5" />
+        {t("button")}
+      </Button>
+      {open ? <CancelReadyDialog row={row} onClose={() => setOpen(false)} /> : null}
+    </>
+  );
+}
+
+/** The confirm window of 【取消准备结算】: N 笔 back to 未核对, a reason if you like. */
+export function CancelReadyDialog({ row, onClose }: { row: DisposalSettlementRow; onClose: () => void }) {
+  const t = useTranslations("jb402");
+  const t287 = useTranslations("jb287");
+  const queryClient = useQueryClient();
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState("");
+  // One cancel per press: a double click must not send it twice.
+  const sending = useRef(false);
+  const cancel = useMutation({
+    mutationFn: () => cancelDisposalSettlement(row.id, reason),
+    onSuccess: () => {
+      // The six figures, the three tabs and the jobs' own 结算状态 at once.
+      for (const key of DISPOSAL_SETTLEMENT_STALE_KEYS) void queryClient.invalidateQueries({ queryKey: [...key] });
+      onClose();
+    },
+    onError: (failure) => setError(failure instanceof ApiError ? failure.message : t("failed")),
+  });
+  return (
+    <Dialog open onOpenChange={(next) => !next && !cancel.isPending && onClose()}>
+      <DialogContent data-slot="settlement-cancel-ready-dialog" className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{t("title", { number: row.number })}</DialogTitle>
+          <DialogDescription>{t("body", { count: row.line_count })}</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-1.5">
+          <Label htmlFor="jb402-reason">{t("reason")}</Label>
+          <Textarea
+            id="jb402-reason"
+            value={reason}
+            maxLength={500}
+            placeholder={t("reasonHint")}
+            onChange={(event) => setReason(event.target.value)}
+          />
+        </div>
+        {error ? (
+          <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        ) : null}
+        <DialogFooter>
+          <Button variant="outline" disabled={cancel.isPending} onClick={onClose}>
+            {t287("settlement.cancel")}
+          </Button>
+          <Button
+            variant="destructive"
+            data-slot="settlement-cancel-ready-confirm"
+            disabled={cancel.isPending}
+            onClick={() => {
+              if (sending.current) return;
+              sending.current = true;
+              cancel.mutate(undefined, {
+                onSettled: () => {
+                  sending.current = false;
+                },
+              });
+            }}
+          >
+            {cancel.isPending ? <Loader2 className="animate-spin" /> : <Undo2 />}
+            {t("confirm")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 /** 【查看】: the settlement whole - facts, its jobs, the A4 结算单. */
 export function DisposalSettlementWindow({ id, onClose }: { id: string; onClose: () => void }) {
   const t = useTranslations("jb287");
+  const t402 = useTranslations("jb402");
   const df = useDateFormat();
   const settlement = useQuery({
     queryKey: ["disposal-settlements", "detail", id],
@@ -1002,7 +1106,13 @@ export function DisposalSettlementWindow({ id, onClose }: { id: string; onClose:
               <Fact label={t("col.settlementNo")} value={data.number} />
               <Fact
                 label={t("col.status")}
-                value={<StatusBadge label={t(`status.${data.status}`)} tone={data.status === "SETTLED" ? "positive" : "info"} />}
+                value={
+                  data.status === "CANCELLED" ? (
+                    <StatusBadge label={t402("status")} tone="neutral" />
+                  ) : (
+                    <StatusBadge label={t(`status.${data.status}`)} tone={data.status === "SETTLED" ? "positive" : "info"} />
+                  )
+                }
               />
               <Fact label={t("col.dateRange")} value={`${df.date(data.date_from)} – ${df.date(data.date_to)}`} />
               <Fact label={t("col.project")} value={data.project.name} />
@@ -1015,6 +1125,16 @@ export function DisposalSettlementWindow({ id, onClose }: { id: string; onClose:
               />
             </dl>
             {data.status === "SETTLED" ? <p className="text-xs text-muted-foreground">{t("settlement.lockedNote")}</p> : null}
+            {data.status === "CANCELLED" ? (
+              // JB402: 「保留取消操作记录」 - who, when, why; its jobs are back in 未核对.
+              <p className="rounded-md bg-muted/50 px-3 py-2 text-sm" data-slot="settlement-cancelled-note">
+                {t402("cancelledNote", {
+                  name: data.cancelled_by_name || "—",
+                  time: data.cancelled_at ? df.dateTime(data.cancelled_at) : "—",
+                })}
+                {data.cancel_reason ? <span className="block">{t402("reasonShown", { reason: data.cancel_reason })}</span> : null}
+              </p>
+            ) : null}
             <PaymentFacts settlement={data} />
             {/* JB363: 【确认已结算】 once the proof is saved; until then the
                 upload above is the step (PaymentFacts' 【上传付款凭证】). */}

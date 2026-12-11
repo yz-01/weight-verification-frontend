@@ -66,7 +66,8 @@ export function PaymentButton({ row, size = "sm" }: { row: DisposalSettlementRow
   const settleStep = useMoneyStep("settle");
   if (!user || user.is_field_staff) return null;
   const old = Boolean(row.old_without_voucher);
-  if (row.status === "SETTLED" && !old) return null;
+  // JB402: a cancelled item takes no voucher either.
+  if (row.status !== "READY" && !old) return null;
   const label = old ? t("upload.again") : row.voucher_count ? t("upload.more") : t("upload.button");
   if (!mayHandleDisposalFees(user, can) || settleStep.off) {
     return (

@@ -4113,6 +4113,7 @@
       "disposal_fee_set": "Tetapkan yuran pembersihan setiap lori",
       "disposal_settlement_checked": "Rekod pembersihan disemak",
       "disposal_settlement_settled": "Penyelesaian pembersihan selesai",
+      "disposal_settlement_cancelled": "Sedia untuk diselesaikan dibatalkan (rekod kembali ke Belum Disemak)",
       "disposal_settlement_pdf_previewed": "Pratonton penyelesaian pembersihan",
       "disposal_settlement_pdf_exported": "Eksport penyelesaian pembersihan",
       "disposal_lorry_signed": "Plat lori dan tandatangan pembersihan diisi",
@@ -10051,6 +10052,8 @@
       "disposal_payment_no_required": "Masukkan nombor bayaran.",
       "disposal_payment_file_required": "Muat naik baucar bayaran (foto atau PDF).",
       "disposal_settlement_payment_locked": "{settlement_no} sudah diselesaikan dan dikunci; baucar bayarannya tidak boleh diubah lagi.",
+      "disposal_settlement_cancel_settled": "{settlement_no} sudah diselesaikan; ia tidak boleh dibatalkan lagi.",
+      "disposal_settlement_cancelled": "{settlement_no} telah dibatalkan; rekod pembersihannya kembali ke Belum Disemak.",
       "disposal_fee_project_required": "Pilih projek dahulu. Yuran pembersihan ditetapkan mengikut projek.",
       "material_request_spec_unmatched": "Spesifikasi bahan pada rekod ini ({reference}) tidak sepadan dengan MR yang dipautkan: {materials}. Pilih baris MR di “Semakan spesifikasi” sebelum mengarkibkan.",
       "material_request_spec_choice_invalid": "Pilih baris MR yang dipautkan dengan bahan dan unit yang sama.",
@@ -27915,5 +27918,23 @@
     "hint": "Diisi daripada rekod hujan projek ini; hari ini ialah cuaca semasa. Anda boleh mengubahnya.",
     "none": "Tiada apa untuk diisi bagi hari-hari ini. Taip sendiri, atau biarkan kosong.",
     "refill": "Isi semula daripada rekod hujan"
+  },
+  "jb402": {
+    "button": "Batal sedia diselesaikan",
+    "title": "Batal sedia diselesaikan {number}",
+    "body": "Selepas dibatalkan, {count} rekod pembersihan dalam penyelesaian ini kembali ke Belum Disemak dan boleh ditanda serta disemak semula.",
+    "reason": "Sebab (pilihan)",
+    "reasonHint": "cth. bilangan trip perlu disemak semula",
+    "confirm": "Sahkan batal",
+    "failed": "Tidak dapat dibatalkan. Sila cuba lagi.",
+    "noRight": "Anda tidak boleh menyemak kos, jadi tidak boleh membatalkan.",
+    "done": "{number} dibatalkan; {count} rekod pembersihan kembali ke Belum Disemak.",
+    "status": "Dibatalkan",
+    "cancelledNote": "Sedia diselesaikan dibatalkan: {name} · {time}. Rekod pembersihannya kembali ke Belum Disemak.",
+    "reasonShown": "Sebab: {reason}",
+    "returned": "Dikembalikan dari penyelesaian {number} (sedia diselesaikan dibatalkan)"
+  },
+  "jb403": {
+    "progress": "{current} diambil. Sekurang-kurangnya 1 foto, tidak perlu 4; anda boleh tambah lagi."
   }
 }

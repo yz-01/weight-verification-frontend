@@ -79,12 +79,16 @@ describe("the hazard form's photographs", () => {
     expect(code).not.toContain("safety.fieldEvidence.progressOffice");
   });
 
-  it("asks the site for four and the office for none", () => {
+  it("asks the site for at least one and the office for none", () => {
     // D-171 kept the office at one; the client lifted it (JB223, 11-19:
-    // 「照片改为选填，不应强制拍照」). The phone's four (ID12) are unchanged.
+    // 「照片改为选填，不应强制拍照」). The phone's four (ID12) became one at
+    // JB403 (客户 12-12 事项10: 「隐患整改拍照最少1张，不需要强制4张」).
+    expect(code).toContain("export const HAZARD_PHONE_MIN_PHOTOS = 1;");
     const ready = code.slice(code.indexOf("const photosReady"), code.indexOf("const fieldEvidenceLabels"));
-    expect(ready).toContain("completedPhotos.length >= FIELD_EVIDENCE_PHOTO_COUNT");
-    expect(ready).not.toContain("? FIELD_EVIDENCE_PHOTO_COUNT : 1");
+    expect(ready).toContain("completedPhotos.length >= HAZARD_PHONE_MIN_PHOTOS");
+    expect(ready).not.toContain("FIELD_EVIDENCE_PHOTO_COUNT");
+    expect(ready).not.toContain("hasRequiredFieldEvidence");
+    expect(photoField()).toContain('t("jb403.progress"');
     const submit = code.slice(code.indexOf("<Button requires={["));
     const phone = submit.slice(submit.indexOf("? [["), submit.indexOf(": [["));
     const office = submit.slice(submit.indexOf(": [["), submit.indexOf("]),"));

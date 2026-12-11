@@ -4113,6 +4113,7 @@
       "disposal_fee_set": "设定每车清运费用",
       "disposal_settlement_checked": "清运记录确认核对",
       "disposal_settlement_settled": "清运结算完毕",
+      "disposal_settlement_cancelled": "取消准备结算（清运记录退回未核对）",
       "disposal_settlement_pdf_previewed": "预览清运结算单",
       "disposal_settlement_pdf_exported": "导出清运结算单",
       "disposal_lorry_signed": "填写车牌和清运签名",
@@ -10051,6 +10052,8 @@
       "disposal_payment_no_required": "请填写付款编号。",
       "disposal_payment_file_required": "请上传付款凭证（照片或 PDF）。",
       "disposal_settlement_payment_locked": "{settlement_no} 已经结算完毕并锁定，付款凭证不能再改。",
+      "disposal_settlement_cancel_settled": "{settlement_no} 已经结算完毕，不能取消准备结算。",
+      "disposal_settlement_cancelled": "{settlement_no} 已经取消准备结算，里面的清运记录已经退回「未核对」。",
       "disposal_fee_project_required": "请先选项目。清运费用按项目分别设定。",
       "material_request_spec_unmatched": "这笔记录（{reference}）有材料和关联的 MR 对不上：{materials}。请先在「关联申请」的「规格核对」处理好（选好归入 MR 的哪一项，或改正单位），才能确认归档。",
       "material_request_spec_choice_invalid": "请选择关联 MR 里同一种材料、同一个单位的那一项。",
@@ -27915,5 +27918,23 @@
     "hint": "按这个项目的雨天记录自动带出，今天是实时天气，可以自己改。",
     "none": "这几天没有可带入的天气，可以自己填，也可以不填。",
     "refill": "按雨天记录重新带入"
+  },
+  "jb402": {
+    "button": "取消准备结算",
+    "title": "取消准备结算 {number}",
+    "body": "取消后，这张结算单的 {count} 笔清运记录会退回「未核对」，可以重新勾选核对。",
+    "reason": "取消原因（可不填）",
+    "reasonHint": "例如：车次要再核对",
+    "confirm": "确认取消",
+    "failed": "取消失败，请再试一次。",
+    "noRight": "你没有确认核对的权限，不能取消准备结算。",
+    "done": "{number} 已取消，{count} 笔清运记录已退回「未核对」。",
+    "status": "已取消",
+    "cancelledNote": "已取消准备结算：{name} · {time}。里面的清运记录已经退回「未核对」。",
+    "reasonShown": "原因：{reason}",
+    "returned": "已从结算单 {number} 退回（取消准备结算）"
+  },
+  "jb403": {
+    "progress": "已拍 {current} 张。最少拍 1 张，不用拍满 4 张，也可以继续新增其他照片。"
   }
 }

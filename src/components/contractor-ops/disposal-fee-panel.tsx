@@ -38,6 +38,7 @@ type FeeRow = Pick<
   DisposalRequest,
   "cleared_on" | "fee_per_trip" | "fee_amount" | "fee_state" | "settlement" | "amounts_hidden" | "trip_count" | "actual_weight_kg"
 > &
+  Partial<Pick<DisposalRequest, "returned_from">> &
   Partial<Pick<DisposalRequest, "collector_supplier">>;
 
 /**
@@ -94,6 +95,7 @@ export function FeeAmountText({ row }: { row: Pick<DisposalRequest, "fee_state" 
 export function DisposalFeePanel({ row }: { row: FeeRow }) {
   const t = useTranslations("jb287");
   const t299 = useTranslations("jb299");
+  const t402 = useTranslations("jb402");
   const df = useDateFormat();
   const { can, user } = useAuth();
   // The way to set the fee only for whoever may set it (no dead link).
@@ -182,6 +184,26 @@ export function DisposalFeePanel({ row }: { row: FeeRow }) {
             <Link2 className="size-3.5" />
             {t("panel.openSettlement")}
           </Link>
+        </p>
+      ) : null}
+      {row.returned_from ? (
+        // JB402: back from a cancelled 准备结算 item - which, who, when, why.
+        <p className="mt-2 rounded-md bg-muted/50 px-2 py-1.5 text-sm" data-slot="disposal-returned-from">
+          <Link
+            href={disposalSettlementHref({ id: row.returned_from.id, status: "READY" })}
+            className="font-medium text-primary underline-offset-2 hover:underline"
+          >
+            {t402("returned", { number: row.returned_from.number })}
+          </Link>
+          <span className="block text-xs text-muted-foreground">
+            {[
+              row.returned_from.cancelled_by_name,
+              row.returned_from.cancelled_at ? df.dateTime(row.returned_from.cancelled_at) : "",
+              row.returned_from.cancel_reason ? t402("reasonShown", { reason: row.returned_from.cancel_reason }) : "",
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
         </p>
       ) : null}
       {internal ? null : <p className="mt-2 text-xs text-muted-foreground">{t("panel.weightOnly")}</p>}

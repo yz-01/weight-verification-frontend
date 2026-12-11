@@ -127,7 +127,8 @@ export interface DisposalPending {
   amounts_hidden?: boolean;
 }
 
-export type DisposalSettlementStatus = "READY" | "SETTLED";
+/** JB402: CANCELLED = 【取消准备结算】 - kept, its jobs back in 未核对. */
+export type DisposalSettlementStatus = "READY" | "SETTLED" | "CANCELLED";
 
 /** One line of 准备结算 / 结算完毕. */
 export interface DisposalSettlementRow {
@@ -167,6 +168,12 @@ export interface DisposalSettlementRow {
   has_payment_proof?: boolean;
   may_upload_proof?: boolean;
   may_confirm_settled?: boolean;
+  /** JB402 【取消准备结算】: a 准备结算 item, for whoever may 确认核对. */
+  may_cancel?: boolean;
+  /** JB402: who cancelled it, when, why (「保留取消操作记录」). */
+  cancelled_at?: string | null;
+  cancelled_by_name?: string;
+  cancel_reason?: string;
 }
 
 /** One 付款凭证 file. */
@@ -280,6 +287,18 @@ export async function recordDisposalPayment(
   for (const file of payload.files) body.append("files", file);
   const settlement = await api.post<DisposalSettlement>(`/api/disposal-settlements/${id}/payment/`, body);
   toastSuccess("jb299.upload.saved", { number: settlement.number });
+  return settlement;
+}
+
+/**
+ * JB402 【取消准备结算】 (客户 12-12 事项5): 「无需输入六位数签核密码。取消后，该结算单内
+ * 的所有清运记录自动退回「未核对」页面，恢复可勾选状态」 - no PIN; the reason is optional.
+ */
+export async function cancelDisposalSettlement(id: string, reason?: string): Promise<DisposalSettlement> {
+  const settlement = await api.post<DisposalSettlement>(`/api/disposal-settlements/${id}/cancel/`, {
+    ...(reason?.trim() ? { reason: reason.trim() } : {}),
+  });
+  toastSuccess("jb402.done", { number: settlement.number, count: settlement.lines.length });
   return settlement;
 }
 
