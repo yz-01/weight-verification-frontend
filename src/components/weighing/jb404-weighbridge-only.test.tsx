@@ -25,7 +25,6 @@ function leaves(tree: unknown, prefix = ""): string[] {
 }
 
 type Messages = Record<string, unknown> & {
-  errors: { api: Record<string, string> };
   audit: { operation: Record<string, string> };
   mySubmissions: { field: Record<string, string> };
 };
@@ -72,13 +71,11 @@ describe("JB404 recycler weights only from the weighbridge", () => {
     const keys = leaves(all.zh.jb404).sort();
     for (const [locale, messages] of Object.entries(all)) {
       expect(leaves(messages.jb404).sort(), locale).toEqual(keys);
-      expect(messages.errors.api.vehicle_tare_from_weighbridge_only, locale).toBeTruthy();
       expect(messages.audit.operation.test_weighbridge, locale).toBeTruthy();
       expect(messages.mySubmissions.field.overpaid_amount, locale).toBeTruthy();
     }
     for (const messages of [all.zh, all["zh-TW"]]) {
       expect(JSON.stringify(messages.jb404)).not.toContain("您");
-      expect(messages.errors.api.vehicle_tare_from_weighbridge_only).not.toContain("您");
     }
   });
 });

@@ -9529,7 +9529,6 @@
       "equipment_not_found": "This machine is no longer on the equipment register - it was switched off, removed or moved. Choose the machine again, or report it as a new machine.",
       "vehicle_has_tasks": "This vehicle has trips recorded against it. Deactivate it instead of removing it.",
       "vehicle_not_found": "That vehicle could not be found.",
-      "vehicle_tare_from_weighbridge_only": "A vehicle's tare can only come from the weighbridge; it cannot be typed in.",
       "version_already_exists": "That platform version already exists.",
       "version_not_found": "That platform version could not be found.",
       "visit_not_found": "That customer visit could not be found.",
