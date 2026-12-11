@@ -3279,7 +3279,8 @@
       "MATERIAL_RETURN": "Material return",
       "PERMIT": "Permit to work",
       "GATE_INCIDENT": "Gate Records",
-      "WASTE_DISPATCH": "Waste order",
+      "WASTE_DISPATCH": "Recycling order",
+      "WASTE_ORDER": "Waste order",
       "EQUIPMENT_HOURS": "Equipment operator hours",
       "FIELD_TASK": "Site tasks",
       "ATTENDANCE": "Site entry",
@@ -8368,7 +8369,7 @@
       "commissionRevenue": "Commission revenue",
       "companies": "Companies",
       "contractors": "Contractors",
-      "dispatches": "Waste dispatches",
+      "dispatches": "Recycling orders",
       "driverTasks": "Driver tasks",
       "fieldTasks": "Site tasks",
       "onlineUsers": "Online now",
@@ -11182,7 +11183,7 @@
         "overdue_rectifications": "Overdue rectifications",
         "material_receipts_today": "Material received today"
       },
-      "wasteDispatches": "Waste orders",
+      "wasteDispatches": "Recycling orders",
       "siteDisposals": "Waste clearance",
       "records": "Records",
       "trips": "Trips",
@@ -11195,7 +11196,7 @@
       "other": "Company-wide / no project",
       "total": "Total",
       "drillHelp": "Each project's share; the rows add up to the total.",
-      "todayRecordsHelp": "Records dated today: material in and returns, material out, equipment handovers, progress, hazards, task submissions, site clearance, waste orders, recyclable outgoing and gate photo records. People on site are counted separately.",
+      "todayRecordsHelp": "Records dated today: material in and returns, material out, equipment handovers, progress, hazards, task submissions, site clearance, recycling orders, recyclable outgoing and gate photo records. People on site are counted separately.",
       "overdueHelp": "Past the due time and not yet closed (a task closes when its confirmer accepts it; a hazard when it is verified).",
       "clearanceHelp": "All records to date, counted by their own module and never added to the other kind.",
       "nothingToday": "No site records today.",
@@ -11216,7 +11217,7 @@
       "SAFETY_INCIDENT": "Hazard",
       "FIELD_TASK": "Site task",
       "DISPOSAL": "Site clearance",
-      "WASTE_DISPATCH": "Waste order",
+      "WASTE_DISPATCH": "Recycling order",
       "WASTE_OUTGOING": "Recyclable outgoing",
       "GATE_INCIDENT": "Gate photo record",
       "CLAIM": "Progress Claim"
@@ -13705,7 +13706,7 @@
       "userProfiles": "User profiles and search",
       "userStatistics": "User statistics",
       "versionSettings": "Version management",
-      "wasteDispatches": "Waste dispatches",
+      "wasteDispatches": "Recycling orders",
       "wasteOutgoing": "Environmental material outgoing",
       "workforceGps": "Workforce live location",
       "myTasks": "My tasks",
@@ -13754,7 +13755,7 @@
     "users": "Users",
     "vehicles": "Vehicles",
     "version_management": "Versions",
-    "waste_dispatches": "Waste dispatches",
+    "waste_dispatches": "Recycling orders",
     "waste_orders": "Waste orders",
     "waste_outgoing": "Waste outgoing",
     "weighbridges": "Weighbridges",
@@ -15328,7 +15329,7 @@
         "photos": "Site photos",
         "progress_records": "Project progress",
         "safety_incidents": "Hazard rectification / EHS",
-        "waste_dispatches": "Waste dispatches"
+        "waste_dispatches": "Recycling orders"
       },
       "period": {
         "all": "All time",
@@ -16357,7 +16358,7 @@
       "estimateNote": "These are the site's estimates. Final weights come from the recycler's weighbridge once the load is weighed.",
       "estimatedWeight": "Estimated weight (kg)",
       "loads": "Loads",
-      "title": "Waste dispatches",
+      "title": "Recycling orders",
       "totalDispatches": "Loads",
       "wasteType": "Waste type"
     },
@@ -16405,7 +16406,7 @@
       "transactions": "Transactions"
     },
     "what": {
-      "dispatches": "The waste dispatch summary",
+      "dispatches": "The recycling order summary",
       "projects": "The project list",
       "receipts": "The material received summary"
     }
@@ -20506,16 +20507,16 @@
   "wasteClearance": {
     "title": "Waste clearance",
     "countDisposals": "Site clearance: {count}",
-    "countDispatches": "Waste orders: {count}",
+    "countDispatches": "Recycling orders: {count}",
     "tab": {
       "all": "All",
       "disposal": "Site clearance",
-      "dispatch": "Waste orders",
+      "dispatch": "Recycling orders",
       "abnormal": "Exception records"
     },
     "kind": {
       "disposal": "Site clearance",
-      "dispatch": "Waste order"
+      "dispatch": "Recycling order"
     },
     "newDisposal": "New clearance request",
     "column": {
@@ -20533,7 +20534,7 @@
     "lastPage": "This is the last page.",
     "totals": {
       "disposals": "Site disposals: {records} jobs · {trips} trips · {weight} kg",
-      "dispatches": "Waste orders: {records} orders · {trips} trips · {weight} kg weighed",
+      "dispatches": "Recycling orders: {records} orders · {trips} trips · {weight} kg weighed",
       "apart": "Counted separately; not added together."
     }
   },
@@ -26946,7 +26947,7 @@
       "deleted_at": "Deleted at",
       "delivery_note_no": "Delivery note no.",
       "description": "Description",
-      "dispatch_no": "Waste order no.",
+      "dispatch_no": "Recycling order no.",
       "drivers": "Drivers",
       "dropped": "Removed",
       "due_at": "Due",
@@ -27888,5 +27889,27 @@
       "switch": "Test account: head-office approvals approved automatically",
       "saveFailed": "Could not save. Try again."
     }
+  },
+  "jb405": {
+    "permissionGroup": {
+      "dispatch": "Recycling orders"
+    },
+    "permissionCode": {
+      "dispatch": {
+        "create": "Record recycling orders",
+        "update": "Update recycling orders",
+        "view": "View recycling orders"
+      }
+    },
+    "approvalResource": {
+      "dispatch": "Recycling orders"
+    },
+    "oldOrders": {
+      "button": "Earlier orders ({count})",
+      "title": "Earlier orders",
+      "help": "Recycling orders made directly, before environmental material outgoing applications existed. View only. Click a row to open it."
+    },
+    "openOrder": "Open recycling order",
+    "opening": "Opening the recycling order…"
   }
 }

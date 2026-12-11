@@ -3279,7 +3279,8 @@
       "MATERIAL_RETURN": "Bahan dipulangkan",
       "PERMIT": "Permit kerja",
       "GATE_INCIDENT": "Rekod Pintu",
-      "WASTE_DISPATCH": "Pesanan sisa",
+      "WASTE_DISPATCH": "Pesanan kitar semula",
+      "WASTE_ORDER": "Pesanan sisa",
       "EQUIPMENT_HOURS": "Jam operator peralatan",
       "FIELD_TASK": "Tugas tapak",
       "ATTENDANCE": "Kemasukan tapak",
@@ -8368,7 +8369,7 @@
       "commissionRevenue": "Hasil komisen",
       "companies": "Syarikat",
       "contractors": "Kontraktor",
-      "dispatches": "Penghantaran sisa",
+      "dispatches": "Pesanan kitar semula",
       "driverTasks": "Tugas pemandu",
       "fieldTasks": "Tugasan tapak",
       "onlineUsers": "Dalam talian",
@@ -11182,7 +11183,7 @@
         "overdue_rectifications": "Pembetulan lewat",
         "material_receipts_today": "Bahan diterima hari ini"
       },
-      "wasteDispatches": "Pesanan sisa",
+      "wasteDispatches": "Pesanan kitar semula",
       "siteDisposals": "Pembersihan sisa",
       "records": "Rekod",
       "trips": "Trip",
@@ -11195,7 +11196,7 @@
       "other": "Peringkat syarikat / tiada projek",
       "total": "Jumlah",
       "drillHelp": "Bahagian setiap projek; baris-baris ini menjumlah kepada jumlah di atas.",
-      "todayRecordsHelp": "Rekod bertarikh hari ini: bahan masuk dan pulangan, bahan keluar, serahan peralatan, kemajuan, bahaya, penghantaran tugasan, pembersihan tapak, pesanan sisa, bahan kitar semula keluar dan rekod foto pintu. Orang di tapak dikira berasingan.",
+      "todayRecordsHelp": "Rekod bertarikh hari ini: bahan masuk dan pulangan, bahan keluar, serahan peralatan, kemajuan, bahaya, penghantaran tugasan, pembersihan tapak, pesanan kitar semula, bahan kitar semula keluar dan rekod foto pintu. Orang di tapak dikira berasingan.",
       "overdueHelp": "Melepasi masa tamat dan belum ditutup (tugasan ditutup apabila pengesah menerimanya; bahaya apabila disahkan).",
       "clearanceHelp": "Semua rekod setakat ini, dikira oleh modul masing-masing dan tidak dicampur dengan jenis yang satu lagi.",
       "nothingToday": "Tiada rekod tapak hari ini.",
@@ -11216,7 +11217,7 @@
       "SAFETY_INCIDENT": "Bahaya",
       "FIELD_TASK": "Tugasan tapak",
       "DISPOSAL": "Pembersihan tapak",
-      "WASTE_DISPATCH": "Pesanan sisa",
+      "WASTE_DISPATCH": "Pesanan kitar semula",
       "WASTE_OUTGOING": "Bahan kitar semula keluar",
       "GATE_INCIDENT": "Rekod foto pintu",
       "CLAIM": "Progress Claim"
@@ -13705,7 +13706,7 @@
       "userProfiles": "Profil dan carian pengguna",
       "userStatistics": "Statistik pengguna",
       "versionSettings": "Pengurusan versi",
-      "wasteDispatches": "Pesanan sisa",
+      "wasteDispatches": "Pesanan kitar semula",
       "wasteOutgoing": "Permohonan bahan alam sekitar keluar",
       "workforceGps": "Lokasi langsung tenaga kerja",
       "myTasks": "Tugasan saya",
@@ -13754,7 +13755,7 @@
     "users": "Pengguna",
     "vehicles": "Kenderaan",
     "version_management": "Pengurusan Versi",
-    "waste_dispatches": "Penghantaran sisa",
+    "waste_dispatches": "Pesanan kitar semula",
     "waste_orders": "Pesanan sisa",
     "waste_outgoing": "Sisa keluar tapak",
     "weighbridges": "Jambatan timbang",
@@ -15328,7 +15329,7 @@
         "photos": "Foto tapak",
         "progress_records": "Kemajuan projek",
         "safety_incidents": "Pembetulan bahaya / EHS",
-        "waste_dispatches": "Penghantaran sisa"
+        "waste_dispatches": "Pesanan kitar semula"
       },
       "period": {
         "all": "Semua masa",
@@ -16357,7 +16358,7 @@
       "estimateNote": "Ini anggaran tapak. Berat akhir datang dari jambatan timbang pengitar semula selepas muatan ditimbang.",
       "estimatedWeight": "Anggaran berat (kg)",
       "loads": "Muatan",
-      "title": "Pesanan sisa",
+      "title": "Pesanan kitar semula",
       "totalDispatches": "Muatan",
       "wasteType": "Jenis sisa"
     },
@@ -16405,7 +16406,7 @@
       "transactions": "Transaksi"
     },
     "what": {
-      "dispatches": "Ringkasan pesanan sisa",
+      "dispatches": "Ringkasan pesanan kitar semula",
       "projects": "Senarai projek",
       "receipts": "Ringkasan bahan diterima"
     }
@@ -20506,16 +20507,16 @@
   "wasteClearance": {
     "title": "Pembersihan sisa",
     "countDisposals": "Pembersihan tapak: {count}",
-    "countDispatches": "Pesanan sisa: {count}",
+    "countDispatches": "Pesanan kitar semula: {count}",
     "tab": {
       "all": "Semua",
       "disposal": "Pembersihan tapak",
-      "dispatch": "Pesanan sisa",
+      "dispatch": "Pesanan kitar semula",
       "abnormal": "Rekod pengecualian"
     },
     "kind": {
       "disposal": "Pembersihan tapak",
-      "dispatch": "Pesanan sisa"
+      "dispatch": "Pesanan kitar semula"
     },
     "newDisposal": "Permintaan pembersihan baharu",
     "column": {
@@ -20533,7 +20534,7 @@
     "lastPage": "Ini halaman terakhir.",
     "totals": {
       "disposals": "Pelupusan tapak: {records} tugas · {trips} trip · {weight} kg",
-      "dispatches": "Pesanan sisa: {records} pesanan · {trips} trip · {weight} kg ditimbang",
+      "dispatches": "Pesanan kitar semula: {records} pesanan · {trips} trip · {weight} kg ditimbang",
       "apart": "Dikira berasingan; tidak dijumlahkan."
     }
   },
@@ -26946,7 +26947,7 @@
       "deleted_at": "Dipadam pada",
       "delivery_note_no": "No. nota hantaran",
       "description": "Penerangan",
-      "dispatch_no": "No. pesanan sisa",
+      "dispatch_no": "No. pesanan kitar semula",
       "drivers": "Pemandu",
       "dropped": "Dibuang",
       "due_at": "Tarikh akhir",
@@ -27888,5 +27889,27 @@
       "switch": "Akaun ujian: kelulusan ibu pejabat diluluskan secara automatik",
       "saveFailed": "Tidak dapat disimpan. Cuba lagi."
     }
+  },
+  "jb405": {
+    "permissionGroup": {
+      "dispatch": "Pesanan kitar semula"
+    },
+    "permissionCode": {
+      "dispatch": {
+        "create": "Rekod pesanan kitar semula",
+        "update": "Kemas kini pesanan kitar semula",
+        "view": "Lihat pesanan kitar semula"
+      }
+    },
+    "approvalResource": {
+      "dispatch": "Pesanan kitar semula"
+    },
+    "oldOrders": {
+      "button": "Pesanan terdahulu ({count})",
+      "title": "Pesanan terdahulu",
+      "help": "Pesanan kitar semula yang dibuat terus sebelum permohonan bahan alam sekitar keluar wujud. Lihat sahaja. Klik satu baris untuk membukanya."
+    },
+    "openOrder": "Buka pesanan kitar semula",
+    "opening": "Membuka pesanan kitar semula…"
   }
 }

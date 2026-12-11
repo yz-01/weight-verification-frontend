@@ -1098,12 +1098,23 @@ export const PORTAL_NAVIGATION = {
         // 「现有「废料订单」及相关异常记录归回环保材料管理…与工地清运及废料处理
         // 业务分开管理和统计」). 垃圾清运 is its own menu above; B08 had put
         // the two together in one entry here.
-        child(
-          "8.2.3",
-          "nav.submodule.wasteDispatches",
-          "/dispatches",
-          "waste_dispatches",
-        ),
+        //
+        // JB405 (客户 12-12 事项 8): 「请取消「废料订单」栏目及相关名称…统一归入
+        // 现有…流程…保留原有业务资料及数据关联」. Off the menu (and the module
+        // search); the order is seen in its 环保材料出场申请 as its 回收订单.
+        // The address stays a route so an old link or notice still opens: for
+        // a builder `/dispatches` and `/dispatches/<id>` forward to
+        // 环保材料出场申请 (`app/(dashboard)/dispatches`). The recycler's own
+        // 废料订单 (`/waste-orders`) does not change.
+        {
+          ...child(
+            "8.2.3",
+            "nav.submodule.wasteDispatches",
+            "/dispatches",
+            "waste_dispatches",
+          ),
+          menuHidden: true,
+        },
         child(
           "8.2.5",
           "nav.submodule.paymentProofs",

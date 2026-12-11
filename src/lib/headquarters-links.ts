@@ -69,8 +69,9 @@ export function cardHref(
       if (off?.includes("attendance")) return null;
       return withQuery("/attendance", { project });
     case "waste_dispatches":
-      // 废料订单 in 环保材料管理 (JB248).
-      return withQuery("/dispatches", { counted: "1", project });
+      // JB405 (客户 12-12 事项 8): no 废料订单 page - the orders are seen in
+      // 环保材料出场申请 (was `/dispatches?counted=1`, JB248).
+      return withQuery("/waste-outgoing", { project });
     case "site_disposals":
       // 垃圾清运 and 废料处理 each open their own tab (JB248).
       return withQuery("/waste-clearance", { kind: "garbage", counted: "1", project });

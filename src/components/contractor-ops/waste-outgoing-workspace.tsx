@@ -118,6 +118,12 @@ import {
   submitWasteOutgoingToHeadOffice,
 } from "@/services/waste-outgoing.service";
 import { SubmitToHeadOfficeDialog } from "@/components/contractor-ops/submit-to-head-office";
+import {
+  OldRecyclingOrders,
+  RecyclingOrderStats,
+  RecyclingOrderWindow,
+  useLinkedRecyclingOrder,
+} from "@/components/contractor-ops/jb405-recycling-orders";
 import { LIST_FITS } from "@/lib/list-fits";
 import { TestChip } from "@/components/weighing/test-chip";
 
@@ -207,6 +213,9 @@ export function WasteOutgoingWorkspace() {
   const project = list.filters.project ?? "";
   // A task card links here with ?record=<id>.
   const [viewingId, setViewingId] = useUrlSelection("record");
+  // JB405: an old 废料订单 link or notice (`?dispatch=<order>`) opens the
+  // order's application here, or an order made before applications itself.
+  const [orderId, setOrderId] = useLinkedRecyclingOrder(setViewingId);
   const searchParams = useSearchParams();
   const [creating, setCreating] = useState(searchParams.get("create") === "1");
   const [managingCategories, setManagingCategories] = useState(false);
@@ -390,6 +399,8 @@ export function WasteOutgoingWorkspace() {
         countLabel={tRoot("moduleTable.count", { count: total })}
         headerAction={
           <div className="flex flex-wrap gap-2">
+            {/* JB405: the orders made before applications, kept read-only. */}
+            <OldRecyclingOrders onOpen={setOrderId} />
             {/* 8.2.7 gives the tenant its own category list. */}
             {can("waste_outgoing.config") && (
               <Button
@@ -434,6 +445,8 @@ export function WasteOutgoingWorkspace() {
               }
             />
             <QueryFailedNote query={totals} what={t("what.totals")} />
+            {/* JB405: the 回收订单 line the 废料订单 page had, and 「ESG 统计」 (JB249). */}
+            <RecyclingOrderStats project={project} />
             {/* The category filter and the new-record form both choose from it. */}
             <QueryFailedNote query={options} what={t("what.categories")} />
           </div>
@@ -474,6 +487,7 @@ export function WasteOutgoingWorkspace() {
       />
 
       {shown && <WasteOutgoingRecordWindow record={shown} onClose={() => setViewingId(null)} />}
+      {orderId && <RecyclingOrderWindow id={orderId} onClose={() => setOrderId(null)} />}
 
       {creating && (
         <RecordDialog
@@ -1690,6 +1704,8 @@ function TrackingDialog({
   onClose: () => void;
 }) {
   const t = useTranslations("wasteOutgoing");
+  const jb405 = useTranslations("jb405");
+  const [orderOpen, setOrderOpen] = useState(false);
   // JB346: the settlement's state in words, never its code.
   const tRoot = useTranslations();
   const df = useDateFormat();
@@ -1721,6 +1737,19 @@ function TrackingDialog({
             {t("tracking.help", { reference: record.reference_no })}
           </DialogDescription>
         </DialogHeader>
+        {/* JB405: everything the 废料订单 page showed of this order - 结算,
+            付款, 扣杂, its PDF and export - in the order's own window. */}
+        {record.dispatch && (
+          <div>
+            <Button size="sm" variant="outline" onClick={() => setOrderOpen(true)} data-open-recycling-order="">
+              <Truck />
+              {jb405("openOrder")}
+            </Button>
+          </div>
+        )}
+        {orderOpen && record.dispatch && (
+          <RecyclingOrderWindow id={record.dispatch} onClose={() => setOrderOpen(false)} />
+        )}
 
         {tracking.isError ? (
           <LoadFailed onRetry={() => void tracking.refetch()} />

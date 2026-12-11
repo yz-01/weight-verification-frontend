@@ -3279,7 +3279,8 @@
       "MATERIAL_RETURN": "材料退场",
       "PERMIT": "施工准证",
       "GATE_INCIDENT": "门岗记录",
-      "WASTE_DISPATCH": "废料订单",
+      "WASTE_DISPATCH": "回收订单",
+      "WASTE_ORDER": "废料订单",
       "EQUIPMENT_HOURS": "设备操作员工时",
       "FIELD_TASK": "现场任务",
       "ATTENDANCE": "人员进场",
@@ -8368,7 +8369,7 @@
       "commissionRevenue": "佣金收入",
       "companies": "客户公司",
       "contractors": "建筑商",
-      "dispatches": "废料订单记录",
+      "dispatches": "回收订单记录",
       "driverTasks": "司机任务",
       "fieldTasks": "现场任务",
       "onlineUsers": "当前在线",
@@ -11182,7 +11183,7 @@
         "overdue_rectifications": "逾期整改",
         "material_receipts_today": "今日材料进场"
       },
-      "wasteDispatches": "废料订单",
+      "wasteDispatches": "回收订单",
       "siteDisposals": "垃圾清运",
       "records": "数量",
       "trips": "车次",
@@ -11195,7 +11196,7 @@
       "other": "公司层级／未关联项目",
       "total": "合计",
       "drillHelp": "各项目的明细，加起来等于上面的总数。",
-      "todayRecordsHelp": "今天发生的现场记录：材料进场及退场、材料出场、设备交接、工程进度、整改、现场任务提交、垃圾清运、废料订单、环保材料出场、门岗拍照记录。在场人员另外计算，不算在这里。",
+      "todayRecordsHelp": "今天发生的现场记录：材料进场及退场、材料出场、设备交接、工程进度、整改、现场任务提交、垃圾清运、回收订单、环保材料出场、门岗拍照记录。在场人员另外计算，不算在这里。",
       "overdueHelp": "过了截止时间、还没闭环的（任务要确认人确认完成才算闭环，整改要验收通过）。",
       "clearanceHelp": "至今的累计，各自按本身模组统计，两类不相加。",
       "nothingToday": "今天还没有现场记录。",
@@ -11216,7 +11217,7 @@
       "SAFETY_INCIDENT": "整改",
       "FIELD_TASK": "现场任务",
       "DISPOSAL": "垃圾清运",
-      "WASTE_DISPATCH": "废料订单",
+      "WASTE_DISPATCH": "回收订单",
       "WASTE_OUTGOING": "环保材料出场",
       "GATE_INCIDENT": "门岗拍照记录",
       "CLAIM": "Progress Claim"
@@ -13705,7 +13706,7 @@
       "userProfiles": "用户资料与查询",
       "userStatistics": "用户统计",
       "versionSettings": "版本管理",
-      "wasteDispatches": "废料订单",
+      "wasteDispatches": "回收订单",
       "wasteOutgoing": "环保材料出场申请",
       "workforceGps": "人员实时位置",
       "myTasks": "我的待办",
@@ -13754,7 +13755,7 @@
     "users": "用户",
     "vehicles": "车辆",
     "version_management": "版本管理",
-    "waste_dispatches": "废料订单",
+    "waste_dispatches": "回收订单",
     "waste_orders": "废料订单",
     "waste_outgoing": "环保材料出场申请",
     "weighbridges": "地磅",
@@ -15328,7 +15329,7 @@
         "photos": "现场照片",
         "progress_records": "工程进度",
         "safety_incidents": "整改 / EHS",
-        "waste_dispatches": "废料订单"
+        "waste_dispatches": "回收订单"
       },
       "period": {
         "all": "全部",
@@ -16357,7 +16358,7 @@
       "estimateNote": "这些是工地的预估值。最终重量在货物过磅后由回收商的地磅给出。",
       "estimatedWeight": "预估重量（公斤）",
       "loads": "车次",
-      "title": "废料订单",
+      "title": "回收订单",
       "totalDispatches": "车次",
       "wasteType": "废料类型"
     },
@@ -16405,7 +16406,7 @@
       "transactions": "交易笔数"
     },
     "what": {
-      "dispatches": "废料订单汇总",
+      "dispatches": "回收订单汇总",
       "projects": "项目列表",
       "receipts": "材料进场汇总"
     }
@@ -20506,16 +20507,16 @@
   "wasteClearance": {
     "title": "垃圾清运",
     "countDisposals": "垃圾清运 {count} 笔",
-    "countDispatches": "废料订单 {count} 笔",
+    "countDispatches": "回收订单 {count} 笔",
     "tab": {
       "all": "全部",
       "disposal": "垃圾清运",
-      "dispatch": "废料订单",
+      "dispatch": "回收订单",
       "abnormal": "异常记录"
     },
     "kind": {
       "disposal": "垃圾清运",
-      "dispatch": "废料订单"
+      "dispatch": "回收订单"
     },
     "newDisposal": "新增清运申请",
     "column": {
@@ -20533,7 +20534,7 @@
     "lastPage": "已经是最后一页。",
     "totals": {
       "disposals": "垃圾清运：{records} 笔 · {trips} 车次 · {weight} kg",
-      "dispatches": "废料订单：{records} 笔 · {trips} 车次 · 过磅 {weight} kg",
+      "dispatches": "回收订单：{records} 笔 · {trips} 车次 · 过磅 {weight} kg",
       "apart": "两类分开统计，不合计。"
     }
   },
@@ -26946,7 +26947,7 @@
       "deleted_at": "删除时间",
       "delivery_note_no": "送货单号",
       "description": "说明",
-      "dispatch_no": "废料订单号",
+      "dispatch_no": "回收订单号",
       "drivers": "司机",
       "dropped": "已移除",
       "due_at": "截止时间",
@@ -27888,5 +27889,27 @@
       "switch": "测试账号：总部审批自动批准",
       "saveFailed": "保存失败，请再试一次。"
     }
+  },
+  "jb405": {
+    "permissionGroup": {
+      "dispatch": "回收订单"
+    },
+    "permissionCode": {
+      "dispatch": {
+        "create": "登记回收订单",
+        "update": "更新回收订单",
+        "view": "查看回收订单"
+      }
+    },
+    "approvalResource": {
+      "dispatch": "回收订单"
+    },
+    "oldOrders": {
+      "button": "以前的订单（{count}）",
+      "title": "以前的订单",
+      "help": "这些是有「环保材料出场申请」之前直接建的回收订单，只能查看。点一行打开。"
+    },
+    "openOrder": "查看回收订单",
+    "opening": "正在打开回收订单…"
   }
 }

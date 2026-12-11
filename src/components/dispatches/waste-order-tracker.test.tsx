@@ -67,6 +67,7 @@ vi.mock("@/components/providers/auth-provider", () => ({
 }));
 vi.mock("@/hooks/use-url-selection", () => ({
   useUrlSelection: () => [selected, () => {}],
+  useClearSearchParam: () => () => {},
 }));
 vi.mock("@/components/ui/dialog", async () =>
   (await import("@/components/shared/record-detail-test-kit")).inlineDialogModule(),
@@ -221,8 +222,10 @@ describe("the direct 新增废料订单 is retired", () => {
     expect(JSON.stringify(messages)).not.toContain("新增废料订单");
   });
 
-  it("names the head-office card 废料订单, as both sides do", () => {
-    expect(messages.headquarters.figures.wasteDispatches).toBe("废料订单");
+  // JB405 (客户 12-12 事项 8): the builder's head-office card says 回收订单;
+  // the recycler's own pages keep 废料订单.
+  it("names the head-office card 回收订单, the recycler's list 废料订单", () => {
+    expect(messages.headquarters.figures.wasteDispatches).toBe("回收订单");
     expect(messages.dispatches.title).toBe("废料订单");
     expect(JSON.stringify(messages)).not.toContain("原废料订单");
   });

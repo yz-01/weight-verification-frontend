@@ -38,8 +38,8 @@ describe("officeNotificationHref", () => {
     expect(officeNotificationHref({ url: "/weighing" })).toBe("/weighing");
   });
 
-  it("sends a collection-date proposal to its dispatch", () => {
-    expect(officeNotificationHref({ href: "/waste-outgoing?dispatch=x1" })).toBe("/dispatches/x1");
+  it("sends a collection-date proposal to its order's 环保材料出场申请 (JB405)", () => {
+    expect(officeNotificationHref({ href: "/waste-outgoing?dispatch=x1" })).toBe("/waste-outgoing?dispatch=x1");
     expect(officeNotificationHref({ href: "/waste-outgoing?record=r1" })).toBe("/waste-outgoing?record=r1");
   });
 

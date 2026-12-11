@@ -24,10 +24,21 @@ export function readablePermissionKey(key: string): string {
   return text ? text.charAt(0).toUpperCase() + text.slice(1) : key;
 }
 
+/**
+ * JB405 (客户 12-12 事项 8): the builder has no 「废料订单」 - its orders are the
+ * 回收订单 of its 环保材料出场申请. The same `dispatch.*` codes (no permission
+ * changes) are named so on a builder's screens (`portal` "MSE_TRACE"); the
+ * recycler's role editor keeps 废料订单.
+ */
+const BUILDER_WORDS = "jb405";
+
 export function permissionLabel(
   entry: Pick<PermissionEntry, "code" | "label">,
   t: Translate,
+  portal?: string,
 ): string {
+  const own = `${BUILDER_WORDS}.permissionCode.${entry.code}`;
+  if (portal === "MSE_TRACE" && t.has(own)) return t(own);
   const key = `permissions.code.${entry.code}`;
   if (t.has(key)) return t(key);
   return entry.label?.trim() || readablePermissionKey(entry.code);
@@ -37,7 +48,10 @@ export function permissionGroupLabel(
   group: string,
   fallback: string | undefined,
   t: Translate,
+  portal?: string,
 ): string {
+  const own = `${BUILDER_WORDS}.permissionGroup.${group}`;
+  if (portal === "MSE_TRACE" && t.has(own)) return t(own);
   const key = `permissions.group.${group}`;
   if (t.has(key)) return t(key);
   return fallback?.trim() || readablePermissionKey(group);

@@ -35,6 +35,7 @@ import { permissionGroupLabel, permissionLabel } from "@/lib/permission-labels";
 import { roleName } from "@/lib/role-labels";
 import { saveRefusalLine } from "@/lib/save-refusal";
 import { isSignOffCancelled } from "@/lib/sign-off";
+import { useSignedInPortal } from "@/hooks/use-signed-in-portal";
 import { cn } from "@/lib/utils";
 import { getPermissionCatalogue } from "@/services/auth.service";
 import { getPermissionSwitches, getRoles, setPermissionSwitches } from "@/services/users.service";
@@ -692,12 +693,14 @@ function SwitchGroup({
   t: ReturnType<typeof useTranslations>;
   tRoot: ReturnType<typeof useTranslations>;
 }) {
+  // JB405: the builder's words for a group (回收订单, not 废料订单).
+  const portal = useSignedInPortal();
   const codes = group.entries.map((entry) => entry.code);
   if (codes.length === 0) return null;
   // 全部打开 / 全部关闭 work on the switches the editor may change.
   const free = codes.filter((code) => !locked(code));
   const allOn = free.every(isOn);
-  const heading = title === undefined ? permissionGroupLabel(group.key, group.label, tRoot) : title;
+  const heading = title === undefined ? permissionGroupLabel(group.key, group.label, tRoot, portal) : title;
   return (
     <div className="space-y-1.5" data-switch-group={group.key}>
       <div className="flex flex-wrap items-center gap-2">
@@ -719,7 +722,7 @@ function SwitchGroup({
             entry={entry}
             on={isOn(entry.code)}
             onChange={(on) => turn([entry.code], on)}
-            label={permissionLabel(entry, tRoot)}
+            label={permissionLabel(entry, tRoot, portal)}
             locked={locked(entry.code)}
           />
         ))}
