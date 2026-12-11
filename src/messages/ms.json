@@ -27910,5 +27910,10 @@
       "autoOpenSavedOff": "Mati: pendaftaran baharu menunggu semakan anda",
       "systemOpened": "Dibuka oleh sistem"
     }
+  },
+  "jb400": {
+    "hint": "Diisi daripada rekod hujan projek ini; hari ini ialah cuaca semasa. Anda boleh mengubahnya.",
+    "none": "Tiada apa untuk diisi bagi hari-hari ini. Taip sendiri, atau biarkan kosong.",
+    "refill": "Isi semula daripada rekod hujan"
   }
 }
