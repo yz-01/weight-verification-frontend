@@ -800,7 +800,7 @@ function NewPackageDialog({
           </FieldWrapper>
         )}
         {money && (
-          <FieldWrapper label={loop("money.claim")} required={isClaim && application} hint={loop("money.pinHint")}>
+          <FieldWrapper label={loop("money.claim")} required={isClaim && application}>
             <Input
               inputMode="decimal"
               className="w-48"
@@ -1170,7 +1170,7 @@ function PackageWindowContent({
                 draft; afterwards with the approved amount and the difference. */}
             {isMoneyType(data) &&
               (isDraft && can("package.manage") ? (
-                <FieldWrapper label={loop("money.claim")} hint={loop("money.pinHint")}>
+                <FieldWrapper label={loop("money.claim")}>
                   <div className="flex gap-2" data-claim-amount>
                     <Input
                       inputMode="decimal"

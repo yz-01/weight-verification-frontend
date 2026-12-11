@@ -60,3 +60,13 @@ describe("JB399: MSE Admin sets the minutes in 系统设置", () => {
     expect(zhTW.adminSystemSettings.help.sign_off_pin_grace_minutes).not.toContain("您");
   });
 });
+
+describe("JB399: a draft package's 申请金额 does not promise a PIN", () => {
+  it("the new-package form and the draft sheet drop 「保存时要输入六位数密码」 (walk 12-12)", () => {
+    const source = read("components/contractor-ops/multi-engine.tsx");
+    expect(source).not.toContain('hint={loop("money.pinHint")}');
+    // The reviewer's 核定金额 and a signed resubmission still carry it.
+    expect(read("components/contractor-ops/package-review-loop.tsx")).toContain('hint={loop("money.pinHint")}');
+    expect(read("components/contractor-ops/package-exchange.tsx")).toContain('hint={loop("money.pinHint")}');
+  });
+});
