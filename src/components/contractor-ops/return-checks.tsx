@@ -83,7 +83,7 @@ import { recordTarget } from "@/lib/record-routes";
 import { saveRefusalLine } from "@/lib/save-refusal";
 import { getSupplierReturns } from "@/services/contractor.service";
 import { getLabourStatements, type LabourStatementSummary } from "@/services/labour-statement.service";
-import { getOperatorStatements, type OperatorStatementSummary } from "@/services/operator-hours.service";
+import { getOperatorStatements, WAGES_COMPANY_KEY, type OperatorStatementSummary } from "@/services/operator-hours.service";
 import { getRentalStatements, type RentalStatementRow } from "@/services/rental-statement.service";
 import {
   createReturnCheck,
@@ -401,13 +401,14 @@ function CheckPicker({ kind, onSaved }: { kind: ReconKind; onSaved: (check: Retu
   const [picked, setPicked] = useState<PendingReturnSupplier | null>(null);
   const t295 = useTranslations("jb295");
   const t356 = useTranslations("jb356");
+  const t401 = useTranslations("jb401");
   // JB295: 本公司 / 未填所属公司 come without a name; the screen words them.
-  // JB356: a 工时结算单's 本公司 too.
+  // JB356: a 工时结算单's 本公司 too; JB401: 本公司's 内部工资结算单 apart from it.
   const list = (suppliers.data?.results ?? []).map((row) =>
     kind === "LABOUR" && !row.name
       ? { ...row, name: row.id === "self" ? t295("company.self") : t295("company.none") }
       : kind === "OPERATOR" && !row.name
-        ? { ...row, name: t356("company.self") }
+        ? { ...row, name: row.id === WAGES_COMPANY_KEY ? t401("checkCompany") : t356("company.self") }
         : row,
   );
   // 「只有一家就直接选好」.

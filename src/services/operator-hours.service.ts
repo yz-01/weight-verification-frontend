@@ -122,9 +122,20 @@ export interface OperatorStatementTotals {
   unpriced_count: number;
 }
 
+/**
+ * JB401 (客户 12-12 事项 4): 工时结算单 (`HOURS`), or 内部操作人员工资结算单
+ * (`WAGES`, `OPW-…`): 本公司's own operators, own and rented machines alike.
+ */
+export type OperatorStatementKind = "HOURS" | "WAGES";
+
+/** JB401: in 核对, an internal wages statement's company (apart from 本公司's 工时结算单). */
+export const WAGES_COMPANY_KEY = "wages:self";
+
 export interface OperatorStatementSummary extends OperatorStatementTotals {
   id: string;
   statement_no: string;
+  /** JB401; a statement from before it is `HOURS`. */
+  kind?: OperatorStatementKind;
   project: string;
   project_name: string;
   company_key: string;
@@ -171,6 +182,8 @@ export interface OperatorStatementChoices {
   month?: string;
   date_from?: string;
   date_to?: string;
+  /** JB401: `WAGES` = 内部操作人员工资结算 (the company is 本公司, always). */
+  kind?: OperatorStatementKind;
 }
 
 export interface OperatorStatementSkipped {
@@ -183,6 +196,14 @@ export interface OperatorStatementSkipped {
   incomplete: number;
   /** JB393: on rented machines - settled on the 设备租赁月结单. */
   rented?: number;
+  /** JB401 (internal wages): already settled in a 工时结算单 of 本公司 - with its numbers. */
+  in_hours_statement?: number;
+  in_hours_statement_numbers?: string[];
+  /** JB401 (internal wages): the operator is not 本公司's own. */
+  not_own?: number;
+  /** JB401 (Lucas 12-12: B; a 工时结算单 of 本公司): already paid in a 内部工资结算单 - with its numbers. */
+  in_wages_statement?: number;
+  in_wages_statement_numbers?: string[];
 }
 
 export interface OperatorStatementPreview extends OperatorStatementTotals {
@@ -229,6 +250,8 @@ export interface OperatorStatementQuery {
   /** Part of the operator's name. */
   operator?: string;
   search?: string;
+  /** JB401: which statements (工时结算单 when not given). */
+  kind?: OperatorStatementKind;
 }
 
 function clean(query: object): Record<string, string> {
@@ -240,16 +263,32 @@ export const getOperatorStatements = (query: OperatorStatementQuery) =>
 
 export const getOperatorStatement = (id: string) => api.get<OperatorStatement>(`${BASE}${id}/get_statement/`);
 
-export const getOperatorStatementOptions = (query: { project: string; company?: string; from?: string; to?: string }) =>
+export const getOperatorStatementOptions = (query: {
+  project: string;
+  company?: string;
+  from?: string;
+  to?: string;
+  kind?: OperatorStatementKind;
+}) =>
   api.get<OperatorStatementFilterOptions>(`${BASE}get_filter_options/`, clean(query));
 
 /** 【先看一下】: what 【生成工时结算单】 would keep, and what is left out and why. */
 export const previewOperatorStatement = (choices: OperatorStatementChoices) =>
   api.get<OperatorStatementPreview>(`${BASE}preview_statement/`, clean(choices));
 
-export async function createOperatorStatement(choices: OperatorStatementChoices): Promise<OperatorStatement> {
-  const statement = await api.post<OperatorStatement>("/api/operator-hours-statements/create_statement/", clean(choices));
-  toastSuccess("jb356.statement.generatedToast", { number: statement.statement_no });
+/**
+ * 【生成工时结算单】. JB401: an internal wages statement sends the PIN typed
+ * when 【内部操作人员工资结算】 opened (`pin`), so it is typed once.
+ */
+export async function createOperatorStatement(choices: OperatorStatementChoices, pin?: string): Promise<OperatorStatement> {
+  const statement = await api.post<OperatorStatement>(
+    "/api/operator-hours-statements/create_statement/",
+    clean(choices),
+    pin ? { signOffPin: pin } : undefined,
+  );
+  toastSuccess(statement.kind === "WAGES" ? "jb401.generatedToast" : "jb356.statement.generatedToast", {
+    number: statement.statement_no,
+  });
   return statement;
 }
 
@@ -276,12 +315,14 @@ export interface OperatorArchiveCompany {
   total: string | null;
 }
 
-export const getOperatorArchiveCompanies = (project?: string) =>
-  api.get<{ rows: OperatorArchiveCompany[] }>(`${BASE}archive_companies/`, project ? { project } : {});
+export const getOperatorArchiveCompanies = (project?: string, kind?: OperatorStatementKind) =>
+  api.get<{ rows: OperatorArchiveCompany[] }>(`${BASE}archive_companies/`, clean({ project, kind }));
 
 /** 【核对与结算】's first step: the companies with statements waiting. */
 export const getOperatorPendingCompanies = (project?: string) =>
-  api.get<{ rows: { company_key: string; company_name: string; statements: OperatorStatementSummary[] }[] }>(
+  api.get<{
+    rows: { company_key: string; company_name: string; kind?: OperatorStatementKind; statements: OperatorStatementSummary[] }[];
+  }>(
     `${BASE}get_pending_companies/`,
     project ? { project } : {},
   );
