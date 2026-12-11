@@ -4166,7 +4166,8 @@
       "test_recycler_switch": "Test recycler on / off",
       "test_hq_auto_approve_switch": "Test account: head-office auto-approval on / off",
       "test_account_auto_approved": "Approved by the system (test account)",
-      "test_weighing": "Test weighing"
+      "test_weighing": "Test weighing",
+      "test_weighbridge": "Test weighbridge weighed by itself"
     },
     "objectType": {
       "SignOffAssistant": "Assistant PIN",
@@ -9528,6 +9529,7 @@
       "equipment_not_found": "This machine is no longer on the equipment register - it was switched off, removed or moved. Choose the machine again, or report it as a new machine.",
       "vehicle_has_tasks": "This vehicle has trips recorded against it. Deactivate it instead of removing it.",
       "vehicle_not_found": "That vehicle could not be found.",
+      "vehicle_tare_from_weighbridge_only": "A vehicle's tare can only come from the weighbridge; it cannot be typed in.",
       "version_already_exists": "That platform version already exists.",
       "version_not_found": "That platform version could not be found.",
       "visit_not_found": "That customer visit could not be found.",
@@ -13312,6 +13314,7 @@
       "unit_price": "Unit price",
       "amount_paid": "Amount paid",
       "outstanding": "Outstanding",
+      "overpaid_amount": "Overpaid",
       "issued_at": "Issued",
       "locked_at": "Locked",
       "scale": "Scale",
@@ -27887,6 +27890,29 @@
       "help": "For test accounts only: once on, everything of this company that needs head-office approval is approved by the system at once, without waiting for head office. Never turn it on for a real customer.",
       "switch": "Test account: head-office approvals approved automatically",
       "saveFailed": "Could not save. Try again."
+    }
+  },
+  "jb404": {
+    "testRecycler": {
+      "help": "When on, this recycler's weighbridges are test weighbridges: after a lorry is registered at the Weighbridge gate, the test weighbridge sends the weight by itself about 10 seconds later (first the gross, then the tare); nobody types a number. Its tickets and settlements are marked Test and never in the commission bill. MSE takes no part in the weighing. Leave it off for real recyclers.",
+      "switch": "Test recycler (test weighbridge sends the weight by itself)"
+    },
+    "gate": {
+      "testWeighbridge": "Test weighbridge: the weight comes by itself about {seconds} seconds after registering"
+    },
+    "tare": {
+      "fromTicket": "Ticket {no}",
+      "manualOld": "Typed by hand before; no longer used",
+      "onlyWeighbridge": "The tare can only come from the weighbridge; it cannot be typed in."
+    },
+    "balance": {
+      "label": "Difference",
+      "paidInFull": "Paid in full",
+      "unpaid": "Unpaid {currency} {amount}",
+      "overpaid": "Overpaid {currency} {amount}"
+    },
+    "payment": {
+      "anyAmount": "Enter what was actually paid; more or less than owed is recorded as it is."
     }
   }
 }

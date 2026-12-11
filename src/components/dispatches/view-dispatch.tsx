@@ -43,6 +43,7 @@ import { useDateFormat } from "@/lib/dates";
 import { dispatchEventWords } from "@/lib/dispatch-words";
 import { cn } from "@/lib/utils";
 import { photoMeta } from "@/lib/photo-meta";
+import { balanceText } from "@/lib/settlement-balance";
 import { getWasteTracking } from "@/services/waste-outgoing.service";
 import { closeWithoutSettlement } from "@/services/recycler.service";
 import { PrintTicketButton } from "@/components/weighing/print-ticket-button";
@@ -550,6 +551,8 @@ export function ViewDispatch({
                     { label: t("dispatches.field.settlementAmount"), value: execution.settlement.total_amount ? `${execution.settlement.currency} ${execution.settlement.total_amount}` : null },
                     { label: t("settlements.field.amountPaid"), value: `${execution.settlement.currency} ${execution.settlement.amount_paid}` },
                     { label: t("settlements.field.outstanding"), value: execution.settlement.outstanding === null ? null : `${execution.settlement.currency} ${execution.settlement.outstanding}` },
+                    // JB404 (客户 12-12 事项 7): 已付清 / 未付 RM X / 多付 RM X.
+                    { label: t("jb404.balance.label"), value: balanceText(t, execution.settlement.total_amount, execution.settlement.amount_paid, execution.settlement.currency) },
                   ]}
                 />
                 {(execution.settlement.deductions ?? []).length > 0 && (

@@ -353,6 +353,17 @@ export function GateConsole() {
                   </div>
                 </dl>
 
+                {waiting.test_weighbridge_seconds ? (
+                  <p
+                    data-test-weighbridge=""
+                    className="rounded-lg border border-info/30 bg-info/10 px-3 py-2 text-sm font-medium text-info"
+                  >
+                    {t("jb404.gate.testWeighbridge", {
+                      seconds: waiting.test_weighbridge_seconds,
+                    })}
+                  </p>
+                ) : null}
+
                 <ReleasePanel
                   binding={waiting}
                   onManualRelease={() => setReleasingByHand(true)}

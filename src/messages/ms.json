@@ -4166,7 +4166,8 @@
       "test_recycler_switch": "Pengitar semula ujian hidup / mati",
       "test_hq_auto_approve_switch": "Akaun ujian: kelulusan automatik ibu pejabat hidup / mati",
       "test_account_auto_approved": "Diluluskan oleh sistem (akaun ujian)",
-      "test_weighing": "Timbangan ujian"
+      "test_weighing": "Timbangan ujian",
+      "test_weighbridge": "Jambatan timbang ujian menimbang sendiri"
     },
     "objectType": {
       "SignOffAssistant": "PIN pembantu",
@@ -9528,6 +9529,7 @@
       "equipment_not_found": "Mesin ini tiada lagi dalam daftar peralatan - ia telah dimatikan, dipadam atau dipindahkan. Pilih mesin sekali lagi, atau laporkan sebagai mesin baharu.",
       "vehicle_has_tasks": "Kenderaan ini mempunyai rekod perjalanan. Nyahaktifkannya dan bukan membuangnya.",
       "vehicle_not_found": "Kenderaan itu tidak dijumpai.",
+      "vehicle_tare_from_weighbridge_only": "Berat kosong kenderaan hanya boleh datang daripada jambatan timbang; ia tidak boleh ditaip.",
       "version_already_exists": "Versi platform itu sudah wujud.",
       "version_not_found": "Versi platform itu tidak dijumpai.",
       "visit_not_found": "Lawatan pelanggan itu tidak dijumpai.",
@@ -13312,6 +13314,7 @@
       "unit_price": "Harga seunit",
       "amount_paid": "Jumlah dibayar",
       "outstanding": "Baki tertunggak",
+      "overpaid_amount": "Terlebih bayar",
       "issued_at": "Dikeluarkan",
       "locked_at": "Dikunci",
       "scale": "Penimbang",
@@ -27887,6 +27890,29 @@
       "help": "Untuk akaun ujian sahaja: apabila dihidupkan, semua perkara syarikat ini yang perlu kelulusan ibu pejabat diluluskan oleh sistem serta-merta, tanpa menunggu ibu pejabat. Jangan hidupkan untuk pelanggan sebenar.",
       "switch": "Akaun ujian: kelulusan ibu pejabat diluluskan secara automatik",
       "saveFailed": "Tidak dapat disimpan. Cuba lagi."
+    }
+  },
+  "jb404": {
+    "testRecycler": {
+      "help": "Apabila dihidupkan, jambatan timbang pengitar semula ini ialah jambatan timbang ujian: selepas lori didaftarkan di Pintu jambatan timbang, jambatan timbang ujian menghantar berat sendiri kira-kira 10 saat kemudian (mula-mula berat kasar, kemudian berat kosong); tiada sesiapa menaip nombor. Tiket dan penyelesaiannya ditanda Ujian dan tidak masuk bil komisen. MSE tidak terlibat dalam timbangan. Biarkan tutup untuk pengitar semula sebenar.",
+      "switch": "Pengitar semula ujian (jambatan timbang ujian menghantar berat sendiri)"
+    },
+    "gate": {
+      "testWeighbridge": "Jambatan timbang ujian: berat dihantar sendiri kira-kira {seconds} saat selepas didaftarkan"
+    },
+    "tare": {
+      "fromTicket": "Tiket {no}",
+      "manualOld": "Ditaip sebelum ini; tidak digunakan lagi",
+      "onlyWeighbridge": "Berat kosong hanya boleh datang daripada jambatan timbang; ia tidak boleh ditaip."
+    },
+    "balance": {
+      "label": "Perbezaan",
+      "paidInFull": "Dibayar penuh",
+      "unpaid": "Belum dibayar {currency} {amount}",
+      "overpaid": "Terlebih bayar {currency} {amount}"
+    },
+    "payment": {
+      "anyAmount": "Masukkan jumlah yang benar-benar dibayar; lebih atau kurang direkodkan seperti adanya."
     }
   }
 }
