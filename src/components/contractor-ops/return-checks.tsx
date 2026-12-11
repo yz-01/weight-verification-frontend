@@ -1679,7 +1679,11 @@ function SettlePicker({ kind, onSaved }: { kind: ReconKind; onSaved: (settlement
     queryKey: ["settlements", "settleable", kind, project],
     queryFn: () => getSettleable(kind, project || undefined),
   });
-  const parties = offer.data?.results ?? [];
+  const t401 = useTranslations("jb401");
+  // JB401 walk: 本公司's internal wages come without a name, as in 核对.
+  const parties = (offer.data?.results ?? []).map((row) =>
+    kind === "OPERATOR" && row.id === WAGES_COMPANY_KEY && !row.name ? { ...row, name: t401("checkCompany") } : row,
+  );
   const [picked, setPicked] = useState<SettleableParty | null>(null);
   const party = picked
     ? parties.find((row) => row.id === picked.id) ?? null
