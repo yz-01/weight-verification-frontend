@@ -2476,7 +2476,8 @@
       "field_geofence_confirm_readings": "确认进场 / 离场要连续几次准确定位",
       "field_geofence_accuracy_cap_m": "定位误差上限（米），超过不算",
       "signup_notify_emails": "新注册申请通知邮箱",
-      "signup_auto_open": "注册自动开通"
+      "signup_auto_open": "注册自动开通",
+      "sign_off_pin_grace_minutes": "签核密码免重复输入时间（分钟）"
     },
     "guide": {
       "advancedDescription": "只有接入工程师需要调整的 JSON、识别参数、超时、重试和频率设置。一般使用者可以保持默认值。",
@@ -2710,7 +2711,8 @@
     "help": {
       "commission_enabled": "关掉后，系统不再开出新的平台佣金账单（自动和手动都不开）。已经开出的账单照样要付。",
       "signup_notify_emails": "有新的注册申请时，发邮件到这些邮箱。可以填多个，用逗号分开；不填就发到「基本设置」的 Email。",
-      "signup_auto_open": "打开：客户验证邮箱、选好业务类型、设好密码后，系统马上开通公司和试用，客户可以马上登录，不用等你审核。关掉：每个注册申请都要你在「注册申请」按【通过】才开通。"
+      "signup_auto_open": "打开：客户验证邮箱、选好业务类型、设好密码后，系统马上开通公司和试用，客户可以马上登录，不用等你审核。关掉：每个注册申请都要你在「注册申请」按【通过】才开通。",
+      "sign_off_pin_grace_minutes": "同一个人处理同一笔记录，输入签核密码后这段时间内下一步不再问。0 = 每一步都要输入。"
     }
   },
   "adminTechnicalSupport": {

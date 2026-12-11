@@ -132,6 +132,9 @@ const HELP: Record<string, string> = {
   "signup.notify_emails": "help.signup_notify_emails",
   // JB398 (客户 12-12 事项 1; Lucas 12-12 「MSE 可以选开关」).
   "signup.auto_open": "help.signup_auto_open",
+  // JB399 (客户 12-12 事项 2; Lucas 12-12): N minutes in which the same person
+  // on the same record is not asked for the sign-off PIN again.
+  "sign_off.pin_grace_minutes": "help.sign_off_pin_grace_minutes",
   "notification.enabled_types": "notificationTypes.hint",
   "notification.automatic_rules": "reminderDays.hint",
   "qr.anomaly_rules": "duplicateWindow.hint",
