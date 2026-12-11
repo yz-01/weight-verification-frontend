@@ -77,3 +77,46 @@ export function cardModuleOff(card: string, modulesOff: readonly string[] | unde
   const key = HEADQUARTERS_CARD_MODULES[card];
   return Boolean(key && modulesOff?.includes(key));
 }
+
+/**
+ * The 项目仪表板 figures of one module each - the server's
+ * `contractor_ops.dashboard.OVERVIEW_TODAY_MODULES` (JB406, 客户 12-12 事项11
+ * 「确保每家公司可以分别开启或关闭这些模块」): with the module off the figure is
+ * left out.
+ */
+export const OVERVIEW_FIGURE_MODULES: Readonly<Record<string, string>> = {
+  progress_records: "progress",
+  equipment_movements: "equipment",
+  equipment_entries: "equipment",
+  equipment_exits: "equipment",
+  equipment_expiring: "equipment",
+  material_receipts: "material_receipts",
+  material_pending_acceptance: "material_receipts",
+  material_rejected: "material_receipts",
+  material_returns: "material_receipts",
+};
+
+/** Whether a 项目仪表板 figure's module is off (JB406). */
+export function figureModuleOff(figure: string, off: ReadonlySet<string>): boolean {
+  const key = OVERVIEW_FIGURE_MODULES[figure];
+  return Boolean(key && off.has(key));
+}
+
+/**
+ * The module of each inspection target (JB406) - the server's
+ * `document_workflow.inspections.INSPECTION_TARGET_MODULES`: 设备检验 is
+ * 设备管理's, 材料检测 is 材料进场's.
+ */
+export const INSPECTION_TARGET_MODULES: Readonly<Record<string, string>> = {
+  EQUIPMENT: "equipment",
+  MATERIAL: "material_receipts",
+};
+
+/** The inspection targets whose module is off (JB406). */
+export function inspectionTargetsOff(off: ReadonlySet<string>): ReadonlySet<string> {
+  return new Set(
+    Object.entries(INSPECTION_TARGET_MODULES)
+      .filter(([, key]) => off.has(key))
+      .map(([target]) => target),
+  );
+}

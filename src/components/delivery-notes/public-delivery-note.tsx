@@ -60,6 +60,7 @@ export function deliveryNoteErrorText(reason: unknown, refused: string, fallback
 
 export function PublicDeliveryNote({ token }: { token: string }) {
   const t = useTranslations("deliveryNotePublic");
+  const tOff = useTranslations("jb406.linkOff");
   const [current, setCurrent] = useState<DeliveryNotePublic | null>(null);
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState<DeliveryNoteEvidenceKind | null>(null);
@@ -124,6 +125,15 @@ export function PublicDeliveryNote({ token }: { token: string }) {
   };
 
   if (query.isLoading) return <main className="grid min-h-dvh place-items-center"><Loader2 className="size-8 animate-spin text-primary" /></main>;
+  // JB406 (客户 12-12 事项11): the company has no 材料进场 now.
+  if (query.error instanceof ApiError && query.error.code === "company_module_switched_off") {
+    return (
+      <main className="mx-auto max-w-xl px-4 py-16">
+        <h1 className="text-2xl font-semibold">{tOff("title")}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{tOff("body")}</p>
+      </main>
+    );
+  }
   if (query.isLoadingError || !noteData) return <main className="mx-auto max-w-xl px-4 py-16"><h1 className="text-2xl font-semibold">{t("invalid")}</h1><p className="mt-2 text-sm text-muted-foreground">{t("invalidBody")}</p></main>;
 
   const isStopped = ["CLOSED", "CANCELLED", "VOIDED"].includes(noteData.status);

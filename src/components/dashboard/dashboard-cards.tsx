@@ -25,6 +25,8 @@ import {
   cardListHref,
   type DashboardCard,
 } from "@/lib/dashboard-cards";
+import { useAuth } from "@/components/providers/auth-provider";
+import { companyModulesOff, figureModuleOff } from "@/lib/company-modules";
 import { useDateFormat } from "@/lib/dates";
 import { recordTarget } from "@/lib/record-routes";
 import { TONES, type Tone as DataTone } from "@/lib/tones";
@@ -88,6 +90,9 @@ export function DashboardCards({
   const approvalOpener = useApprovalOpener();
   const scope = { project: project || undefined, date: data.date };
   const today = data.overview?.today;
+  // JB406: 今日材料到场 is 材料进场's figure - not shown with it off.
+  const { user } = useAuth();
+  const receiptsOff = figureModuleOff("material_receipts", companyModulesOff(user));
   const kind = (value: string) =>
     t.has(`archiveQueue.kind.${value}`) ? t(`archiveQueue.kind.${value}`) : value;
 
@@ -166,7 +171,7 @@ export function DashboardCards({
     {
       card: "receipts",
       label: t("contractorDashboard.overview.materialReceipts"),
-      value: today?.material_receipts,
+      value: receiptsOff ? undefined : today?.material_receipts,
     },
     {
       card: "attendance",

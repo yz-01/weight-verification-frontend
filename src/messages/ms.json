@@ -28016,5 +28016,11 @@
       "overpaid": "Terlebih bayar",
       "overpaidAmount": "Jumlah terlebih bayar"
     }
+  },
+  "jb406": {
+    "linkOff": {
+      "title": "Fungsi ini tidak dibuka",
+      "body": "Sila hubungi pejabat tapak."
+    }
   }
 }

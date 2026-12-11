@@ -31,6 +31,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
 import { useExecutionDifference } from "@/components/material-requests/execution-difference";
+import { useAuth } from "@/components/providers/auth-provider";
 import { useUnitLabel } from "@/components/material-requests/request-form";
 import { LoadFailed, StatusBadge } from "@/components/shared/page-primitives";
 import { recordClosureKey } from "@/components/shared/record-closure";
@@ -58,6 +59,7 @@ import type {
   SpecMatch,
   SpecMatchOption,
 } from "@/interfaces/material-request-link";
+import { companyModulesOff } from "@/lib/company-modules";
 import { useDateFormat } from "@/lib/dates";
 import {
   getLinkableRequests,
@@ -162,11 +164,28 @@ export function refreshLinkOptionsAfter(qc: QueryClient, reason: unknown) {
 }
 
 /**
+ * JB406 (客户 12-12 事项11 「确保每家公司可以分别开启或关闭这些模块」): MR／其他申请
+ * switched off for the company - no 关联 MR picker, no linked-request panel;
+ * the server offers none, takes none and archives without one.
+ */
+export function useRequestsOff(): boolean {
+  const { user } = useAuth();
+  return companyModulesOff(user).has(REQUESTS_MODULE);
+}
+
+/** The module key of MR／其他申请 (`accounts.portal_features`). */
+export const REQUESTS_MODULE = "material_requests";
+
+/**
  * The project's MR / 其他申请 to tick (any number). `value` is the chosen ids.
  * Nothing is chosen for the worker: the record files without one and the
- * office links it before 确认归档.
+ * office links it before 确认归档. Nothing at all with MR／其他申请 off (JB406).
  */
-export function RequestLinkPicker({
+export function RequestLinkPicker(props: Parameters<typeof LinkPicker>[0]) {
+  return useRequestsOff() ? null : <LinkPicker {...props} />;
+}
+
+function LinkPicker({
   project,
   value,
   onChange,
@@ -351,7 +370,12 @@ export function RequestLinkPicker({
  * A 进场 / 退场 / 领用 record's linked requests on its office page, and the
  * 「关联申请」 window. Says plainly when none is linked: it cannot be archived.
  */
-export function RecordRequestLinksPanel({ kind, recordId }: { kind: RequestLinkRecordKind; recordId: string }) {
+export function RecordRequestLinksPanel(props: { kind: RequestLinkRecordKind; recordId: string }) {
+  // JB406: none with MR／其他申请 off.
+  return useRequestsOff() ? null : <RecordLinksPanel {...props} />;
+}
+
+function RecordLinksPanel({ kind, recordId }: { kind: RequestLinkRecordKind; recordId: string }) {
   const t = useTranslations("jb279.link");
   const tLink337 = useTranslations("jb337.link");
   const df = useDateFormat();
