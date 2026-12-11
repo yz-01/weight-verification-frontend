@@ -51,6 +51,19 @@ export interface SignupStep {
   token: string;
 }
 
+/**
+ * JB398 walk: what the public page says under its title. With 「注册自动开通」
+ * on, the account and the trial open as soon as the form is sent.
+ */
+export interface SignupOptions {
+  auto_open: boolean;
+  trial_days: number;
+}
+
+export function getSignupOptions(): Promise<SignupOptions> {
+  return api.get<SignupOptions>("/api/signup/get_options/", undefined, { silent: true, auth: false });
+}
+
 export function startSignup(form: SignupForm): Promise<SignupSent> {
   return api.post<SignupSent>("/api/signup/start/", form, { silent: true, auth: false });
 }

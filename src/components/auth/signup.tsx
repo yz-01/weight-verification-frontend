@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, Loader2, MailCheck, RefreshCw } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
@@ -20,6 +21,7 @@ import { portalPaths } from "@/lib/portal";
 import { TERMS_VERSION } from "@/lib/terms-version";
 import {
   BUSINESS_LINES,
+  getSignupOptions,
   resendSignupCode,
   startSignup,
   submitSignup,
@@ -64,6 +66,9 @@ export function secondsUntilResend(sentAt: number, waitSeconds: number, now: num
   return Math.max(0, Math.ceil(waitSeconds - (now - sentAt) / 1000));
 }
 
+/** JB398 walk: the cache key of the public page's 「注册自动开通」 read. */
+export const SIGNUP_OPTIONS_KEY = ["signup-options"] as const;
+
 /** JB398: the trial's last day as the sign-up e-mails write it (25/12/2026). */
 export function trialEndText(isoDate: string | undefined): string {
   const found = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate ?? "");
@@ -88,8 +93,21 @@ export function trialEndText(isoDate: string | undefined): string {
  */
 export function Signup() {
   const t = useTranslations("jb339.signup");
+  const opened = useTranslations("jb398.signup");
   const root = useTranslations();
   const locale = resolveLocale(useLocale());
+  // JB398 walk: with 「注册自动开通」 on, the steps say the account and the trial
+  // open when it is sent, not 「MSE 审核后开通免费试用」.
+  // query-failure: a failed read keeps the JB339 words; the last screen still says what happened.
+  const options = useQuery({
+    queryKey: SIGNUP_OPTIONS_KEY,
+    queryFn: getSignupOptions,
+    staleTime: 60_000,
+    retry: false,
+  });
+  const subtitle = options.data?.auto_open
+    ? opened("formSubtitle", { days: options.data.trial_days })
+    : t("subtitle");
   const paths = portalPaths("MSE_TRACE");
   const countdown = useRetryCountdown();
 
@@ -213,7 +231,7 @@ export function Signup() {
   }
 
   return (
-    <AuthCard title={t("title")} subtitle={t("subtitle")} footer={footer}>
+    <AuthCard title={t("title")} subtitle={subtitle} footer={footer}>
       <p className="mb-4 text-sm font-medium text-muted-foreground" data-signup-step={stepNumber}>
         {t("step", { n: stepNumber })} · {t(`steps.${step}`)}
       </p>

@@ -9344,6 +9344,7 @@
       "company_subscription_expired": "請先續訂該建築商的配套，再啟用公司。",
       "company_suspended": "貴公司的賬號已停用，請聯繫 MSE Trace 客服。",
       "config_invalid_value": "請檢查該設置值後重試。",
+      "config_out_of_range": "請填 {min} 到 {max} 之間的整數。",
       "config_not_found": "找不到該系統設置。",
       "config_readonly": "該系統設置僅供查看。",
       "config_required": "不能移除必要的系統設置。",
@@ -25150,7 +25151,7 @@
     "tick": "我已核對所有資料，確認無誤。",
     "tickRequired": "（必須勾選）",
     "tickFirst": "請先勾選「我已核對所有資料，確認無誤。」",
-    "pinNext": "勾選後，按【確認歸檔】並輸入六位數密碼。",
+    "pinNext": "勾選後，按【確認歸檔】（需要時輸入六位數密碼）。",
     "closedBy": "由 {name} 於 {when} 確認歸檔。歸檔後任何人都不能修改或刪除這筆記錄，包括總部管理員。",
     "lockedTitle": "這筆記錄已確認歸檔",
     "lockedNote": "已確認歸檔：任何人都不能再修改或刪除這筆記錄（包括總部管理員），只能查看、列印和加進資料包。"
@@ -27910,6 +27911,7 @@
     "signup": {
       "title": "帳號已開通",
       "subtitle": "公司和免費試用已經開通",
+      "formSubtitle": "填寫公司資料，發送後馬上開通帳號和 {days} 天免費試用",
       "body": "你的帳號已開通，現在就可以登入。請用這個郵箱和你剛才設的密碼登入。",
       "trialUntil": "免費試用到 {date}",
       "login": "去登入"

@@ -9344,6 +9344,7 @@
       "company_subscription_expired": "Renew this contractor's subscription before activating the company.",
       "company_suspended": "Your company account is not active. Contact MSE Trace support.",
       "config_invalid_value": "Check this setting value and try again.",
+      "config_out_of_range": "Enter a whole number from {min} to {max}.",
       "config_not_found": "That system setting could not be found.",
       "config_readonly": "This system setting is read-only.",
       "config_required": "Required system settings cannot be removed.",
@@ -25150,7 +25151,7 @@
     "tick": "I have checked all the information and it is correct.",
     "tickRequired": "(required)",
     "tickFirst": "Tick \"I have checked all the information and it is correct.\" first.",
-    "pinNext": "After ticking, press Confirm and archive and enter your six-digit PIN.",
+    "pinNext": "After ticking, press Confirm and archive (enter your six-digit PIN if asked).",
     "closedBy": "Archived by {name} on {when}. Nobody can change or delete this record any more, head office included.",
     "lockedTitle": "This record has been archived",
     "lockedNote": "Archived: nobody can change or delete this record any more (head office included). It can still be viewed, printed and added to a package."
@@ -27910,6 +27911,7 @@
     "signup": {
       "title": "Your account is open",
       "subtitle": "Your company and its free trial are open.",
+      "formSubtitle": "Fill in your company details. Your account and {days}-day free trial open as soon as you send them.",
       "body": "Your account is open. Sign in now with this e-mail and the password you just set.",
       "trialUntil": "Free trial until {date}",
       "login": "Go to sign in"

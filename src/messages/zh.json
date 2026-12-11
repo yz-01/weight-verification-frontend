@@ -9344,6 +9344,7 @@
       "company_subscription_expired": "请先续订该建筑商的配套，再启用公司。",
       "company_suspended": "贵公司的账号已停用，请联系 MSE Trace 客服。",
       "config_invalid_value": "请检查该设置值后重试。",
+      "config_out_of_range": "请填 {min} 到 {max} 之间的整数。",
       "config_not_found": "找不到该系统设置。",
       "config_readonly": "该系统设置仅供查看。",
       "config_required": "不能移除必要的系统设置。",
@@ -25150,7 +25151,7 @@
     "tick": "我已核对所有资料，确认无误。",
     "tickRequired": "（必须勾选）",
     "tickFirst": "请先勾选「我已核对所有资料，确认无误。」",
-    "pinNext": "勾选后，按【确认归档】并输入六位数密码。",
+    "pinNext": "勾选后，按【确认归档】（需要时输入六位数密码）。",
     "closedBy": "由 {name} 于 {when} 确认归档。归档后任何人都不能修改或删除这笔记录，包括总部管理员。",
     "lockedTitle": "这笔记录已确认归档",
     "lockedNote": "已确认归档：任何人都不能再修改或删除这笔记录（包括总部管理员），只能查看、打印和加进资料包。"
@@ -27910,6 +27911,7 @@
     "signup": {
       "title": "账号已开通",
       "subtitle": "公司和免费试用已经开通",
+      "formSubtitle": "填写公司资料，发送后马上开通账号和 {days} 天免费试用",
       "body": "你的账号已开通，现在就可以登录。请用这个邮箱和你刚才设的密码登录。",
       "trialUntil": "免费试用到 {date}",
       "login": "去登录"
