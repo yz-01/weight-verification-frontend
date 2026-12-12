@@ -6,6 +6,7 @@ import { ExportButton } from "@/components/shared/export-button";
 import { ANOMALY_CODES } from "@/interfaces/weighing";
 import {
   DEDUCTION_KINDS,
+  PAYMENT_METHODS,
   type DeductionKind,
 } from "@/interfaces/recycler";
 import { WASTE_TYPES, type WasteType } from "@/interfaces/contractor";
@@ -142,6 +143,54 @@ function ticketLabels(t: Translate): Record<string, string> {
   }
   for (const kind of DEDUCTION_KINDS as DeductionKind[]) {
     labels[`deductionKind.${kind}`] = t(`deductions.kind.${kind}`);
+  }
+
+  // JB409 (客户 12-12b 事项 6 / 7): the 地磅单's own words - 地磅单编号, 订单编号,
+  // 建筑商, 项目名称, 车牌号码, 废料种类 - and the parts it gained: both passes
+  // with their time and plate photo, 确认人员及时间, 最终结算重量, 结算 and 付款.
+  for (const [key, word] of [
+    ["field.sessionNo", "ticketNo"],
+    ["field.dispatchNo", "orderNo"],
+    ["field.contractor", "contractor"],
+    ["field.project", "project"],
+    ["field.vehiclePlate", "plate"],
+    ["field.wasteType", "wasteType"],
+    ["field.recycler", "recycler"],
+    ["field.privateCustomer", "privateCustomer"],
+    ["field.grossPass", "gross"],
+    ["field.tarePass", "tare"],
+    ["field.weighedAt", "weighedAt"],
+    ["field.anprPhoto", "anprPhoto"],
+    ["field.confirmedBy", "confirmedBy"],
+    ["field.confirmedAt", "confirmedAt"],
+    ["noAnprPhoto", "noPhoto"],
+    ["storedTare", "storedTare"],
+  ] as const) {
+    labels[key] = t(`jb409.ticket.${word}`);
+  }
+  for (const [key, word] of [
+    ["section.passes", "section.weighing"],
+    ["section.confirmation", "section.confirm"],
+    ["section.settlement", "section.settlement"],
+    ["field.finalWeight", "section.final"],
+    ["field.settlementNo", "settlement.settlementNo"],
+    ["field.unitPrice", "settlement.unitPrice"],
+    ["field.amount", "settlement.amount"],
+    ["field.amountPaid", "settlement.paid"],
+    ["field.outstanding", "settlement.outstanding"],
+    ["field.overpaid", "settlement.overpaid"],
+    ["field.archivedAt", "archive.archivedAt"],
+    ["column.photos", "deduction.photo"],
+    ["column.slip", "payment.slip"],
+  ] as const) {
+    labels[key] = t(`jb409.${word}`);
+  }
+  labels["column.paidOn"] = t("settlements.payment.paidOn");
+  labels["column.amount"] = t("settlements.payment.amount");
+  labels["column.method"] = t("settlements.payment.method");
+  labels["column.reference"] = t("settlements.payment.reference");
+  for (const method of PAYMENT_METHODS) {
+    labels[`method.${method}`] = t(`settlements.method.${method}`);
   }
 
   return labels;

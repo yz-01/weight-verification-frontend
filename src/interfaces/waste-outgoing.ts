@@ -216,6 +216,8 @@ export interface WasteWeighing {
   weighed_at: string | null;
   /** JB365: weighed by MSE's 测试称重. */
   is_test?: boolean;
+  /** The 地磅单 status: printed and shown to the builder only once CONFIRMED (JB409). */
+  ticket_status?: string;
 }
 
 export interface WasteTaskPhoto {

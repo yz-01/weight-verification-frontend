@@ -17099,7 +17099,7 @@
       "deductionWeight": "扣雜（公斤）",
       "dispatchNo": "貨物",
       "issuedAt": "開單時間",
-      "lockedAt": "鎖定時間",
+      "lockedAt": "歸檔時間",
       "netWeight": "淨重（公斤）",
       "notes": "備註",
       "outstanding": "未付",
@@ -17127,9 +17127,9 @@
       "open": "打開這張結算單"
     },
     "lock": {
-      "confirm": "鎖定",
-      "description": "鎖定後產廢方將無法再對這車貨提出異議。請說明原因。",
-      "title": "鎖定這張結算單？"
+      "confirm": "歸檔",
+      "description": "歸檔後建築商不能再對這車貨提出異議，扣雜和結算也不能再改。備註可以不填。",
+      "title": "歸檔這張結算單？"
     },
     "method": {
       "BANK_TRANSFER": "銀行轉賬",
@@ -17192,12 +17192,12 @@
     "state": {
       "DRAFT": "草稿",
       "ISSUED": "已開出",
-      "LOCKED": "已鎖定"
+      "LOCKED": "已歸檔"
     },
     "title": "結算",
     "toast": {
       "issued": "結算單已開出",
-      "locked": "結算單已鎖定",
+      "locked": "結算單已歸檔",
       "paymentRecorded": "付款已記錄"
     },
     "viewTitle": "結算單",
@@ -28023,6 +28023,113 @@
     "linkOff": {
       "title": "這個功能沒有開通",
       "body": "請聯絡工地辦公室。"
+    }
+  },
+  "jb409": {
+    "ticket": {
+      "title": "地磅單",
+      "recycler": "回收商",
+      "ticketNo": "地磅單編號",
+      "orderNo": "訂單編號",
+      "contractor": "建築商",
+      "project": "項目名稱",
+      "privateCustomer": "私人客戶",
+      "buyer": "買家",
+      "outboundNo": "出貨單號",
+      "plate": "車牌號碼",
+      "wasteType": "廢料種類",
+      "status": "地磅單狀態",
+      "weighedAt": "稱重時間",
+      "gross": "重車毛重",
+      "tare": "空車皮重",
+      "net": "實際淨重",
+      "netHint": "毛重 − 皮重，系統自動計算",
+      "autoWeightsNote": "毛重和皮重都由地磅儀表自動傳來，不能手動輸入或修改。",
+      "noPhoto": "沒有車牌攝像頭照片",
+      "anprPhoto": "車牌攝像頭照片",
+      "uploadedPhoto": "（人工上傳）",
+      "storedTare": "固定皮重",
+      "storedTareOn": "固定皮重（{date} 過磅）",
+      "noTare": "還沒有空車皮重",
+      "finalHint": "實際淨重 − 計入的扣雜，系統自動計算",
+      "confirmedBy": "確認人員",
+      "confirmedAt": "確認時間",
+      "notConfirmed": "還沒確認",
+      "waitingTitle": "回收商還沒確認地磅單",
+      "waiting": "確認後，你就能在這裡看到完整的地磅單，也可以預覽、匯出 PDF 及列印。",
+      "evidenceHint": "地磅讀數曲線和防改記錄，一般不用看。"
+    },
+    "section": {
+      "basic": "地磅單資料",
+      "weighing": "稱重",
+      "deductions": "扣雜",
+      "final": "最終結算重量",
+      "confirm": "確認",
+      "settlement": "結算",
+      "payments": "付款",
+      "evidence": "稱重證據"
+    },
+    "deduction": {
+      "add": "加扣雜",
+      "weight": "扣雜重量（公斤）",
+      "reason": "原因",
+      "reasonHint": "寫清楚雜物是什麼，至少 10 個字。",
+      "photo": "照片",
+      "save": "保存扣雜",
+      "none": "這車貨沒有扣雜。",
+      "counted": "計入的扣雜：{weight} 公斤",
+      "agree": "同意",
+      "disagree": "不同意",
+      "agreeTitle": "同意這條扣雜？",
+      "agreeDescription": "同意後，這個重量會從結算重量裡扣掉。",
+      "disagreeTitle": "不同意這條扣雜？",
+      "disagreeDescription": "回收商會看到你寫的原因。",
+      "disagreeReason": "原因"
+    },
+    "settlement": {
+      "unitPrice": "單價（RM／噸）",
+      "amount": "結算金額",
+      "amountHint": "最終結算重量 × 單價，系統自動計算。",
+      "issue": "出結算單",
+      "settlementNo": "結算單編號",
+      "paid": "已付金額",
+      "outstanding": "未付金額",
+      "overpaid": "多付金額",
+      "notYet": "回收商還沒出結算單。",
+      "waived": "這車貨不用結算，訂單已結束：{reason}"
+    },
+    "payment": {
+      "record": "記錄付款",
+      "none": "還沒有付款記錄。",
+      "slip": "付款憑證",
+      "noSlip": "沒有憑證"
+    },
+    "archive": {
+      "action": "歸檔",
+      "title": "歸檔這張地磅單？",
+      "description": "歸檔後，扣雜和結算都不能再改；付款記錄還可以補上。",
+      "note": "備註",
+      "archived": "已歸檔",
+      "archivedAt": "歸檔時間"
+    },
+    "reason": {
+      "no_permission": "你沒有這個權限。",
+      "ticket_not_pending": "這張地磅單不在等確認。",
+      "ticket_not_confirmed": "先確認地磅單。",
+      "no_order": "這張地磅單沒有平台訂單。",
+      "order_cancelled": "這張訂單已取消。",
+      "settlement_archived": "已經歸檔，不能再改。",
+      "settlement_issued": "結算單已經出了。",
+      "settlement_not_issued": "先出結算單。",
+      "deductions_open": "還有扣雜在等建築商回應。"
+    },
+    "list": {
+      "party": "建築商 / 項目",
+      "net": "淨重",
+      "settled": "結算重量",
+      "dates": "日期",
+      "dateFrom": "從",
+      "dateTo": "到"
     }
   }
 }

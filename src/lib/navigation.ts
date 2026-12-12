@@ -1825,9 +1825,11 @@ export const PORTAL_NAVIGATION = {
       "/gate",
       "/deductions",
     ], false, [
+      // JB409 (客户 12-12b 事项 4 / 6; Lucas 12-12 「回收商菜单拿掉【地磅】」):
+      // 称重记录 = the 地磅单 list, and 付款状态. No 【地磅】 (MSE sets the
+      // weighbridges up) and no 【扣杂】 - 扣杂 is done inside the 地磅单
+      // (「无需另外进入扣杂页面」); `/deductions` links still open (above).
       child("recycler-weighing", "nav.weighing_records", "/weighing", "weighing_records"),
-      child("recycler-scales", "nav.weighbridges", "/scales", "weighbridges"),
-      child("recycler-deductions", "nav.deductions", "/deductions", "weighing_records"),
       child("recycler-settlements", "nav.payment_status", "/settlements", "payment_status"),
     ]),
     item("inventory_management", "/recycler-modules/inventory_management", Box, "operations", undefined, false, [
