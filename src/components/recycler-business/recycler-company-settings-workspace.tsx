@@ -152,7 +152,6 @@ export function RecyclerCompanySettingsWorkspace() {
   const links = [
     { href: "/users", icon: Users, permission: "user.view", label: t("links.users"), help: t("links.usersHelp") },
     { href: "/roles", icon: KeyRound, permission: "role.view", label: t("links.roles"), help: t("links.rolesHelp") },
-    { href: "/integrations", icon: Link2, permission: "integration.view", label: t("links.integrations"), help: t("links.integrationsHelp") },
     { href: "/scales", icon: Scale, permission: "scale.view", label: t("links.scales"), help: t("links.scalesHelp") },
     { href: "/login-records", icon: FileClock, permission: "audit.view", label: t("links.login"), help: t("links.loginHelp") },
     { href: "/audit-logs", icon: History, permission: "audit.view", label: t("links.audit"), help: t("links.auditHelp") },

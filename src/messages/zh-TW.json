@@ -9531,6 +9531,7 @@
       "driver_on_trip": "這位司機還在跑 {task_no} 這一趟。你先把那一趟完成或取消，再派車，或者換一位司機。",
       "vehicle_on_trip": "這輛車還在跑 {task_no} 這一趟。你先把那一趟完成或取消，再派車，或者換一輛車。",
       "dispatch_already_weighed": "訂單 {dispatch_no} 已經稱好兩次（重車和空車），不用再上磅。你到【稱重記錄】確認它的地磅單就可以。",
+      "recycler_device_setup_hidden": "設備和系統連接由 MSE 幫你設定，回收商後台不顯示這些資料。需要改的話，請聯繫 MSE。",
       "task_already_started": "這趟任務已經開始，無法再改派。",
       "task_gatepass_required": "標記裝載完成前，請拍下工地給你的出門證。裝載照片已經上傳了。",
       "task_invalid_transition": "從當前狀態無法進到那一步。",

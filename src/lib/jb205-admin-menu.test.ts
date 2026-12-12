@@ -45,15 +45,16 @@ describe("JB205-6: 系统集成 appears under 系统设置", () => {
     expect(adminHrefs(["platform_settings.view"])).not.toContain("/integrations");
   });
 
-  it("stays out of the builder's menu and keeps the recycler's own entry", () => {
+  it("stays out of the builder's and (JB409) the recycler's menus", () => {
     const everything = ["integration.view", "integration.manage", "company_settings.manage"];
     const builder = visibleNavigation("MSE_TRACE", ["company_settings", "integrations"], everything).flatMap((group) =>
       group.items.flatMap((item) => [item.href, ...navLeaves(item.children).map((child) => child.href)]),
     );
     expect(builder).not.toContain("/integrations");
     expect(isRouteAllowed("MSE_TRACE", ["company_settings", "integrations"], "/integrations", everything)).toBe(false);
-    expect(isRouteAllowed("MSE_SCRAP", ["integrations"], "/integrations", ["integration.view"])).toBe(true);
-    const recycler = PORTAL_NAVIGATION.MSE_SCRAP.find((entry) => entry.href === "/integrations");
-    expect(recycler?.feature).toBe("integrations");
+    // JB409 (客户 12-12b 事项4): 「回收商后台的通讯协议、网关及所有地磅技术配置
+    // 资料，请全部隐藏」 - MSE sets a recycler's connections up.
+    expect(isRouteAllowed("MSE_SCRAP", ["integrations"], "/integrations", ["integration.view"])).toBe(false);
+    expect(PORTAL_NAVIGATION.MSE_SCRAP.find((entry) => entry.href === "/integrations")).toBeUndefined();
   });
 });

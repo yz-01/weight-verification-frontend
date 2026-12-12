@@ -9531,6 +9531,7 @@
       "driver_on_trip": "This driver is still on trip {task_no}. Finish or cancel that trip first, or choose another driver.",
       "vehicle_on_trip": "This lorry is still on trip {task_no}. Finish or cancel that trip first, or choose another lorry.",
       "dispatch_already_weighed": "Order {dispatch_no} has already been weighed both ways (loaded and empty). It does not go on the weighbridge again - confirm its weigh ticket under Weighing records.",
+      "recycler_device_setup_hidden": "MSE sets up your devices and system connections, so they are not shown in the recycler back office. Contact MSE if something needs to change.",
       "task_already_started": "This trip has already started and can no longer be reassigned.",
       "task_gatepass_required": "Photograph the gate pass the site gave you before marking the trip loaded. The loading photograph is already on file.",
       "task_invalid_transition": "A trip cannot move to that step from where it is now.",

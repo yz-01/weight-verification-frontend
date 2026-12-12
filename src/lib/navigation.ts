@@ -28,7 +28,6 @@ import {
   Receipt,
   Scale,
   Settings,
-  SlidersHorizontal,
   TrendingUp,
   Truck,
   Users,
@@ -1849,9 +1848,11 @@ export const PORTAL_NAVIGATION = {
     item("approvals", "/approvals", Workflow, "system"),
     item("users", "/users", Users, "system"),
     item("roles", "/roles", KeyRound, "system"),
-    item("integrations", "/integrations", SlidersHorizontal, "system"),
-    // 外部设备接入 (JB69).
-    entry("integrations", "submodule.deviceIntegration", "/device-integration", Cable, "system"),
+    // 系统集成 and 外部设备接入 are not the recycler's (JB409, 客户 12-12b 事项4:
+    // 「回收商后台的通讯协议、网关及所有地磅技术配置资料，请全部隐藏」): MSE sets
+    // them up. Out of this menu, so their addresses are not this portal's and
+    // show the "not available" page; the API refuses a recycler account too
+    // (recycler_device_setup_hidden).
     item("company_settings", "/company-settings", Settings, "system"),
     item("user_logs", "/login-records", FileClock, "system"),
     item("activity_logs", "/audit-logs", History, "system"),
