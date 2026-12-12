@@ -55,12 +55,34 @@ import {
   submitDispatchCollectOfflineAware,
 } from "@/services/offline-sync.service";
 import { getDispatch } from "@/services/contractor.service";
-import { proposeWasteCollectionTime } from "@/services/waste-outgoing.service";
+import { saveCollectionTime } from "@/services/waste-outgoing.service";
 
-function localDateTimeInput(value?: string | null) {
-  const date = value ? new Date(value) : new Date(Date.now() + 24 * 60 * 60 * 1000);
+/**
+ * The next half hour from now (JB407). 客户 12-12b 事项2: 「为什么不能安排当天
+ * 收运？必须允许当天处理」 - the box used to open a day ahead, and that same
+ * value was its lower limit, so today could not be picked at all.
+ */
+export function nextHalfHour(now: Date = new Date()) {
+  const date = new Date(now);
+  date.setSeconds(0, 0);
+  date.setMinutes(date.getMinutes() < 30 ? 30 : 60);
+  return date;
+}
+
+function localDateTimeInput(value?: string | Date | null) {
+  const date = value ? new Date(value) : nextHalfHour();
   const shifted = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
   return shifted.toISOString().slice(0, 16);
+}
+
+/** The earliest a time box takes: this minute (JB407 - later today is fine). */
+function earliestInput() {
+  return localDateTimeInput(new Date());
+}
+
+function sameMinute(a?: string | null, b?: string | null) {
+  if (!a || !b) return false;
+  return Math.floor(new Date(a).getTime() / 60_000) === Math.floor(new Date(b).getTime() / 60_000);
 }
 
 /** The recycler's complete order book; state pills narrow it to live work. */
@@ -484,6 +506,11 @@ function OrderAssignmentDialog({
     localDateTimeInput(load.confirmed_collection_at ?? load.proposed_collection_at),
   );
   const [proposalNote, setProposalNote] = useState("");
+  // JB407: 【需要改时间】 opens the time box; otherwise the time is just shown.
+  const [changing, setChanging] = useState(false);
+  // JB407: the time saved inside 【派车】 (order sent without one) - kept
+  // fixed afterwards, so a retry after a refused 派车 is not a "change".
+  const [savedAt, setSavedAt] = useState("");
 
   /*
    * Kept for the orders that are still waiting (T-226).
@@ -509,16 +536,15 @@ function OrderAssignmentDialog({
   });
 
   /*
-   * What the yard does with an order it already has: say when it can collect.
-   *
-   * 客户：「建筑商发送订单的时候是自动接受的，不存在他们可以拒绝订单的情况。」
-   * So there is no accept step any more; the scheduling remains, because the
-   * yard owns the lorries and D-111 kept 「回收商之后可以改」. It is a proposal -
-   * the site confirms it before a driver can be committed.
+   * JB407 (客户 12-12b 事项2): 「回收时间不需要双方反复确认…只有需要更改时间
+   * 时，才要求建筑商重新确认」. The site's own time is already agreed, so the
+   * window shows it and 派车 straight away. 【需要改时间】 opens the box; the
+   * server keeps the agreement when the same time is saved and asks the site
+   * only about a different one.
    */
-  const propose = useMutation({
+  const changeTime = useMutation({
     mutationFn: () =>
-      proposeWasteCollectionTime(load.id, {
+      saveCollectionTime(load.id, {
         collectionAt: new Date(proposedAt).toISOString(),
         note: proposalNote.trim(),
       }),
@@ -528,9 +554,16 @@ function OrderAssignmentDialog({
     },
   });
 
+  const agreedAt = load.confirmed_collection_at;
+  const siteTime = load.requested_collection_at ?? null;
+  // A changed time the site has not confirmed yet: no 派车 until it does.
   const waitingForContractor =
-    load.state === "ACCEPTED" && !load.confirmed_collection_at;
-  const pending = acceptOnly.isPending || propose.isPending;
+    load.state === "ACCEPTED" && !agreedAt && Boolean(load.proposed_collection_at);
+  // The site sent no time (Lucas 12-12): the yard's time is agreed as it is
+  // saved, inside the same 【派车】 press.
+  const noTimeYet =
+    load.state === "ACCEPTED" && !agreedAt && !load.proposed_collection_at;
+  const pending = acceptOnly.isPending || changeTime.isPending;
 
   return (
     <Dialog open onOpenChange={(next) => !next && onClose()}>
@@ -543,7 +576,11 @@ function OrderAssignmentDialog({
               ? t("jb365.order.descriptionSent", { order: load.dispatch_no })
               : load.state === "ACCEPTED" && load.confirmed_collection_at
                 ? t("jb365.order.descriptionArrange", { order: load.dispatch_no })
-                : t("incoming.order.description", { order: load.dispatch_no })}
+                : noTimeYet
+                  ? t("jb407.descriptionPickTime", { order: load.dispatch_no })
+                  : waitingForContractor
+                    ? t("jb407.descriptionWaiting", { order: load.dispatch_no })
+                    : t("incoming.order.description", { order: load.dispatch_no })}
           </DialogDescription>
         </DialogHeader>
 
@@ -576,7 +613,7 @@ function OrderAssignmentDialog({
               <Input value={reference} onChange={(event) => setReference(event.target.value)} />
             </FieldWrapper>
             <FieldWrapper label={t("incoming.order.proposedAt")} required>
-              <Input type="datetime-local" min={localDateTimeInput()} value={proposedAt} onChange={(event) => setProposedAt(event.target.value)} />
+              <Input type="datetime-local" min={earliestInput()} value={proposedAt} onChange={(event) => setProposedAt(event.target.value)} />
             </FieldWrapper>
             <FieldWrapper label={t("incoming.order.proposalNote")}>
               <Textarea value={proposalNote} onChange={(event) => setProposalNote(event.target.value)} />
@@ -584,35 +621,93 @@ function OrderAssignmentDialog({
           </div>
         ) : load.state === "ACCEPTED" ? (
           <div className="grid gap-4">
-            {/* Said plainly, because the button that used to be here is gone
-                and a screen that simply lost its action reads as broken. */}
-            <div className="rounded-lg border border-success/30 bg-success/5 p-3 text-sm leading-6">
-              {t("incoming.order.autoAccepted")}
-            </div>
-            <div className="space-y-1.5">
-              <Label>{t("incoming.order.wantedAt")}</Label>
-              <p className="text-sm">
-                {load.confirmed_collection_at
-                  ? df.dateTime(load.confirmed_collection_at)
-                  : load.proposed_collection_at
-                    ? df.dateTime(load.proposed_collection_at)
-                    : t("common.emptyValue")}
-              </p>
-            </div>
-            <FieldWrapper label={t("incoming.order.proposedAt")} required>
-              <Input type="datetime-local" min={localDateTimeInput()} value={proposedAt} onChange={(event) => setProposedAt(event.target.value)} />
-            </FieldWrapper>
-            <FieldWrapper label={t("incoming.order.proposalNote")}>
-              <Textarea value={proposalNote} onChange={(event) => setProposalNote(event.target.value)} />
-            </FieldWrapper>
-            {waitingForContractor && (
-              <div className="rounded-lg border border-warning/30 bg-warning/10 p-3">
-                <p className="text-sm font-semibold">{t("incoming.order.waitingConfirmation")}</p>
+            {/* JB407: order facts above → the time → 派车, one window.
+                「这张订单在现场发出时就已接受」 is gone (客户: 减少不必要的操作). */}
+            {(siteTime || noTimeYet) && (
+              <div className="space-y-1.5">
+                <Label>{t("jb407.siteTime")}</Label>
+                <p className="text-sm">
+                  {siteTime ? df.dateTime(siteTime) : t("jb407.noSiteTime")}
+                </p>
               </div>
             )}
-            {/* 派车 happens here, not on a page of its own: the date is agreed,
-                so type who is driving and hand them this order's link. */}
+            {agreedAt && !sameMinute(agreedAt, siteTime) && (
+              <div className="space-y-1.5">
+                <Label>{t("jb407.agreedTime")}</Label>
+                <p className="text-sm">{df.dateTime(agreedAt)}</p>
+              </div>
+            )}
+            {waitingForContractor && !changing && (
+              <div className="rounded-lg border border-warning/30 bg-warning/10 p-3">
+                <p className="text-sm font-semibold">
+                  {t("jb407.waiting", { time: df.dateTime(load.proposed_collection_at as string) })}
+                </p>
+              </div>
+            )}
+            {noTimeYet && (
+              <FieldWrapper
+                label={t("jb407.pickTime")}
+                required
+                hint={t("jb407.pickTimeHint")}
+              >
+                <Input
+                  type="datetime-local"
+                  min={earliestInput()}
+                  value={proposedAt}
+                  disabled={Boolean(savedAt)}
+                  onChange={(event) => setProposedAt(event.target.value)}
+                />
+              </FieldWrapper>
+            )}
+            {!noTimeYet && !changing && (
+              <div>
+                <Button
+                  type="button"
+                  variant="link"
+                  size="sm"
+                  className="h-auto px-0"
+                  onClick={() => {
+                    setProposedAt(localDateTimeInput(agreedAt ?? load.proposed_collection_at));
+                    setChanging(true);
+                  }}
+                >
+                  <CalendarClock />
+                  {t("jb407.changeTime")}
+                </Button>
+              </div>
+            )}
+            {changing && (
+              <div className="grid gap-3 rounded-lg border p-3">
+                <FieldWrapper label={t("jb407.newTime")} required hint={t("jb407.changeHint")}>
+                  <Input
+                    type="datetime-local"
+                    min={earliestInput()}
+                    value={proposedAt}
+                    onChange={(event) => setProposedAt(event.target.value)}
+                  />
+                </FieldWrapper>
+                <FieldWrapper label={t("incoming.order.proposalNote")}>
+                  <Textarea value={proposalNote} onChange={(event) => setProposalNote(event.target.value)} />
+                </FieldWrapper>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    requires={[[proposedAt, t("jb407.newTime")]]}
+                    disabled={pending}
+                    onClick={() => changeTime.mutate()}
+                  >
+                    {changeTime.isPending ? <Loader2 className="animate-spin" /> : <CalendarClock />}
+                    {t("jb407.saveTime")}
+                  </Button>
+                  <Button variant="outline" disabled={pending} onClick={() => setChanging(false)}>
+                    {t("jb407.keepTime")}
+                  </Button>
+                </div>
+              </div>
+            )}
+            {/* 派车 happens here, not on a page of its own: type who is
+                driving and hand them this order's link. */}
             {!waitingForContractor &&
+              !changing &&
               (load.driver_sent ? (
                 <div className="rounded-lg border border-success/30 bg-success/5 p-3 text-sm">
                   <p className="font-semibold">{t("incoming.order.alreadyAssigned")}</p>
@@ -620,8 +715,24 @@ function OrderAssignmentDialog({
                     {[load.driver_name, load.vehicle_plate].filter(Boolean).join(" · ")}
                   </p>
                 </div>
+              ) : noTimeYet ? (
+                <AssignTripPanel
+                  load={load}
+                  onAssigned={onDone}
+                  assignLabel={t("jb407.send")}
+                  blockedReason={proposedAt ? undefined : t("jb407.pickTimeFirst")}
+                  beforeAssign={async () => {
+                    if (savedAt) return;
+                    await saveCollectionTime(
+                      load.id,
+                      { collectionAt: new Date(proposedAt).toISOString() },
+                      { quiet: true },
+                    );
+                    setSavedAt(proposedAt);
+                  }}
+                />
               ) : (
-                <AssignTripPanel load={load} onAssigned={onDone} />
+                <AssignTripPanel load={load} onAssigned={onDone} assignLabel={t("jb407.send")} />
               ))}
           </div>
         ) : (
@@ -653,13 +764,6 @@ function OrderAssignmentDialog({
                     disabled={pending} onClick={() => acceptOnly.mutate()}>
               {acceptOnly.isPending ? <Loader2 className="animate-spin" /> : <PackageCheck />}
               {t("incoming.order.arrangeCollection")}
-            </Button>
-          )}
-          {load.state === "ACCEPTED" && (
-            <Button requires={[[proposedAt, t("incoming.order.proposedAt")]]}
-                    disabled={pending} onClick={() => propose.mutate()}>
-              {propose.isPending ? <Loader2 className="animate-spin" /> : <CalendarClock />}
-              {t("incoming.order.proposeTime")}
             </Button>
           )}
         </DialogFooter>

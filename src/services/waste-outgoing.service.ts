@@ -8,6 +8,7 @@ import type {
   WasteOutgoingTotals,
   WasteTracking,
 } from "@/interfaces/waste-outgoing";
+import type { WasteDispatch } from "@/interfaces/contractor";
 import { api, download, toastSuccess } from "@/services/api-client";
 import {
   exportBody,
@@ -325,6 +326,32 @@ export async function proposeWasteCollectionTime(
     note: input.note ?? "",
   });
   toastSuccess("incoming.toast.collectionProposed");
+}
+
+/**
+ * JB407 (客户 12-12b 事项2): the yard's order window saves a collection time.
+ *
+ * The server decides what it means: the time already standing → nothing
+ * changes; an order the site sent without a time → the yard's time is agreed
+ * (派车 opens at once); a different time → a change the site confirms. The
+ * order comes back as it now is, and the toast says which happened.
+ * `quiet` when it runs inside 【派车】, which says its own result.
+ */
+export async function saveCollectionTime(
+  dispatchId: string,
+  input: { collectionAt: string; note?: string },
+  options: { quiet?: boolean } = {},
+): Promise<WasteDispatch> {
+  const dispatch = await api.post<WasteDispatch>(
+    `/api/dispatches/${dispatchId}/propose_collection_time/`,
+    { collection_at: input.collectionAt, note: input.note ?? "" },
+  );
+  if (!options.quiet) {
+    toastSuccess(
+      dispatch.confirmed_collection_at ? "jb407.toast.timeSaved" : "incoming.toast.collectionProposed",
+    );
+  }
+  return dispatch;
 }
 
 export async function confirmWasteCollectionPlan(
