@@ -661,7 +661,6 @@ function AddDeductionForm({
             ref={photoInput}
             type="file"
             accept="image/*"
-            capture="environment"
             aria-label={t("jb409.deduction.photo")}
             onChange={(event) => setPhoto(event.target.files?.[0] ?? null)}
           />
