@@ -169,6 +169,14 @@ describe("words", () => {
       }
     }
     expect(zh.errors.api.inventory_insufficient).toContain("{available_kg}");
+    // Walk 12-12b: an order weighed both ways is refused with its number,
+    // and the gate list reloads so the row goes away.
+    for (const catalogue of [zh, zhTW, en, ms]) {
+      expect(catalogue.errors.api.dispatch_already_weighed).toContain("{dispatch_no}");
+    }
+    expect(zh.errors.api.dispatch_already_weighed).toContain("你");
+    expect(zh.errors.api.dispatch_already_weighed).not.toContain("您");
+    expect(gate).toContain('failure.code === "dispatch_already_weighed"');
     // 你, never 您.
     expect(JSON.stringify(zh.jb410)).not.toContain("您");
   });

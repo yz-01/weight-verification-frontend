@@ -9530,6 +9530,7 @@
       "task_already_running": "这车货已经有一趟任务在跑了。",
       "driver_on_trip": "这位司机还在跑 {task_no} 这一趟。你先把那一趟完成或取消，再派车，或者换一位司机。",
       "vehicle_on_trip": "这辆车还在跑 {task_no} 这一趟。你先把那一趟完成或取消，再派车，或者换一辆车。",
+      "dispatch_already_weighed": "订单 {dispatch_no} 已经称好两次（重车和空车），不用再上磅。你到【称重记录】确认它的地磅单就可以。",
       "task_already_started": "这趟任务已经开始，无法再改派。",
       "task_gatepass_required": "标记装载完成前，请拍下工地给你的出门证。装载照片已经上传了。",
       "task_invalid_transition": "从当前状态无法进到那一步。",

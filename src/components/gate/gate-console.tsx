@@ -505,6 +505,10 @@ function InboundPanel({
     },
     onError: (failure) => {
       if (failure instanceof ApiError) setError(failure.message);
+      // Walk 12-12b: weighed both ways already - the row leaves the list.
+      if (failure instanceof ApiError && failure.code === "dispatch_already_weighed") {
+        void arrivals.refetch();
+      }
     },
   });
 

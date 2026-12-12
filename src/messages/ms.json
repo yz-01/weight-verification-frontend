@@ -9530,6 +9530,7 @@
       "task_already_running": "Satu perjalanan sudah berjalan untuk muatan itu.",
       "driver_on_trip": "Pemandu ini masih dalam perjalanan {task_no}. Selesaikan atau batalkan perjalanan itu dahulu, atau pilih pemandu lain.",
       "vehicle_on_trip": "Lori ini masih dalam perjalanan {task_no}. Selesaikan atau batalkan perjalanan itu dahulu, atau pilih lori lain.",
+      "dispatch_already_weighed": "Pesanan {dispatch_no} sudah ditimbang dua kali (bermuatan dan kosong). Ia tidak perlu naik jambatan timbang lagi - sahkan tiket timbangnya di Rekod timbangan.",
       "task_already_started": "Perjalanan ini telah bermula dan tidak boleh ditugaskan semula.",
       "task_gatepass_required": "Ambil foto pas keluar yang diberi tapak sebelum menandakan perjalanan sebagai telah dimuatkan. Foto pemuatan sudah ada.",
       "task_invalid_transition": "Perjalanan tidak boleh bergerak ke langkah itu dari keadaan sekarang.",
