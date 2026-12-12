@@ -311,9 +311,8 @@ export function GateConsole() {
                 {bannerText(t, waiting)}
               </p>
               <Button
-                variant="outline"
+                variant="outline-destructive"
                 size="lg"
-                className="text-destructive hover:bg-destructive/10"
                 onClick={() => setClearing(true)}
               >
                 <X className="size-4" />
@@ -532,6 +531,7 @@ function InboundPanel({
             // A lorry that is not in the list: the order number typed.
             <Button
               size="lg"
+              disabledReason={scaleId === "" ? t("gate.noScales") : undefined}
               disabled={weigh.isPending || scaleId === ""}
               onClick={() => weigh.mutate(search.trim())}
             >
@@ -720,8 +720,9 @@ function OutboundPanel({
         <Button
           size="lg"
           className="w-full sm:w-auto"
-          requires={[[scaleId, t("gate.selectScale")], [buyer, t("jb410.gate.buyer")], [plate.trim(), t("jb410.gate.plate")]]}
-          disabled={empty.isPending}
+          requires={[[buyer, t("jb410.gate.buyer")], [plate.trim(), t("jb410.gate.plate")]]}
+          disabledReason={scaleId === "" ? t("gate.noScales") : undefined}
+          disabled={empty.isPending || scaleId === ""}
           onClick={() => empty.mutate()}
         >
           {empty.isPending ? <Loader2 className="animate-spin" /> : <Truck />}
@@ -755,6 +756,7 @@ function OutboundPanel({
                 <Button
                   size="lg"
                   className="w-full sm:w-auto"
+                  disabledReason={scaleId === "" ? t("gate.noScales") : undefined}
                   disabled={loaded.isPending || scaleId === ""}
                   onClick={() => loaded.mutate(row)}
                 >

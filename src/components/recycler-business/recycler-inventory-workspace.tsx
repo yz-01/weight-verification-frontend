@@ -315,7 +315,7 @@ function MovementsPanel({ dateFrom, dateTo }: { dateFrom: string; dateTo: string
         meta: { label: w("amount") },
         header: () => <span className="block text-right">{w("amount")}</span>,
         cell: ({ row }) => (
-          <div className="flex items-center justify-end gap-1">
+          <div className="flex items-center justify-end gap-0.5">
             <div className="text-right">
               <span className="tabular-nums">{row.original.amount_rm !== null ? `RM ${row.original.amount_rm}` : "—"}</span>
               {row.original.amount_from_settlement && (
@@ -505,17 +505,19 @@ function WeightReportPanel() {
           <Table className="min-w-200">
             <TableHeader>
               <TableRow>
-                {columns.map((column) => (
-                  <TableHead key={column.key} className={column.key === "period" ? "" : "text-right"}>{column.label}</TableHead>
+                <TableHead>{columns[0].label}</TableHead>
+                {columns.slice(1).map((column) => (
+                  <TableHead key={column.key} className="text-right">{column.label}</TableHead>
                 ))}
               </TableRow>
             </TableHeader>
             <TableBody>
               {data.rows.map((row) => (
                 <TableRow key={row.period}>
-                  {columns.map((column) => (
-                    <TableCell key={column.key} className={column.key === "period" ? "tabular-nums" : "text-right tabular-nums"}>
-                      {column.key === "period" ? row.period : `${row[column.key]} kg`}
+                  <TableCell className="tabular-nums">{row.period}</TableCell>
+                  {columns.slice(1).map((column) => (
+                    <TableCell key={column.key} className="text-right tabular-nums">
+                      {row[column.key as Exclude<typeof column.key, "period">]} kg
                     </TableCell>
                   ))}
                 </TableRow>
