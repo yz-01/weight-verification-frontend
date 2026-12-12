@@ -129,7 +129,9 @@ export function InvoiceDetailView({ invoice }: { invoice: InvoiceDetail }) {
                   </TableRow>
                 ))}
                 <TableRow className="bg-muted/30 font-semibold">
-                  <TableCell colSpan={3}>{t("total", { count: invoice.order_count })}</TableCell>
+                  <TableCell>{t("total", { count: invoice.order_count })}</TableCell>
+                  <TableCell />
+                  <TableCell />
                   <TableCell className="text-right tabular-nums">{weight(invoice.basis_weight_kg)}</TableCell>
                   <TableCell className="text-right tabular-nums">{money(invoice.basis_amount)}</TableCell>
                   {perLine && <TableCell className="text-right tabular-nums">{money(invoice.total_amount)}</TableCell>}

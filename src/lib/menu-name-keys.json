@@ -106,8 +106,6 @@
     "nav.approvals",
     "nav.users",
     "nav.roles",
-    "nav.integrations",
-    "nav.submodule.deviceIntegration",
     "nav.company_settings",
     "nav.user_logs",
     "nav.activity_logs",

@@ -133,7 +133,7 @@ export function RecyclerBills() {
               <TableHead className="text-right">{t("field.amountDue")}</TableHead>
               <TableHead>{t("field.dueOn")}</TableHead>
               <TableHead>{t("field.state")}</TableHead>
-              <TableHead pin="end"><span className="sr-only">{common("actions")}</span></TableHead>
+              <TableHead pin="end" className="text-right"><span className="sr-only">{common("actions")}</span></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
