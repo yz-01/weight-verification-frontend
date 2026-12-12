@@ -10129,7 +10129,9 @@
       "email_change_password_incorrect": "登入密碼不對，請再輸入一次。",
       "email_change_code_incorrect": "驗證碼不對，還可以試 {attempts_left} 次。",
       "email_change_code_expired": "驗證碼已過期或輸錯太多次，請按【重新發送】。",
-      "email_change_code_not_sent": "郵件發不出去，請稍後再試，或聯絡 MSE。"
+      "email_change_code_not_sent": "郵件發不出去，請稍後再試，或聯絡 MSE。",
+      "partnership_contractor_chooses": "合作要由建築商來申請。建築商申請後，你在【建築商合作】按【接受】就可以。",
+      "partnership_projects_contractor_only": "合作項目由建築商綁定，你這邊只能查看。"
     },
     "backToDashboard": "返回儀表板",
     "field": {
@@ -28044,6 +28046,15 @@
     "descriptionWaiting": "訂單 {order} 改了時間，等工地確認。",
     "toast": {
       "timeSaved": "收運時間已儲存。"
+    }
+  },
+  "jb408": {
+    "hint": "只有建築商可以向你申請合作。申請會顯示在這裡，你按【接受】就開始合作。",
+    "projects": {
+      "button": "合作項目",
+      "title": "合作項目",
+      "description": "{contractor} 綁定給你的項目。只有建築商可以增加或取消。",
+      "none": "建築商還沒有綁定項目"
     }
   }
 }

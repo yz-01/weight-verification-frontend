@@ -10129,7 +10129,9 @@
       "email_change_password_incorrect": "The password is not right. Type it again.",
       "email_change_code_incorrect": "The code is not right. {attempts_left} tries left.",
       "email_change_code_expired": "The code has expired or was used up. Press Send again.",
-      "email_change_code_not_sent": "The e-mail could not be sent. Try again later, or contact MSE."
+      "email_change_code_not_sent": "The e-mail could not be sent. Try again later, or contact MSE.",
+      "partnership_contractor_chooses": "A partnership is started by the contractor. When it asks, press Accept on Contractor partnerships.",
+      "partnership_projects_contractor_only": "The contractor chooses which projects to share; you can only view them."
     },
     "backToDashboard": "Back to dashboard",
     "field": {
@@ -28044,6 +28046,15 @@
     "descriptionWaiting": "Order {order} has a changed time waiting for the site to confirm.",
     "toast": {
       "timeSaved": "Collection time saved."
+    }
+  },
+  "jb408": {
+    "hint": "Only a contractor can ask to work with you. Its request appears here; press Accept to start.",
+    "projects": {
+      "button": "Partner projects",
+      "title": "Partner projects",
+      "description": "Projects {contractor} has shared with you. Only the contractor can add or remove them.",
+      "none": "The contractor has not shared any project yet."
     }
   }
 }

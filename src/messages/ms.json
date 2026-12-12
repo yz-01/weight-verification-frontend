@@ -10129,7 +10129,9 @@
       "email_change_password_incorrect": "Kata laluan tidak betul. Taip semula.",
       "email_change_code_incorrect": "Kod tidak betul. Tinggal {attempts_left} percubaan.",
       "email_change_code_expired": "Kod telah tamat tempoh atau terlalu banyak cubaan. Tekan Hantar semula.",
-      "email_change_code_not_sent": "E-mel tidak dapat dihantar. Cuba lagi nanti, atau hubungi MSE."
+      "email_change_code_not_sent": "E-mel tidak dapat dihantar. Cuba lagi nanti, atau hubungi MSE.",
+      "partnership_contractor_chooses": "Kerjasama dimulakan oleh kontraktor. Apabila ia memohon, tekan Terima di Kerjasama kontraktor.",
+      "partnership_projects_contractor_only": "Kontraktor memilih projek yang dikongsi; anda hanya boleh melihatnya."
     },
     "backToDashboard": "Kembali ke papan pemuka",
     "field": {
@@ -28044,6 +28046,15 @@
     "descriptionWaiting": "Pesanan {order} mempunyai masa baharu yang menunggu pengesahan tapak.",
     "toast": {
       "timeSaved": "Masa kutipan disimpan."
+    }
+  },
+  "jb408": {
+    "hint": "Hanya kontraktor boleh memohon kerjasama dengan anda. Permohonannya dipaparkan di sini; tekan Terima untuk bermula.",
+    "projects": {
+      "button": "Projek kerjasama",
+      "title": "Projek kerjasama",
+      "description": "Projek yang dikongsi oleh {contractor} dengan anda. Hanya kontraktor boleh menambah atau membuangnya.",
+      "none": "Kontraktor belum berkongsi sebarang projek."
     }
   }
 }
