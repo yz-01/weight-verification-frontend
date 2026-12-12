@@ -86,6 +86,12 @@ describe("地磅门口 is simple (事项 6 第 2 点)", () => {
 });
 
 describe("库存管理 (事项 9)", () => {
+  it("writes every weight like the other pages (25,819.714 kg), never the raw API decimal (12-12b walk)", () => {
+    expect(inventory).toContain("maximumFractionDigits: 3");
+    expect(inventory).not.toMatch(/\$\{totals\.\w+_weight_kg \?\? "0\.000"\} kg/);
+    expect(inventory).toContain("{kg(row.original.quantity_kg)} kg");
+    expect(inventory).toContain('{kg(row[column.key as Exclude<typeof column.key, "period">])} kg');
+  });
   it("renames 平台库存 and shows the cumulative and company figures", () => {
     expect(zh.recyclerBusiness.inventory.platform).toBe("平台来源库存");
     expect(zhTW.recyclerBusiness.inventory.platform).toBe("平台來源庫存");

@@ -15,8 +15,8 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useFormatter, useTranslations } from "next-intl";
+import { useCallback, useMemo, useState } from "react";
 
 import { useAuth } from "@/components/providers/auth-provider";
 import { DataTable } from "@/components/shared/data-table";
@@ -86,7 +86,18 @@ const EMPTY_TOTALS: InventoryTotals = {
   total_weight_kg: "0.000",
 };
 
+/** A weight as the other pages write it: 25,819.714 (the API may send many decimals). */
+function useKg() {
+  const format = useFormatter();
+  return useCallback(
+    (value: string | number | null | undefined) =>
+      format.number(Number(value ?? 0), { maximumFractionDigits: 3 }),
+    [format],
+  );
+}
+
 export function RecyclerInventoryWorkspace() {
+  const kg = useKg();
   const t = useTranslations("recyclerBusiness");
   const w = useTranslations("jb410.inventory");
   const { can } = useAuth();
@@ -139,27 +150,27 @@ export function RecyclerInventoryWorkspace() {
             icon={PackagePlus}
             label={t("inventory.platform")}
             hint={w("platformHint")}
-            value={`${totals.platform_weight_kg ?? "0.000"} kg`}
+            value={`${kg(totals.platform_weight_kg)} kg`}
             tone="text-info"
           />
           <SummaryTile
             icon={Boxes}
             label={w("privateInbound")}
             hint={w("privateHint")}
-            value={`${totals.private_weight_kg ?? "0.000"} kg`}
+            value={`${kg(totals.private_weight_kg)} kg`}
             tone="text-warning"
           />
           <SummaryTile
             icon={PackageMinus}
             label={w("outbound")}
-            value={`${totals.outbound_weight_kg ?? "0.000"} kg`}
+            value={`${kg(totals.outbound_weight_kg)} kg`}
             tone="text-destructive"
           />
           <SummaryTile
             icon={Scale}
             label={t("inventory.total")}
             hint={w("totalHint")}
-            value={`${totals.total_weight_kg ?? "0.000"} kg`}
+            value={`${kg(totals.total_weight_kg)} kg`}
             tone="text-success"
           />
           <SummaryTile
@@ -226,6 +237,7 @@ function SummaryTile({
 }
 
 function MovementsPanel({ dateFrom, dateTo }: { dateFrom: string; dateTo: string }) {
+  const kg = useKg();
   const t = useTranslations("recyclerBusiness");
   const w = useTranslations("jb410.inventory");
   const df = useDateFormat();
@@ -296,7 +308,7 @@ function MovementsPanel({ dateFrom, dateTo }: { dateFrom: string; dateTo: string
         header: () => <span className="block text-right">{w("weight")}</span>,
         cell: ({ row }) => (
           <span className={row.original.quantity_kg.startsWith("-") ? "block text-right font-semibold text-destructive tabular-nums" : "block text-right font-semibold text-success tabular-nums"}>
-            {row.original.quantity_kg.startsWith("-") ? "" : "+"}{row.original.quantity_kg} kg
+            {row.original.quantity_kg.startsWith("-") ? "" : "+"}{kg(row.original.quantity_kg)} kg
           </span>
         ),
       },
@@ -306,7 +318,7 @@ function MovementsPanel({ dateFrom, dateTo }: { dateFrom: string; dateTo: string
         header: () => <span className="block text-right">{w("totalAfter")}</span>,
         cell: ({ row }) => (
           <span className="block text-right font-medium tabular-nums">
-            {row.original.company_balance_after_kg ?? row.original.balance_after_kg} kg
+            {kg(row.original.company_balance_after_kg ?? row.original.balance_after_kg)} kg
           </span>
         ),
       },
@@ -343,7 +355,7 @@ function MovementsPanel({ dateFrom, dateTo }: { dateFrom: string; dateTo: string
         cell: ({ row }) => row.original.operator_name ?? row.original.recorded_by_name ?? "—",
       },
     ],
-    [df, t, w, mayEdit],
+    [df, t, w, mayEdit, kg],
   );
 
   return (
@@ -424,6 +436,7 @@ function AmountDialog({ movement, onClose }: { movement: InventoryMovement; onCl
 type ReportMode = "day" | "month" | "range";
 
 function WeightReportPanel() {
+  const kg = useKg();
   const w = useTranslations("jb410.inventory");
   const [mode, setMode] = useState<ReportMode>("day");
   const [dateFrom, setDateFrom] = useState("");
@@ -517,7 +530,7 @@ function WeightReportPanel() {
                   <TableCell className="tabular-nums">{row.period}</TableCell>
                   {columns.slice(1).map((column) => (
                     <TableCell key={column.key} className="text-right tabular-nums">
-                      {row[column.key as Exclude<typeof column.key, "period">]} kg
+                      {kg(row[column.key as Exclude<typeof column.key, "period">])} kg
                     </TableCell>
                   ))}
                 </TableRow>
@@ -526,7 +539,7 @@ function WeightReportPanel() {
                 <TableCell>{w("report.total")}</TableCell>
                 {columns.slice(1).map((column) => (
                   <TableCell key={column.key} className="text-right tabular-nums">
-                    {data.totals[column.key as Exclude<typeof column.key, "period">]} kg
+                    {kg(data.totals[column.key as Exclude<typeof column.key, "period">])} kg
                   </TableCell>
                 ))}
               </TableRow>
