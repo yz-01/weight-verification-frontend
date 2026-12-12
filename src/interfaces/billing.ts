@@ -12,7 +12,8 @@ export type InvoiceState =
 export type PaymentState = "PENDING" | "CONFIRMED" | "REJECTED";
 export type PaymentMethod = "BANK_TRANSFER" | "CHEQUE" | "CASH" | "ONLINE" | "OTHER";
 export type CommissionBasis = "SETTLED_AMOUNT" | "SETTLED_WEIGHT";
-export type SettlementCycle = "MONTHLY" | "QUARTERLY" | "YEARLY";
+/** JB411: every commission bill now covers 30 days; the calendar values are rules saved before. */
+export type SettlementCycle = "EVERY_30_DAYS" | "MONTHLY" | "QUARTERLY" | "YEARLY";
 
 export interface BillingCompanyOption {
   id: string;
@@ -43,6 +44,17 @@ export interface Invoice {
   issued_on: string | null;
   due_on: string | null;
   created_at: string;
+  /** JB411 (客户 12-12b 事项10): how many orders a commission bill covers, frozen at issue. */
+  order_count: number;
+  /** 总重量 (kg) and 交易总额 of a commission bill; "0" on a subscription bill. */
+  basis_weight_kg: string;
+  basis_amount: string;
+  basis_rate: string | null;
+  commission_basis: CommissionBasis | null;
+  /** A slip waits for MSE to confirm it. */
+  has_pending_payment: boolean;
+  /** 已归档 on: the day MSE confirmed the payment that paid the bill; null until PAID. */
+  archived_on: string | null;
 }
 
 export interface InvoiceLine {
@@ -62,8 +74,12 @@ export interface InvoiceSettlement {
   settlement_no: string;
   dispatch_no: string;
   issued_at: string;
+  /** 地磅单编号 (JB411), when the order was weighed on a weighbridge. */
+  ticket_no: string | null;
   settled_weight_kg: string;
   settled_amount: string;
+  /** This order's commission when the rate is a percentage (JB411); else null. */
+  commission: string | null;
 }
 
 export interface Payment {
@@ -76,6 +92,8 @@ export interface Payment {
   method: PaymentMethod;
   reference: string;
   proof: string | null;
+  /** The slip's file name (JB411). */
+  proof_name?: string | null;
   notes: string;
   state: PaymentState;
   review_note: string;
@@ -92,9 +110,6 @@ export interface InvoiceDetail extends Invoice {
   commission_rule_name: string | null;
   subtotal: string;
   tax_amount: string;
-  basis_weight_kg: string;
-  basis_amount: string;
-  basis_rate: string | null;
   notes: string;
   lines: InvoiceLine[];
   settlement_links: InvoiceSettlement[];

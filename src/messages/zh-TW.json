@@ -4176,7 +4176,9 @@
       "test_hq_auto_approve_switch": "測試帳號：總部審批自動批准 開 / 關",
       "test_account_auto_approved": "系統自動批准（測試帳號）",
       "test_weighing": "測試稱重",
-      "test_weighbridge": "測試地磅自動稱重"
+      "test_weighbridge": "測試地磅自動稱重",
+      "invoice_pdf_previewed": "預覽賬單 PDF",
+      "invoice_pdf_exported": "導出賬單 PDF"
     },
     "objectType": {
       "SignOffAssistant": "助理副密碼",
@@ -10128,7 +10130,8 @@
       "email_change_password_incorrect": "登入密碼不對，請再輸入一次。",
       "email_change_code_incorrect": "驗證碼不對，還可以試 {attempts_left} 次。",
       "email_change_code_expired": "驗證碼已過期或輸錯太多次，請按【重新發送】。",
-      "email_change_code_not_sent": "郵件發不出去，請稍後再試，或聯絡 MSE。"
+      "email_change_code_not_sent": "郵件發不出去，請稍後再試，或聯絡 MSE。",
+      "invoice_period_not_finished": "這家回收商這一期 30 天還沒滿（到 {date} 為止），滿了第二天才會出佣金賬單。"
     },
     "backToDashboard": "返回儀表板",
     "field": {
@@ -28024,5 +28027,87 @@
       "title": "這個功能沒有開通",
       "body": "請聯絡工地辦公室。"
     }
+  },
+  "jb411": {
+    "kindLabel": "賬單類型",
+    "tabLabel": "賬單狀態",
+    "kindTabs": {
+      "COMMISSION": "佣金賬單",
+      "SAAS": "訂閱費賬單"
+    },
+    "kindShort": {
+      "COMMISSION": "佣金",
+      "SAAS": "訂閱費"
+    },
+    "tabs": {
+      "pending": "待付款",
+      "archived": "已歸檔",
+      "all": "全部"
+    },
+    "apart": "訂閱費和佣金分開計算，都不算進你們自己的進貨、出貨及交易金額報表。",
+    "what": "賬單",
+    "field": {
+      "invoiceNo": "賬單編號",
+      "kind": "類型",
+      "period": "期間",
+      "periodStart": "期間開始",
+      "periodEnd": "期間結束",
+      "orderCount": "訂單數量",
+      "totalWeight": "總重量（kg）",
+      "totalValue": "交易總額",
+      "rate": "佣金比例",
+      "commission": "佣金",
+      "amountDue": "應付金額",
+      "paid": "已付（MSE 已確認）",
+      "outstanding": "還要付",
+      "dueOn": "到期日",
+      "state": "狀態",
+      "archivedOn": "歸檔日期",
+      "dispatchNo": "訂單編號",
+      "ticketNo": "地磅單編號",
+      "settledOn": "結算日期",
+      "weight": "重量（kg）",
+      "amount": "交易金額"
+    },
+    "state": {
+      "pending": "待付款",
+      "overdue": "待付款（已過到期日）",
+      "archived": "已歸檔"
+    },
+    "slipWaiting": "已上傳憑證，等 MSE 確認",
+    "archivedOn": "{date} 歸檔",
+    "ratePercent": "交易金額的 {rate}%",
+    "rateTonne": "每噸 RM {rate}",
+    "orders": "訂單明細",
+    "ordersNote": "只計算平台來源的訂單；私人客戶業務不計入平台佣金。",
+    "total": "合計（{count} 張訂單）",
+    "slips": "付款憑證",
+    "noSlip": "沒有附憑證",
+    "noPayments": "還沒有上傳付款憑證。",
+    "search": {
+      "invoiceNo": "賬單編號",
+      "invoiceNoPlaceholder": "輸入賬單編號",
+      "month": "月份",
+      "from": "日期從",
+      "to": "日期到",
+      "clear": "清除搜尋"
+    },
+    "empty": {
+      "pending": "沒有待付款的賬單。",
+      "archived": "還沒有已歸檔的賬單。",
+      "all": "還沒有賬單。",
+      "search": "找不到符合的賬單，換個賬單編號、月份或日期再找。"
+    },
+    "upload": {
+      "button": "上傳付款憑證",
+      "title": "上傳付款憑證",
+      "description": "賬單 {invoice}：付款後把銀行憑證（照片或 PDF）傳上來。MSE 確認收款後，這張賬單會自動歸檔。",
+      "amount": "付款金額",
+      "paidOn": "付款日期",
+      "slip": "付款憑證（照片或 PDF）",
+      "reference": "銀行交易編號"
+    },
+    "cycle": "每 30 天",
+    "cycleHelp": "每 30 天自動出一張佣金賬單，從回收商開始用的那天算起。"
   }
 }
