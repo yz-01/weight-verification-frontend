@@ -16110,7 +16110,8 @@
       "cycleValue": {
         "MONTHLY": "每月",
         "QUARTERLY": "每季度",
-        "YEARLY": "每年"
+        "YEARLY": "每年",
+        "EVERY_30_DAYS": "每 30 天"
       },
       "help": "由 MSE 平臺管理員設置，只可查看；私人客戶業務不計算佣金。",
       "none": "目前沒有生效中的佣金規則。",

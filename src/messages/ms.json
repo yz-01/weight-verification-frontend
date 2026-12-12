@@ -16110,7 +16110,8 @@
       "cycleValue": {
         "MONTHLY": "Bulanan",
         "QUARTERLY": "Suku tahunan",
-        "YEARLY": "Tahunan"
+        "YEARLY": "Tahunan",
+        "EVERY_30_DAYS": "Setiap 30 hari"
       },
       "help": "Syarat baca sahaja yang ditetapkan oleh pentadbir platform MSE. Urusan pelanggan persendirian dikecualikan.",
       "none": "Tiada peraturan komisen aktif.",

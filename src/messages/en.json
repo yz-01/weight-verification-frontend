@@ -16110,7 +16110,8 @@
       "cycleValue": {
         "MONTHLY": "Monthly",
         "QUARTERLY": "Quarterly",
-        "YEARLY": "Yearly"
+        "YEARLY": "Yearly",
+        "EVERY_30_DAYS": "Every 30 days"
       },
       "help": "Read-only terms set by the MSE platform administrator. Private-customer business is excluded.",
       "none": "No active commission rule is assigned.",
