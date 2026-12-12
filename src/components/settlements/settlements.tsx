@@ -28,12 +28,22 @@ export const SETTLEMENT_STATE_TONE: Record<
   LOCKED: "positive",
 };
 
+/**
+ * Where a row opens (JB409): a company opens the 地磅单 the settlement belongs
+ * to - settlement, payments and 归档 are done there; MSE, and a settlement
+ * with no weighing, open the settlement itself.
+ */
+function settlementHref(row: Settlement, mse: boolean): string {
+  return !mse && row.session ? `/weighing/${row.session}` : `/settlements/${row.id}`;
+}
+
 /** Both companies see this list; each sees only its own loads. */
 export function Settlements() {
   const router = useRouter();
   const t = useTranslations();
   const df = useDateFormat();
   const { can, user } = useAuth();
+  const mse = Boolean(user?.is_platform_staff);
   // date_from / date_to: the MSE overview's 今日结算金额 opens the
   // settlements it adds up (JB346c).
   const list = useListQuery(["state", "date_from", "date_to"]);
@@ -79,12 +89,29 @@ export function Settlements() {
           />
         ),
       },
+      // JB409 (客户 12-12b 事项 7 「如果保留独立的结算管理页面，必须自动关联对应
+      // 的地磅单及订单编号」): each row names its 地磅单 and its order, and
+      // opens the 地磅单, where it is settled, paid and archived.
       {
-        accessorKey: "dispatch_no",
-        meta: { label: t("settlements.field.dispatchNo") },
+        accessorKey: "session_no",
+        meta: { label: t("jb409.ticket.ticketNo") },
         header: () => (
           <span className="text-xs font-semibold text-muted-foreground">
-            {t("settlements.field.dispatchNo")}
+            {t("jb409.ticket.ticketNo")}
+          </span>
+        ),
+        cell: ({ row }) => (
+          <span className="tabular block max-w-45 truncate">
+            {row.original.session_no ?? t("common.emptyValue")}
+          </span>
+        ),
+      },
+      {
+        accessorKey: "dispatch_no",
+        meta: { label: t("jb409.ticket.orderNo") },
+        header: () => (
+          <span className="text-xs font-semibold text-muted-foreground">
+            {t("jb409.ticket.orderNo")}
           </span>
         ),
         cell: ({ row }) => (
@@ -202,7 +229,7 @@ export function Settlements() {
               className="h-7 w-7 text-primary hover:bg-primary/10"
               title={t("common.view")}
             >
-              <Link href={`/settlements/${row.original.id}`}>
+              <Link href={settlementHref(row.original, mse)}>
                 <Eye className="h-3.5 w-3.5" />
               </Link>
             </Button>
@@ -210,7 +237,7 @@ export function Settlements() {
         ),
       },
     ],
-    [t, df],
+    [t, df, mse],
   );
 
   const totalCount = data?.count ?? 0;
@@ -235,7 +262,7 @@ export function Settlements() {
       />
 
       <DataTable
-        onRowClick={(row) => router.push(`/settlements/${row.id}`)}
+        onRowClick={(row) => router.push(settlementHref(row, mse))}
         columns={columns}
         rows={data?.results ?? []}
         totalCount={totalCount}

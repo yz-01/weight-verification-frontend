@@ -77,8 +77,13 @@ const STANDARD_ADMIN = [
 describe("JB207-3: a recycler reaches every page its menu shows", () => {
   it("lets the weighbridge operator open 车辆 and 司机 (设定皮重)", () => {
     expect(menuPages("MSE_SCRAP", OPERATOR, OPERATOR_PERMISSIONS)).toEqual(
-      expect.arrayContaining(["/vehicles", "/drivers", "/scales", "/settlements"]),
+      expect.arrayContaining(["/vehicles", "/drivers", "/settlements"]),
     );
+    // JB409 (客户 12-12b 事项 4; Lucas 12-12 「回收商菜单拿掉【地磅】」): no
+    // 【地磅】 and no 【扣杂】 in the recycler's menu, even with the old key.
+    expect(menuPages("MSE_SCRAP", OPERATOR, OPERATOR_PERMISSIONS)).not.toContain("/scales");
+    expect(menuPages("MSE_SCRAP", OPERATOR, OPERATOR_PERMISSIONS)).not.toContain("/deductions");
+    expect(isRouteAllowed("MSE_SCRAP", OPERATOR, "/scales", OPERATOR_PERMISSIONS)).toBe(false);
     for (const route of ["/vehicles", "/vehicles/abc", "/drivers", "/drivers/abc"]) {
       expect(isRouteAllowed("MSE_SCRAP", OPERATOR, route, OPERATOR_PERMISSIONS), route).toBe(true);
     }
@@ -156,7 +161,6 @@ describe("JB207-3: a recycler reaches every page its menu shows", () => {
     expect(helpKeyFor("MSE_SCRAP", "/vehicles")).toBe("vehicles");
     expect(helpKeyFor("MSE_SCRAP", "/drivers")).toBe("drivers");
     expect(helpKeyFor("MSE_SCRAP", "/settlements")).toBe("payment_status");
-    expect(helpKeyFor("MSE_SCRAP", "/scales")).toBe("weighbridges");
   });
 });
 

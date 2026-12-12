@@ -13,6 +13,7 @@ import { CompanyModulesDialog } from "@/components/companies/company-modules-dia
 import { CompanyModulesPanel } from "@/components/companies/company-modules-panel";
 import { CompanyTestAccountPanel } from "@/components/companies/company-test-account-panel";
 import { CompanyTestRecyclerPanel } from "@/components/companies/company-test-recycler-panel";
+import { CompanyYardWeighingRulesPanel } from "@/components/companies/company-yard-weighing-rules-panel";
 import { CompanyOnboarding } from "@/components/companies/company-onboarding";
 import { PlatformReasonLine } from "@/components/platform-access/closed";
 import { CompanyAccessPanel } from "@/components/platform-access/company-access-panel";
@@ -382,6 +383,8 @@ export function ViewCompany({ id }: { id: string }) {
         <CompanyModulesPanel companyId={data.id} />
         {/* 测试用回收商 (JB365, 客户 12-07 事项 18): MSE's 测试称重 may weigh here. */}
         <CompanyTestRecyclerPanel company={data} />
+        {/* 回收场称重规则 (JB409, Lucas 12-12 B): MSE sets each yard's weighing rules. */}
+        <CompanyYardWeighingRulesPanel company={data} />
         {/* 测试账号 (JB396, 客户 12-11): head-office approvals made by the system. */}
         <CompanyTestAccountPanel company={data} />
         {/* 菜单名称 (JB251, 客户 11-24 事项 2): MSE lets the company rename its menu. */}

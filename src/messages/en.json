@@ -4182,7 +4182,8 @@
       "invoice_pdf_exported": "Exported bill PDF",
       "inventory_amount_set": "Stock ledger amount entered",
       "inventory_amount_from_settlement": "Incoming amount filled from the settlement",
-      "weight_report_exported": "Weight report exported"
+      "weight_report_exported": "Weight report exported",
+      "site_weighing_rules_updated": "Changed yard weighing rules"
     },
     "objectType": {
       "SignOffAssistant": "Assistant PIN",
@@ -17115,7 +17116,7 @@
       "deductionWeight": "Deductions (kg)",
       "dispatchNo": "Load",
       "issuedAt": "Issued",
-      "lockedAt": "Locked",
+      "lockedAt": "Archived at",
       "netWeight": "Net weight (kg)",
       "notes": "Notes",
       "outstanding": "Outstanding",
@@ -17143,9 +17144,9 @@
       "open": "Open this settlement"
     },
     "lock": {
-      "confirm": "Lock",
-      "description": "Ends the producer's ability to dispute anything on this load. Say why.",
-      "title": "Lock this settlement?"
+      "confirm": "Archive",
+      "description": "After archiving the contractor can no longer dispute this load, and deductions and the settlement can no longer change. The note is optional.",
+      "title": "Archive this settlement?"
     },
     "method": {
       "BANK_TRANSFER": "Bank transfer",
@@ -17208,12 +17209,12 @@
     "state": {
       "DRAFT": "Draft",
       "ISSUED": "Issued",
-      "LOCKED": "Locked"
+      "LOCKED": "Archived"
     },
     "title": "Settlements",
     "toast": {
       "issued": "Settlement issued",
-      "locked": "Settlement locked",
+      "locked": "Settlement archived",
       "paymentRecorded": "Payment recorded"
     },
     "viewTitle": "Settlement",
@@ -28262,6 +28263,143 @@
     },
     "toast": {
       "amountSaved": "Amount saved."
+    }
+  },
+  "jb409": {
+    "ticket": {
+      "title": "Weighbridge ticket",
+      "recycler": "Recycler",
+      "ticketNo": "Ticket no.",
+      "orderNo": "Order no.",
+      "contractor": "Contractor",
+      "project": "Project",
+      "privateCustomer": "Private customer",
+      "buyer": "Buyer",
+      "outboundNo": "Outbound no.",
+      "plate": "Vehicle plate",
+      "wasteType": "Waste type",
+      "status": "Ticket status",
+      "weighedAt": "Weighed at",
+      "gross": "Gross weight (loaded)",
+      "tare": "Tare weight (empty)",
+      "net": "Net weight",
+      "netHint": "Gross − tare, worked out by the system",
+      "autoWeightsNote": "Gross and tare come straight from the weighbridge indicator. Nobody can type or change them.",
+      "noPhoto": "No plate camera photo",
+      "anprPhoto": "Plate camera photo",
+      "uploadedPhoto": "(uploaded by hand)",
+      "storedTare": "Stored tare",
+      "storedTareOn": "Stored tare (weighed {date})",
+      "noTare": "No tare weight yet",
+      "finalHint": "Net weight − counted deductions, worked out by the system",
+      "confirmedBy": "Confirmed by",
+      "confirmedAt": "Confirmed at",
+      "notConfirmed": "Not confirmed yet",
+      "waitingTitle": "The recycler has not confirmed this ticket yet",
+      "waiting": "Once it is confirmed you will see the whole ticket here and can preview, export the PDF and print it.",
+      "evidenceHint": "The weight curve and the tamper check. Usually not needed."
+    },
+    "section": {
+      "basic": "Ticket details",
+      "weighing": "Weighing",
+      "deductions": "Deductions",
+      "final": "Final settled weight",
+      "confirm": "Confirmation",
+      "settlement": "Settlement",
+      "payments": "Payments",
+      "evidence": "Weighing evidence"
+    },
+    "deduction": {
+      "add": "Add deduction",
+      "weight": "Deduction weight (kg)",
+      "reason": "Reason",
+      "reasonHint": "Say what the rubbish is, at least 10 characters.",
+      "photo": "Photo",
+      "save": "Save deduction",
+      "none": "No deductions on this load.",
+      "counted": "Deductions counted: {weight} kg",
+      "agree": "Agree",
+      "disagree": "Disagree",
+      "agreeTitle": "Agree to this deduction?",
+      "agreeDescription": "Once you agree, this weight comes off the settled weight.",
+      "disagreeTitle": "Disagree with this deduction?",
+      "disagreeDescription": "The recycler will see the reason you write.",
+      "disagreeReason": "Reason"
+    },
+    "settlement": {
+      "unitPrice": "Unit price (RM / tonne)",
+      "amount": "Settlement amount",
+      "amountHint": "Final settled weight × unit price, worked out by the system.",
+      "issue": "Issue settlement",
+      "settlementNo": "Settlement no.",
+      "paid": "Amount paid",
+      "outstanding": "Amount unpaid",
+      "overpaid": "Amount overpaid",
+      "notYet": "The recycler has not issued the settlement yet.",
+      "waived": "This load needs no settlement; the order is closed: {reason}"
+    },
+    "payment": {
+      "record": "Record payment",
+      "none": "No payments recorded yet.",
+      "slip": "Payment slip",
+      "noSlip": "No slip"
+    },
+    "archive": {
+      "action": "Archive",
+      "title": "Archive this ticket?",
+      "description": "After archiving, deductions and the settlement can no longer change; payments can still be added.",
+      "note": "Note",
+      "archived": "Archived",
+      "archivedAt": "Archived at"
+    },
+    "reason": {
+      "no_permission": "You do not have permission for this.",
+      "ticket_not_pending": "This ticket is not waiting for confirmation.",
+      "ticket_not_confirmed": "Confirm the ticket first.",
+      "no_order": "This ticket has no platform order.",
+      "order_cancelled": "This order was cancelled.",
+      "settlement_archived": "Already archived; it can no longer change.",
+      "settlement_issued": "The settlement has been issued.",
+      "settlement_not_issued": "Issue the settlement first.",
+      "deductions_open": "A deduction is still waiting for the contractor's answer."
+    },
+    "list": {
+      "party": "Contractor / project",
+      "net": "Net weight",
+      "settled": "Settled weight",
+      "dates": "Dates",
+      "dateFrom": "From",
+      "dateTo": "To"
+    },
+    "yardRules": {
+      "title": "Yard weighing rules",
+      "help": {
+        "twoPass": "Two passes: the loaded lorry and the empty lorry are each weighed once.",
+        "storedTare": "Stored tare: the empty lorry is weighed once and that figure is used after.",
+        "requiresDispatch": "Order first: pick the order before the lorry drives on; a weighing without one is void.",
+        "window": "Pairing time: within how many hours the two passes must be done."
+      },
+      "mode": {
+        "TWO_PASS": "Two passes",
+        "STORED_TARE": "Stored tare"
+      },
+      "dispatch": {
+        "true": "Order first",
+        "false": "No order needed first"
+      },
+      "windowValue": "Pairing time {hours} h",
+      "field": {
+        "mode": "Weighing method",
+        "dispatch": "Order first",
+        "window": "Pairing time (hours)"
+      },
+      "edit": "Edit",
+      "save": "Save",
+      "saved": "Weighing rules saved",
+      "none": "This recycler has no yard yet.",
+      "what": "yard list",
+      "dialogTitle": "Weighing rules of {site}",
+      "dialogDescription": "Only MSE can change these. The recycler does not see them."
     }
   }
 }

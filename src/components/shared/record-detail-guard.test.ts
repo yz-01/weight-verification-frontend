@@ -116,6 +116,8 @@ const DETAIL_HEADER_ALLOWED = new Set([
   "src/components/companies/view-company.tsx",
   "src/components/settlements/view-settlement.tsx",
   "src/components/weighing/view-weigh-session.tsx",
+  // JB409: the 地磅单 page - the same page as the weighing's, for a company.
+  "src/components/weighing/weigh-ticket.tsx",
   "src/components/fleet/fleet-detail.tsx",
   // Forms and settings pages, not record details.
   "src/components/consultant-workflow/application-form.tsx",

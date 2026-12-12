@@ -97,8 +97,6 @@
     "nav.driver_tasks",
     "nav.driver_gps",
     "nav.weighing_records",
-    "nav.weighbridges",
-    "nav.deductions",
     "nav.payment_status",
     "nav.inventory_management",
     "nav.outbound_management",

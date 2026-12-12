@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { useFinishForm } from "@/components/shared/dialog-navigation";
-import { SelectField, TextField, type BoundField } from "@/components/shared/form-fields";
+import { TextField, type BoundField } from "@/components/shared/form-fields";
 import {
   FormSection,
   FormShell,
@@ -166,58 +166,9 @@ export function CreateSite({ site }: { site?: RecyclingSite }) {
         </form.Field>
       </FormSection>
 
-      {/* How this yard weighs (T-382): the three rules the weighing engine
-          reads for every weighing here. They used to be settable only by API. */}
-      <FormSection title={t("sites.section.weighing")}>
-        <form.Field name="weighing_mode">
-          {(field) => (
-            <SelectField
-              field={field as unknown as BoundField}
-              label={t("sites.field.weighingMode")}
-              size="md"
-              hint={t("sites.hint.weighingMode")}
-              options={[
-                { value: "TWO_PASS", label: t("sites.weighingMode.TWO_PASS") },
-                { value: "STORED_TARE", label: t("sites.weighingMode.STORED_TARE") },
-              ]}
-              required
-            />
-          )}
-        </form.Field>
-        <form.Field name="requires_dispatch">
-          {(field) => (
-            <SelectField
-              field={field as unknown as BoundField}
-              label={t("sites.field.requiresDispatch")}
-              hint={t("sites.hint.requiresDispatch")}
-              options={[
-                { value: "true", label: t("sites.requiresDispatch.true") },
-                { value: "false", label: t("sites.requiresDispatch.false") },
-              ]}
-              required
-            />
-          )}
-        </form.Field>
-        <form.Field
-          name="pairing_window_hours"
-          validators={{
-            onSubmit: ({ value }) =>
-              /^[1-9]\d*$/.test(String(value)) ? undefined : t("sites.validation.pairingWindow"),
-          }}
-        >
-          {(field) => (
-            <TextField
-              field={field as unknown as BoundField}
-              label={t("sites.field.pairingWindowHours")}
-              size="sm"
-              hint={t("sites.hint.pairingWindowHours")}
-              type="number"
-              required
-            />
-          )}
-        </form.Field>
-      </FormSection>
-
+      {/* JB409 (客户 12-12b 事项 4 「所有地磅技术配置资料，请全部隐藏」): how
+          the yard weighs (T-382's three rules) is weighbridge set-up, MSE's;
+          the form no longer shows it and the server keeps what the yard has. */}
       <FormSection title={t("sites.section.contact")}>
         <form.Field name="contact_person">
           {(field) => (

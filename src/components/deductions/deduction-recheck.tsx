@@ -29,7 +29,14 @@ import { Textarea } from "@/components/ui/textarea";
 import type { Deduction } from "@/interfaces/recycler";
 import { reviseDeduction, withdrawDeduction } from "@/services/recycler.service";
 
-export function RecheckActions({ deduction }: { deduction: Deduction }) {
+export function RecheckActions({
+  deduction,
+  onDone,
+}: {
+  deduction: Deduction;
+  /** JB409: the 地磅单 page reloads itself after a change. */
+  onDone?: () => void;
+}) {
   const t = useTranslations("jb346c.deduction");
   const common = useTranslations("common");
   const queryClient = useQueryClient();
@@ -43,6 +50,7 @@ export function RecheckActions({ deduction }: { deduction: Deduction }) {
     setWithdrawing(false);
     setReason("");
     void queryClient.invalidateQueries({ queryKey: ["deductions"] });
+    onDone?.();
   };
   const revise = useMutation({
     mutationFn: () => reviseDeduction(deduction.id, weight, reason.trim()),
