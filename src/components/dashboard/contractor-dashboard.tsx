@@ -62,6 +62,7 @@ import type {
   TimelineEntry,
 } from "@/interfaces/contractor-dashboard";
 import { activityHref } from "@/lib/activity-href";
+import { companyModulesOff, figureModuleOff } from "@/lib/company-modules";
 import {
   expiringPassesHref,
   geofenceBreachesHref,
@@ -170,8 +171,12 @@ export function ContractorDashboard({
   const opener = useRecordOpener();
   const format = useFormatter();
   const df = useDateFormat();
-  const { can } = useAuth();
+  const { can, user } = useAuth();
   const projectBoxShown = useProjectBoxShown("filter");
+  // JB406 (客户 12-12 事项11): a figure of a module the company does not have
+  // is left out (the server counts it 0); 施工计划 closes with 工程进度.
+  const modulesOff = companyModulesOff(user);
+  const shows = (figure: string) => !figureModuleOff(figure, modulesOff);
 
   // The full payload. Not polled: the slow sections live here.
   const full = useQuery({
@@ -291,55 +296,67 @@ export function ContractorDashboard({
                     icon={HardHat}
                     href="/projects"
                   />
-                  <Metric
-                    label={t("overview.progressRecords")}
-                    value={data.overview.today.progress_records}
-                    icon={ClipboardCheck}
-                    href="/progress"
-                  />
-                  <Metric
-                    label={t("overview.materialReturns")}
-                    value={data.overview.today.material_returns}
-                    icon={Undo2}
-                    href="/receipts"
-                    tone={
-                      data.overview.today.material_returns > 0 ? "warning" : undefined
-                    }
-                  />
-                  <Metric
-                    label={t("overview.equipmentIn")}
-                    value={data.overview.today.equipment_entries}
-                    icon={Truck}
-                    href="/site-equipment"
-                  />
-                  <Metric
-                    label={t("overview.equipmentOut")}
-                    value={data.overview.today.equipment_exits}
-                    icon={LogOut}
-                    href="/site-equipment"
-                  />
-                  <Metric
-                    label={t("overview.materialPendingAcceptance")}
-                    value={data.overview.today.material_pending_acceptance}
-                    icon={ClipboardList}
-                    href="/receipts"
-                    tone={
-                      data.overview.today.material_pending_acceptance > 0
-                        ? "warning"
-                        : undefined
-                    }
-                  />
-                  <Metric
-                    label={t("overview.equipmentExpiring")}
-                    value={data.overview.today.equipment_expiring}
-                    icon={CalendarClock}
-                    href="/site-equipment?expiring=1"
-                    tone={
-                      data.overview.today.equipment_expiring > 0
-                        ? "warning"
-                        : undefined
-                    }
-                  />
+                  {shows("progress_records") && (
+                    <Metric
+                      label={t("overview.progressRecords")}
+                      value={data.overview.today.progress_records}
+                      icon={ClipboardCheck}
+                      href="/progress"
+                    />
+                  )}
+                  {shows("material_returns") && (
+                    <Metric
+                      label={t("overview.materialReturns")}
+                      value={data.overview.today.material_returns}
+                      icon={Undo2}
+                      href="/receipts"
+                      tone={
+                        data.overview.today.material_returns > 0 ? "warning" : undefined
+                      }
+                    />
+                  )}
+                  {shows("equipment_entries") && (
+                    <Metric
+                      label={t("overview.equipmentIn")}
+                      value={data.overview.today.equipment_entries}
+                      icon={Truck}
+                      href="/site-equipment"
+                    />
+                  )}
+                  {shows("equipment_exits") && (
+                    <Metric
+                      label={t("overview.equipmentOut")}
+                      value={data.overview.today.equipment_exits}
+                      icon={LogOut}
+                      href="/site-equipment"
+                    />
+                  )}
+                  {shows("material_pending_acceptance") && (
+                    <Metric
+                      label={t("overview.materialPendingAcceptance")}
+                      value={data.overview.today.material_pending_acceptance}
+                      icon={ClipboardList}
+                      href="/receipts"
+                      tone={
+                        data.overview.today.material_pending_acceptance > 0
+                          ? "warning"
+                          : undefined
+                      }
+                    />
+                  )}
+                  {shows("equipment_expiring") && (
+                    <Metric
+                      label={t("overview.equipmentExpiring")}
+                      value={data.overview.today.equipment_expiring}
+                      icon={CalendarClock}
+                      href="/site-equipment?expiring=1"
+                      tone={
+                        data.overview.today.equipment_expiring > 0
+                          ? "warning"
+                          : undefined
+                      }
+                    />
+                  )}
                   {/* Off the old 「待处理异常」 card (C15), which is now
                       rectification / EHS only. Each opens its own list,
                       filtered the way the number was counted. */}
@@ -436,18 +453,20 @@ export function ContractorDashboard({
                 )}
               </DashboardSection>
 
-              <DashboardSection
-                id="schedule"
-                title={t("scheduleSummary.title")}
-                subtitle={t("scheduleSummary.subtitle")}
-                action={
-                  <Link href="/schedule" className="text-xs font-semibold text-primary hover:underline">
-                    {t("scheduleSummary.open")}
-                  </Link>
-                }
-              >
-                <ScheduleSummary schedule={data.overview.schedule} />
-              </DashboardSection>
+              {!modulesOff.has("schedule") && (
+                <DashboardSection
+                  id="schedule"
+                  title={t("scheduleSummary.title")}
+                  subtitle={t("scheduleSummary.subtitle")}
+                  action={
+                    <Link href="/schedule" className="text-xs font-semibold text-primary hover:underline">
+                      {t("scheduleSummary.open")}
+                    </Link>
+                  }
+                >
+                  <ScheduleSummary schedule={data.overview.schedule} />
+                </DashboardSection>
+              )}
             </div>
           )}
 

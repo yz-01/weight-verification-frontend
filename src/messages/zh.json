@@ -2475,7 +2475,9 @@
       "cwe_offline_alert_after_seconds": "离线多久后提醒（秒）",
       "field_geofence_confirm_readings": "确认进场 / 离场要连续几次准确定位",
       "field_geofence_accuracy_cap_m": "定位误差上限（米），超过不算",
-      "signup_notify_emails": "新注册申请通知邮箱"
+      "signup_notify_emails": "新注册申请通知邮箱",
+      "signup_auto_open": "注册自动开通",
+      "sign_off_pin_grace_minutes": "签核密码免重复输入时间（分钟）"
     },
     "guide": {
       "advancedDescription": "只有接入工程师需要调整的 JSON、识别参数、超时、重试和频率设置。一般使用者可以保持默认值。",
@@ -2708,7 +2710,9 @@
     },
     "help": {
       "commission_enabled": "关掉后，系统不再开出新的平台佣金账单（自动和手动都不开）。已经开出的账单照样要付。",
-      "signup_notify_emails": "有新的注册申请时，发邮件到这些邮箱。可以填多个，用逗号分开；不填就发到「基本设置」的 Email。"
+      "signup_notify_emails": "有新的注册申请时，发邮件到这些邮箱。可以填多个，用逗号分开；不填就发到「基本设置」的 Email。",
+      "signup_auto_open": "打开：客户验证邮箱、选好业务类型、设好密码后，系统马上开通公司和试用，客户可以马上登录，不用等你审核。关掉：每个注册申请都要你在「注册申请」按【通过】才开通。",
+      "sign_off_pin_grace_minutes": "同一个人处理同一笔记录，输入签核密码后这段时间内下一步不再问。0 = 每一步都要输入。"
     }
   },
   "adminTechnicalSupport": {
@@ -3279,7 +3283,8 @@
       "MATERIAL_RETURN": "材料退场",
       "PERMIT": "施工准证",
       "GATE_INCIDENT": "门岗记录",
-      "WASTE_DISPATCH": "废料订单",
+      "WASTE_DISPATCH": "回收订单",
+      "WASTE_ORDER": "废料订单",
       "EQUIPMENT_HOURS": "设备操作员工时",
       "FIELD_TASK": "现场任务",
       "ATTENDANCE": "人员进场",
@@ -4111,6 +4116,7 @@
       "disposal_fee_set": "设定每车清运费用",
       "disposal_settlement_checked": "清运记录确认核对",
       "disposal_settlement_settled": "清运结算完毕",
+      "disposal_settlement_cancelled": "取消准备结算（清运记录退回未核对）",
       "disposal_settlement_pdf_previewed": "预览清运结算单",
       "disposal_settlement_pdf_exported": "导出清运结算单",
       "disposal_lorry_signed": "填写车牌和清运签名",
@@ -4132,6 +4138,8 @@
       "operator_rate_set": "设定工时单价",
       "operator_hours_statement_created": "生成工时结算单",
       "operator_hours_statement_cancelled": "作废工时结算单",
+      "operator_wages_statement_created": "生成内部工资结算单",
+      "operator_wages_statement_cancelled": "作废内部工资结算单",
       "operator_hours_statement_pdf_exported": "导出工时结算单 PDF",
       "operator_hours_statement_pdf_previewed": "预览工时结算单 PDF",
       "operator_hours_checked": "工时结算单核对",
@@ -4150,6 +4158,7 @@
       "package_pdf_rebuilt": "重新生成资料包 PDF",
       "signup_submitted": "提交注册申请",
       "signup_approved": "通过注册申请，开通试用",
+      "signup_auto_approved": "注册后系统自动开通试用",
       "signup_rejected": "拒绝注册申请",
       "trial_ended": "试用结束，自动停用",
       "trial_extended": "延长试用",
@@ -4166,7 +4175,8 @@
       "test_recycler_switch": "测试用回收商 开 / 关",
       "test_hq_auto_approve_switch": "测试账号：总部审批自动批准 开 / 关",
       "test_account_auto_approved": "系统自动批准（测试账号）",
-      "test_weighing": "测试称重"
+      "test_weighing": "测试称重",
+      "test_weighbridge": "测试地磅自动称重"
     },
     "objectType": {
       "SignOffAssistant": "助理副密码",
@@ -8368,7 +8378,7 @@
       "commissionRevenue": "佣金收入",
       "companies": "客户公司",
       "contractors": "建筑商",
-      "dispatches": "废料订单记录",
+      "dispatches": "回收订单记录",
       "driverTasks": "司机任务",
       "fieldTasks": "现场任务",
       "onlineUsers": "当前在线",
@@ -9334,6 +9344,7 @@
       "company_subscription_expired": "请先续订该建筑商的配套，再启用公司。",
       "company_suspended": "贵公司的账号已停用，请联系 MSE Trace 客服。",
       "config_invalid_value": "请检查该设置值后重试。",
+      "config_out_of_range": "请填 {min} 到 {max} 之间的整数。",
       "config_not_found": "找不到该系统设置。",
       "config_readonly": "该系统设置仅供查看。",
       "config_required": "不能移除必要的系统设置。",
@@ -10042,12 +10053,16 @@
       "operator_rate_duplicate_date": "这个单价在 {date} 已经有一条了，同一天只能有一条。要改就换一个生效日期。",
       "operator_statement_locked": "工时结算单 {statement_no} 已经核对过或已作废，不能再改。",
       "operator_hours_rented": "这些工时都是租赁设备的（{count} 笔）。租赁设备的费用（含操作员）在设备租赁月结单里结算，不在这里结算。操作人员工时结算只结算总包自有设备的操作人员。",
+      "operator_wages_empty": "这段日期没有可以结算的本公司操作人员工资：已经在内部工资结算单里的 {in_statement} 笔，已经在工时结算单里结算的 {in_hours_statement} 笔，操作人员不是本公司人员的 {not_own} 笔，缺开工或缺收工的 {incomplete} 笔，没有填操作人员的 {no_operator} 笔。",
+      "operator_hours_in_wages": "这段日期的 {count} 笔工时已经在内部工资结算单里结算（{numbers}），不能再开工时结算单。",
       "operator_statement_rented": "工时结算单 {statement_no} 里有 {count} 笔是租赁设备的工时，费用在设备租赁月结单里结算，不能核对或结算。请把这张单作废，再重新生成。",
       "operator_check_other_company": "工时结算单 {reference} 是另一家公司的。一次核对只能勾同一家公司的结算单。",
       "disposal_settlement_payment_missing": "{settlement_no} 还没有上传付款凭证和付款编号，不能确认结算完毕。请先上传付款凭证并填写付款编号。",
       "disposal_payment_no_required": "请填写付款编号。",
       "disposal_payment_file_required": "请上传付款凭证（照片或 PDF）。",
       "disposal_settlement_payment_locked": "{settlement_no} 已经结算完毕并锁定，付款凭证不能再改。",
+      "disposal_settlement_cancel_settled": "{settlement_no} 已经结算完毕，不能取消准备结算。",
+      "disposal_settlement_cancelled": "{settlement_no} 已经取消准备结算，里面的清运记录已经退回「未核对」。",
       "disposal_fee_project_required": "请先选项目。清运费用按项目分别设定。",
       "material_request_spec_unmatched": "这笔记录（{reference}）有材料和关联的 MR 对不上：{materials}。请先在「关联申请」的「规格核对」处理好（选好归入 MR 的哪一项，或改正单位），才能确认归档。",
       "material_request_spec_choice_invalid": "请选择关联 MR 里同一种材料、同一个单位的那一项。",
@@ -11182,7 +11197,7 @@
         "overdue_rectifications": "逾期整改",
         "material_receipts_today": "今日材料进场"
       },
-      "wasteDispatches": "废料订单",
+      "wasteDispatches": "回收订单",
       "siteDisposals": "垃圾清运",
       "records": "数量",
       "trips": "车次",
@@ -11195,7 +11210,7 @@
       "other": "公司层级／未关联项目",
       "total": "合计",
       "drillHelp": "各项目的明细，加起来等于上面的总数。",
-      "todayRecordsHelp": "今天发生的现场记录：材料进场及退场、材料出场、设备交接、工程进度、整改、现场任务提交、垃圾清运、废料订单、环保材料出场、门岗拍照记录。在场人员另外计算，不算在这里。",
+      "todayRecordsHelp": "今天发生的现场记录：材料进场及退场、材料出场、设备交接、工程进度、整改、现场任务提交、垃圾清运、回收订单、环保材料出场、门岗拍照记录。在场人员另外计算，不算在这里。",
       "overdueHelp": "过了截止时间、还没闭环的（任务要确认人确认完成才算闭环，整改要验收通过）。",
       "clearanceHelp": "至今的累计，各自按本身模组统计，两类不相加。",
       "nothingToday": "今天还没有现场记录。",
@@ -11216,7 +11231,7 @@
       "SAFETY_INCIDENT": "整改",
       "FIELD_TASK": "现场任务",
       "DISPOSAL": "垃圾清运",
-      "WASTE_DISPATCH": "废料订单",
+      "WASTE_DISPATCH": "回收订单",
       "WASTE_OUTGOING": "环保材料出场",
       "GATE_INCIDENT": "门岗拍照记录",
       "CLAIM": "Progress Claim"
@@ -13312,6 +13327,7 @@
       "unit_price": "单价",
       "amount_paid": "已付金额",
       "outstanding": "未付金额",
+      "overpaid_amount": "多付金额",
       "issued_at": "出具日期",
       "locked_at": "锁定日期",
       "scale": "地磅",
@@ -13705,7 +13721,7 @@
       "userProfiles": "用户资料与查询",
       "userStatistics": "用户统计",
       "versionSettings": "版本管理",
-      "wasteDispatches": "废料订单",
+      "wasteDispatches": "回收订单",
       "wasteOutgoing": "环保材料出场申请",
       "workforceGps": "人员实时位置",
       "myTasks": "我的待办",
@@ -13754,7 +13770,7 @@
     "users": "用户",
     "vehicles": "车辆",
     "version_management": "版本管理",
-    "waste_dispatches": "废料订单",
+    "waste_dispatches": "回收订单",
     "waste_orders": "废料订单",
     "waste_outgoing": "环保材料出场申请",
     "weighbridges": "地磅",
@@ -15328,7 +15344,7 @@
         "photos": "现场照片",
         "progress_records": "工程进度",
         "safety_incidents": "整改 / EHS",
-        "waste_dispatches": "废料订单"
+        "waste_dispatches": "回收订单"
       },
       "period": {
         "all": "全部",
@@ -16357,7 +16373,7 @@
       "estimateNote": "这些是工地的预估值。最终重量在货物过磅后由回收商的地磅给出。",
       "estimatedWeight": "预估重量（公斤）",
       "loads": "车次",
-      "title": "废料订单",
+      "title": "回收订单",
       "totalDispatches": "车次",
       "wasteType": "废料类型"
     },
@@ -16405,7 +16421,7 @@
       "transactions": "交易笔数"
     },
     "what": {
-      "dispatches": "废料订单汇总",
+      "dispatches": "回收订单汇总",
       "projects": "项目列表",
       "receipts": "材料进场汇总"
     }
@@ -20506,16 +20522,16 @@
   "wasteClearance": {
     "title": "垃圾清运",
     "countDisposals": "垃圾清运 {count} 笔",
-    "countDispatches": "废料订单 {count} 笔",
+    "countDispatches": "回收订单 {count} 笔",
     "tab": {
       "all": "全部",
       "disposal": "垃圾清运",
-      "dispatch": "废料订单",
+      "dispatch": "回收订单",
       "abnormal": "异常记录"
     },
     "kind": {
       "disposal": "垃圾清运",
-      "dispatch": "废料订单"
+      "dispatch": "回收订单"
     },
     "newDisposal": "新增清运申请",
     "column": {
@@ -20533,7 +20549,7 @@
     "lastPage": "已经是最后一页。",
     "totals": {
       "disposals": "垃圾清运：{records} 笔 · {trips} 车次 · {weight} kg",
-      "dispatches": "废料订单：{records} 笔 · {trips} 车次 · 过磅 {weight} kg",
+      "dispatches": "回收订单：{records} 笔 · {trips} 车次 · 过磅 {weight} kg",
       "apart": "两类分开统计，不合计。"
     }
   },
@@ -22710,6 +22726,8 @@
       "labour_settle": "结算人工结算单",
       "operator_hours_rate": "设定工时单价",
       "operator_hours_statement": "生成或作废工时结算单",
+      "operator_wages_open": "打开内部操作人员工资结算",
+      "operator_wages_statement": "生成或作废内部工资结算单",
       "operator_hours_check": "核对工时结算单",
       "operator_hours_settle": "结算工时结算单",
       "progress_claim_check": "核对 Progress Claim",
@@ -25133,7 +25151,7 @@
     "tick": "我已核对所有资料，确认无误。",
     "tickRequired": "（必须勾选）",
     "tickFirst": "请先勾选「我已核对所有资料，确认无误。」",
-    "pinNext": "勾选后，按【确认归档】并输入六位数密码。",
+    "pinNext": "勾选后，按【确认归档】（需要时输入六位数密码）。",
     "closedBy": "由 {name} 于 {when} 确认归档。归档后任何人都不能修改或删除这笔记录，包括总部管理员。",
     "lockedTitle": "这笔记录已确认归档",
     "lockedNote": "已确认归档：任何人都不能再修改或删除这笔记录（包括总部管理员），只能查看、打印和加进资料包。"
@@ -26946,7 +26964,7 @@
       "deleted_at": "删除时间",
       "delivery_note_no": "送货单号",
       "description": "说明",
-      "dispatch_no": "废料订单号",
+      "dispatch_no": "回收订单号",
       "drivers": "司机",
       "dropped": "已移除",
       "due_at": "截止时间",
@@ -27887,6 +27905,124 @@
       "help": "只给测试账号用：打开后，这家公司所有需要总部审批的事项由系统自动批准，不用等总部人工审批。正式客户不要打开。",
       "switch": "测试账号：总部审批自动批准",
       "saveFailed": "保存失败，请再试一次。"
+    }
+  },
+  "jb398": {
+    "signup": {
+      "title": "账号已开通",
+      "subtitle": "公司和免费试用已经开通",
+      "formSubtitle": "填写公司资料，发送后马上开通账号和 {days} 天免费试用",
+      "body": "你的账号已开通，现在就可以登录。请用这个邮箱和你刚才设的密码登录。",
+      "trialUntil": "免费试用到 {date}",
+      "login": "去登录"
+    },
+    "admin": {
+      "autoOpen": "注册自动开通",
+      "on": "开",
+      "off": "关",
+      "onHelp": "客户注册后马上开通试用，不用审核",
+      "offHelp": "客户注册后要你按【通过】才开通",
+      "notSaved": "没有保存，请再试一次。",
+      "autoOpenSavedOn": "已打开：新的注册会马上开通试用",
+      "autoOpenSavedOff": "已关掉：新的注册要你审核后才开通",
+      "systemOpened": "系统自动开通"
+    }
+  },
+  "jb400": {
+    "hint": "按这个项目的雨天记录自动带出，今天是实时天气，可以自己改。",
+    "none": "这几天没有可带入的天气，可以自己填，也可以不填。",
+    "refill": "按雨天记录重新带入"
+  },
+  "jb402": {
+    "button": "取消准备结算",
+    "title": "取消准备结算 {number}",
+    "body": "取消后，这张结算单的 {count} 笔清运记录会退回「未核对」，可以重新勾选核对。",
+    "reason": "取消原因（可不填）",
+    "reasonHint": "例如：车次要再核对",
+    "confirm": "确认取消",
+    "failed": "取消失败，请再试一次。",
+    "noRight": "你没有确认核对的权限，不能取消准备结算。",
+    "done": "{number} 已取消，{count} 笔清运记录已退回「未核对」。",
+    "status": "已取消",
+    "cancelledNote": "已取消准备结算：{name} · {time}。里面的清运记录已经退回「未核对」。",
+    "reasonShown": "原因：{reason}",
+    "returned": "已从结算单 {number} 退回（取消准备结算）"
+  },
+  "jb403": {
+    "progress": "已拍 {current} 张。最少拍 1 张，不用拍满 4 张，也可以继续新增其他照片。"
+  },
+  "jb405": {
+    "permissionGroup": {
+      "dispatch": "回收订单"
+    },
+    "permissionCode": {
+      "dispatch": {
+        "create": "登记回收订单",
+        "update": "更新回收订单",
+        "view": "查看回收订单"
+      }
+    },
+    "approvalResource": {
+      "dispatch": "回收订单"
+    },
+    "oldOrders": {
+      "button": "以前的订单（{count}）",
+      "title": "以前的订单",
+      "help": "这些是有「环保材料出场申请」之前直接建的回收订单，只能查看。点一行打开。"
+    },
+    "openOrder": "查看回收订单",
+    "opening": "正在打开回收订单…"
+  },
+  "jb401": {
+    "opening": "正在打开，请稍等…",
+    "button": "内部操作人员工资结算",
+    "title": "内部操作人员工资结算",
+    "help": "结算本公司所有操作人员的工资：自有设备和租赁设备的工时都算，不管设备租赁是否已经结算。已经在工时结算单或内部工资结算单里的工时，不会再开第二次。",
+    "company": "本公司的操作人员",
+    "generate": "生成内部工资结算单",
+    "generatePin": "生成时用你刚才输入的签核密码。开进结算单的工时不会再开第二次。",
+    "generatedToast": "已生成内部工资结算单 {number}。",
+    "skippedInHours": "{count} 笔已经在工时结算单里结算（{numbers}），这次不再开。",
+    "skippedNotOwn": "{count} 笔的操作人员不是本公司人员（有所属公司或雇主，或没有登记），这次不开。",
+    "skippedInWages": "{count} 笔已经在内部工资结算单里结算（{numbers}），这次不再开。",
+    "kindLabel": "结算单种类",
+    "kindHOURS": "工时结算单",
+    "kindWAGES": "内部工资结算单",
+    "tag": "内部工资",
+    "windowTitle": "内部操作人员工资结算单 {number}",
+    "checkCompany": "本公司（内部工资）"
+  },
+  "jb404": {
+    "testRecycler": {
+      "help": "打开后，这家回收商的地磅是测试地磅：在「地磅门口」登记车子后，测试地磅大约 10 秒后自己送出重量（第一次是毛重，第二次是皮重），没有人输入数字。做出来的地磅单和结算单都标「测试」，不计入佣金账单。MSE 不参与称重。真正的回收商不要打开。",
+      "switch": "测试用回收商（测试地磅自动送出重量）"
+    },
+    "gate": {
+      "testWeighbridge": "测试地磅：登记后约 {seconds} 秒自动送出重量"
+    },
+    "tare": {
+      "fromTicket": "地磅单 {no}",
+      "manualOld": "以前手动填写，不再用于计算",
+      "onlyWeighbridge": "皮重只能由地磅称出，不能手动填写。"
+    },
+    "balance": {
+      "label": "差额",
+      "paidInFull": "已付清",
+      "unpaid": "未付 {currency} {amount}",
+      "overpaid": "多付 {currency} {amount}"
+    },
+    "payment": {
+      "anyAmount": "按实际付的金额填写，多付或少付都照实记录。"
+    },
+    "report": {
+      "overpaid": "多付",
+      "overpaidAmount": "多付金额"
+    }
+  },
+  "jb406": {
+    "linkOff": {
+      "title": "这个功能没有开通",
+      "body": "请联络工地办公室。"
     }
   }
 }

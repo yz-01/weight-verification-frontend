@@ -26,6 +26,7 @@ import { useMemo, useState } from "react";
 import { RecordAttachmentsPanel } from "@/components/shared/record-attachments";
 import { ApprovalWorkflowDialog } from "@/components/document-workflow/approval-workflow-dialog";
 import { useAuth } from "@/components/providers/auth-provider";
+import { useSignedInPortal } from "@/hooks/use-signed-in-portal";
 import { useCurrentProject } from "@/components/providers/current-project-provider";
 import { DataTable, SortableHeader } from "@/components/shared/data-table";
 import { ListNeedsActionChip, withNeedsActionColumn } from "@/components/shared/needs-action";
@@ -205,7 +206,7 @@ export function Approvals() {
         meta: { label: t("approvals.field.resourceType") },
         header: () => t("approvals.field.resourceType"),
         cell: ({ row }) => (
-          <TypeBadge label={resourceLabel(row.original.resource_type, t)} />
+          <TypeBadge label={resourceLabel(row.original.resource_type, t, user?.portal)} />
         ),
       },
       {
@@ -487,7 +488,7 @@ export function Approvals() {
                 <SelectItem value="all">{t("approvals.resource.all")}</SelectItem>
                 {RESOURCE_TYPES.map((type) => (
                   <SelectItem key={type} value={type}>
-                    {resourceLabel(type, t)}
+                    {resourceLabel(type, t, user?.portal)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -582,6 +583,7 @@ function ApprovalEditorDialog({
   onDone: () => void;
 }) {
   const t = useTranslations();
+  const portal = useSignedInPortal();
   const [resourceType, setResourceType] = useState(approval?.resource_type ?? "document");
   const [resourceId, setResourceId] = useState(approval?.resource_id ?? "");
   const [resourceLabel, setResourceLabel] = useState(approval?.resource_label ?? "");
@@ -706,7 +708,7 @@ function ApprovalEditorDialog({
               <SelectContent>
                 {resourceOptions.map((type) => (
                   <SelectItem key={type} value={type}>
-                    {resourceLabelForForm(type, t)}
+                    {resourceLabelForForm(type, t, portal)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -996,7 +998,8 @@ function ApprovalDetailBody({
 }) {
   const t = useTranslations();
   const df = useDateFormat();
-  const { can } = useAuth();
+  const { can, user } = useAuth();
+  const portal = user?.portal;
   const templates = useQuery({
     queryKey: ["workflow-templates", "approval-options"],
     queryFn: () => getWorkflowTemplates({ page_size: 200, sort_by: "name" }),
@@ -1027,7 +1030,7 @@ function ApprovalDetailBody({
         />
         <ReadField
           label={t("approvals.field.resourceType")}
-          value={resourceLabel(approval.resource_type, t)}
+          value={resourceLabel(approval.resource_type, t, portal)}
         />
         <ReadField label={t("approvals.field.resourceId")} value={approval.resource_id} />
         <ReadField
@@ -1290,18 +1293,24 @@ function availableActions(
 function resourceLabel(
   type: string,
   t: ReturnType<typeof useTranslations>,
+  portal?: string,
 ): string {
   if (!RESOURCE_TYPES.includes(type as (typeof RESOURCE_TYPES)[number])) {
     return type;
   }
+  // JB405 (客户 12-12 事项 8): a builder's 「废料订单」 is its 回收订单; the
+  // recycler's list keeps its own word.
+  const own = `jb405.approvalResource.${type}`;
+  if (portal === "MSE_TRACE" && t.has(own)) return t(own);
   return t(`approvals.resource.${type}`);
 }
 
 function resourceLabelForForm(
   type: string,
   t: ReturnType<typeof useTranslations>,
+  portal?: string,
 ): string {
-  return resourceLabel(type, t);
+  return resourceLabel(type, t, portal);
 }
 
 class LocalValidationError extends Error {}

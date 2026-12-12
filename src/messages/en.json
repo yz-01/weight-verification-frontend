@@ -2475,7 +2475,9 @@
       "cwe_offline_alert_after_seconds": "Alert after offline for (seconds)",
       "field_geofence_confirm_readings": "Accurate readings in a row to confirm entry / exit",
       "field_geofence_accuracy_cap_m": "Worst location accuracy that still counts (m)",
-      "signup_notify_emails": "E-mails for new sign-ups"
+      "signup_notify_emails": "E-mails for new sign-ups",
+      "signup_auto_open": "Open self sign-ups automatically",
+      "sign_off_pin_grace_minutes": "Minutes before the sign-off PIN is asked again"
     },
     "guide": {
       "advancedDescription": "JSON, recognition, timeout, retry and rate-limit fields are for integration engineers. Most users should keep the default values.",
@@ -2708,7 +2710,9 @@
     },
     "help": {
       "commission_enabled": "Switched off, no new platform commission bill is made, neither automatically nor by hand. Bills already issued are still due.",
-      "signup_notify_emails": "New sign-ups are e-mailed to these addresses. Several are fine, separated by commas; left blank, they go to the Email in Basic settings."
+      "signup_notify_emails": "New sign-ups are e-mailed to these addresses. Several are fine, separated by commas; left blank, they go to the Email in Basic settings.",
+      "signup_auto_open": "On: once a customer proves the e-mail, picks the business type and sets a password, the system opens the company and its trial at once, and the customer can sign in straight away - no review. Off: every sign-up waits for Approve in Sign-up applications.",
+      "sign_off_pin_grace_minutes": "The same person working on the same record is not asked for the sign-off PIN again for this many minutes. 0 = every step asks."
     }
   },
   "adminTechnicalSupport": {
@@ -3279,7 +3283,8 @@
       "MATERIAL_RETURN": "Material return",
       "PERMIT": "Permit to work",
       "GATE_INCIDENT": "Gate Records",
-      "WASTE_DISPATCH": "Waste order",
+      "WASTE_DISPATCH": "Recycling order",
+      "WASTE_ORDER": "Waste order",
       "EQUIPMENT_HOURS": "Equipment operator hours",
       "FIELD_TASK": "Site tasks",
       "ATTENDANCE": "Site entry",
@@ -4111,6 +4116,7 @@
       "disposal_fee_set": "Set clearance fee per lorry",
       "disposal_settlement_checked": "Clearance records checked",
       "disposal_settlement_settled": "Clearance settlement settled",
+      "disposal_settlement_cancelled": "Ready-to-settle cancelled (records back in Unchecked)",
       "disposal_settlement_pdf_previewed": "Previewed clearance settlement",
       "disposal_settlement_pdf_exported": "Exported clearance settlement",
       "disposal_lorry_signed": "Lorry plate and clearance signatures filled",
@@ -4132,6 +4138,8 @@
       "operator_rate_set": "Operator hourly rate set",
       "operator_hours_statement_created": "Operator hours statement generated",
       "operator_hours_statement_cancelled": "Operator hours statement cancelled",
+      "operator_wages_statement_created": "Internal operator wages statement generated",
+      "operator_wages_statement_cancelled": "Internal operator wages statement cancelled",
       "operator_hours_statement_pdf_exported": "Operator hours statement PDF exported",
       "operator_hours_statement_pdf_previewed": "Operator hours statement PDF previewed",
       "operator_hours_checked": "Operator hours statements checked",
@@ -4150,6 +4158,7 @@
       "package_pdf_rebuilt": "Package PDF made again",
       "signup_submitted": "Sign-up sent",
       "signup_approved": "Sign-up approved, trial opened",
+      "signup_auto_approved": "Sign-up opened automatically, trial started",
       "signup_rejected": "Sign-up rejected",
       "trial_ended": "Trial ended, stopped automatically",
       "trial_extended": "Trial extended",
@@ -4166,7 +4175,8 @@
       "test_recycler_switch": "Test recycler on / off",
       "test_hq_auto_approve_switch": "Test account: head-office auto-approval on / off",
       "test_account_auto_approved": "Approved by the system (test account)",
-      "test_weighing": "Test weighing"
+      "test_weighing": "Test weighing",
+      "test_weighbridge": "Test weighbridge weighed by itself"
     },
     "objectType": {
       "SignOffAssistant": "Assistant PIN",
@@ -8368,7 +8378,7 @@
       "commissionRevenue": "Commission revenue",
       "companies": "Companies",
       "contractors": "Contractors",
-      "dispatches": "Waste dispatches",
+      "dispatches": "Recycling orders",
       "driverTasks": "Driver tasks",
       "fieldTasks": "Site tasks",
       "onlineUsers": "Online now",
@@ -9334,6 +9344,7 @@
       "company_subscription_expired": "Renew this contractor's subscription before activating the company.",
       "company_suspended": "Your company account is not active. Contact MSE Trace support.",
       "config_invalid_value": "Check this setting value and try again.",
+      "config_out_of_range": "Enter a whole number from {min} to {max}.",
       "config_not_found": "That system setting could not be found.",
       "config_readonly": "This system setting is read-only.",
       "config_required": "Required system settings cannot be removed.",
@@ -10042,12 +10053,16 @@
       "operator_rate_duplicate_date": "There is already a rate for this on {date}; one a day. Choose another effective date to change it.",
       "operator_statement_locked": "Operator hours statement {statement_no} is checked or cancelled already and cannot be changed.",
       "operator_hours_rented": "These hours are all on rented machines ({count} rows). A rented machine's cost, operator included, is settled on the equipment rental statement, not here. Operator hours statements are only for operators of the main contractor's own machines.",
+      "operator_wages_empty": "There are no wages of the company's own operators left to settle in these dates: {in_statement} already in an internal wages statement, {in_hours_statement} already settled in an operator hours statement, {not_own} whose operator is not the company's own, {incomplete} without a start or finish, {no_operator} without an operator.",
+      "operator_hours_in_wages": "The {count} rows in these dates are already settled in an internal wages statement ({numbers}), so they cannot go on an operator hours statement.",
       "operator_statement_rented": "Operator hours statement {statement_no} has {count} rows on rented machines. Their cost is settled on the equipment rental statement, so it cannot be checked or settled. Cancel this statement and generate it again.",
       "operator_check_other_company": "Operator hours statement {reference} is another company's. One check is one company's statements.",
       "disposal_settlement_payment_missing": "{settlement_no} has no payment voucher and payment number yet, so it cannot be confirmed settled. Upload the payment voucher and enter the payment number first.",
       "disposal_payment_no_required": "Enter the payment number.",
       "disposal_payment_file_required": "Upload the payment voucher (photo or PDF).",
       "disposal_settlement_payment_locked": "{settlement_no} is settled and locked; its payment voucher can no longer change.",
+      "disposal_settlement_cancel_settled": "{settlement_no} has been settled; it can no longer be cancelled.",
+      "disposal_settlement_cancelled": "{settlement_no} was cancelled; its clearance records are back in Unchecked.",
       "disposal_fee_project_required": "Choose the project first. Clearance fees are set per project.",
       "material_request_spec_unmatched": "The specification of a material on this record ({reference}) does not match the linked MR: {materials}. Choose which MR line it belongs to under “Specification check” before archiving.",
       "material_request_spec_choice_invalid": "Choose a line of the linked MR with the same material and unit.",
@@ -11182,7 +11197,7 @@
         "overdue_rectifications": "Overdue rectifications",
         "material_receipts_today": "Material received today"
       },
-      "wasteDispatches": "Waste orders",
+      "wasteDispatches": "Recycling orders",
       "siteDisposals": "Waste clearance",
       "records": "Records",
       "trips": "Trips",
@@ -11195,7 +11210,7 @@
       "other": "Company-wide / no project",
       "total": "Total",
       "drillHelp": "Each project's share; the rows add up to the total.",
-      "todayRecordsHelp": "Records dated today: material in and returns, material out, equipment handovers, progress, hazards, task submissions, site clearance, waste orders, recyclable outgoing and gate photo records. People on site are counted separately.",
+      "todayRecordsHelp": "Records dated today: material in and returns, material out, equipment handovers, progress, hazards, task submissions, site clearance, recycling orders, recyclable outgoing and gate photo records. People on site are counted separately.",
       "overdueHelp": "Past the due time and not yet closed (a task closes when its confirmer accepts it; a hazard when it is verified).",
       "clearanceHelp": "All records to date, counted by their own module and never added to the other kind.",
       "nothingToday": "No site records today.",
@@ -11216,7 +11231,7 @@
       "SAFETY_INCIDENT": "Hazard",
       "FIELD_TASK": "Site task",
       "DISPOSAL": "Site clearance",
-      "WASTE_DISPATCH": "Waste order",
+      "WASTE_DISPATCH": "Recycling order",
       "WASTE_OUTGOING": "Recyclable outgoing",
       "GATE_INCIDENT": "Gate photo record",
       "CLAIM": "Progress Claim"
@@ -13312,6 +13327,7 @@
       "unit_price": "Unit price",
       "amount_paid": "Amount paid",
       "outstanding": "Outstanding",
+      "overpaid_amount": "Overpaid",
       "issued_at": "Issued",
       "locked_at": "Locked",
       "scale": "Scale",
@@ -13705,7 +13721,7 @@
       "userProfiles": "User profiles and search",
       "userStatistics": "User statistics",
       "versionSettings": "Version management",
-      "wasteDispatches": "Waste dispatches",
+      "wasteDispatches": "Recycling orders",
       "wasteOutgoing": "Environmental material outgoing",
       "workforceGps": "Workforce live location",
       "myTasks": "My tasks",
@@ -13754,7 +13770,7 @@
     "users": "Users",
     "vehicles": "Vehicles",
     "version_management": "Versions",
-    "waste_dispatches": "Waste dispatches",
+    "waste_dispatches": "Recycling orders",
     "waste_orders": "Waste orders",
     "waste_outgoing": "Waste outgoing",
     "weighbridges": "Weighbridges",
@@ -15328,7 +15344,7 @@
         "photos": "Site photos",
         "progress_records": "Project progress",
         "safety_incidents": "Hazard rectification / EHS",
-        "waste_dispatches": "Waste dispatches"
+        "waste_dispatches": "Recycling orders"
       },
       "period": {
         "all": "All time",
@@ -16357,7 +16373,7 @@
       "estimateNote": "These are the site's estimates. Final weights come from the recycler's weighbridge once the load is weighed.",
       "estimatedWeight": "Estimated weight (kg)",
       "loads": "Loads",
-      "title": "Waste dispatches",
+      "title": "Recycling orders",
       "totalDispatches": "Loads",
       "wasteType": "Waste type"
     },
@@ -16405,7 +16421,7 @@
       "transactions": "Transactions"
     },
     "what": {
-      "dispatches": "The waste dispatch summary",
+      "dispatches": "The recycling order summary",
       "projects": "The project list",
       "receipts": "The material received summary"
     }
@@ -20506,16 +20522,16 @@
   "wasteClearance": {
     "title": "Waste clearance",
     "countDisposals": "Site clearance: {count}",
-    "countDispatches": "Waste orders: {count}",
+    "countDispatches": "Recycling orders: {count}",
     "tab": {
       "all": "All",
       "disposal": "Site clearance",
-      "dispatch": "Waste orders",
+      "dispatch": "Recycling orders",
       "abnormal": "Exception records"
     },
     "kind": {
       "disposal": "Site clearance",
-      "dispatch": "Waste order"
+      "dispatch": "Recycling order"
     },
     "newDisposal": "New clearance request",
     "column": {
@@ -20533,7 +20549,7 @@
     "lastPage": "This is the last page.",
     "totals": {
       "disposals": "Site disposals: {records} jobs · {trips} trips · {weight} kg",
-      "dispatches": "Waste orders: {records} orders · {trips} trips · {weight} kg weighed",
+      "dispatches": "Recycling orders: {records} orders · {trips} trips · {weight} kg weighed",
       "apart": "Counted separately; not added together."
     }
   },
@@ -22710,6 +22726,8 @@
       "labour_settle": "Settle labour statements",
       "operator_hours_rate": "Set an operator's hourly rates",
       "operator_hours_statement": "Generate or cancel an operator hours statement",
+      "operator_wages_open": "Open internal operator wages settlement",
+      "operator_wages_statement": "Generate or cancel an internal operator wages statement",
       "operator_hours_check": "Check operator hours statements",
       "operator_hours_settle": "Settle operator hours statements",
       "progress_claim_check": "Check Progress Claims",
@@ -25133,7 +25151,7 @@
     "tick": "I have checked all the information and it is correct.",
     "tickRequired": "(required)",
     "tickFirst": "Tick \"I have checked all the information and it is correct.\" first.",
-    "pinNext": "After ticking, press Confirm and archive and enter your six-digit PIN.",
+    "pinNext": "After ticking, press Confirm and archive (enter your six-digit PIN if asked).",
     "closedBy": "Archived by {name} on {when}. Nobody can change or delete this record any more, head office included.",
     "lockedTitle": "This record has been archived",
     "lockedNote": "Archived: nobody can change or delete this record any more (head office included). It can still be viewed, printed and added to a package."
@@ -26946,7 +26964,7 @@
       "deleted_at": "Deleted at",
       "delivery_note_no": "Delivery note no.",
       "description": "Description",
-      "dispatch_no": "Waste order no.",
+      "dispatch_no": "Recycling order no.",
       "drivers": "Drivers",
       "dropped": "Removed",
       "due_at": "Due",
@@ -27887,6 +27905,124 @@
       "help": "For test accounts only: once on, everything of this company that needs head-office approval is approved by the system at once, without waiting for head office. Never turn it on for a real customer.",
       "switch": "Test account: head-office approvals approved automatically",
       "saveFailed": "Could not save. Try again."
+    }
+  },
+  "jb398": {
+    "signup": {
+      "title": "Your account is open",
+      "subtitle": "Your company and its free trial are open.",
+      "formSubtitle": "Fill in your company details. Your account and {days}-day free trial open as soon as you send them.",
+      "body": "Your account is open. Sign in now with this e-mail and the password you just set.",
+      "trialUntil": "Free trial until {date}",
+      "login": "Go to sign in"
+    },
+    "admin": {
+      "autoOpen": "Open sign-ups automatically",
+      "on": "On",
+      "off": "Off",
+      "onHelp": "A sign-up opens its trial at once, no review",
+      "offHelp": "A sign-up waits until you press Approve",
+      "notSaved": "Not saved. Please try again.",
+      "autoOpenSavedOn": "On: new sign-ups open their trial at once",
+      "autoOpenSavedOff": "Off: new sign-ups wait for your review",
+      "systemOpened": "Opened by the system"
+    }
+  },
+  "jb400": {
+    "hint": "Filled in from this project's rain records; today is the live weather. You can change it.",
+    "none": "Nothing to fill in for these days. Type it yourself, or leave it empty.",
+    "refill": "Fill in again from the rain records"
+  },
+  "jb402": {
+    "button": "Cancel ready-to-settle",
+    "title": "Cancel ready-to-settle {number}",
+    "body": "After cancelling, the {count} clearance records of this settlement go back to Unchecked and can be ticked and checked again.",
+    "reason": "Reason (optional)",
+    "reasonHint": "e.g. the trips need checking again",
+    "confirm": "Confirm cancel",
+    "failed": "Could not cancel. Please try again.",
+    "noRight": "You cannot check costs, so you cannot cancel ready-to-settle.",
+    "done": "{number} cancelled; {count} clearance records are back in Unchecked.",
+    "status": "Cancelled",
+    "cancelledNote": "Ready-to-settle cancelled: {name} · {time}. Its clearance records are back in Unchecked.",
+    "reasonShown": "Reason: {reason}",
+    "returned": "Returned from settlement {number} (ready-to-settle cancelled)"
+  },
+  "jb403": {
+    "progress": "{current} taken. At least 1 photo is needed, not all 4; you can add more."
+  },
+  "jb405": {
+    "permissionGroup": {
+      "dispatch": "Recycling orders"
+    },
+    "permissionCode": {
+      "dispatch": {
+        "create": "Record recycling orders",
+        "update": "Update recycling orders",
+        "view": "View recycling orders"
+      }
+    },
+    "approvalResource": {
+      "dispatch": "Recycling orders"
+    },
+    "oldOrders": {
+      "button": "Earlier orders ({count})",
+      "title": "Earlier orders",
+      "help": "Recycling orders made directly, before environmental material outgoing applications existed. View only. Click a row to open it."
+    },
+    "openOrder": "Open recycling order",
+    "opening": "Opening the recycling order…"
+  },
+  "jb401": {
+    "opening": "Opening, please wait…",
+    "button": "Internal operator wages",
+    "title": "Internal operator wages settlement",
+    "help": "Settle the wages of all the company's own operators: hours on own and rented machines alike, whether or not the rental is settled. Hours already in an operator hours statement or an internal wages statement never go in twice.",
+    "company": "The company's own operators",
+    "generate": "Generate internal wages statement",
+    "generatePin": "Generating uses the PIN you just entered. Hours in a statement never go into a second one.",
+    "generatedToast": "Internal wages statement {number} generated.",
+    "skippedInHours": "{count} already settled in an operator hours statement ({numbers}) - left out.",
+    "skippedNotOwn": "{count} whose operator is not the company's own (another employer, or not registered) - left out.",
+    "skippedInWages": "{count} already settled in an internal wages statement ({numbers}) - left out.",
+    "kindLabel": "Statement kind",
+    "kindHOURS": "Operator hours statements",
+    "kindWAGES": "Internal wages statements",
+    "tag": "Internal wages",
+    "windowTitle": "Internal operator wages statement {number}",
+    "checkCompany": "Own company (internal wages)"
+  },
+  "jb404": {
+    "testRecycler": {
+      "help": "When on, this recycler's weighbridges are test weighbridges: after a lorry is registered at the Weighbridge gate, the test weighbridge sends the weight by itself about 10 seconds later (first the gross, then the tare); nobody types a number. Its tickets and settlements are marked Test and never in the commission bill. MSE takes no part in the weighing. Leave it off for real recyclers.",
+      "switch": "Test recycler (test weighbridge sends the weight by itself)"
+    },
+    "gate": {
+      "testWeighbridge": "Test weighbridge: the weight comes by itself about {seconds} seconds after registering"
+    },
+    "tare": {
+      "fromTicket": "Ticket {no}",
+      "manualOld": "Typed by hand before; no longer used",
+      "onlyWeighbridge": "The tare can only come from the weighbridge; it cannot be typed in."
+    },
+    "balance": {
+      "label": "Difference",
+      "paidInFull": "Paid in full",
+      "unpaid": "Unpaid {currency} {amount}",
+      "overpaid": "Overpaid {currency} {amount}"
+    },
+    "payment": {
+      "anyAmount": "Enter what was actually paid; more or less than owed is recorded as it is."
+    },
+    "report": {
+      "overpaid": "Overpaid",
+      "overpaidAmount": "Overpaid"
+    }
+  },
+  "jb406": {
+    "linkOff": {
+      "title": "This feature is not switched on",
+      "body": "Please contact the site office."
     }
   }
 }

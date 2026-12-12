@@ -132,7 +132,8 @@ describe("第 1 点: the phone and the office choose this project's MR / 其他�
     const issue = source("src/components/contractor-ops/material-issue.tsx");
     for (const form of [receipt, outgoing, issue]) {
       expect(form).toMatch(/<RequestLinkPicker\s+project=/);
-      expect(form).toContain('material_requests: linkedRequests.length ? linkedRequests.join(",") : undefined');
+      // JB406: not with MR／其他申请 switched off for the company.
+      expect(form).toContain('material_requests: !requestsOff && linkedRequests.length ? linkedRequests.join(",") : undefined');
       expect(form).toContain("setLinkedRequests([])");
     }
     // Queued offline, the choice goes with the job.

@@ -14,6 +14,7 @@
  * read with those same filters, each on its own kind.
  */
 import type { DisposalClearanceKind } from "@/interfaces/contractor-ops";
+import { builderOrderHref } from "@/lib/builder-order-href";
 
 /**
  * The address's `kind`: 清运结算管理 (JB287, in 「全部」's place), or one of the
@@ -96,12 +97,10 @@ export function clearanceTabHref(tab: ClearanceTab, params: URLSearchParams): st
 }
 
 /**
- * Where an old `/waste-clearance?kind=dispatch` link goes now: 废料订单 in
- * 环保材料管理, with what the link carried (`counted`, `project`, a filter).
+ * Where an old `/waste-clearance?kind=dispatch` link goes now: 环保材料出场申请,
+ * on the project the link named (JB405, 客户 12-12 事项 8: no 废料订单 page;
+ * JB248 had sent it to 废料订单 in 环保材料管理).
  */
 export function dispatchListHref(params: URLSearchParams): string {
-  const next = new URLSearchParams(params.toString());
-  next.delete("kind");
-  const query = next.toString();
-  return query ? `/dispatches?${query}` : "/dispatches";
+  return builderOrderHref(null, params);
 }

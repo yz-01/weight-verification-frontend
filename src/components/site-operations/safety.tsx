@@ -28,9 +28,7 @@ import { useClearDraft, useDraftState } from "@/components/field-staff/field-dra
 import {
   completedFieldEvidence,
   createEmptyFieldEvidence,
-  FIELD_EVIDENCE_PHOTO_COUNT,
   FieldEvidenceGrid,
-  hasRequiredFieldEvidence,
 } from "@/components/field-staff/field-evidence-grid";
 import {
   hazardStage,
@@ -146,6 +144,12 @@ import { useRoleLabel } from "@/lib/role-labels";
 
 // SEVERITIES and SEVERITY_TONE removed with the grading (T-189). Left behind
 // they would have been the kind of constant a later reader assumes is used.
+
+/**
+ * 隐患上报 from the phone: at least one photo (JB403, 客户 12-12 事项10:
+ * 「隐患整改拍照最少1张，不需要强制4张」). The four tiles stay; any one will do.
+ */
+export const HAZARD_PHONE_MIN_PHOTOS = 1;
 
 /**
  * Why the browser could not place the worker, in a form they can act on.
@@ -1699,10 +1703,11 @@ function SafetyCreateDialog({
   });
   const selectableWorkers = team.data ?? [];
   const completedPhotos = completedFieldEvidence(draft.photos);
-  // The phone's four camera photos (ID12). The office form asks for none:
-  // JB223 (客户 11-19 事项 3) 「照片改为选填，不应强制拍照。顾问即使没有照片，
-  // 也应该能够发出整改指令。」 - the one-photo floor it had was ours (D-171).
-  const photosReady = completedPhotos.length >= FIELD_EVIDENCE_PHOTO_COUNT && hasRequiredFieldEvidence(draft.photos);
+  // The phone: at least one photo, in any of the four tiles (JB403, 客户 12-12
+  // 事项10: 「隐患整改拍照最少1张，不需要强制4张。强制4张是只有材料进场」; was
+  // ID12's four). The office form asks for none: JB223 (客户 11-19 事项 3)
+  // 「照片改为选填，不应强制拍照。顾问即使没有照片，也应该能够发出整改指令。」
+  const photosReady = completedPhotos.length >= HAZARD_PHONE_MIN_PHOTOS;
   const fieldEvidenceLabels = [
     t("safety.fieldEvidence.overview"),
     t("safety.fieldEvidence.detail"),
@@ -2009,10 +2014,7 @@ function SafetyCreateDialog({
                 <FieldEvidenceGrid
                   labels={fieldEvidenceLabels}
                   files={draft.photos}
-                  progressLabel={t("safety.fieldEvidence.progress", {
-                    current: completedPhotos.length,
-                    required: FIELD_EVIDENCE_PHOTO_COUNT,
-                  })}
+                  progressLabel={t("jb403.progress", { current: completedPhotos.length })}
                   onChange={(photos) => setDraft((value) => ({ ...value, photos }))}
                 />
               </FieldWrapper>

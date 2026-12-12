@@ -19,6 +19,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { companyModulesOff } from "@/lib/company-modules";
 import { recordKindKey } from "@/lib/record-kind";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -326,7 +327,7 @@ export function CategoryManagement() {
   const waste = useTranslations("wasteOutgoing");
   const common = useTranslations("common");
   const root = useTranslations();
-  const { can } = useAuth();
+  const { can, user } = useAuth();
   const qc = useQueryClient();
   const searchParams = useSearchParams();
   /*
@@ -380,7 +381,9 @@ export function CategoryManagement() {
   // 「申请类型」 (I16, ID36): the MR / Other Request types, in the same dialog
   // the MR page opens.
   const [requestTypesOpen, setRequestTypesOpen] = useState(false);
-  const canRequestTypes = can("material_request.config") || can("category.manage");
+  // JB406 (客户 12-12 事项11): not with MR／其他申请 switched off for the company.
+  const canRequestTypes =
+    !companyModulesOff(user).has("material_requests") && (can("material_request.config") || can("category.manage"));
   /** The column whose records are open in the dialog (T-396). */
   const [viewing, setViewing] = useState<Row | null>(null);
   // 单价 (JB167): the material whose prices are open.

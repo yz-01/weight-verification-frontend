@@ -268,6 +268,8 @@ export interface WasteSettlementSummary {
   issued_at: string | null;
   amount_paid: string;
   outstanding: string | null;
+  /** JB404: 多付 - paid above the total. */
+  overpaid_amount?: string | null;
   deductions: Array<{
     id: string;
     kind: string;

@@ -127,26 +127,6 @@ export function getVehicleHistory(
   );
 }
 
-/**
- * Record a lorry's empty weight.
- *
- * Its own call, with a mandatory reason, because on a yard weighing against a
- * stored tare this figure is subtracted from every load that lorry ever brings
- * in. It is not a field on the edit form for the same reason.
- */
-export async function setVehicleTare(
-  id: string,
-  tareWeightKg: string,
-  reason: string,
-): Promise<Vehicle> {
-  const vehicle = await api.post<Vehicle>(`/api/vehicles/${id}/set_tare/`, {
-    tare_weight_kg: tareWeightKg,
-    reason,
-  });
-  toastSuccess("vehicles.toast.tareSet");
-  return vehicle;
-}
-
 export function getDrivers(query: ListQuery): Promise<Paginated<Driver>> {
   return api.list<Driver>("/api/drivers/get_drivers/", query);
 }

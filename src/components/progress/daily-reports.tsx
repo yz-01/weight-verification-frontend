@@ -125,7 +125,6 @@ import {
 } from "@/lib/report-book";
 import { cn } from "@/lib/utils";
 import { plainToHtml, ReportHtml } from "@/lib/report-html";
-import { reportTakesWeather, weatherWordKey } from "@/lib/weather-words";
 import { ReportEditor } from "@/components/progress/report-editor";
 import { FieldSignaturePad } from "@/components/field-staff/field-signature-pad";
 import {
@@ -141,7 +140,6 @@ import {
   getDailyReports,
   updateDailyReport,
 } from "@/services/progress-reports.service";
-import { signOffBeforeEditing } from "@/services/sign-off.service";
 import { CORRECTED_ROW_CLASS, CorrectedTag } from "@/components/shared/record-correction";
 import { PhotoStrip } from "@/components/shared/photo-thumb";
 import { RecordSendLog, RecordSendTargetProvider } from "@/components/shared/record-send-log";
@@ -1053,52 +1051,48 @@ export function DailyReportDialog({
 }) {
   const t = useTranslations("progressPage");
   const t352 = useTranslations("jb352");
-  // The dashboard's own words for a weather reading (JB186).
-  const tWeather = useTranslations("headquarters.reference");
+  const t400 = useTranslations("jb400");
+  const locale = useLocale();
   const df = useDateFormat();
   const qc = useQueryClient();
-  // 「开始填写或修改前，必须输入签核密码」 (I29): the editor opens only after the
-  // PIN; the save sends it again and the server's check there is the one
-  // that counts. `undefined` while asking.
-  const signOff = useSignOffBeforeEditing(
-    report ? "daily_report.update" : "daily_report.create",
-    onClose,
-  );
+  // JB399 (客户 12-12 事项 2 「工程进度、日报告及其他业务报告，在开始填写、编辑及
+  // 预览时，无需输入签核密码，完成后最终确认时才输入一次」): the editor opens at
+  // once; 【保存】 (and 删除) ask for the PIN when the server answers
+  // `sign_off_pin_required` - once, and not again for the same person on the
+  // same report within the minutes MSE Admin set.
   const today = localDay(null);
   const startDay = initialDays?.from || initialDays?.to || today;
   const [project, setProject] = useState(report?.project ?? initialProject);
   const [from, setFrom] = useState(report?.report_date ?? startDay);
   const [to, setTo] = useState(report?.end_date ?? report?.report_date ?? (initialDays?.to || startDay));
-  // 日报天气 (JB186, 客户 11-13: 「日报名称改为日报天气，右上角报告上面能否
-  // 页面的天气局气象报告」). Since JB352 (客户 12-07 「避免日期及天气资料重复
-  // 显示」) the box holds the weather alone - 「27°C 毛毛雨」 - the days being
-  // the two boxes above it. A new report whose first day is today starts with
-  // the weather read where the dashboard reads it, at the report's own
-  // project, and the box is his to change; for another day it is his to fill
-  // in (JB186: the reading is the weather now, not that day's). The PDF
-  // prints it at its top right, once.
-  const takesWeather = reportTakesWeather({ editing: Boolean(report), firstDay: from, today });
-  // query-failure: no weather is the answer when it cannot be read; the box says so below (weatherMissing)
+  // 日报天气 (JB186, 客户 11-13: 「日报名称改为日报天气」). Since JB352 (客户
+  // 12-07 「避免日期及天气资料重复显示」) the box holds the weather alone, the
+  // days being the two boxes above it; the PDF prints it at its top right.
+  // JB400 (客户 12-12 事项 3: 「根据所选日期范围，自动关联现有雨天记录，统计
+  // 下雨天数、次数及累计下雨时长。没有雨天记录的日期默认显示晴天，今天则自动
+  // 带入实时天气。保留人工修改功能，无需强制填写天气资料。」): the server
+  // builds the line for the project and the days chosen. A new report - or a
+  // saved one whose box is empty - follows the days until the writer types;
+  // a saved line, or what he typed, is replaced only when he presses
+  // 【按雨天记录重新带入】. Not required.
+  const [autoWeather, setAutoWeather] = useState(!report || !report.name.trim());
+  const [typedName, setName] = useState<string | null>(null);
+  // The days the line covers: as the collection below, at most MAX_REPORT_DAYS.
+  const weatherCap = from ? addDays(from, MAX_REPORT_DAYS - 1) : "";
+  const weatherLast = to && to >= from ? (weatherCap && to > weatherCap ? weatherCap : to) : from;
+  const followsDays = autoWeather && typedName === null;
+  // query-failure: no line is the answer when it cannot be built; the box stays his to fill (jb400.none)
   const weather = useQuery({
-    queryKey: ["daily-reports", "weather", project],
-    queryFn: () => getDailyReportWeather(project),
-    enabled: takesWeather && Boolean(project),
+    queryKey: ["daily-reports", "weather", project, from, weatherLast, locale],
+    queryFn: () => getDailyReportWeather({ project, date_from: from, date_to: weatherLast, lang: locale }),
+    enabled: followsDays && Boolean(project && from),
     staleTime: 10 * 60_000,
   });
-  const weatherWords =
-    takesWeather && weather.data
-      ? `${tWeather("temperature", { value: weather.data.temperature })} ${tWeather(`weather.${weatherWordKey(weather.data.weather_code)}`)}`
-      : "";
+  const weatherWords = followsDays ? (weather.data?.text ?? "") : "";
   // A saved report shows its line without the date an older one was saved
-  // with (`weather`); a new one, the weather read.
-  const offeredName = report ? reportWeather(report) : weatherWords;
-  // What the writer typed; until then the box shows the line offered, which
-  // gains the weather when it arrives and follows a change of project.
-  const [typedName, setName] = useState<string | null>(null);
+  // with (`weather`), until the line is brought in again.
+  const offeredName = report && !autoWeather ? reportWeather(report) : weatherWords;
   const name = typedName ?? offeredName;
-  // Required (B17): a saved report left alone keeps the line it has - an old
-  // 「2026-10-11 日报告」 has no weather in it and still saves.
-  const nameGiven = typedName !== null ? typedName.trim() : report ? report.name.trim() : weatherWords;
   const [body, setBody] = useState(report?.body ?? "");
   // JB336 (客户 12-03 事项 14): the formatted 「内容」; an old plain report
   // opens as its lines.
@@ -1170,10 +1164,9 @@ export function DailyReportDialog({
         ? updateDailyReport(
             report.id,
             // A saved report's line, left alone, is kept as it was saved.
-            typedName === null ? payload : { ...payload, name: name.trim() },
-            signOff,
+            typedName === null && !autoWeather ? payload : { ...payload, name: name.trim() },
           )
-        : createDailyReport({ ...payload, name: name.trim(), project }, signOff);
+        : createDailyReport({ ...payload, name: name.trim(), project });
     },
     onSuccess: (saved) => {
       void qc.invalidateQueries({ queryKey: ["daily-reports"] });
@@ -1185,7 +1178,7 @@ export function DailyReportDialog({
   const [removeReason, setRemoveReason] = useState("");
   const [refusal, setRefusal] = useState("");
   const removal = useMutation({
-    mutationFn: () => deleteDailyReport(report!.id, removeReason.trim(), signOff),
+    mutationFn: () => deleteDailyReport(report!.id, removeReason.trim()),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["daily-reports"] });
       (onRemoved ?? onClose)();
@@ -1199,9 +1192,6 @@ export function DailyReportDialog({
             : t("removeFailed"),
       ),
   });
-
-  // The sign-off PIN dialog is on screen; the editor waits for it.
-  if (signOff === undefined) return null;
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -1242,19 +1232,30 @@ export function DailyReportDialog({
             <p className="mt-1 text-xs text-muted-foreground">{t("reports.maxDays", { days: MAX_REPORT_DAYS })}</p>
           </FieldWrapper>
         </div>
-        <FieldWrapper label={t("reports.name")} required>
+        {/* Not required (JB400 「无需强制填写天气资料」). */}
+        <FieldWrapper label={t("reports.name")}>
           <Input value={name} maxLength={200} onChange={(event) => setName(event.target.value)} />
-          {/* Where the weather came from, or why there is none (JB186). */}
-          {takesWeather && project && typedName === null && !weather.isPending ? (
+          {/* Where the line came from, or that there was nothing to bring in (JB400). */}
+          {followsDays && project && from && !weather.isPending ? (
             <p className="mt-1 text-xs text-muted-foreground" data-report-weather={weatherWords ? "read" : "none"}>
-              {weatherWords ? t("reports.weatherFilled") : t("reports.weatherMissing")}
+              {weatherWords ? t400("hint") : t400("none")}
             </p>
           ) : null}
-          {/* Another day than today: that day's weather is his to fill in (JB352). */}
-          {!report && !takesWeather && typedName === null ? (
-            <p className="mt-1 text-xs text-muted-foreground" data-report-weather="past">
-              {t352("weatherPastDay")}
-            </p>
+          {/* A saved line or a typed one: replaced only when he asks (JB400). */}
+          {!followsDays ? (
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              className="mt-1 h-auto px-0 text-xs"
+              data-report-weather="refill"
+              onClick={() => {
+                setName(null);
+                setAutoWeather(true);
+              }}
+            >
+              {t400("refill")}
+            </Button>
           ) : null}
         </FieldWrapper>
         <FieldWrapper label={t("reports.body")}>
@@ -1432,7 +1433,6 @@ export function DailyReportDialog({
             requires={[
               [project, t("project")],
               [from, t("dateFrom")],
-              [nameGiven, t("reports.name")],
             ]}
             disabled={save.isPending}
             onClick={() => save.mutate()}
@@ -1444,43 +1444,6 @@ export function DailyReportDialog({
       </DialogContent>
     </Dialog>
   );
-}
-
-/**
- * Ask for the sign-off PIN once, when an editor opens (I29).
- *
- * `undefined` while the dialog is up; the PIN once it was right (`""` where
- * the server does not ask). Closing the PIN dialog closes the editor.
- */
-function useSignOffBeforeEditing(action: string, onCancel: () => void): string | undefined {
-  const [pin, setPin] = useState<string | undefined>(undefined);
-  const cancel = useRef(onCancel);
-  const mounted = useRef(false);
-  const asked = useRef(false);
-  useEffect(() => {
-    cancel.current = onCancel;
-  });
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
-  useEffect(() => {
-    // Once per editor, also when React runs effects twice in development.
-    if (asked.current) return;
-    asked.current = true;
-    signOffBeforeEditing(action)
-      .then((typed) => {
-        if (!mounted.current) return;
-        if (typed === null) cancel.current();
-        else setPin(typed);
-      })
-      .catch(() => {
-        if (mounted.current) cancel.current();
-      });
-  }, [action]);
-  return pin;
 }
 
 /** 「填写人：完整姓名（账号）· dd/mm/yyyy hh:mm · 已用签核密码确认」 */

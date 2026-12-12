@@ -51,6 +51,19 @@ export interface SignupStep {
   token: string;
 }
 
+/**
+ * JB398 walk: what the public page says under its title. With 「注册自动开通」
+ * on, the account and the trial open as soon as the form is sent.
+ */
+export interface SignupOptions {
+  auto_open: boolean;
+  trial_days: number;
+}
+
+export function getSignupOptions(): Promise<SignupOptions> {
+  return api.get<SignupOptions>("/api/signup/get_options/", undefined, { silent: true, auth: false });
+}
+
 export function startSignup(form: SignupForm): Promise<SignupSent> {
   return api.post<SignupSent>("/api/signup/start/", form, { silent: true, auth: false });
 }
@@ -67,8 +80,19 @@ export function verifySignupCode(step: SignupStep, code: string): Promise<{ veri
   );
 }
 
-export function submitSignup(step: SignupStep, password: string): Promise<{ status: string }> {
-  return api.post<{ status: string }>(
+/**
+ * What step 3 answers. JB398: with 「注册自动开通」 on the company is open
+ * already (`opened`, the trial's last day); otherwise it waits for MSE.
+ */
+export interface SignupSubmitted {
+  application: string;
+  status: string;
+  opened?: boolean;
+  trial_ends_on?: string;
+}
+
+export function submitSignup(step: SignupStep, password: string): Promise<SignupSubmitted> {
+  return api.post<SignupSubmitted>(
     "/api/signup/submit/",
     { ...step, password },
     { silent: true, auth: false },
@@ -109,15 +133,21 @@ export interface SignupApplication {
   company_code: string | null;
   trial_ends_on: string | null;
   created_at: string;
+  /** JB398: 已通过 by the system (「注册自动开通」), no one deciding. */
+  opened_automatically?: boolean;
 }
 
 export interface SignupApplicationPage extends Paginated<SignupApplication> {
   counts: Record<SignupStatus, number>;
   trial_days: number;
+  /** JB398: 「注册自动开通」 (default on). */
+  auto_open?: boolean;
 }
 
 export interface SignupTrialSetting {
   trial_days: number;
+  /** JB398: 「注册自动开通」 - on, a sign-up opens its trial at once (default on). */
+  auto_open?: boolean;
   default_plan: string | null;
   module_choices: string[];
   /** Each contractor package's own modules, as 业务模块配置 shows them (walk 12-04). */
@@ -164,6 +194,17 @@ export async function setSignupTrialDays(trialDays: number): Promise<{ trial_day
     { silent: true },
   );
   toastSuccess("jb339.admin.trialDaysSaved", { days: saved.trial_days });
+  return saved;
+}
+
+/** JB398: switch 「注册自动开通」 (系统设置 `signup.auto_open`). */
+export async function setSignupAutoOpen(on: boolean): Promise<{ trial_days: number; auto_open: boolean }> {
+  const saved = await api.post<{ trial_days: number; auto_open: boolean }>(
+    "/api/signup-applications/set_trial_setting/",
+    { auto_open: on },
+    { silent: true },
+  );
+  toastSuccess(saved.auto_open ? "jb398.admin.autoOpenSavedOn" : "jb398.admin.autoOpenSavedOff");
   return saved;
 }
 

@@ -48,6 +48,7 @@ import {
   recordPayment,
 } from "@/services/recycler.service";
 import { localToday } from "@/lib/local-date";
+import { balanceText } from "@/lib/settlement-balance";
 import { TraceLink } from "@/components/shared/trace-link";
 import { TestChip } from "@/components/weighing/test-chip";
 
@@ -211,6 +212,11 @@ export function ViewSettlement({ id }: { id: string }) {
               label={t("settlements.field.outstanding")}
               value={data.outstanding}
             />
+            {/* JB404 (客户 12-12 事项 7): 已付清 / 未付 RM X / 多付 RM X. */}
+            <ReadField
+              label={t("jb404.balance.label")}
+              value={balanceText(t, data.total_amount, data.amount_paid, data.currency)}
+            />
             <ReadField
               label={t("settlements.field.issuedAt")}
               value={data.issued_at ? df.dateTime(data.issued_at) : null}
@@ -359,6 +365,8 @@ function PaymentDialog({
 
   // Pre-filled with what is still owed: paying the balance is the common case,
   // and a wrong number typed from memory is worse than one that was offered.
+  // JB404 (客户 12-12 事项 7): any other amount - more or less - is recorded
+  // as it is; nothing refuses it.
   const [amount, setAmount] = useState(outstanding ?? "");
   // Today on the reader's calendar, not UTC's (JB207W: before 08:00 in
   // Malaysia the UTC date is still yesterday).
@@ -393,7 +401,8 @@ function PaymentDialog({
         <DialogHeader>
           <DialogTitle>{t("settlements.payment.title")}</DialogTitle>
           <DialogDescription>
-            {t("settlements.payment.description")}
+            {t("settlements.payment.description")}{" "}
+            {t("jb404.payment.anyAmount")}
           </DialogDescription>
         </DialogHeader>
 

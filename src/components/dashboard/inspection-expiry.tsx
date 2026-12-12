@@ -13,6 +13,7 @@ import { useTranslations } from "next-intl";
 
 import { useAuth } from "@/components/providers/auth-provider";
 import { QueryFailedNote } from "@/components/shared/page-primitives";
+import { companyModulesOff, INSPECTION_TARGET_MODULES, inspectionTargetsOff } from "@/lib/company-modules";
 import { useDateFormat } from "@/lib/dates";
 import { getExpiringInspections } from "@/services/document-workflow.service";
 
@@ -21,15 +22,20 @@ const SHOWN = 5;
 export function InspectionExpiry({ project }: { project?: string }) {
   const t = useTranslations("documents.inspection");
   const df = useDateFormat();
-  const { can } = useAuth();
-  const allowed = can("document.view") || can("equipment.view");
+  const { can, user } = useAuth();
+  // JB406 (客户 12-12 事项11): no machine with 设备管理 off, no material with
+  // 材料进场 off (the server leaves them out too); neither module - no panel.
+  const targetsOff = inspectionTargetsOff(companyModulesOff(user));
+  const allowed =
+    (can("document.view") || can("equipment.view")) &&
+    targetsOff.size < Object.keys(INSPECTION_TARGET_MODULES).length;
   const rows = useQuery({
     queryKey: ["documents", "expiring-inspections", project ?? ""],
     queryFn: () => getExpiringInspections(project || undefined),
     enabled: allowed,
   });
   if (!allowed) return null;
-  const items = rows.data ?? [];
+  const items = (rows.data ?? []).filter((row) => !targetsOff.has(row.target));
   if (rows.isSuccess && items.length === 0) return null;
   return (
     <section className="surface-panel space-y-2 rounded-xl p-3" data-testid="inspection-expiry">

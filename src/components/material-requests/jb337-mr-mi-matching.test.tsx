@@ -156,7 +156,8 @@ describe("授权更正 of an archived MI (事项 16)", () => {
     expect(page).toContain("<ArchivedCorrectionDialog");
     const dialog = source("src/components/receipts/archived-correction-dialog.tsx");
     expect(dialog).toContain("correctArchivedReceipt(");
-    expect(dialog).toContain("requests: value");
+    // JB406: the links stay as they are with MR／其他申请 switched off.
+    expect(dialog).toContain("requests: requestsOff ? undefined : value");
     expect(dialog).toContain("<MaterialLinesEditor");
     expect(dialog).toContain("materials={fitMaterials}");
     expect(source("src/services/material-request-link.service.ts")).toContain("/correct_archived/");

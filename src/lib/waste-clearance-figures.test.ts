@@ -82,9 +82,9 @@ describe("垃圾清运's tabs: 清运结算管理｜垃圾清运｜废料处理 
     expect(clearanceTabHref("abnormal", params("kind=scrap"))).toBe("/waste-clearance?kind=all&abnormal=1");
   });
 
-  it("an old 废料订单 link goes to 环保材料管理's 废料订单 with what it carried", () => {
-    expect(dispatchListHref(params("kind=dispatch&counted=1&project=p1"))).toBe("/dispatches?counted=1&project=p1");
-    expect(dispatchListHref(params("kind=dispatch"))).toBe("/dispatches");
+  it("an old 废料订单 link goes to 环保材料出场申请 on its project (JB405)", () => {
+    expect(dispatchListHref(params("kind=dispatch&counted=1&project=p1"))).toBe("/waste-outgoing?project=p1");
+    expect(dispatchListHref(params("kind=dispatch"))).toBe("/waste-outgoing");
   });
 
   it("the page offers the four tabs and lists the tab's kind", () => {

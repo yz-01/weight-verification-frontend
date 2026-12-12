@@ -419,7 +419,8 @@ describe("JB223-0 / JB223-4: the office form stops being a camera form; photos o
     expect(office).not.toContain("photosReady");
     const phone = requires.slice(requires.indexOf("? [["), requires.indexOf(": [["));
     expect(phone).toContain('[photosReady, t("safety.field.photo")]');
-    expect(CREATE).toContain("completedPhotos.length >= FIELD_EVIDENCE_PHOTO_COUNT && hasRequiredFieldEvidence(draft.photos)");
+    // JB403 (客户 12-12 事项10): the phone needs at least one photo, not four.
+    expect(CREATE).toContain("completedPhotos.length >= HAZARD_PHONE_MIN_PHOTOS");
   });
 
   it("sends the box sorted, as the office's (its files inside the item's own request)", () => {

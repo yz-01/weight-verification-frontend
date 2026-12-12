@@ -27,6 +27,7 @@ import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import { useAuth } from "@/components/providers/auth-provider";
+import { useSignedInPortal } from "@/hooks/use-signed-in-portal";
 import { LoadFailed, StatusBadge } from "@/components/shared/page-primitives";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -274,14 +275,16 @@ function SwitchGroup({
   locked?: (code: string) => boolean;
 }) {
   const t = useTranslations();
+  // JB405: the builder's words for a group (回收订单, not 废料订单).
+  const portal = useSignedInPortal();
   return (
     <div>
       <p className="mb-1 text-xs font-semibold text-muted-foreground">
-        {permissionGroupLabel(group, entries.get(codes[0])?.group_label, t)}
+        {permissionGroupLabel(group, entries.get(codes[0])?.group_label, t, portal)}
       </p>
       <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
         {codes.map((code) => {
-          const text = label(code, entries, t);
+          const text = label(code, entries, t, portal);
           return (
             <label
               key={code}
@@ -316,7 +319,12 @@ function grouped(codes: string[], entries: Map<string, PermissionEntry>): [strin
   return [...map.entries()];
 }
 
-function label(code: string, entries: Map<string, PermissionEntry>, t: ReturnType<typeof useTranslations>) {
+function label(
+  code: string,
+  entries: Map<string, PermissionEntry>,
+  t: ReturnType<typeof useTranslations>,
+  portal?: string,
+) {
   const entry = entries.get(code);
-  return entry ? permissionLabel(entry, t) : code;
+  return entry ? permissionLabel(entry, t, portal) : code;
 }

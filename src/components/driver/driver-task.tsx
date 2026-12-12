@@ -57,6 +57,7 @@ import {
 import { useDateFormat } from "@/lib/dates";
 import { notRecorded, type NotRecorded } from "@/lib/driver-not-recorded";
 import { MAP_PRIMARY } from "@/lib/map-palette";
+import { balanceText } from "@/lib/settlement-balance";
 import { getDriverTaskOfflineAware } from "@/services/driver-offline.service";
 import {
   submitTaskPhotoOfflineAware,
@@ -544,6 +545,8 @@ export function DriverTask({
             <Row icon={Scale} label={t("driver.settlement.amount")} value={data.settlement.total_amount ? `${data.settlement.currency} ${data.settlement.total_amount}` : "—"} />
             <Row icon={Scale} label={t("driver.settlement.paid")} value={`${data.settlement.currency ?? "MYR"} ${data.settlement.amount_paid}`} />
             <Row icon={Scale} label={t("driver.settlement.outstanding")} value={data.settlement.outstanding === null ? "—" : `${data.settlement.currency ?? "MYR"} ${data.settlement.outstanding}`} />
+            {/* JB404 (客户 12-12 事项 7): 已付清 / 未付 RM X / 多付 RM X. */}
+            <Row icon={Scale} label={t("jb404.balance.label")} value={balanceText(t, data.settlement.total_amount, data.settlement.amount_paid, data.settlement.currency) ?? "—"} />
           </dl>
           {data.settlement.deductions.length > 0 && (
             <div className="divide-y border-y">

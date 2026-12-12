@@ -45,7 +45,7 @@ import { SundryClaimCapture } from "@/components/field-staff/sundry-claim-captur
 import { SiteStaffHoursView } from "@/components/equipment-hours/site-staff-hours-view";
 import { RainInProgressMark, RainyWeatherCapture } from "@/components/field-staff/rainy-weather-capture";
 import { MaterialRequestForm } from "@/components/material-requests/request-form";
-import { RequestLinkPicker, refreshLinkOptionsAfter } from "@/components/material-requests/request-links";
+import { RequestLinkPicker, refreshLinkOptionsAfter, useRequestsOff } from "@/components/material-requests/request-links";
 import { GateRecordsPanel } from "@/components/site-access/gate-records";
 import { SupplierQrScanner } from "@/components/field-staff/supplier-qr-scanner";
 import { SupplierReturnBadge } from "@/components/suppliers/supplier-return-badge";
@@ -418,6 +418,8 @@ export function MaterialCapturePanel({
   const [supplierSignature, setSupplierSignature] = useDraftState<File | undefined>("supplierSignature");
   // JB279 (客户 11-26 事项 20): the MR / 其他申请 this delivery is for.
   const tLink = useTranslations("jb279.link");
+  // JB406: MR／其他申请 off - no picker, and a kept draft's ticks are not sent.
+  const requestsOff = useRequestsOff();
   const tLink337 = useTranslations("jb337.link");
   const [linkedRequests, setLinkedRequests] = useDraftState<string[]>("materialRequests", []);
   const [samples, setSamples] = useDraftState<DeliverySampleDraft[]>("materialSamples", []);
@@ -774,7 +776,7 @@ export function MaterialCapturePanel({
           longitude: location.longitude,
           location_accuracy_m: location.accuracy,
           ocr_proof: ocrProof || undefined,
-          material_requests: linkedRequests.length ? linkedRequests.join(",") : undefined,
+          material_requests: !requestsOff && linkedRequests.length ? linkedRequests.join(",") : undefined,
         },
         signature: receiverSignature,
         supplierSignature,
@@ -1166,14 +1168,16 @@ export function MaterialCapturePanel({
           are marked 「推荐」 and listed first - never ticked for the worker
           (「由工作人员确认关联」), never required (「不得强制关联」); one holding
           none of it is greyed. */}
-      <FieldWrapper label={tLink("phoneLabel")} hint={tLink337("phoneHelp")}>
-        <RequestLinkPicker
-          project={draft.project}
-          value={linkedRequests}
-          onChange={setLinkedRequests}
-          materials={fitMaterials}
-        />
-      </FieldWrapper>
+      {!requestsOff && (
+        <FieldWrapper label={tLink("phoneLabel")} hint={tLink337("phoneHelp")}>
+          <RequestLinkPicker
+            project={draft.project}
+            value={linkedRequests}
+            onChange={setLinkedRequests}
+            materials={fitMaterials}
+          />
+        </FieldWrapper>
+      )}
       {/* 当天货不对 (10-02 D08): the same delivery, turned away here with
           both signatures - no return application, no conversation first. It
           stays on record and never counts as received. */}

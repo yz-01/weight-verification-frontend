@@ -2475,7 +2475,9 @@
       "cwe_offline_alert_after_seconds": "Beri amaran selepas luar talian selama (saat)",
       "field_geofence_confirm_readings": "Bacaan tepat berturut-turut untuk mengesahkan masuk / keluar",
       "field_geofence_accuracy_cap_m": "Ketepatan lokasi paling rendah yang masih dikira (m)",
-      "signup_notify_emails": "E-mel untuk pendaftaran baharu"
+      "signup_notify_emails": "E-mel untuk pendaftaran baharu",
+      "signup_auto_open": "Buka pendaftaran sendiri secara automatik",
+      "sign_off_pin_grace_minutes": "Minit sebelum PIN pengesahan diminta semula"
     },
     "guide": {
       "advancedDescription": "Medan JSON, pengecaman, masa tamat, percubaan semula dan had kadar adalah untuk jurutera integrasi. Kebanyakan pengguna patut mengekalkan nilai lalai.",
@@ -2708,7 +2710,9 @@
     },
     "help": {
       "commission_enabled": "Jika dimatikan, tiada bil komisen platform baharu dibuat, sama ada secara automatik atau manual. Bil yang telah dikeluarkan masih perlu dibayar.",
-      "signup_notify_emails": "Pendaftaran baharu dihantar melalui e-mel ke alamat ini. Boleh lebih daripada satu, dipisahkan dengan koma; jika kosong, ia dihantar ke E-mel dalam Tetapan asas."
+      "signup_notify_emails": "Pendaftaran baharu dihantar melalui e-mel ke alamat ini. Boleh lebih daripada satu, dipisahkan dengan koma; jika kosong, ia dihantar ke E-mel dalam Tetapan asas.",
+      "signup_auto_open": "Hidup: setelah pelanggan mengesahkan e-mel, memilih jenis perniagaan dan menetapkan kata laluan, sistem terus membuka syarikat dan percubaannya, dan pelanggan boleh log masuk serta-merta - tanpa semakan. Mati: setiap pendaftaran menunggu Lulus di Permohonan pendaftaran.",
+      "sign_off_pin_grace_minutes": "Orang yang sama yang mengendalikan rekod yang sama tidak diminta PIN pengesahan semula dalam tempoh minit ini. 0 = setiap langkah meminta."
     }
   },
   "adminTechnicalSupport": {
@@ -3279,7 +3283,8 @@
       "MATERIAL_RETURN": "Bahan dipulangkan",
       "PERMIT": "Permit kerja",
       "GATE_INCIDENT": "Rekod Pintu",
-      "WASTE_DISPATCH": "Pesanan sisa",
+      "WASTE_DISPATCH": "Pesanan kitar semula",
+      "WASTE_ORDER": "Pesanan sisa",
       "EQUIPMENT_HOURS": "Jam operator peralatan",
       "FIELD_TASK": "Tugas tapak",
       "ATTENDANCE": "Kemasukan tapak",
@@ -4111,6 +4116,7 @@
       "disposal_fee_set": "Tetapkan yuran pembersihan setiap lori",
       "disposal_settlement_checked": "Rekod pembersihan disemak",
       "disposal_settlement_settled": "Penyelesaian pembersihan selesai",
+      "disposal_settlement_cancelled": "Sedia untuk diselesaikan dibatalkan (rekod kembali ke Belum Disemak)",
       "disposal_settlement_pdf_previewed": "Pratonton penyelesaian pembersihan",
       "disposal_settlement_pdf_exported": "Eksport penyelesaian pembersihan",
       "disposal_lorry_signed": "Plat lori dan tandatangan pembersihan diisi",
@@ -4132,6 +4138,8 @@
       "operator_rate_set": "Kadar sejam operator ditetapkan",
       "operator_hours_statement_created": "Penyata jam operator dijana",
       "operator_hours_statement_cancelled": "Penyata jam operator dibatalkan",
+      "operator_wages_statement_created": "Penyata gaji operator dalaman dijana",
+      "operator_wages_statement_cancelled": "Penyata gaji operator dalaman dibatalkan",
       "operator_hours_statement_pdf_exported": "PDF penyata jam operator dieksport",
       "operator_hours_statement_pdf_previewed": "PDF penyata jam operator dipratonton",
       "operator_hours_checked": "Penyata jam operator disemak",
@@ -4150,6 +4158,7 @@
       "package_pdf_rebuilt": "PDF pakej dijana semula",
       "signup_submitted": "Pendaftaran dihantar",
       "signup_approved": "Pendaftaran diluluskan, percubaan dibuka",
+      "signup_auto_approved": "Pendaftaran dibuka secara automatik, percubaan dimulakan",
       "signup_rejected": "Pendaftaran ditolak",
       "trial_ended": "Percubaan tamat, dihentikan secara automatik",
       "trial_extended": "Percubaan dilanjutkan",
@@ -4166,7 +4175,8 @@
       "test_recycler_switch": "Pengitar semula ujian hidup / mati",
       "test_hq_auto_approve_switch": "Akaun ujian: kelulusan automatik ibu pejabat hidup / mati",
       "test_account_auto_approved": "Diluluskan oleh sistem (akaun ujian)",
-      "test_weighing": "Timbangan ujian"
+      "test_weighing": "Timbangan ujian",
+      "test_weighbridge": "Jambatan timbang ujian menimbang sendiri"
     },
     "objectType": {
       "SignOffAssistant": "PIN pembantu",
@@ -8368,7 +8378,7 @@
       "commissionRevenue": "Hasil komisen",
       "companies": "Syarikat",
       "contractors": "Kontraktor",
-      "dispatches": "Penghantaran sisa",
+      "dispatches": "Pesanan kitar semula",
       "driverTasks": "Tugas pemandu",
       "fieldTasks": "Tugasan tapak",
       "onlineUsers": "Dalam talian",
@@ -9334,6 +9344,7 @@
       "company_subscription_expired": "Perbaharui langganan kontraktor ini sebelum mengaktifkan syarikat.",
       "company_suspended": "Akaun syarikat anda tidak aktif. Hubungi sokongan MSE Trace.",
       "config_invalid_value": "Semak nilai tetapan ini dan cuba lagi.",
+      "config_out_of_range": "Masukkan nombor bulat dari {min} hingga {max}.",
       "config_not_found": "Tetapan sistem itu tidak dijumpai.",
       "config_readonly": "Tetapan sistem ini hanya boleh dilihat.",
       "config_required": "Tetapan sistem wajib tidak boleh dibuang.",
@@ -10042,12 +10053,16 @@
       "operator_rate_duplicate_date": "Sudah ada kadar untuk ini pada {date}; satu sehari. Pilih tarikh berkuat kuasa lain untuk mengubahnya.",
       "operator_statement_locked": "Penyata jam operator {statement_no} sudah disemak atau dibatalkan dan tidak boleh diubah.",
       "operator_hours_rented": "Jam ini semuanya pada mesin sewaan ({count} baris). Kos mesin sewaan, termasuk operator, diselesaikan dalam penyata sewaan peralatan, bukan di sini. Penyata jam operator hanya untuk operator mesin milik kontraktor utama sendiri.",
+      "operator_wages_empty": "Tiada gaji operator syarikat sendiri yang tinggal untuk diselesaikan pada tarikh ini: {in_statement} sudah dalam penyata gaji dalaman, {in_hours_statement} sudah diselesaikan dalam penyata jam operator, {not_own} bukan operator syarikat sendiri, {incomplete} tiada masa mula atau tamat, {no_operator} tiada operator.",
+      "operator_hours_in_wages": "{count} baris dalam tarikh ini sudah diselesaikan dalam penyata gaji dalaman ({numbers}), jadi tidak boleh dimasukkan ke penyata jam operator.",
       "operator_statement_rented": "Penyata jam operator {statement_no} ada {count} baris pada mesin sewaan. Kosnya diselesaikan dalam penyata sewaan peralatan, jadi ia tidak boleh disemak atau diselesaikan. Batalkan penyata ini dan jana semula.",
       "operator_check_other_company": "Penyata jam operator {reference} milik syarikat lain. Satu semakan hanya untuk penyata satu syarikat.",
       "disposal_settlement_payment_missing": "{settlement_no} belum ada baucar bayaran dan nombor bayaran, jadi tidak boleh disahkan selesai. Muat naik baucar bayaran dan masukkan nombor bayaran dahulu.",
       "disposal_payment_no_required": "Masukkan nombor bayaran.",
       "disposal_payment_file_required": "Muat naik baucar bayaran (foto atau PDF).",
       "disposal_settlement_payment_locked": "{settlement_no} sudah diselesaikan dan dikunci; baucar bayarannya tidak boleh diubah lagi.",
+      "disposal_settlement_cancel_settled": "{settlement_no} sudah diselesaikan; ia tidak boleh dibatalkan lagi.",
+      "disposal_settlement_cancelled": "{settlement_no} telah dibatalkan; rekod pembersihannya kembali ke Belum Disemak.",
       "disposal_fee_project_required": "Pilih projek dahulu. Yuran pembersihan ditetapkan mengikut projek.",
       "material_request_spec_unmatched": "Spesifikasi bahan pada rekod ini ({reference}) tidak sepadan dengan MR yang dipautkan: {materials}. Pilih baris MR di “Semakan spesifikasi” sebelum mengarkibkan.",
       "material_request_spec_choice_invalid": "Pilih baris MR yang dipautkan dengan bahan dan unit yang sama.",
@@ -11182,7 +11197,7 @@
         "overdue_rectifications": "Pembetulan lewat",
         "material_receipts_today": "Bahan diterima hari ini"
       },
-      "wasteDispatches": "Pesanan sisa",
+      "wasteDispatches": "Pesanan kitar semula",
       "siteDisposals": "Pembersihan sisa",
       "records": "Rekod",
       "trips": "Trip",
@@ -11195,7 +11210,7 @@
       "other": "Peringkat syarikat / tiada projek",
       "total": "Jumlah",
       "drillHelp": "Bahagian setiap projek; baris-baris ini menjumlah kepada jumlah di atas.",
-      "todayRecordsHelp": "Rekod bertarikh hari ini: bahan masuk dan pulangan, bahan keluar, serahan peralatan, kemajuan, bahaya, penghantaran tugasan, pembersihan tapak, pesanan sisa, bahan kitar semula keluar dan rekod foto pintu. Orang di tapak dikira berasingan.",
+      "todayRecordsHelp": "Rekod bertarikh hari ini: bahan masuk dan pulangan, bahan keluar, serahan peralatan, kemajuan, bahaya, penghantaran tugasan, pembersihan tapak, pesanan kitar semula, bahan kitar semula keluar dan rekod foto pintu. Orang di tapak dikira berasingan.",
       "overdueHelp": "Melepasi masa tamat dan belum ditutup (tugasan ditutup apabila pengesah menerimanya; bahaya apabila disahkan).",
       "clearanceHelp": "Semua rekod setakat ini, dikira oleh modul masing-masing dan tidak dicampur dengan jenis yang satu lagi.",
       "nothingToday": "Tiada rekod tapak hari ini.",
@@ -11216,7 +11231,7 @@
       "SAFETY_INCIDENT": "Bahaya",
       "FIELD_TASK": "Tugasan tapak",
       "DISPOSAL": "Pembersihan tapak",
-      "WASTE_DISPATCH": "Pesanan sisa",
+      "WASTE_DISPATCH": "Pesanan kitar semula",
       "WASTE_OUTGOING": "Bahan kitar semula keluar",
       "GATE_INCIDENT": "Rekod foto pintu",
       "CLAIM": "Progress Claim"
@@ -13312,6 +13327,7 @@
       "unit_price": "Harga seunit",
       "amount_paid": "Jumlah dibayar",
       "outstanding": "Baki tertunggak",
+      "overpaid_amount": "Terlebih bayar",
       "issued_at": "Dikeluarkan",
       "locked_at": "Dikunci",
       "scale": "Penimbang",
@@ -13705,7 +13721,7 @@
       "userProfiles": "Profil dan carian pengguna",
       "userStatistics": "Statistik pengguna",
       "versionSettings": "Pengurusan versi",
-      "wasteDispatches": "Pesanan sisa",
+      "wasteDispatches": "Pesanan kitar semula",
       "wasteOutgoing": "Permohonan bahan alam sekitar keluar",
       "workforceGps": "Lokasi langsung tenaga kerja",
       "myTasks": "Tugasan saya",
@@ -13754,7 +13770,7 @@
     "users": "Pengguna",
     "vehicles": "Kenderaan",
     "version_management": "Pengurusan Versi",
-    "waste_dispatches": "Penghantaran sisa",
+    "waste_dispatches": "Pesanan kitar semula",
     "waste_orders": "Pesanan sisa",
     "waste_outgoing": "Sisa keluar tapak",
     "weighbridges": "Jambatan timbang",
@@ -15328,7 +15344,7 @@
         "photos": "Foto tapak",
         "progress_records": "Kemajuan projek",
         "safety_incidents": "Pembetulan bahaya / EHS",
-        "waste_dispatches": "Penghantaran sisa"
+        "waste_dispatches": "Pesanan kitar semula"
       },
       "period": {
         "all": "Semua masa",
@@ -16357,7 +16373,7 @@
       "estimateNote": "Ini anggaran tapak. Berat akhir datang dari jambatan timbang pengitar semula selepas muatan ditimbang.",
       "estimatedWeight": "Anggaran berat (kg)",
       "loads": "Muatan",
-      "title": "Pesanan sisa",
+      "title": "Pesanan kitar semula",
       "totalDispatches": "Muatan",
       "wasteType": "Jenis sisa"
     },
@@ -16405,7 +16421,7 @@
       "transactions": "Transaksi"
     },
     "what": {
-      "dispatches": "Ringkasan pesanan sisa",
+      "dispatches": "Ringkasan pesanan kitar semula",
       "projects": "Senarai projek",
       "receipts": "Ringkasan bahan diterima"
     }
@@ -20506,16 +20522,16 @@
   "wasteClearance": {
     "title": "Pembersihan sisa",
     "countDisposals": "Pembersihan tapak: {count}",
-    "countDispatches": "Pesanan sisa: {count}",
+    "countDispatches": "Pesanan kitar semula: {count}",
     "tab": {
       "all": "Semua",
       "disposal": "Pembersihan tapak",
-      "dispatch": "Pesanan sisa",
+      "dispatch": "Pesanan kitar semula",
       "abnormal": "Rekod pengecualian"
     },
     "kind": {
       "disposal": "Pembersihan tapak",
-      "dispatch": "Pesanan sisa"
+      "dispatch": "Pesanan kitar semula"
     },
     "newDisposal": "Permintaan pembersihan baharu",
     "column": {
@@ -20533,7 +20549,7 @@
     "lastPage": "Ini halaman terakhir.",
     "totals": {
       "disposals": "Pelupusan tapak: {records} tugas · {trips} trip · {weight} kg",
-      "dispatches": "Pesanan sisa: {records} pesanan · {trips} trip · {weight} kg ditimbang",
+      "dispatches": "Pesanan kitar semula: {records} pesanan · {trips} trip · {weight} kg ditimbang",
       "apart": "Dikira berasingan; tidak dijumlahkan."
     }
   },
@@ -22710,6 +22726,8 @@
       "labour_settle": "Selesaikan penyata buruh",
       "operator_hours_rate": "Tetapkan kadar sejam operator",
       "operator_hours_statement": "Jana atau batalkan penyata jam operator",
+      "operator_wages_open": "Buka penyelesaian gaji operator dalaman",
+      "operator_wages_statement": "Jana atau batalkan penyata gaji operator dalaman",
       "operator_hours_check": "Semak penyata jam operator",
       "operator_hours_settle": "Selesaikan penyata jam operator",
       "progress_claim_check": "Semak Progress Claim",
@@ -25133,7 +25151,7 @@
     "tick": "Saya telah menyemak semua maklumat dan ia betul.",
     "tickRequired": "(wajib ditanda)",
     "tickFirst": "Tandakan \"Saya telah menyemak semua maklumat dan ia betul.\" dahulu.",
-    "pinNext": "Selepas menanda, tekan Sahkan dan arkibkan dan masukkan PIN enam digit anda.",
+    "pinNext": "Selepas menanda, tekan Sahkan dan arkibkan (masukkan PIN enam digit anda jika diminta).",
     "closedBy": "Diarkibkan oleh {name} pada {when}. Tiada sesiapa boleh mengubah atau memadam rekod ini lagi, termasuk ibu pejabat.",
     "lockedTitle": "Rekod ini telah diarkibkan",
     "lockedNote": "Telah diarkibkan: tiada sesiapa boleh mengubah atau memadam rekod ini lagi (termasuk ibu pejabat). Ia masih boleh dilihat, dicetak dan ditambah ke pakej."
@@ -26946,7 +26964,7 @@
       "deleted_at": "Dipadam pada",
       "delivery_note_no": "No. nota hantaran",
       "description": "Penerangan",
-      "dispatch_no": "No. pesanan sisa",
+      "dispatch_no": "No. pesanan kitar semula",
       "drivers": "Pemandu",
       "dropped": "Dibuang",
       "due_at": "Tarikh akhir",
@@ -27887,6 +27905,124 @@
       "help": "Untuk akaun ujian sahaja: apabila dihidupkan, semua perkara syarikat ini yang perlu kelulusan ibu pejabat diluluskan oleh sistem serta-merta, tanpa menunggu ibu pejabat. Jangan hidupkan untuk pelanggan sebenar.",
       "switch": "Akaun ujian: kelulusan ibu pejabat diluluskan secara automatik",
       "saveFailed": "Tidak dapat disimpan. Cuba lagi."
+    }
+  },
+  "jb398": {
+    "signup": {
+      "title": "Akaun anda telah dibuka",
+      "subtitle": "Syarikat anda dan percubaan percumanya telah dibuka.",
+      "formSubtitle": "Isi butiran syarikat anda. Akaun dan percubaan percuma {days} hari dibuka sebaik sahaja anda menghantarnya.",
+      "body": "Akaun anda telah dibuka. Log masuk sekarang dengan e-mel ini dan kata laluan yang baru anda tetapkan.",
+      "trialUntil": "Percubaan percuma sehingga {date}",
+      "login": "Pergi log masuk"
+    },
+    "admin": {
+      "autoOpen": "Buka pendaftaran secara automatik",
+      "on": "Hidup",
+      "off": "Mati",
+      "onHelp": "Pendaftaran terus membuka percubaan, tanpa semakan",
+      "offHelp": "Pendaftaran menunggu sehingga anda tekan Lulus",
+      "notSaved": "Tidak disimpan. Sila cuba lagi.",
+      "autoOpenSavedOn": "Hidup: pendaftaran baharu terus membuka percubaan",
+      "autoOpenSavedOff": "Mati: pendaftaran baharu menunggu semakan anda",
+      "systemOpened": "Dibuka oleh sistem"
+    }
+  },
+  "jb400": {
+    "hint": "Diisi daripada rekod hujan projek ini; hari ini ialah cuaca semasa. Anda boleh mengubahnya.",
+    "none": "Tiada apa untuk diisi bagi hari-hari ini. Taip sendiri, atau biarkan kosong.",
+    "refill": "Isi semula daripada rekod hujan"
+  },
+  "jb402": {
+    "button": "Batal sedia diselesaikan",
+    "title": "Batal sedia diselesaikan {number}",
+    "body": "Selepas dibatalkan, {count} rekod pembersihan dalam penyelesaian ini kembali ke Belum Disemak dan boleh ditanda serta disemak semula.",
+    "reason": "Sebab (pilihan)",
+    "reasonHint": "cth. bilangan trip perlu disemak semula",
+    "confirm": "Sahkan batal",
+    "failed": "Tidak dapat dibatalkan. Sila cuba lagi.",
+    "noRight": "Anda tidak boleh menyemak kos, jadi tidak boleh membatalkan.",
+    "done": "{number} dibatalkan; {count} rekod pembersihan kembali ke Belum Disemak.",
+    "status": "Dibatalkan",
+    "cancelledNote": "Sedia diselesaikan dibatalkan: {name} · {time}. Rekod pembersihannya kembali ke Belum Disemak.",
+    "reasonShown": "Sebab: {reason}",
+    "returned": "Dikembalikan dari penyelesaian {number} (sedia diselesaikan dibatalkan)"
+  },
+  "jb403": {
+    "progress": "{current} diambil. Sekurang-kurangnya 1 foto, tidak perlu 4; anda boleh tambah lagi."
+  },
+  "jb405": {
+    "permissionGroup": {
+      "dispatch": "Pesanan kitar semula"
+    },
+    "permissionCode": {
+      "dispatch": {
+        "create": "Rekod pesanan kitar semula",
+        "update": "Kemas kini pesanan kitar semula",
+        "view": "Lihat pesanan kitar semula"
+      }
+    },
+    "approvalResource": {
+      "dispatch": "Pesanan kitar semula"
+    },
+    "oldOrders": {
+      "button": "Pesanan terdahulu ({count})",
+      "title": "Pesanan terdahulu",
+      "help": "Pesanan kitar semula yang dibuat terus sebelum permohonan bahan alam sekitar keluar wujud. Lihat sahaja. Klik satu baris untuk membukanya."
+    },
+    "openOrder": "Buka pesanan kitar semula",
+    "opening": "Membuka pesanan kitar semula…"
+  },
+  "jb401": {
+    "opening": "Sedang dibuka, sila tunggu…",
+    "button": "Gaji operator dalaman",
+    "title": "Penyelesaian gaji operator dalaman",
+    "help": "Selesaikan gaji semua operator syarikat sendiri: jam pada mesin sendiri dan mesin sewaan, sama ada sewaan sudah diselesaikan atau belum. Jam yang sudah dalam penyata jam operator atau penyata gaji dalaman tidak dimasukkan dua kali.",
+    "company": "Operator syarikat sendiri",
+    "generate": "Jana penyata gaji dalaman",
+    "generatePin": "Penjanaan menggunakan PIN yang baru anda masukkan. Jam dalam penyata tidak dimasukkan ke penyata kedua.",
+    "generatedToast": "Penyata gaji dalaman {number} dijana.",
+    "skippedInHours": "{count} sudah diselesaikan dalam penyata jam operator ({numbers}) - tidak dimasukkan.",
+    "skippedNotOwn": "{count} bukan operator syarikat sendiri (majikan lain, atau tidak berdaftar) - tidak dimasukkan.",
+    "skippedInWages": "{count} sudah diselesaikan dalam penyata gaji dalaman ({numbers}) - tidak dimasukkan.",
+    "kindLabel": "Jenis penyata",
+    "kindHOURS": "Penyata jam operator",
+    "kindWAGES": "Penyata gaji dalaman",
+    "tag": "Gaji dalaman",
+    "windowTitle": "Penyata gaji operator dalaman {number}",
+    "checkCompany": "Syarikat sendiri (gaji dalaman)"
+  },
+  "jb404": {
+    "testRecycler": {
+      "help": "Apabila dihidupkan, jambatan timbang pengitar semula ini ialah jambatan timbang ujian: selepas lori didaftarkan di Pintu jambatan timbang, jambatan timbang ujian menghantar berat sendiri kira-kira 10 saat kemudian (mula-mula berat kasar, kemudian berat kosong); tiada sesiapa menaip nombor. Tiket dan penyelesaiannya ditanda Ujian dan tidak masuk bil komisen. MSE tidak terlibat dalam timbangan. Biarkan tutup untuk pengitar semula sebenar.",
+      "switch": "Pengitar semula ujian (jambatan timbang ujian menghantar berat sendiri)"
+    },
+    "gate": {
+      "testWeighbridge": "Jambatan timbang ujian: berat dihantar sendiri kira-kira {seconds} saat selepas didaftarkan"
+    },
+    "tare": {
+      "fromTicket": "Tiket {no}",
+      "manualOld": "Ditaip sebelum ini; tidak digunakan lagi",
+      "onlyWeighbridge": "Berat kosong hanya boleh datang daripada jambatan timbang; ia tidak boleh ditaip."
+    },
+    "balance": {
+      "label": "Perbezaan",
+      "paidInFull": "Dibayar penuh",
+      "unpaid": "Belum dibayar {currency} {amount}",
+      "overpaid": "Terlebih bayar {currency} {amount}"
+    },
+    "payment": {
+      "anyAmount": "Masukkan jumlah yang benar-benar dibayar; lebih atau kurang direkodkan seperti adanya."
+    },
+    "report": {
+      "overpaid": "Terlebih bayar",
+      "overpaidAmount": "Jumlah terlebih bayar"
+    }
+  },
+  "jb406": {
+    "linkOff": {
+      "title": "Fungsi ini tidak dibuka",
+      "body": "Sila hubungi pejabat tapak."
     }
   }
 }

@@ -1646,6 +1646,11 @@ export interface DisposalRequest extends RecordedBy {
   fee_state?: DisposalFeeState | null;
   /** The 清运结算 it is in, from 确认核对 on. */
   settlement?: DisposalSettlementRef | null;
+  /**
+   * JB402 (客户 12-12 事项5): the cancelled 准备结算 item this job came back
+   * from (【取消准备结算】), until it is checked again; null otherwise.
+   */
+  returned_from?: DisposalReturnedFrom | null;
   /** 金额查看 off for the reader: the amounts above are null. */
   amounts_hidden?: boolean;
   /**
@@ -1670,6 +1675,15 @@ export type DisposalFeeState =
   | "no_fee"
   | "internal"
   | "not_archived";
+
+/** JB402: 「已从结算单 CS-… 退回（取消准备结算）」 - who, when, why. */
+export interface DisposalReturnedFrom {
+  id: string;
+  number: string;
+  cancelled_at: string | null;
+  cancelled_by_name: string;
+  cancel_reason: string;
+}
 
 export interface DisposalSettlementRef {
   id: string;

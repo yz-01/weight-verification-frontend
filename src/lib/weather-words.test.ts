@@ -38,8 +38,10 @@ describe("the word for a weather reading", () => {
     expect(weatherWordKey(4)).toBe("cloudy");
     const dashboard = read("components/dashboard/headquarters-reference.tsx");
     expect(dashboard).toContain("const key = weatherWordKey(code);");
+    // Since JB400 the daily report's line is built by the server, whose
+    // ``daily_report_weather.weather_word_key`` is this same list.
     const form = read("components/progress/daily-reports.tsx");
-    expect(form).toContain("weatherWordKey(weather.data.weather_code)");
+    expect(form).toContain('const weatherWords = followsDays ? (weather.data?.text ?? "") : "";');
   });
 
   it("has a word in every language for each of them", () => {
@@ -86,7 +88,8 @@ describe("日报天气: the box, the list, the report centre", () => {
     const weather = `${zh.headquarters.reference.temperature.replace("{value}", "27")} ${zh.headquarters.reference.weather.drizzle}`;
     expect(weather).toBe("27°C 毛毛雨");
     const form = read("components/progress/daily-reports.tsx");
-    expect(form).toContain("const offeredName = report ? reportWeather(report) : weatherWords;");
+    // Since JB400 the server builds the line (rain records, 晴天, today's weather).
+    expect(form).toContain("const offeredName = report && !autoWeather ? reportWeather(report) : weatherWords;");
     expect(form).not.toContain('t("reports.defaultNameWeather"');
     for (const messages of [zh, zhTW, en, ms]) {
       expect(messages.progressPage.reports.weatherFilled).toBeTruthy();
@@ -99,14 +102,12 @@ describe("日报天气: the box, the list, the report centre", () => {
 describe("the form", () => {
   const form = read("components/progress/daily-reports.tsx");
 
-  it("reads the weather at the report's own project, only for a new report whose first day is today", () => {
-    // The 开始日期 in the box now (JB352): changed to another day, no weather
-    // of today goes with it (JB186 「开始日期不是今天就不带」).
-    expect(form).toContain(
-      "const takesWeather = reportTakesWeather({ editing: Boolean(report), firstDay: from, today });",
-    );
-    expect(form).toContain('queryKey: ["daily-reports", "weather", project],');
-    expect(form).toContain("enabled: takesWeather && Boolean(project),");
+  it("reads the line at the report's own project for the days chosen (JB400, was: today only)", () => {
+    // 客户 12-12 事项 3 「根据所选日期范围，自动关联现有雨天记录」 replaced
+    // JB186 「开始日期不是今天就不带」: every range is filled, by the server.
+    expect(form).toContain('queryKey: ["daily-reports", "weather", project, from, weatherLast, locale],');
+    expect(form).toContain("enabled: followsDays && Boolean(project && from),");
+    expect(form).not.toContain("reportTakesWeather(");
   });
 
   it("shows the line offered until the writer types, then leaves the box to him", () => {
@@ -115,6 +116,6 @@ describe("the form", () => {
   });
 
   it("says where the weather came from, or that none could be read", () => {
-    expect(form).toContain('{weatherWords ? t("reports.weatherFilled") : t("reports.weatherMissing")}');
+    expect(form).toContain('{weatherWords ? t400("hint") : t400("none")}');
   });
 });

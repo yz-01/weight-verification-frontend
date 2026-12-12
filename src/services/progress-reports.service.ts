@@ -56,18 +56,25 @@ export const collectDailyReportEntries = (query: {
 }) => api.get<DailyReportCollection>("/api/daily-reports/collect_entries/", query);
 
 /**
- * The weather now at `project`, for a new report's 日报天气 (JB186), or null:
- * a project with no location, or a weather service that does not answer.
- * Silent - the form says so itself and offers the name without a weather.
+ * The 日报天气 line for a report of `project` over these days (JB400, 客户
+ * 12-12 事项 3): built by the server from the project's rain records - 晴天
+ * for a day without, the weather now for today - in the reader's language.
+ * `text` is null for a project this reader cannot see, "" when nothing is
+ * known. Silent - the form says so itself and the box stays his to fill.
  */
-export async function getDailyReportWeather(project: string): Promise<WeatherReading | null> {
-  const data = await api.get<{ weather: WeatherReading | null }>(
-    "/api/daily-reports/get_weather/",
-    { project },
-    { silent: true },
-  );
-  return data.weather;
+export interface DailyReportWeatherLine {
+  text: string | null;
+  rain: { days: number; times: number; minutes: number } | null;
+  today_weather: string | null;
+  weather: WeatherReading | null;
 }
+
+export const getDailyReportWeather = (query: {
+  project: string;
+  date_from: string;
+  date_to: string;
+  lang: string;
+}) => api.get<DailyReportWeatherLine>("/api/daily-reports/get_weather/", query, { silent: true });
 
 /** The report as a PDF, fetched once for 预览 · 打印 · 导出 · 发送 (H15). */
 export const dailyReportPdfFile = (id: string, lang: string, name: string) =>
@@ -78,8 +85,9 @@ export const dailyReportPdfFile = (id: string, lang: string, name: string) =>
   });
 
 /**
- * Write a daily report. `signOffPin` is the sign-off PIN typed when the
- * editor opened (I29): sent again so it is typed once; the server checks it.
+ * Write a daily report. Since JB399 the editor sends no PIN of its own: the
+ * server answers `sign_off_pin_required` and the shared dialog asks once, at
+ * 【保存】 (客户 12-12 事项 2). `signOffPin` stays for a caller that has one.
  */
 export async function createDailyReport(payload: DailyReportPayload, signOffPin?: string) {
   const row = await api.post<DailyReport>("/api/daily-reports/create_report/", payload, {

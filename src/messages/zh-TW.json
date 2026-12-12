@@ -2475,7 +2475,9 @@
       "cwe_offline_alert_after_seconds": "離線多久後提醒（秒）",
       "field_geofence_confirm_readings": "確認進場 / 離場要連續幾次準確定位",
       "field_geofence_accuracy_cap_m": "定位誤差上限（公尺），超過不算",
-      "signup_notify_emails": "新註冊申請通知郵箱"
+      "signup_notify_emails": "新註冊申請通知郵箱",
+      "signup_auto_open": "註冊自動開通",
+      "sign_off_pin_grace_minutes": "簽核密碼免重複輸入時間（分鐘）"
     },
     "guide": {
       "advancedDescription": "只有接入工程師需要調整的 JSON、識別參數、超時、重試和頻率設置。一般使用者可以保持默認值。",
@@ -2708,7 +2710,9 @@
     },
     "help": {
       "commission_enabled": "關掉後，系統不再開出新的平台佣金帳單（自動和手動都不開）。已經開出的帳單照樣要付。",
-      "signup_notify_emails": "有新的註冊申請時，發郵件到這些郵箱。可以填多個，用逗號分開；不填就發到「基本設置」的 Email。"
+      "signup_notify_emails": "有新的註冊申請時，發郵件到這些郵箱。可以填多個，用逗號分開；不填就發到「基本設置」的 Email。",
+      "signup_auto_open": "打開：客戶驗證郵箱、選好業務類型、設好密碼後，系統馬上開通公司和試用，客戶可以馬上登入，不用等你審核。關掉：每個註冊申請都要你在「註冊申請」按【通過】才開通。",
+      "sign_off_pin_grace_minutes": "同一個人處理同一筆記錄，輸入簽核密碼後這段時間內下一步不再問。0 = 每一步都要輸入。"
     }
   },
   "adminTechnicalSupport": {
@@ -3279,7 +3283,8 @@
       "MATERIAL_RETURN": "材料退場",
       "PERMIT": "施工准證",
       "GATE_INCIDENT": "門崗記錄",
-      "WASTE_DISPATCH": "廢料訂單",
+      "WASTE_DISPATCH": "回收訂單",
+      "WASTE_ORDER": "廢料訂單",
       "EQUIPMENT_HOURS": "設備操作員工時",
       "FIELD_TASK": "現場任務",
       "ATTENDANCE": "人員進場",
@@ -4111,6 +4116,7 @@
       "disposal_fee_set": "設定每車清運費用",
       "disposal_settlement_checked": "清運記錄確認核對",
       "disposal_settlement_settled": "清運結算完畢",
+      "disposal_settlement_cancelled": "取消準備結算（清運記錄退回未核對）",
       "disposal_settlement_pdf_previewed": "預覽清運結算單",
       "disposal_settlement_pdf_exported": "匯出清運結算單",
       "disposal_lorry_signed": "填寫車牌和清運簽名",
@@ -4132,6 +4138,8 @@
       "operator_rate_set": "設定工時單價",
       "operator_hours_statement_created": "生成工時結算單",
       "operator_hours_statement_cancelled": "作廢工時結算單",
+      "operator_wages_statement_created": "生成內部工資結算單",
+      "operator_wages_statement_cancelled": "作廢內部工資結算單",
       "operator_hours_statement_pdf_exported": "導出工時結算單 PDF",
       "operator_hours_statement_pdf_previewed": "預覽工時結算單 PDF",
       "operator_hours_checked": "工時結算單核對",
@@ -4150,6 +4158,7 @@
       "package_pdf_rebuilt": "重新生成資料包 PDF",
       "signup_submitted": "提交註冊申請",
       "signup_approved": "通過註冊申請，開通試用",
+      "signup_auto_approved": "註冊後系統自動開通試用",
       "signup_rejected": "拒絕註冊申請",
       "trial_ended": "試用結束，自動停用",
       "trial_extended": "延長試用",
@@ -4166,7 +4175,8 @@
       "test_recycler_switch": "測試用回收商 開 / 關",
       "test_hq_auto_approve_switch": "測試帳號：總部審批自動批准 開 / 關",
       "test_account_auto_approved": "系統自動批准（測試帳號）",
-      "test_weighing": "測試稱重"
+      "test_weighing": "測試稱重",
+      "test_weighbridge": "測試地磅自動稱重"
     },
     "objectType": {
       "SignOffAssistant": "助理副密碼",
@@ -8368,7 +8378,7 @@
       "commissionRevenue": "佣金收入",
       "companies": "客戶公司",
       "contractors": "建築商",
-      "dispatches": "廢料訂單記錄",
+      "dispatches": "回收訂單記錄",
       "driverTasks": "司機任務",
       "fieldTasks": "現場任務",
       "onlineUsers": "當前在線",
@@ -9334,6 +9344,7 @@
       "company_subscription_expired": "請先續訂該建築商的配套，再啟用公司。",
       "company_suspended": "貴公司的賬號已停用，請聯繫 MSE Trace 客服。",
       "config_invalid_value": "請檢查該設置值後重試。",
+      "config_out_of_range": "請填 {min} 到 {max} 之間的整數。",
       "config_not_found": "找不到該系統設置。",
       "config_readonly": "該系統設置僅供查看。",
       "config_required": "不能移除必要的系統設置。",
@@ -10042,12 +10053,16 @@
       "operator_rate_duplicate_date": "這個單價在 {date} 已經有一條了，同一天只能有一條。要改就換一個生效日期。",
       "operator_statement_locked": "工時結算單 {statement_no} 已經核對過或已作廢，不能再改。",
       "operator_hours_rented": "這些工時都是租賃設備的（{count} 筆）。租賃設備的費用（含操作員）在設備租賃月結單裡結算，不在這裡結算。操作人員工時結算只結算總包自有設備的操作人員。",
+      "operator_wages_empty": "這段日期沒有可以結算的本公司操作人員工資：已經在內部工資結算單裡的 {in_statement} 筆，已經在工時結算單裡結算的 {in_hours_statement} 筆，操作人員不是本公司人員的 {not_own} 筆，缺開工或缺收工的 {incomplete} 筆，沒有填操作人員的 {no_operator} 筆。",
+      "operator_hours_in_wages": "這段日期的 {count} 筆工時已經在內部工資結算單裡結算（{numbers}），不能再開工時結算單。",
       "operator_statement_rented": "工時結算單 {statement_no} 裡有 {count} 筆是租賃設備的工時，費用在設備租賃月結單裡結算，不能核對或結算。請把這張單作廢，再重新生成。",
       "operator_check_other_company": "工時結算單 {reference} 是另一家公司的。一次核對只能勾同一家公司的結算單。",
       "disposal_settlement_payment_missing": "{settlement_no} 還沒有上傳付款憑證和付款編號，不能確認結算完畢。請先上傳付款憑證並填寫付款編號。",
       "disposal_payment_no_required": "請填寫付款編號。",
       "disposal_payment_file_required": "請上傳付款憑證（照片或 PDF）。",
       "disposal_settlement_payment_locked": "{settlement_no} 已經結算完畢並鎖定，付款憑證不能再改。",
+      "disposal_settlement_cancel_settled": "{settlement_no} 已經結算完畢，不能取消準備結算。",
+      "disposal_settlement_cancelled": "{settlement_no} 已經取消準備結算，裡面的清運記錄已經退回「未核對」。",
       "disposal_fee_project_required": "請先選項目。清運費用按項目分別設定。",
       "material_request_spec_unmatched": "這筆記錄（{reference}）有材料和關聯的 MR 對不上：{materials}。請先在「關聯申請」的「規格核對」處理好（選好歸入 MR 的哪一項，或改正單位），才能確認歸檔。",
       "material_request_spec_choice_invalid": "請選擇關聯 MR 裡同一種材料、同一個單位的那一項。",
@@ -11182,7 +11197,7 @@
         "overdue_rectifications": "逾期整改",
         "material_receipts_today": "今日材料進場"
       },
-      "wasteDispatches": "廢料訂單",
+      "wasteDispatches": "回收訂單",
       "siteDisposals": "垃圾清運",
       "records": "數量",
       "trips": "車次",
@@ -11195,7 +11210,7 @@
       "other": "公司層級／未關聯項目",
       "total": "合計",
       "drillHelp": "各項目的明細，加起來等於上面的總數。",
-      "todayRecordsHelp": "今天發生的現場記錄：材料進場及退場、材料出場、設備交接、工程進度、整改、現場任務提交、垃圾清運、廢料訂單、環保材料出場、門崗拍照記錄。在場人員另外計算，不算在這裡。",
+      "todayRecordsHelp": "今天發生的現場記錄：材料進場及退場、材料出場、設備交接、工程進度、整改、現場任務提交、垃圾清運、回收訂單、環保材料出場、門崗拍照記錄。在場人員另外計算，不算在這裡。",
       "overdueHelp": "過了截止時間、還沒閉環的（任務要確認人確認完成才算閉環，整改要驗收通過）。",
       "clearanceHelp": "至今的累計，各自按本身模組統計，兩類不相加。",
       "nothingToday": "今天還沒有現場記錄。",
@@ -11216,7 +11231,7 @@
       "SAFETY_INCIDENT": "整改",
       "FIELD_TASK": "現場任務",
       "DISPOSAL": "垃圾清運",
-      "WASTE_DISPATCH": "廢料訂單",
+      "WASTE_DISPATCH": "回收訂單",
       "WASTE_OUTGOING": "環保材料出場",
       "GATE_INCIDENT": "門崗拍照記錄",
       "CLAIM": "Progress Claim"
@@ -13312,6 +13327,7 @@
       "unit_price": "單價",
       "amount_paid": "已付金額",
       "outstanding": "未付金額",
+      "overpaid_amount": "多付金額",
       "issued_at": "出具日期",
       "locked_at": "鎖定日期",
       "scale": "地磅",
@@ -13705,7 +13721,7 @@
       "userProfiles": "用戶資料與查詢",
       "userStatistics": "用戶統計",
       "versionSettings": "版本管理",
-      "wasteDispatches": "廢料訂單",
+      "wasteDispatches": "回收訂單",
       "wasteOutgoing": "環保材料出場申請",
       "workforceGps": "人員實時位置",
       "myTasks": "我的待辦",
@@ -13754,7 +13770,7 @@
     "users": "用戶",
     "vehicles": "車輛",
     "version_management": "版本管理",
-    "waste_dispatches": "廢料訂單",
+    "waste_dispatches": "回收訂單",
     "waste_orders": "廢料訂單",
     "waste_outgoing": "環保材料出場申請",
     "weighbridges": "地磅",
@@ -15328,7 +15344,7 @@
         "photos": "現場照片",
         "progress_records": "工程進度",
         "safety_incidents": "整改 / EHS",
-        "waste_dispatches": "廢料訂單"
+        "waste_dispatches": "回收訂單"
       },
       "period": {
         "all": "全部",
@@ -16357,7 +16373,7 @@
       "estimateNote": "這些是工地的預估值。最終重量在貨物過磅後由回收商的地磅給出。",
       "estimatedWeight": "預估重量（公斤）",
       "loads": "車次",
-      "title": "廢料訂單",
+      "title": "回收訂單",
       "totalDispatches": "車次",
       "wasteType": "廢料類型"
     },
@@ -16405,7 +16421,7 @@
       "transactions": "交易筆數"
     },
     "what": {
-      "dispatches": "廢料訂單匯總",
+      "dispatches": "回收訂單匯總",
       "projects": "項目列表",
       "receipts": "材料進場匯總"
     }
@@ -20506,16 +20522,16 @@
   "wasteClearance": {
     "title": "垃圾清運",
     "countDisposals": "垃圾清運 {count} 筆",
-    "countDispatches": "廢料訂單 {count} 筆",
+    "countDispatches": "回收訂單 {count} 筆",
     "tab": {
       "all": "全部",
       "disposal": "垃圾清運",
-      "dispatch": "廢料訂單",
+      "dispatch": "回收訂單",
       "abnormal": "異常記錄"
     },
     "kind": {
       "disposal": "垃圾清運",
-      "dispatch": "廢料訂單"
+      "dispatch": "回收訂單"
     },
     "newDisposal": "新增清運申請",
     "column": {
@@ -20533,7 +20549,7 @@
     "lastPage": "已經是最後一頁。",
     "totals": {
       "disposals": "垃圾清運：{records} 筆 · {trips} 車次 · {weight} kg",
-      "dispatches": "廢料訂單：{records} 筆 · {trips} 車次 · 過磅 {weight} kg",
+      "dispatches": "回收訂單：{records} 筆 · {trips} 車次 · 過磅 {weight} kg",
       "apart": "兩類分開統計，不合計。"
     }
   },
@@ -22710,6 +22726,8 @@
       "labour_settle": "結算人工結算單",
       "operator_hours_rate": "設定工時單價",
       "operator_hours_statement": "生成或作廢工時結算單",
+      "operator_wages_open": "打開內部操作人員工資結算",
+      "operator_wages_statement": "生成或作廢內部工資結算單",
       "operator_hours_check": "核對工時結算單",
       "operator_hours_settle": "結算工時結算單",
       "progress_claim_check": "核對 Progress Claim",
@@ -25133,7 +25151,7 @@
     "tick": "我已核對所有資料，確認無誤。",
     "tickRequired": "（必須勾選）",
     "tickFirst": "請先勾選「我已核對所有資料，確認無誤。」",
-    "pinNext": "勾選後，按【確認歸檔】並輸入六位數密碼。",
+    "pinNext": "勾選後，按【確認歸檔】（需要時輸入六位數密碼）。",
     "closedBy": "由 {name} 於 {when} 確認歸檔。歸檔後任何人都不能修改或刪除這筆記錄，包括總部管理員。",
     "lockedTitle": "這筆記錄已確認歸檔",
     "lockedNote": "已確認歸檔：任何人都不能再修改或刪除這筆記錄（包括總部管理員），只能查看、列印和加進資料包。"
@@ -26946,7 +26964,7 @@
       "deleted_at": "刪除時間",
       "delivery_note_no": "送貨單號",
       "description": "說明",
-      "dispatch_no": "廢料訂單號",
+      "dispatch_no": "回收訂單號",
       "drivers": "司機",
       "dropped": "已移除",
       "due_at": "截止時間",
@@ -27887,6 +27905,124 @@
       "help": "只給測試帳號用：打開後，這家公司所有需要總部審批的事項由系統自動批准，不用等總部人工審批。正式客戶不要打開。",
       "switch": "測試帳號：總部審批自動批准",
       "saveFailed": "保存失敗，請再試一次。"
+    }
+  },
+  "jb398": {
+    "signup": {
+      "title": "帳號已開通",
+      "subtitle": "公司和免費試用已經開通",
+      "formSubtitle": "填寫公司資料，發送後馬上開通帳號和 {days} 天免費試用",
+      "body": "你的帳號已開通，現在就可以登入。請用這個郵箱和你剛才設的密碼登入。",
+      "trialUntil": "免費試用到 {date}",
+      "login": "去登入"
+    },
+    "admin": {
+      "autoOpen": "註冊自動開通",
+      "on": "開",
+      "off": "關",
+      "onHelp": "客戶註冊後馬上開通試用，不用審核",
+      "offHelp": "客戶註冊後要你按【通過】才開通",
+      "notSaved": "沒有儲存，請再試一次。",
+      "autoOpenSavedOn": "已打開：新的註冊會馬上開通試用",
+      "autoOpenSavedOff": "已關掉：新的註冊要你審核後才開通",
+      "systemOpened": "系統自動開通"
+    }
+  },
+  "jb400": {
+    "hint": "按這個項目的雨天記錄自動帶出，今天是即時天氣，可以自己改。",
+    "none": "這幾天沒有可帶入的天氣，可以自己填，也可以不填。",
+    "refill": "按雨天記錄重新帶入"
+  },
+  "jb402": {
+    "button": "取消準備結算",
+    "title": "取消準備結算 {number}",
+    "body": "取消後，這張結算單的 {count} 筆清運記錄會退回「未核對」，可以重新勾選核對。",
+    "reason": "取消原因（可不填）",
+    "reasonHint": "例如：車次要再核對",
+    "confirm": "確認取消",
+    "failed": "取消失敗，請再試一次。",
+    "noRight": "你沒有確認核對的權限，不能取消準備結算。",
+    "done": "{number} 已取消，{count} 筆清運記錄已退回「未核對」。",
+    "status": "已取消",
+    "cancelledNote": "已取消準備結算：{name} · {time}。裡面的清運記錄已經退回「未核對」。",
+    "reasonShown": "原因：{reason}",
+    "returned": "已從結算單 {number} 退回（取消準備結算）"
+  },
+  "jb403": {
+    "progress": "已拍 {current} 張。最少拍 1 張，不用拍滿 4 張，也可以繼續新增其他照片。"
+  },
+  "jb405": {
+    "permissionGroup": {
+      "dispatch": "回收訂單"
+    },
+    "permissionCode": {
+      "dispatch": {
+        "create": "登記回收訂單",
+        "update": "更新回收訂單",
+        "view": "查看回收訂單"
+      }
+    },
+    "approvalResource": {
+      "dispatch": "回收訂單"
+    },
+    "oldOrders": {
+      "button": "以前的訂單（{count}）",
+      "title": "以前的訂單",
+      "help": "這些是有「環保材料出場申請」之前直接建的回收訂單，只能查看。點一行打開。"
+    },
+    "openOrder": "查看回收訂單",
+    "opening": "正在打開回收訂單…"
+  },
+  "jb401": {
+    "opening": "正在打開，請稍等…",
+    "button": "內部操作人員工資結算",
+    "title": "內部操作人員工資結算",
+    "help": "結算本公司所有操作人員的工資：自有設備和租賃設備的工時都算，不管設備租賃是否已經結算。已經在工時結算單或內部工資結算單裡的工時，不會再開第二次。",
+    "company": "本公司的操作人員",
+    "generate": "生成內部工資結算單",
+    "generatePin": "生成時用你剛才輸入的簽核密碼。開進結算單的工時不會再開第二次。",
+    "generatedToast": "已生成內部工資結算單 {number}。",
+    "skippedInHours": "{count} 筆已經在工時結算單裡結算（{numbers}），這次不再開。",
+    "skippedNotOwn": "{count} 筆的操作人員不是本公司人員（有所屬公司或僱主，或沒有登記），這次不開。",
+    "skippedInWages": "{count} 筆已經在內部工資結算單裡結算（{numbers}），這次不再開。",
+    "kindLabel": "結算單種類",
+    "kindHOURS": "工時結算單",
+    "kindWAGES": "內部工資結算單",
+    "tag": "內部工資",
+    "windowTitle": "內部操作人員工資結算單 {number}",
+    "checkCompany": "本公司（內部工資）"
+  },
+  "jb404": {
+    "testRecycler": {
+      "help": "打開後，這家回收商的地磅是測試地磅：在「地磅門口」登記車子後，測試地磅大約 10 秒後自己送出重量（第一次是毛重，第二次是皮重），沒有人輸入數字。做出來的地磅單和結算單都標「測試」，不計入佣金賬單。MSE 不參與稱重。真正的回收商不要打開。",
+      "switch": "測試用回收商（測試地磅自動送出重量）"
+    },
+    "gate": {
+      "testWeighbridge": "測試地磅：登記後約 {seconds} 秒自動送出重量"
+    },
+    "tare": {
+      "fromTicket": "地磅單 {no}",
+      "manualOld": "以前手動填寫，不再用於計算",
+      "onlyWeighbridge": "皮重只能由地磅稱出，不能手動填寫。"
+    },
+    "balance": {
+      "label": "差額",
+      "paidInFull": "已付清",
+      "unpaid": "未付 {currency} {amount}",
+      "overpaid": "多付 {currency} {amount}"
+    },
+    "payment": {
+      "anyAmount": "按實際付的金額填寫，多付或少付都照實記錄。"
+    },
+    "report": {
+      "overpaid": "多付",
+      "overpaidAmount": "多付金額"
+    }
+  },
+  "jb406": {
+    "linkOff": {
+      "title": "這個功能沒有開通",
+      "body": "請聯絡工地辦公室。"
     }
   }
 }

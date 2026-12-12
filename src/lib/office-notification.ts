@@ -112,10 +112,10 @@ export function officeNotificationHref(
       return `/weighing/${encodeURIComponent(session)}`;
     }
 
-    const dispatch = query.get("dispatch");
-    if (parsed.pathname === "/waste-outgoing" && dispatch && !query.get("record")) {
-      return `/dispatches/${encodeURIComponent(dispatch)}`;
-    }
+    // `/waste-outgoing?dispatch=<order>` (收运时间, 回收订单状态, 派车 ...) is
+    // kept as it is: that page opens the order's application, or an order
+    // made before applications itself (JB405, 客户 12-12 事项 8 - it used to
+    // open the builder's 废料订单 page, which is gone).
 
     // 结算单已开出 / 已记录付款 filed for the contractor before JB207-4 linked
     // the recycler's `/settlements/<id>`, which the contractor's portal turns
