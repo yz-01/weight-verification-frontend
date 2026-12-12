@@ -9463,6 +9463,8 @@
       "partnership_already_exists": "與這家公司已存在合作關係。",
       "partnership_not_active": "此合作關係當前未生效。",
       "partnership_not_counterparty": "只有另一方公司可以回應此合作申請。",
+      "partnership_contractor_chooses": "合作要由建築商來申請。建築商申請後，你在【建築商合作】按【接受】就可以。",
+      "partnership_projects_contractor_only": "合作項目由建築商綁定，你這邊只能查看。",
       "partnership_not_found": "找不到這條合作關係。",
       "payment_not_found": "找不到該付款記錄。",
       "payout_already_exists": "這段期間已經算過佣金了。請在下面的列表裡處理原來那一筆。",
@@ -28023,6 +28025,15 @@
     "linkOff": {
       "title": "這個功能沒有開通",
       "body": "請聯絡工地辦公室。"
+    }
+  },
+  "jb408": {
+    "hint": "只有建築商可以向你申請合作。申請會顯示在這裡，你按【接受】就開始合作。",
+    "projects": {
+      "button": "合作項目",
+      "title": "合作項目",
+      "description": "{contractor} 綁定給你的項目。只有建築商可以增加或取消。",
+      "none": "建築商還沒有綁定項目"
     }
   }
 }

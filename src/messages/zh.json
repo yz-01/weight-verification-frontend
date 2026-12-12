@@ -9463,6 +9463,8 @@
       "partnership_already_exists": "与这家公司已存在合作关系。",
       "partnership_not_active": "此合作关系当前未生效。",
       "partnership_not_counterparty": "只有另一方公司可以回应此合作申请。",
+      "partnership_contractor_chooses": "合作要由建筑商来申请。建筑商申请后，你在【建筑商合作】按【接受】就可以。",
+      "partnership_projects_contractor_only": "合作项目由建筑商绑定，你这边只能查看。",
       "partnership_not_found": "找不到这条合作关系。",
       "payment_not_found": "找不到该付款记录。",
       "payout_already_exists": "这段期间已经算过佣金了。请在下面的列表里处理原来那一笔。",
@@ -28023,6 +28025,15 @@
     "linkOff": {
       "title": "这个功能没有开通",
       "body": "请联络工地办公室。"
+    }
+  },
+  "jb408": {
+    "hint": "只有建筑商可以向你申请合作。申请会显示在这里，你按【接受】就开始合作。",
+    "projects": {
+      "button": "合作项目",
+      "title": "合作项目",
+      "description": "{contractor} 绑定给你的项目。只有建筑商可以增加或取消。",
+      "none": "建筑商还没有绑定项目"
     }
   }
 }

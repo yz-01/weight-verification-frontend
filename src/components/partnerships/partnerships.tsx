@@ -2,18 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import {
-  BadgeCheck,
-  Ban,
-  FolderCog,
-  Handshake,
-  Link2,
-  Loader2,
-  Plus,
-  Unlink,
-  X,
-  XCircle,
-} from "lucide-react";
+import { BadgeCheck, Ban, FolderCog, X, XCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
@@ -21,7 +10,6 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DataTable, SortableHeader } from "@/components/shared/data-table";
 import {
-  FieldWrapper,
   ListHeader,
   StatusBadge,
   TypeBadge,
@@ -35,32 +23,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useListQuery } from "@/hooks/use-list-query";
-import { useDebounce } from "@/hooks/use-debounce";
 import type {
   CompanyPartnership,
-  PartnershipProjectBinding,
   PartnershipStatus,
 } from "@/interfaces/partnership";
 import { useDateFormat } from "@/lib/dates";
 import {
-  bindPartnershipProject,
-  getAvailablePartnerCompanies,
-  getAvailablePartnerProjects,
   getPartnerships,
-  requestPartnership,
   respondPartnership,
   suspendPartnership,
-  unbindPartnershipProject,
 } from "@/services/partnership.service";
 
 const STATUS_TONE: Record<
@@ -84,7 +56,6 @@ export function Partnerships() {
   const { can, user } = useAuth();
   const queryClient = useQueryClient();
   const list = useListQuery(["status"]);
-  const [requestOpen, setRequestOpen] = useState(false);
   const [response, setResponse] = useState<ResponseDecision | null>(null);
   const [suspending, setSuspending] = useState<CompanyPartnership | null>(null);
   const [managingId, setManagingId] = useState<string | null>(null);
@@ -292,18 +263,20 @@ export function Partnerships() {
                 </>
               )}
 
-              {/* 管理项目 / 暂停 in words too, as the contractor's side has
-                  them since JB206-8 (JB207W, walk 11-17). */}
+              {/* 合作项目 / 暂停 in words too, as the contractor's side has
+                  them since JB206-8 (JB207W, walk 11-17). JB408 (客户 12-12b
+                  事项3): 合作项目 only shows what the contractor bound - the
+                  recycler no longer binds or unbinds. */}
               {partnership.status === "ACTIVE" && (
                 <Button
                   variant="ghost"
                   size="sm"
                   className="h-7 gap-1 px-2 text-info hover:bg-info/10"
-                  title={t("partnerships.projects.manage")}
+                  title={t("jb408.projects.button")}
                   onClick={() => setManagingId(partnership.id)}
                 >
                   <FolderCog className="h-3.5 w-3.5" />
-                  {t("partnerships.projects.manage")}
+                  {t("jb408.projects.button")}
                 </Button>
               )}
 
@@ -331,20 +304,12 @@ export function Partnerships() {
   const activeStatus = list.filters.status ?? "";
   const managing =
     data?.results.find((partnership) => partnership.id === managingId) ?? null;
-  // Only a pair waiting or working together is left out: a rejected or
-  // suspended one can be asked again, which reopens it (JB207-5b).
-  const excludedCompanyIds = new Set(
-    (data?.results ?? [])
-      .filter((partnership) => partnership.status === "PENDING" || partnership.status === "ACTIVE")
-      .map((partnership) =>
-        user?.company_type === "RECYCLER"
-          ? partnership.contractor
-          : partnership.recycler,
-      ),
-  );
 
   return (
     <div className="flex h-[calc(100dvh-5rem)] flex-col gap-4">
+      {/* JB408 (客户 12-12b 事项3): 「业务对接必须由建筑商选择回收商并建立合作
+          关系」 - no 申请合作 here and no list of the platform's builders;
+          a builder's request shows up below and is answered with 接受. */}
       <ListHeader
         title={t("partnerships.title")}
         subtitle={
@@ -352,15 +317,10 @@ export function Partnerships() {
             ? t("common.loading")
             : t("partnerships.count", { count: totalCount })
         }
-        action={
-          canManage && currentCompanyId ? (
-            <Button onClick={() => setRequestOpen(true)}>
-              <Plus className="h-4 w-4" />
-              {t("partnerships.request.action")}
-            </Button>
-          ) : undefined
-        }
       />
+      <p className="text-sm text-muted-foreground" data-slot="jb408-partnership-hint">
+        {t("jb408.hint")}
+      </p>
 
       <DataTable
         columns={columns}
@@ -398,18 +358,9 @@ export function Partnerships() {
         onClearFilters={list.clearFilters}
       />
 
-      {requestOpen && (
-        <RequestPartnershipDialog
-          excludedCompanyIds={excludedCompanyIds}
-          onClose={() => setRequestOpen(false)}
-          onDone={refresh}
-        />
-      )}
-
       {managing && (
-        <ManageProjectsDialog
+        <PartnerProjectsDialog
           partnership={managing}
-          canManage={canManage}
           onClose={() => setManagingId(null)}
         />
       )}
@@ -480,319 +431,68 @@ function CompanyIdentity({ name, code }: { name: string; code: string }) {
   );
 }
 
-function RequestPartnershipDialog({
-  excludedCompanyIds,
+/**
+ * 合作项目 (JB408, 客户 12-12b 事项3): 「回收商只能查看已经与自己建立合作关系的
+ * 建筑商及相关授权业务资料」. The projects this builder bound to the recycler,
+ * read only - only the builder adds or removes one (the server refuses the
+ * recycler, ``partnership_projects_contractor_only``).
+ */
+function PartnerProjectsDialog({
+  partnership,
   onClose,
-  onDone,
 }: {
-  excludedCompanyIds: Set<string>;
+  partnership: CompanyPartnership;
   onClose: () => void;
-  onDone: () => void;
 }) {
   const t = useTranslations();
-  const [search, setSearch] = useState("");
-  const debouncedSearch = useDebounce(search);
-  const [company, setCompany] = useState("");
-
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ["partnerships", "available-companies", debouncedSearch.trim()],
-    queryFn: () =>
-      getAvailablePartnerCompanies({
-        search: debouncedSearch.trim() || undefined,
-      }),
-  });
-
-  const options = (data?.results ?? []).filter(
-    (option) => !excludedCompanyIds.has(option.id),
-  );
-  const request = useMutation({
-    mutationFn: () => requestPartnership(company),
-    onSuccess: () => {
-      onDone();
-      onClose();
-    },
-  });
 
   return (
     <Dialog open onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="sm:max-w-130 [&>button]:hidden">
+      <DialogContent className="max-h-[90dvh] overflow-hidden sm:max-w-170 [&>button]:hidden">
         <DialogHeader>
-          <DialogTitle>{t("partnerships.request.title")}</DialogTitle>
+          <DialogTitle>{t("jb408.projects.title")}</DialogTitle>
           <DialogDescription>
-            {t("partnerships.request.description")}
+            {t("jb408.projects.description", {
+              contractor: partnership.contractor_name,
+            })}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4">
-          <div className="space-y-1.5">
-            <Label>{t("common.search")}</Label>
-            <Input
-              value={search}
-              placeholder={t("common.searchPlaceholder")}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setCompany("");
-              }}
-            />
+        <div className="min-h-0 space-y-3 overflow-y-auto pr-1">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="panel-title">{t("jb408.projects.title")}</h3>
+            <TypeBadge label={String(partnership.project_bindings.length)} />
           </div>
 
-          <FieldWrapper label={t("partnerships.request.company")} required>
-            <Select value={company} onValueChange={setCompany}>
-              <SelectTrigger className="w-full bg-card" disabled={isLoading}>
-                <SelectValue placeholder={t("common.selectPlaceholder")} />
-              </SelectTrigger>
-              <SelectContent position="popper">
-                {options.map((option) => (
-                  <SelectItem key={option.id} value={option.id}>
-                    {option.name} ({option.code})
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {!isLoading && !isError && options.length === 0 && (
-              <p className="text-xs text-muted-foreground">
-                {t("partnerships.request.noCompanies")}
-              </p>
-            )}
-            {isError && (
-              <p className="text-xs font-medium text-destructive">
-                {t("partnerships.request.loadError")}
-              </p>
-            )}
-          </FieldWrapper>
+          {partnership.project_bindings.length === 0 ? (
+            <p className="rounded-xl border border-dashed border-panel-border p-6 text-center text-sm text-muted-foreground">
+              {t("jb408.projects.none")}
+            </p>
+          ) : (
+            <div className="divide-y rounded-lg border">
+              {partnership.project_bindings.map((item) => (
+                <div key={item.id} className="flex min-h-14 items-center gap-3 p-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-foreground">
+                      {item.project_name}
+                    </p>
+                    <p className="tabular truncate text-xs text-muted-foreground">
+                      {item.project_code} - {t(`projects.status.${item.project_status}`)}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
-        <DialogFooter className="gap-2 sm:gap-2">
-          <Button
-            variant="outline"
-            disabled={request.isPending}
-            onClick={onClose}
-          >
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
             <X className="h-4 w-4" />
-            {t("common.cancel")}
-          </Button>
-          <Button
-            requires={[[company, t("partnerships.request.company")]]}
-            disabled={request.isPending}
-            onClick={() => request.mutate()}
-          >
-            {request.isPending ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Handshake className="h-4 w-4" />
-            )}
-            {t("partnerships.request.confirm")}
+            {t("common.close")}
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function ManageProjectsDialog({
-  partnership,
-  canManage,
-  onClose,
-}: {
-  partnership: CompanyPartnership;
-  canManage: boolean;
-  onClose: () => void;
-}) {
-  const t = useTranslations();
-  const queryClient = useQueryClient();
-  const [project, setProject] = useState("");
-  const [removing, setRemoving] = useState<PartnershipProjectBinding | null>(
-    null,
-  );
-  const [reason, setReason] = useState("");
-
-  const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ["partnerships", partnership.id, "available-projects"],
-    queryFn: () => getAvailablePartnerProjects(partnership.id),
-  });
-
-  const refresh = () => {
-    void queryClient.invalidateQueries({ queryKey: ["partnerships"] });
-  };
-
-  const binding = useMutation({
-    mutationFn: () => bindPartnershipProject(partnership.id, project),
-    onSuccess: () => {
-      setProject("");
-      refresh();
-    },
-  });
-
-  const unbinding = useMutation({
-    mutationFn: (target: PartnershipProjectBinding) =>
-      unbindPartnershipProject(partnership.id, target.id, reason.trim()),
-    onSuccess: () => {
-      setRemoving(null);
-      setReason("");
-      refresh();
-    },
-  });
-
-  const boundProjectIds = new Set(
-    partnership.project_bindings.map((item) => item.project),
-  );
-  const availableProjects = (data?.results ?? []).filter(
-    (option) => !boundProjectIds.has(option.id),
-  );
-
-  return (
-    <>
-      <Dialog open onOpenChange={(next) => !next && onClose()}>
-        <DialogContent className="max-h-[90dvh] overflow-hidden sm:max-w-170 [&>button]:hidden">
-          <DialogHeader>
-            <DialogTitle>{t("partnerships.projects.title")}</DialogTitle>
-            <DialogDescription>
-              {t("partnerships.projects.description", {
-                contractor: partnership.contractor_name,
-                recycler: partnership.recycler_name,
-              })}
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="min-h-0 space-y-4 overflow-y-auto pr-1">
-            <section className="space-y-3">
-              <div className="flex items-center justify-between gap-3">
-                <h3 className="panel-title">
-                  {t("partnerships.projects.bound")}
-                </h3>
-                <TypeBadge
-                  label={String(partnership.project_bindings.length)}
-                />
-              </div>
-
-              {partnership.project_bindings.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-panel-border p-6 text-center text-sm text-muted-foreground">
-                  {t("partnerships.projects.noneBound")}
-                </p>
-              ) : (
-                <div className="divide-y rounded-lg border">
-                  {partnership.project_bindings.map((item) => (
-                    <div
-                      key={item.id}
-                      className="flex min-h-14 items-center justify-between gap-3 p-3"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-foreground">
-                          {item.project_name}
-                        </p>
-                        <p className="tabular truncate text-xs text-muted-foreground">
-                          {item.project_code} - {t(`projects.status.${item.project_status}`)}
-                        </p>
-                      </div>
-                      {canManage && (
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          className="shrink-0 text-destructive hover:bg-destructive/10"
-                          title={t("partnerships.projects.unbind")}
-                          onClick={() => setRemoving(item)}
-                        >
-                          <Unlink className="h-4 w-4" />
-                        </Button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
-
-            {canManage && (
-              <section className="space-y-3 border-t pt-4">
-                <Label>{t("partnerships.projects.add")}</Label>
-                {isError ? (
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3">
-                    <p className="text-sm text-destructive">
-                      {t("partnerships.projects.loadError")}
-                    </p>
-                    <Button
-                      variant="outline"
-                      onClick={() => void refetch()}
-                    >
-                      {t("common.retry")}
-                    </Button>
-                  </div>
-                ) : (
-                  <FieldWrapper label={t("partnerships.projects.project")} required>
-                    <div className="flex flex-col gap-2 sm:flex-row">
-                      <Select value={project} onValueChange={setProject}>
-                        <SelectTrigger
-                          className="w-full bg-card"
-                          disabled={isLoading || availableProjects.length === 0}
-                        >
-                          <SelectValue
-                            placeholder={
-                              isLoading
-                                ? t("common.loading")
-                                : t("common.selectPlaceholder")
-                            }
-                          />
-                        </SelectTrigger>
-                        <SelectContent position="popper">
-                          {availableProjects.map((option) => (
-                            <SelectItem key={option.id} value={option.id}>
-                              {option.name} ({option.code})
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <Button
-                        className="shrink-0"
-                        requires={[[project, t("partnerships.projects.project")]]}
-                        disabled={binding.isPending}
-                        onClick={() => binding.mutate()}
-                      >
-                        {binding.isPending ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <Link2 className="h-4 w-4" />
-                        )}
-                        {t("partnerships.projects.bind")}
-                      </Button>
-                    </div>
-                  </FieldWrapper>
-                )}
-                {!isLoading && !isError && availableProjects.length === 0 && (
-                  <p className="text-xs text-muted-foreground">
-                    {t("partnerships.projects.noneAvailable")}
-                  </p>
-                )}
-              </section>
-            )}
-          </div>
-
-          <DialogFooter>
-            <Button variant="outline" onClick={onClose}>
-              <X className="h-4 w-4" />
-              {t("common.close")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {removing && (
-        <ConfirmDialog
-          open
-          onOpenChange={() => {
-            setRemoving(null);
-            setReason("");
-          }}
-          title={t("partnerships.projects.unbindTitle", {
-            name: removing.project_name,
-          })}
-          description={t("partnerships.projects.unbindDescription")}
-          confirmLabel={t("partnerships.projects.unbind")}
-          confirmIcon={Unlink}
-          isPending={unbinding.isPending}
-          reason={reason}
-          onReasonChange={setReason}
-          onConfirm={() => unbinding.mutate(removing)}
-        />
-      )}
-    </>
   );
 }

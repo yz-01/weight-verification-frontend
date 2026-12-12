@@ -9463,6 +9463,8 @@
       "partnership_already_exists": "A partnership with this company already exists.",
       "partnership_not_active": "This partnership is not active.",
       "partnership_not_counterparty": "Only the other company can respond to this partnership request.",
+      "partnership_contractor_chooses": "A partnership is started by the contractor. When it asks, press Accept on Contractor partnerships.",
+      "partnership_projects_contractor_only": "The contractor chooses which projects to share; you can only view them.",
       "partnership_not_found": "That partnership could not be found.",
       "payment_not_found": "That payment could not be found.",
       "payout_already_exists": "Commission for this period has already been calculated. Work on that payout in the list below.",
@@ -28023,6 +28025,15 @@
     "linkOff": {
       "title": "This feature is not switched on",
       "body": "Please contact the site office."
+    }
+  },
+  "jb408": {
+    "hint": "Only a contractor can ask to work with you. Its request appears here; press Accept to start.",
+    "projects": {
+      "button": "Partner projects",
+      "title": "Partner projects",
+      "description": "Projects {contractor} has shared with you. Only the contractor can add or remove them.",
+      "none": "The contractor has not shared any project yet."
     }
   }
 }

@@ -9463,6 +9463,8 @@
       "partnership_already_exists": "Kerjasama dengan syarikat ini sudah wujud.",
       "partnership_not_active": "Kerjasama ini tidak aktif.",
       "partnership_not_counterparty": "Hanya syarikat pihak satu lagi boleh menjawab permintaan kerjasama ini.",
+      "partnership_contractor_chooses": "Kerjasama dimulakan oleh kontraktor. Apabila ia memohon, tekan Terima di Kerjasama kontraktor.",
+      "partnership_projects_contractor_only": "Kontraktor memilih projek yang dikongsi; anda hanya boleh melihatnya.",
       "partnership_not_found": "Kerjasama itu tidak dijumpai.",
       "payment_not_found": "Rekod pembayaran itu tidak dijumpai.",
       "payout_already_exists": "Komisen untuk tempoh ini sudah dikira. Uruskan bayaran itu dalam senarai di bawah.",
@@ -28023,6 +28025,15 @@
     "linkOff": {
       "title": "Fungsi ini tidak dibuka",
       "body": "Sila hubungi pejabat tapak."
+    }
+  },
+  "jb408": {
+    "hint": "Hanya kontraktor boleh memohon kerjasama dengan anda. Permohonannya dipaparkan di sini; tekan Terima untuk bermula.",
+    "projects": {
+      "button": "Projek kerjasama",
+      "title": "Projek kerjasama",
+      "description": "Projek yang dikongsi oleh {contractor} dengan anda. Hanya kontraktor boleh menambah atau membuangnya.",
+      "none": "Kontraktor belum berkongsi sebarang projek."
     }
   }
 }
