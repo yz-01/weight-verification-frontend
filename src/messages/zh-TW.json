@@ -3763,6 +3763,7 @@
       "collection_plan_confirmed": "確認收運安排",
       "collection_requested": "申請收運",
       "collection_time_proposed_by_recycler": "回收商提出收運時間",
+      "collection_time_set_by_recycler": "回收商定了收運時間",
       "complete": "完成",
       "confirm_draft": "確認歸檔",
       "confirm_weigh_ticket": "確認過磅單",
@@ -4176,7 +4177,13 @@
       "test_hq_auto_approve_switch": "測試帳號：總部審批自動批准 開 / 關",
       "test_account_auto_approved": "系統自動批准（測試帳號）",
       "test_weighing": "測試稱重",
-      "test_weighbridge": "測試地磅自動稱重"
+      "test_weighbridge": "測試地磅自動稱重",
+      "invoice_pdf_previewed": "預覽賬單 PDF",
+      "invoice_pdf_exported": "導出賬單 PDF",
+      "inventory_amount_set": "填寫庫存流水金額",
+      "inventory_amount_from_settlement": "結算單自動填寫進貨金額",
+      "weight_report_exported": "匯出重量報表",
+      "site_weighing_rules_updated": "修改回收場稱重規則"
     },
     "objectType": {
       "SignOffAssistant": "助理副密碼",
@@ -9521,6 +9528,10 @@
       "submission_not_found": "這條記錄不是你提交的。",
       "supplier_not_found": "找不到這家供應商。",
       "task_already_running": "這車貨已經有一趟任務在跑了。",
+      "driver_on_trip": "這位司機還在跑 {task_no} 這一趟。你先把那一趟完成或取消，再派車，或者換一位司機。",
+      "vehicle_on_trip": "這輛車還在跑 {task_no} 這一趟。你先把那一趟完成或取消，再派車，或者換一輛車。",
+      "dispatch_already_weighed": "訂單 {dispatch_no} 已經稱好兩次（重車和空車），不用再上磅。你到【稱重記錄】確認它的地磅單就可以。",
+      "recycler_device_setup_hidden": "設備和系統連接由 MSE 幫你設定，回收商後台不顯示這些資料。需要改的話，請聯繫 MSE。",
       "task_already_started": "這趟任務已經開始，無法再改派。",
       "task_gatepass_required": "標記裝載完成前，請拍下工地給你的出門證。裝載照片已經上傳了。",
       "task_invalid_transition": "從當前狀態無法進到那一步。",
@@ -10128,7 +10139,17 @@
       "email_change_password_incorrect": "登入密碼不對，請再輸入一次。",
       "email_change_code_incorrect": "驗證碼不對，還可以試 {attempts_left} 次。",
       "email_change_code_expired": "驗證碼已過期或輸錯太多次，請按【重新發送】。",
-      "email_change_code_not_sent": "郵件發不出去，請稍後再試，或聯絡 MSE。"
+      "email_change_code_not_sent": "郵件發不出去，請稍後再試，或聯絡 MSE。",
+      "partnership_contractor_chooses": "合作要由建築商來申請。建築商申請後，你在【建築商合作】按【接受】就可以。",
+      "partnership_projects_contractor_only": "合作項目由建築商綁定，你這邊只能查看。",
+      "invoice_period_not_finished": "這家回收商這一期 30 天還沒滿（到 {date} 為止），滿了第二天才會出佣金賬單。",
+      "outbound_tare_not_waiting": "這輛空車已經不在等裝貨了（可能已經稱過、作廢，或者等太久）。請重新按【空車上磅】。",
+      "outbound_ticket_required": "請選這車貨的出貨地磅單。重量從地磅單來，不用打。",
+      "outbound_ticket_invalid": "這張不是已確認的出貨地磅單。請先在【稱重記錄】確認出貨地磅單再選。",
+      "outbound_ticket_used": "這張地磅單已經用在出貨記錄 {shipment_no}。",
+      "inventory_insufficient": "公司總庫存只有 {available_kg} kg，不夠扣 {requested_kg} kg。",
+      "recycler_business_invalid": "這個操作現在不能做，請刷新後再試。",
+      "inventory_amount_not_allowed": "庫存調整沒有金額。"
     },
     "backToDashboard": "返回儀表板",
     "field": {
@@ -11067,7 +11088,7 @@
     "toast": {
       "cleared": "地磅已清空",
       "manualReleased": "已記錄為人工放行",
-      "scanned": "已排入地磅"
+      "scanned": "已選好，車子可以開上地磅"
     },
     "waiting": "當前等待",
     "whyFirst": "地磅是重量壓上去就自動開始記錄的，所以貨單必須在車動之前就排好隊。上磅之後沒有任何辦法再補掛。",
@@ -15930,7 +15951,7 @@
       "balances": "當前庫存",
       "empty": "完成稱重或庫存調整後，庫存會自動顯示。",
       "movements": "永久庫存流水",
-      "platform": "平臺庫存",
+      "platform": "平台來源庫存",
       "private": "私人庫存",
       "subtitle": "平臺庫存和私人客戶庫存分賬記錄，只在公司總庫存中合計。",
       "title": "回收商庫存",
@@ -15966,7 +15987,7 @@
       "buyersTab": "買家",
       "cancelHelp": "已取消的草稿會保留在審計記錄，而且不會扣減庫存。",
       "cancelTitle": "取消 {no}",
-      "confirmHelp": "系統會從所選庫存永久扣減 {weight} kg，確認後不能再編輯或取消。",
+      "confirmHelp": "系統會從公司總庫存永久扣減 {weight} kg，確認後不能再編輯或取消。",
       "confirmTitle": "確認 {no}",
       "createTitle": "新增出貨草稿",
       "detailHelp": "這筆出貨的確認資料及永久證明文件。",
@@ -15975,7 +15996,7 @@
       "noAttachments": "尚未上傳 DO、E-Invoice、照片或其他文件。",
       "shipmentsTab": "出貨記錄",
       "sourceHelp": "必須選擇實際出售材料所屬的庫存來源。",
-      "subtitle": "先建立出貨草稿，核對庫存後確認，並集中保存 DO、E-Invoice 和照片。",
+      "subtitle": "出貨從地磅單來：先在地磅門口過磅，再在這裡選地磅單建出貨記錄，確認後從公司總庫存扣減。",
       "title": "買家與出貨"
     },
     "outboundState": {
@@ -16089,7 +16110,8 @@
       "cycleValue": {
         "MONTHLY": "每月",
         "QUARTERLY": "每季度",
-        "YEARLY": "每年"
+        "YEARLY": "每年",
+        "EVERY_30_DAYS": "每 30 天"
       },
       "help": "由 MSE 平臺管理員設置，只可查看；私人客戶業務不計算佣金。",
       "none": "目前沒有生效中的佣金規則。",
@@ -17099,7 +17121,7 @@
       "deductionWeight": "扣雜（公斤）",
       "dispatchNo": "貨物",
       "issuedAt": "開單時間",
-      "lockedAt": "鎖定時間",
+      "lockedAt": "歸檔時間",
       "netWeight": "淨重（公斤）",
       "notes": "備註",
       "outstanding": "未付",
@@ -17127,9 +17149,9 @@
       "open": "打開這張結算單"
     },
     "lock": {
-      "confirm": "鎖定",
-      "description": "鎖定後產廢方將無法再對這車貨提出異議。請說明原因。",
-      "title": "鎖定這張結算單？"
+      "confirm": "歸檔",
+      "description": "歸檔後建築商不能再對這車貨提出異議，扣雜和結算也不能再改。備註可以不填。",
+      "title": "歸檔這張結算單？"
     },
     "method": {
       "BANK_TRANSFER": "銀行轉賬",
@@ -17192,12 +17214,12 @@
     "state": {
       "DRAFT": "草稿",
       "ISSUED": "已開出",
-      "LOCKED": "已鎖定"
+      "LOCKED": "已歸檔"
     },
     "title": "結算",
     "toast": {
       "issued": "結算單已開出",
-      "locked": "結算單已鎖定",
+      "locked": "結算單已歸檔",
       "paymentRecorded": "付款已記錄"
     },
     "viewTitle": "結算單",
@@ -28023,6 +28045,368 @@
     "linkOff": {
       "title": "這個功能沒有開通",
       "body": "請聯絡工地辦公室。"
+    }
+  },
+  "jb407": {
+    "siteTime": "工地希望的收運時間",
+    "noSiteTime": "工地沒有填時間",
+    "agreedTime": "約好的收運時間",
+    "pickTime": "收運時間",
+    "pickTimeHint": "工地沒有填時間。你定好時間就可以直接派車，工地會收到通知。",
+    "pickTimeFirst": "請先選收運時間",
+    "changeTime": "需要改時間",
+    "newTime": "新的收運時間",
+    "changeHint": "改了時間，要等工地確認後才能派車。",
+    "saveTime": "儲存時間",
+    "keepTime": "不改了",
+    "waiting": "已改成 {time}，等工地確認。工地確認後會通知你派車。",
+    "send": "派車",
+    "descriptionPickTime": "建築商發來了訂單 {order}。定好收運時間，填好司機，就可以派車。",
+    "descriptionWaiting": "訂單 {order} 改了時間，等工地確認。",
+    "toast": {
+      "timeSaved": "收運時間已儲存。"
+    }
+  },
+  "jb408": {
+    "hint": "只有建築商可以向你申請合作。申請會顯示在這裡，你按【接受】就開始合作。",
+    "projects": {
+      "button": "合作項目",
+      "title": "合作項目",
+      "description": "{contractor} 綁定給你的項目。只有建築商可以增加或取消。",
+      "none": "建築商還沒有綁定項目"
+    }
+  },
+  "jb411": {
+    "kindLabel": "賬單類型",
+    "tabLabel": "賬單狀態",
+    "kindTabs": {
+      "COMMISSION": "佣金賬單",
+      "SAAS": "訂閱費賬單"
+    },
+    "kindShort": {
+      "COMMISSION": "佣金",
+      "SAAS": "訂閱費"
+    },
+    "tabs": {
+      "pending": "待付款",
+      "archived": "已歸檔",
+      "all": "全部"
+    },
+    "apart": "訂閱費和佣金分開計算，都不算進你們自己的進貨、出貨及交易金額報表。",
+    "what": "賬單",
+    "field": {
+      "invoiceNo": "賬單編號",
+      "kind": "類型",
+      "period": "期間",
+      "periodStart": "期間開始",
+      "periodEnd": "期間結束",
+      "orderCount": "訂單數量",
+      "totalWeight": "總重量（kg）",
+      "totalValue": "交易總額",
+      "rate": "佣金比例",
+      "commission": "佣金",
+      "amountDue": "應付金額",
+      "paid": "已付（MSE 已確認）",
+      "outstanding": "還要付",
+      "dueOn": "到期日",
+      "state": "狀態",
+      "archivedOn": "歸檔日期",
+      "dispatchNo": "訂單編號",
+      "ticketNo": "地磅單編號",
+      "settledOn": "結算日期",
+      "weight": "重量（kg）",
+      "amount": "交易金額"
+    },
+    "state": {
+      "pending": "待付款",
+      "overdue": "待付款（已過到期日）",
+      "archived": "已歸檔"
+    },
+    "slipWaiting": "已上傳憑證，等 MSE 確認",
+    "archivedOn": "{date} 歸檔",
+    "ratePercent": "交易金額的 {rate}%",
+    "rateTonne": "每噸 RM {rate}",
+    "orders": "訂單明細",
+    "ordersNote": "只計算平台來源的訂單；私人客戶業務不計入平台佣金。",
+    "total": "合計（{count} 張訂單）",
+    "slips": "付款憑證",
+    "noSlip": "沒有附憑證",
+    "noPayments": "還沒有上傳付款憑證。",
+    "search": {
+      "invoiceNo": "賬單編號",
+      "invoiceNoPlaceholder": "輸入賬單編號",
+      "month": "月份",
+      "from": "日期從",
+      "to": "日期到",
+      "clear": "清除搜尋"
+    },
+    "empty": {
+      "pending": "沒有待付款的賬單。",
+      "archived": "還沒有已歸檔的賬單。",
+      "all": "還沒有賬單。",
+      "search": "找不到符合的賬單，換個賬單編號、月份或日期再找。"
+    },
+    "upload": {
+      "button": "上傳付款憑證",
+      "title": "上傳付款憑證",
+      "description": "賬單 {invoice}：付款後把銀行憑證（照片或 PDF）傳上來。MSE 確認收款後，這張賬單會自動歸檔。",
+      "amount": "付款金額",
+      "paidOn": "付款日期",
+      "slip": "付款憑證（照片或 PDF）",
+      "reference": "銀行交易編號",
+      "toast": "付款憑證已上傳，等待 MSE 確認。"
+    },
+    "cycle": "每 30 天",
+    "cycleHelp": "每 30 天自動出一張佣金賬單，從回收商開始用的那天算起。"
+  },
+  "jb410": {
+    "gate": {
+      "subtitle": "車子一壓上地磅就開始自動稱重，所以要先點這輛車。",
+      "why": "地磅是車子一壓上去就自動稱重的，沒有人按開始。所以車子上磅前，先在這裡點好是哪一輛車。毛重、皮重由系統自動分開。",
+      "tabInbound": "進貨",
+      "tabOutbound": "出貨",
+      "bannerNone": "還沒有選車。車子上磅前，先在下面點這輛車。",
+      "bannerInbound": "請 {plate} 開上地磅（訂單 {no}）",
+      "bannerOutboundEmpty": "請 {plate} 空車開上地磅（買家 {buyer}）",
+      "bannerOutboundLoaded": "請 {plate} 裝好貨開上地磅（買家 {buyer}）",
+      "thisLorry": "這輛車",
+      "expired": "等太久了，已經失效。請再點一次這輛車。",
+      "cancelTitle": "取消這輛車？",
+      "cancelDescription": "取消後，下一輛開上地磅的車不會算到這輛車上。司機掉頭走了、或者點錯車時用這個。",
+      "cancelConfirm": "取消這輛車",
+      "search": "輸入訂單編號或車牌",
+      "noArrivals": "現在沒有要來的訂單。車子不在列表裡，就在上面輸入訂單編號。",
+      "notInList": "列表裡沒有。確認是這個訂單編號，就按下面的按鈕。",
+      "weighThis": "這輛車上磅",
+      "weighTyped": "用訂單編號 {no} 上磅",
+      "notLoaded": "司機還沒按【裝好貨了】，按了才能上磅",
+      "secondPass": "卸完貨，稱空車",
+      "selected": "已選好，等上磅",
+      "driver": "司機",
+      "outboundHelp": "買家來拉貨：空車先稱一次，裝好貨再稱一次，淨重自動算。",
+      "buyer": "買家",
+      "newBuyer": "新增買家",
+      "newBuyerHelp": "只要填公司名稱，其他資料以後在【買家與出貨】補。",
+      "buyerName": "買家公司名稱",
+      "buyerPhone": "電話",
+      "noBuyers": "還沒有買家，先按【新增買家】。",
+      "plate": "車牌",
+      "materials": "材料（可以不選）",
+      "emptyOn": "空車上磅",
+      "waitingTitle": "等裝貨的車",
+      "waitingRow": "等 {plate} 裝好貨再上磅",
+      "emptyWeight": "空車",
+      "loadedOn": "裝貨後上磅",
+      "noWaiting": "沒有等裝貨的車。"
+    },
+    "inventory": {
+      "subtitle": "重量全部來自地磅單。進貨分平台來源和私人客戶累計；出貨從公司總庫存扣減。",
+      "from": "從",
+      "to": "到",
+      "allTime": "看全部日期",
+      "rangeHelp": "選日期只改累計數字和金額；公司總庫存一直是現在的數字。",
+      "platformHint": "平台來源累計進貨",
+      "privateInbound": "私人客戶累計進貨",
+      "privateHint": "出貨不會減少這個數字",
+      "outbound": "累計出貨",
+      "totalHint": "進貨 − 出貨 ± 調整",
+      "inboundAmount": "進貨總金額",
+      "outboundAmount": "出貨總金額",
+      "reportTab": "重量報表",
+      "source": "來源",
+      "sourceName": {
+        "PLATFORM": "平台來源",
+        "PRIVATE": "私人客戶"
+      },
+      "kind": {
+        "INBOUND": "進貨",
+        "OUTBOUND": "出貨",
+        "ADJUSTMENT": "庫存調整"
+      },
+      "ticket": "地磅單編號",
+      "weight": "重量",
+      "totalAfter": "公司總庫存",
+      "amount": "金額",
+      "operator": "操作人",
+      "editAmount": "填寫金額",
+      "fromSettlement": "來自結算單，可以改",
+      "amountHelp": "填這筆實際花了多少或賣了多少。系統只記錄和加總，不管單價。",
+      "settlementHint": "結算單金額 RM {amount}",
+      "adjustHelp": "直接加減公司總庫存。正數增加，負數扣減，要寫原因。每次調整都會永久記錄。",
+      "report": {
+        "title": "重量報表",
+        "mode": "報表方式",
+        "byDay": "按日",
+        "byMonth": "按月",
+        "byRange": "日期範圍",
+        "day": "日期",
+        "month": "月份",
+        "platformIn": "平台來源進貨",
+        "privateIn": "私人客戶進貨",
+        "inbound": "進貨合計",
+        "outbound": "出貨",
+        "adjustment": "庫存調整",
+        "closing": "期末總庫存",
+        "total": "合計",
+        "empty": "這段日期沒有記錄。",
+        "dayHelp": "這個月每天一行。",
+        "monthHelp": "今年每月一行。",
+        "rangeHelp": "選好開始和結束日期，每天一行。",
+        "pickRange": "請選開始和結束日期。",
+        "subtitle": "{from} 至 {to}"
+      }
+    },
+    "outbound": {
+      "ticket": "地磅單",
+      "legacy": "舊記錄（手填重量）",
+      "amount": "出貨總金額",
+      "amountLabel": "出貨總金額（RM）",
+      "formHelp": "選這車貨的出貨地磅單，重量自動帶出，不用打。草稿不會扣庫存，按【確認出貨】才扣。",
+      "noTickets": "沒有可以選的出貨地磅單。請先在【地磅門口】選【出貨】過磅，再確認地磅單。",
+      "weightHelp": "地磅稱出的淨重，不能改。",
+      "buyerHelp": "不選就用地磅門口選的買家。",
+      "materials": "材料（可以不選）"
+    },
+    "toast": {
+      "amountSaved": "金額已保存。"
+    }
+  },
+  "jb409": {
+    "ticket": {
+      "title": "地磅單",
+      "recycler": "回收商",
+      "ticketNo": "地磅單編號",
+      "orderNo": "訂單編號",
+      "contractor": "建築商",
+      "project": "項目名稱",
+      "privateCustomer": "私人客戶",
+      "buyer": "買家",
+      "outboundNo": "出貨單號",
+      "outboundMaterials": "出貨材料",
+      "plate": "車牌號碼",
+      "wasteType": "廢料種類",
+      "status": "地磅單狀態",
+      "weighedAt": "稱重時間",
+      "gross": "重車毛重",
+      "tare": "空車皮重",
+      "net": "實際淨重",
+      "netHint": "毛重 − 皮重，系統自動計算",
+      "autoWeightsNote": "毛重和皮重都由地磅儀表自動傳來，不能手動輸入或修改。",
+      "noPhoto": "沒有車牌攝像頭照片",
+      "anprPhoto": "車牌攝像頭照片",
+      "uploadedPhoto": "（人工上傳）",
+      "storedTare": "固定皮重",
+      "storedTareOn": "固定皮重（{date} 過磅）",
+      "noTare": "還沒有空車皮重",
+      "finalHint": "實際淨重 − 計入的扣雜，系統自動計算",
+      "confirmedBy": "確認人員",
+      "confirmedAt": "確認時間",
+      "notConfirmed": "還沒確認",
+      "waitingTitle": "回收商還沒確認地磅單",
+      "waiting": "確認後，你就能在這裡看到完整的地磅單，也可以預覽、匯出 PDF 及列印。",
+      "evidenceHint": "地磅讀數曲線和防改記錄，一般不用看。"
+    },
+    "section": {
+      "basic": "地磅單資料",
+      "weighing": "稱重",
+      "deductions": "扣雜",
+      "final": "最終結算重量",
+      "confirm": "確認",
+      "settlement": "結算",
+      "payments": "付款",
+      "evidence": "稱重證據"
+    },
+    "deduction": {
+      "add": "加扣雜",
+      "weight": "扣雜重量（公斤）",
+      "reason": "原因",
+      "reasonHint": "寫清楚雜物是什麼，至少 10 個字。",
+      "photo": "照片",
+      "save": "保存扣雜",
+      "none": "這車貨沒有扣雜。",
+      "counted": "計入的扣雜：{weight} 公斤",
+      "agree": "同意",
+      "disagree": "不同意",
+      "agreeTitle": "同意這條扣雜？",
+      "agreeDescription": "同意後，這個重量會從結算重量裡扣掉。",
+      "disagreeTitle": "不同意這條扣雜？",
+      "disagreeDescription": "回收商會看到你寫的原因。",
+      "disagreeReason": "原因"
+    },
+    "settlement": {
+      "unitPrice": "單價（RM／噸）",
+      "amount": "結算金額",
+      "amountHint": "最終結算重量 × 單價，系統自動計算。",
+      "issue": "出結算單",
+      "settlementNo": "結算單編號",
+      "paid": "已付金額",
+      "outstanding": "未付金額",
+      "overpaid": "多付金額",
+      "notYet": "回收商還沒出結算單。",
+      "waived": "這車貨不用結算，訂單已結束：{reason}"
+    },
+    "payment": {
+      "record": "記錄付款",
+      "none": "還沒有付款記錄。",
+      "slip": "付款憑證",
+      "noSlip": "沒有憑證"
+    },
+    "archive": {
+      "action": "歸檔",
+      "title": "歸檔這張地磅單？",
+      "description": "歸檔後，扣雜和結算都不能再改；付款記錄還可以補上。",
+      "note": "備註",
+      "archived": "已歸檔",
+      "archivedAt": "歸檔時間"
+    },
+    "reason": {
+      "no_permission": "你沒有這個權限。",
+      "ticket_not_pending": "這張地磅單不在等確認。",
+      "ticket_not_confirmed": "先確認地磅單。",
+      "no_order": "這張地磅單沒有平台訂單。",
+      "order_cancelled": "這張訂單已取消。",
+      "settlement_archived": "已經歸檔，不能再改。",
+      "settlement_issued": "結算單已經出了。",
+      "settlement_not_issued": "先出結算單。",
+      "deductions_open": "還有扣雜在等建築商回應。"
+    },
+    "list": {
+      "party": "建築商 / 項目",
+      "net": "淨重",
+      "settled": "結算重量",
+      "dates": "日期",
+      "dateFrom": "從",
+      "dateTo": "到"
+    },
+    "yardRules": {
+      "title": "回收場稱重規則",
+      "help": {
+        "twoPass": "兩次過磅：重車、空車各稱一次。",
+        "storedTare": "固定皮重：空車只稱一次，以後用這個數。",
+        "requiresDispatch": "必須先登記訂單：上磅前要先點訂單，沒點的稱重作廢。",
+        "window": "配對時間：兩次過磅要在幾小時內完成。"
+      },
+      "mode": {
+        "TWO_PASS": "兩次過磅",
+        "STORED_TARE": "固定皮重"
+      },
+      "dispatch": {
+        "true": "必須先登記訂單",
+        "false": "不用先登記訂單"
+      },
+      "windowValue": "配對時間 {hours} 小時",
+      "field": {
+        "mode": "稱重方式",
+        "dispatch": "必須先登記訂單",
+        "window": "配對時間（小時）"
+      },
+      "edit": "修改",
+      "save": "保存",
+      "saved": "稱重規則已保存",
+      "none": "這家回收商還沒有回收場。",
+      "what": "回收場列表",
+      "dialogTitle": "{site} 的稱重規則",
+      "dialogDescription": "只有 MSE 可以改。回收商看不到這些設定。"
     }
   }
 }

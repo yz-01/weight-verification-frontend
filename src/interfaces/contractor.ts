@@ -1079,6 +1079,8 @@ export interface WasteDispatch {
   driver_name: string;
   state: DispatchState;
   accepted_at: string | null;
+  /** JB407: the site's own time when it sent the order (null = none given); never moved. */
+  requested_collection_at?: string | null;
   proposed_collection_at: string | null;
   proposed_collection_note: string;
   confirmed_collection_at: string | null;

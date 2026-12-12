@@ -5,6 +5,9 @@
  * device kind - 已接入 with its devices, 可以接入, 等启用 for the drone - and a
  * link to the existing 系统集成 settings rather than a second copy.
  */
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -128,18 +131,22 @@ describe("the menu", () => {
     expect(hrefs).toContain("/company-settings");
     expect(hrefs).toContain("/departments-trades");
     for (const gone of ["/integrations", "/external-access", "/technical"]) expect(hrefs).not.toContain(gone);
-    // 回收商后台不动.
-    const yard = visibleNavigation("MSE_SCRAP", every, held).flatMap((group) => group.items).map((item) => item.href);
-    expect(yard).toContain("/integrations");
+    // JB409 (客户 12-12b 事项4 「回收商后台的通讯协议、网关及所有地磅技术配置
+    // 资料，请全部隐藏」): neither page is in a recycler's menu, whatever it holds.
+    const yard = visibleNavigation("MSE_SCRAP", every, held)
+      .flatMap((group) => group.items)
+      .flatMap((item) => [item.href, ...(item.children ?? []).map((child) => child.href)]);
+    expect(yard).not.toContain("/integrations");
+    expect(yard).not.toContain("/device-integration");
   });
 
-  it("is in 系统 for whoever has 系统集成, in both company portals", () => {
-    for (const portal of ["MSE_TRACE", "MSE_SCRAP"] as const) {
-      const system = visibleNavigation(portal, ["integrations"]).find((group) => group.key === "system");
-      expect(system?.items.some((item) => item.href === "/device-integration")).toBe(true);
-      const without = visibleNavigation(portal, ["company_settings"]).flatMap((group) => group.items);
-      expect(without.some((item) => item.href === "/device-integration")).toBe(false);
-    }
+  it("is in 系统 for whoever has 系统集成 in the builder's portal (not the recycler's, JB409)", () => {
+    const system = visibleNavigation("MSE_TRACE", ["integrations"]).find((group) => group.key === "system");
+    expect(system?.items.some((item) => item.href === "/device-integration")).toBe(true);
+    const without = visibleNavigation("MSE_TRACE", ["company_settings"]).flatMap((group) => group.items);
+    expect(without.some((item) => item.href === "/device-integration")).toBe(false);
+    const yard = visibleNavigation("MSE_SCRAP", ["integrations"]).flatMap((group) => group.items);
+    expect(yard.some((item) => item.href === "/device-integration")).toBe(false);
   });
 
   it("is named the same in all four languages as the page title", () => {
@@ -149,5 +156,24 @@ describe("the menu", () => {
       expect(messages.integrations.deviceOverview.title).toBe(names[lang]);
       expect(messages.integrations.deviceOverview.state.WAITING).toBeTruthy();
     }
+  });
+});
+
+
+describe("JB409 (客户 12-12b 事项4): hidden from a recycler", () => {
+  it("公司设置 has no card to 系统集成 any more", () => {
+    const settings = readFileSync(
+      path.join(process.cwd(), "src/components/recycler-business/recycler-company-settings-workspace.tsx"),
+      "utf8",
+    );
+    expect(settings).not.toContain('href: "/integrations"');
+  });
+
+  it("the server's refusal reads in four languages, 你 never 您", () => {
+    for (const messages of [zh, zhTW, en, ms]) {
+      expect((messages.errors.api as Record<string, string>).recycler_device_setup_hidden).toBeTruthy();
+    }
+    expect(zh.errors.api.recycler_device_setup_hidden).toContain("MSE");
+    expect(zh.errors.api.recycler_device_setup_hidden).not.toContain("您");
   });
 });

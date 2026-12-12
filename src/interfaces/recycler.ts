@@ -467,6 +467,11 @@ export interface DriverTaskPayload {
   link_idle_days?: number;
   scheduled_for?: string | null;
   notes?: string;
+  /**
+   * JB407: the yard's collection time for an order sent without one, saved
+   * by the server together with the trip (both or neither).
+   */
+  collection_at?: string;
   /** Replay key: the same press sent twice answers with the same trip. */
   client_event_id?: string;
 }
@@ -521,10 +526,11 @@ export interface GateBinding {
   id: string;
   scale: string;
   scale_code: string;
-  dispatch: string;
-  dispatch_no: string;
-  waste_type: string;
-  contractor_name: string;
+  /** JB410: null for a buyer's lorry (出货过磅), which has no order. */
+  dispatch: string | null;
+  dispatch_no: string | null;
+  waste_type: string | null;
+  contractor_name: string | null;
   direction: WeighDirection;
   expected_plate: string;
   scanned_by_name: string;
@@ -539,6 +545,48 @@ export interface GateBinding {
   /** JB404: a test recycler's test weighbridge sends the weight by itself
    * about this many seconds after the registration; null on a real one. */
   test_weighbridge_seconds?: number | null;
+  /** JB410: INBOUND (an order) or OUTBOUND (a buyer's lorry, no order). */
+  purpose?: WeighPurpose;
+  project_name?: string | null;
+  buyer?: string | null;
+  buyer_name?: string | null;
+  materials?: string[];
+  outbound_tare?: string | null;
+  outbound_tare_session_no?: string | null;
+  outbound_tare_weight_kg?: string | null;
+}
+
+export type WeighPurpose = "INBOUND" | "OUTBOUND";
+
+/** JB410 地磅门口 【进货】: an order the yard can put on the weighbridge. */
+export interface GateArrival {
+  id: string;
+  dispatch_no: string;
+  contractor_name: string;
+  project_name: string;
+  vehicle_plate: string;
+  driver_name: string;
+  waste_type: string;
+  state: string;
+  /** false: the driver has not pressed 【已装货】 yet. */
+  can_weigh: boolean;
+  next_pass: WeighDirection;
+  queued: boolean;
+}
+
+/** JB410 地磅门口 【出货】: a buyer's empty lorry waiting to be loaded. */
+export interface OutboundWaiting {
+  id: string;
+  session_no: string;
+  vehicle_plate: string;
+  buyer: string | null;
+  buyer_name: string;
+  materials: string[];
+  tare_weight_kg: string | null;
+  weighed_at: string | null;
+  scale: string;
+  scale_name: string;
+  queued: boolean;
 }
 
 export interface ScanDispatchPayload {

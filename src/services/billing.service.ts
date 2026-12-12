@@ -18,7 +18,7 @@ import type {
   PlatformDefaultCommission,
 } from "@/interfaces/billing";
 import type { ExportRequest } from "@/services/contractor.service";
-import { api, download, toastSuccess } from "@/services/api-client";
+import { api, download, fetchAsFile, toastSuccess } from "@/services/api-client";
 
 export function getInvoices(query?: ListQuery): Promise<Paginated<Invoice>> {
   return api.list<Invoice>("/api/invoices/get_invoices/", query);
@@ -27,6 +27,18 @@ export function getInvoices(query?: ListQuery): Promise<Paginated<Invoice>> {
 export function getInvoice(id: string): Promise<InvoiceDetail> {
   return api.get<InvoiceDetail>(`/api/invoices/${id}/get_invoice/`);
 }
+
+/**
+ * The whole bill as an A4 PDF (JB411, 客户 12-12b 事项10 「支持预览、导出及打印」):
+ * header, totals, one row per order, the payments and each slip after it -
+ * what 预览 · 打印 · 导出 · 发送 act on, for the recycler and for MSE Admin.
+ */
+export const invoicePdfFile = (id: string, lang: string, number: string) =>
+  fetchAsFile(`/api/invoices/${id}/get_invoice_pdf/`, {
+    method: "GET",
+    query: { lang },
+    fallbackFilename: `${number || "bill"}.pdf`,
+  });
 
 export function getBillingSummary(): Promise<BillingSummary> {
   return api.get<BillingSummary>("/api/invoices/get_summary/");
@@ -142,6 +154,11 @@ export function getPayments(query?: ListQuery): Promise<Paginated<Payment>> {
 
 export async function createPayment(
   payload: CreatePaymentPayload,
+  /**
+   * Walk 12-12b: the recycler uploading a 付款凭证 reads its own words
+   * (「付款凭证已上传，等待 MSE 确认。」), not MSE's 「收款已记录…」.
+   */
+  options: { toast?: string } = {},
 ): Promise<Payment> {
   const form = new FormData();
   form.append("invoice", payload.invoice);
@@ -152,7 +169,7 @@ export async function createPayment(
   form.append("notes", payload.notes);
   if (payload.proof) form.append("proof", payload.proof);
   const payment = await api.post<Payment>("/api/payments/create_payment/", form);
-  toastSuccess("billing.toast.paymentCreated");
+  toastSuccess(options.toast ?? "billing.toast.paymentCreated");
   return payment;
 }
 

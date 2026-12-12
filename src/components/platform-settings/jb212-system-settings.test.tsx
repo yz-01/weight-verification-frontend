@@ -183,7 +183,8 @@ describe("佣金设置 (JB212-4)", () => {
     expect(html).toContain('data-commission-card="platform-default"');
     expect(html).toContain("2.500%");
     expect(html).toContain(zh.billing.basis.SETTLED_AMOUNT);
-    expect(html).toContain(zh.billing.cycle.MONTHLY);
+    // JB411 (Lucas 12-12 「每 30 天一张佣金账单」): the cycle every bill uses now.
+    expect(html).toContain(zh.jb411.cycle);
     expect(html).toContain("3.000%");
     expect(html).toContain(s.commissionCard.change);
     expect(html).toContain('href="/billing/commission-rules"');

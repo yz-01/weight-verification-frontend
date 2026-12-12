@@ -17,6 +17,7 @@ import { CommissionRuleManager } from "@/components/billing/commission-rule-mana
 import { FinancialReports } from "@/components/billing/financial-reports";
 import { InvoiceList } from "@/components/billing/invoice-list";
 import { PaymentManager } from "@/components/billing/payment-manager";
+import { RecyclerBills } from "@/components/billing/recycler-bills";
 import { useAuth } from "@/components/providers/auth-provider";
 import { ListHeader, QueryFailedNote } from "@/components/shared/page-primitives";
 import { getBillingSummary } from "@/services/billing.service";
@@ -57,8 +58,12 @@ export function BillingWorkspace({ section = "overview" }: { section?: BillingSe
     if (module.section === "payment-proofs") return canPay || canCollect;
     return true;
   });
+  // JB411 (客户 12-12b 事项10): a recycler opens straight on its bills -
+  // 佣金 / 订阅费, 待付款 / 已归档 / 全部 - instead of a page of links.
+  const recycler = customer && user?.portal === "MSE_SCRAP";
   let content: React.ReactNode;
-  if (section === "overview") content = <div className="min-h-0 flex-1 overflow-y-auto surface-panel rounded-xl"><div className="grid md:grid-cols-2 xl:grid-cols-3">{visibleModules.map((module) => <Link key={module.section} href={`/billing/${module.section}`} className="flex min-h-20 items-center gap-3 border-b border-r px-5 py-4 transition-colors hover:bg-muted/40"><span className="min-w-0 flex-1 font-medium">{t(`section.${module.section}.title`)}</span><ArrowRight className="h-4 w-4 text-muted-foreground" /></Link>)}</div></div>;
+  if (section === "overview" && recycler) content = <RecyclerBills />;
+  else if (section === "overview") content = <div className="min-h-0 flex-1 overflow-y-auto surface-panel rounded-xl"><div className="grid md:grid-cols-2 xl:grid-cols-3">{visibleModules.map((module) => <Link key={module.section} href={`/billing/${module.section}`} className="flex min-h-20 items-center gap-3 border-b border-r px-5 py-4 transition-colors hover:bg-muted/40"><span className="min-w-0 flex-1 font-medium">{t(`section.${module.section}.title`)}</span><ArrowRight className="h-4 w-4 text-muted-foreground" /></Link>)}</div></div>;
   else if (section === "automatic-billing" && canManage) content = <AutomaticBilling />;
   else if (section === "collections" && canCollect) content = <PaymentManager />;
   else if (section === "payment-proofs" && (canPay || canCollect)) content = <PaymentManager proofsOnly />;

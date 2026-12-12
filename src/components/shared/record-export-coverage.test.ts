@@ -65,7 +65,9 @@ const DETAILS: Array<[string, string, string]> = [
   // H16 fix round: every record with a detail view (HD13, D1).
   ["src/components/settlements/payment-proofs.tsx", "PaymentProofDialog", "SETTLEMENT"],
   ["src/components/settlements/view-settlement.tsx", "ViewSettlement", "SETTLEMENT"],
-  ["src/components/weighing/view-weigh-session.tsx", "ViewWeighSession", "WEIGH_SESSION"],
+  // JB409: MSE's technical page, and the companies' 地磅单 page.
+  ["src/components/weighing/view-weigh-session.tsx", "WeighSessionTechnical", "WEIGH_SESSION"],
+  ["src/components/weighing/weigh-ticket.tsx", "TicketBody", "WEIGH_SESSION"],
   ["src/components/announcements/announcement-dialog.tsx", "AnnouncementDialog", "ANNOUNCEMENT"],
 ];
 

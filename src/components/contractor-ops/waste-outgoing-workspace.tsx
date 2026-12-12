@@ -28,6 +28,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 
 import { AddToPackageButton } from "@/components/contractor-ops/add-to-package";
 import { PhotoLink } from "@/components/shared/photo-link";
+import { TraceLink } from "@/components/shared/trace-link";
 import { useAuth } from "@/components/providers/auth-provider";
 import { PhotoFileInput } from "@/components/shared/photo-file-input";
 import {
@@ -1888,9 +1889,15 @@ function TrackingDialog({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-sm font-semibold">{t("weighing.title")}</p>
-                    <p className="text-xs text-muted-foreground">{data.weighing.session_no} <TestChip isTest={data.weighing.is_test} /></p>
+                    {/* JB409 (客户 12-12b 事项 6): the 地磅单 opens from here - the same
+                        ticket the recycler confirmed; printed only once it is. */}
+                    <p className="text-xs text-muted-foreground"><TraceLink href={`/weighing/${data.weighing.session_id}`}>{data.weighing.session_no}</TraceLink> <TestChip isTest={data.weighing.is_test} /></p>
                   </div>
-                  <PrintTicketButton sessionId={data.weighing.session_id} sessionNo={data.weighing.session_no} />
+                  {data.weighing.ticket_status === "CONFIRMED" ? (
+                    <PrintTicketButton sessionId={data.weighing.session_id} sessionNo={data.weighing.session_no} />
+                  ) : (
+                    <span className="text-xs text-muted-foreground" data-jb409-waiting>{tRoot("jb409.ticket.waitingTitle")}</span>
+                  )}
                 </div>
                 <dl className="mt-2 grid grid-cols-2 gap-2 text-xs">
                   {(

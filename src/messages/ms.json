@@ -3763,6 +3763,7 @@
       "collection_plan_confirmed": "Pelan kutipan disahkan",
       "collection_requested": "Kutipan dimohon",
       "collection_time_proposed_by_recycler": "Pengitar semula mencadangkan masa kutipan",
+      "collection_time_set_by_recycler": "Pengitar semula menetapkan masa kutipan",
       "complete": "Selesai",
       "confirm_draft": "Disahkan & diarkibkan",
       "confirm_weigh_ticket": "Tiket timbang disahkan",
@@ -4176,7 +4177,13 @@
       "test_hq_auto_approve_switch": "Akaun ujian: kelulusan automatik ibu pejabat hidup / mati",
       "test_account_auto_approved": "Diluluskan oleh sistem (akaun ujian)",
       "test_weighing": "Timbangan ujian",
-      "test_weighbridge": "Jambatan timbang ujian menimbang sendiri"
+      "test_weighbridge": "Jambatan timbang ujian menimbang sendiri",
+      "invoice_pdf_previewed": "Pratonton PDF bil",
+      "invoice_pdf_exported": "Eksport PDF bil",
+      "inventory_amount_set": "Amaun lejar stok diisi",
+      "inventory_amount_from_settlement": "Amaun masuk diisi dari penyelesaian",
+      "weight_report_exported": "Laporan berat dieksport",
+      "site_weighing_rules_updated": "Ubah peraturan timbangan tapak"
     },
     "objectType": {
       "SignOffAssistant": "PIN pembantu",
@@ -9521,6 +9528,10 @@
       "submission_not_found": "Rekod ini bukan hantaran anda.",
       "supplier_not_found": "Pembekal itu tidak dijumpai.",
       "task_already_running": "Satu perjalanan sudah berjalan untuk muatan itu.",
+      "driver_on_trip": "Pemandu ini masih dalam perjalanan {task_no}. Selesaikan atau batalkan perjalanan itu dahulu, atau pilih pemandu lain.",
+      "vehicle_on_trip": "Lori ini masih dalam perjalanan {task_no}. Selesaikan atau batalkan perjalanan itu dahulu, atau pilih lori lain.",
+      "dispatch_already_weighed": "Pesanan {dispatch_no} sudah ditimbang dua kali (bermuatan dan kosong). Ia tidak perlu naik jambatan timbang lagi - sahkan tiket timbangnya di Rekod timbangan.",
+      "recycler_device_setup_hidden": "MSE menyediakan peranti dan sambungan sistem anda, jadi ia tidak dipaparkan di pejabat belakang pengitar semula. Hubungi MSE jika ada yang perlu diubah.",
       "task_already_started": "Perjalanan ini telah bermula dan tidak boleh ditugaskan semula.",
       "task_gatepass_required": "Ambil foto pas keluar yang diberi tapak sebelum menandakan perjalanan sebagai telah dimuatkan. Foto pemuatan sudah ada.",
       "task_invalid_transition": "Perjalanan tidak boleh bergerak ke langkah itu dari keadaan sekarang.",
@@ -10128,7 +10139,17 @@
       "email_change_password_incorrect": "Kata laluan tidak betul. Taip semula.",
       "email_change_code_incorrect": "Kod tidak betul. Tinggal {attempts_left} percubaan.",
       "email_change_code_expired": "Kod telah tamat tempoh atau terlalu banyak cubaan. Tekan Hantar semula.",
-      "email_change_code_not_sent": "E-mel tidak dapat dihantar. Cuba lagi nanti, atau hubungi MSE."
+      "email_change_code_not_sent": "E-mel tidak dapat dihantar. Cuba lagi nanti, atau hubungi MSE.",
+      "partnership_contractor_chooses": "Kerjasama dimulakan oleh kontraktor. Apabila ia memohon, tekan Terima di Kerjasama kontraktor.",
+      "partnership_projects_contractor_only": "Kontraktor memilih projek yang dikongsi; anda hanya boleh melihatnya.",
+      "invoice_period_not_finished": "30 hari semasa pengitar semula ini belum tamat (tamat pada {date}); bil komisen dikeluarkan pada hari berikutnya.",
+      "outbound_tare_not_waiting": "Lori kosong ini tidak lagi menunggu dimuat (sudah ditimbang, dibatalkan atau menunggu terlalu lama). Tekan [Timbang kosong] sekali lagi.",
+      "outbound_ticket_required": "Pilih tiket timbang keluar untuk muatan ini. Berat diambil daripadanya; tiada perlu ditaip.",
+      "outbound_ticket_invalid": "Ini bukan tiket timbang keluar yang disahkan. Sahkan dahulu di Rekod timbang.",
+      "outbound_ticket_used": "Tiket timbang ini sudah digunakan dalam rekod keluar {shipment_no}.",
+      "inventory_insufficient": "Stok syarikat hanya {available_kg} kg, tidak cukup untuk {requested_kg} kg.",
+      "recycler_business_invalid": "Ini tidak boleh dibuat sekarang. Muat semula dan cuba lagi.",
+      "inventory_amount_not_allowed": "Pelarasan stok tiada amaun."
     },
     "backToDashboard": "Kembali ke papan pemuka",
     "field": {
@@ -11067,7 +11088,7 @@
     "toast": {
       "cleared": "Jambatan timbang dikosongkan",
       "manualReleased": "Direkodkan sebagai dilepaskan secara manual",
-      "scanned": "Muatan dibariskan"
+      "scanned": "Sudah dipilih - lori boleh naik ke jambatan timbang"
     },
     "waiting": "Sedang menunggu",
     "whyFirst": "Jambatan timbang mula merekod sendiri apabila berat turun ke atas dek, jadi muatan mesti dibariskan sebelum kenderaan bergerak. Tiada cara untuk melampirkannya selepas itu.",
@@ -15930,7 +15951,7 @@
       "balances": "Baki semasa",
       "empty": "Inventori muncul selepas timbangan disahkan atau pelarasan.",
       "movements": "Pergerakan kekal",
-      "platform": "Inventori platform",
+      "platform": "Stok sumber platform",
       "private": "Inventori persendirian",
       "subtitle": "Stok platform dan persendirian disimpan dalam lejar berasingan dan hanya digabungkan dalam jumlah syarikat.",
       "title": "Inventori pengitar semula",
@@ -15966,7 +15987,7 @@
       "buyersTab": "Pembeli",
       "cancelHelp": "Draf yang dibatalkan kekal dalam audit dan tidak menolak inventori.",
       "cancelTitle": "Batalkan {no}",
-      "confirmHelp": "Ini menolak {weight} kg secara kekal daripada sumber inventori dan tidak boleh diedit atau dibatalkan selepas itu.",
+      "confirmHelp": "{weight} kg akan ditolak dari stok syarikat selamanya; selepas disahkan ia tidak boleh disunting atau dibatalkan.",
       "confirmTitle": "Sahkan {no}",
       "createTitle": "Draf penghantaran baharu",
       "detailHelp": "Butiran disahkan dan fail sokongan kekal.",
@@ -15975,7 +15996,7 @@
       "noAttachments": "Belum ada DO, E-Invoice, foto atau fail lain.",
       "shipmentsTab": "Rekod penghantaran",
       "sourceHelp": "Pilih lejar sumber yang sama dengan bahan yang dijual.",
-      "subtitle": "Sediakan draf, semak stok, sahkan sekali, kemudian simpan DO, E-Invoice dan foto bersama.",
+      "subtitle": "Barang keluar datang dari tiket timbang: timbang di pintu, kemudian pilih tiket di sini; pengesahan menolaknya dari stok syarikat.",
       "title": "Pembeli dan penghantaran keluar"
     },
     "outboundState": {
@@ -16089,7 +16110,8 @@
       "cycleValue": {
         "MONTHLY": "Bulanan",
         "QUARTERLY": "Suku tahunan",
-        "YEARLY": "Tahunan"
+        "YEARLY": "Tahunan",
+        "EVERY_30_DAYS": "Setiap 30 hari"
       },
       "help": "Syarat baca sahaja yang ditetapkan oleh pentadbir platform MSE. Urusan pelanggan persendirian dikecualikan.",
       "none": "Tiada peraturan komisen aktif.",
@@ -17099,7 +17121,7 @@
       "deductionWeight": "Potongan (kg)",
       "dispatchNo": "Muatan",
       "issuedAt": "Dikeluarkan",
-      "lockedAt": "Dikunci",
+      "lockedAt": "Masa diarkibkan",
       "netWeight": "Berat bersih (kg)",
       "notes": "Nota",
       "outstanding": "Baki",
@@ -17127,9 +17149,9 @@
       "open": "Buka penyelesaian ini"
     },
     "lock": {
-      "confirm": "Kunci",
-      "description": "Menamatkan keupayaan penghasil mempertikaikan apa-apa pada muatan ini. Nyatakan sebabnya.",
-      "title": "Kunci penyelesaian ini?"
+      "confirm": "Arkibkan",
+      "description": "Selepas diarkibkan kontraktor tidak boleh lagi mempertikaikan muatan ini, dan potongan serta penyelesaian tidak boleh diubah. Catatan adalah pilihan.",
+      "title": "Arkibkan penyelesaian ini?"
     },
     "method": {
       "BANK_TRANSFER": "Pindahan bank",
@@ -17192,12 +17214,12 @@
     "state": {
       "DRAFT": "Draf",
       "ISSUED": "Dikeluarkan",
-      "LOCKED": "Dikunci"
+      "LOCKED": "Diarkibkan"
     },
     "title": "Penyelesaian",
     "toast": {
       "issued": "Penyelesaian dikeluarkan",
-      "locked": "Penyelesaian dikunci",
+      "locked": "Penyelesaian diarkibkan",
       "paymentRecorded": "Pembayaran direkod"
     },
     "viewTitle": "Penyelesaian",
@@ -28023,6 +28045,368 @@
     "linkOff": {
       "title": "Fungsi ini tidak dibuka",
       "body": "Sila hubungi pejabat tapak."
+    }
+  },
+  "jb407": {
+    "siteTime": "Masa yang diminta tapak",
+    "noSiteTime": "Tapak tidak memberi masa",
+    "agreedTime": "Masa kutipan yang dipersetujui",
+    "pickTime": "Masa kutipan",
+    "pickTimeHint": "Tapak tidak memberi masa. Pilih satu dan anda boleh terus menghantar pemandu; tapak akan dimaklumkan.",
+    "pickTimeFirst": "Pilih masa kutipan dahulu",
+    "changeTime": "Tukar masa",
+    "newTime": "Masa kutipan baharu",
+    "changeHint": "Masa yang ditukar mesti disahkan oleh tapak sebelum pemandu boleh dihantar.",
+    "saveTime": "Simpan masa",
+    "keepTime": "Kekalkan masa",
+    "waiting": "Ditukar ke {time}. Menunggu tapak mengesahkan; anda akan dimaklumkan bila boleh menghantar pemandu.",
+    "send": "Hantar pemandu",
+    "descriptionPickTime": "Kontraktor menghantar pesanan {order}. Pilih masa kutipan, isi pemandu dan hantar.",
+    "descriptionWaiting": "Pesanan {order} mempunyai masa baharu yang menunggu pengesahan tapak.",
+    "toast": {
+      "timeSaved": "Masa kutipan disimpan."
+    }
+  },
+  "jb408": {
+    "hint": "Hanya kontraktor boleh memohon kerjasama dengan anda. Permohonannya dipaparkan di sini; tekan Terima untuk bermula.",
+    "projects": {
+      "button": "Projek kerjasama",
+      "title": "Projek kerjasama",
+      "description": "Projek yang dikongsi oleh {contractor} dengan anda. Hanya kontraktor boleh menambah atau membuangnya.",
+      "none": "Kontraktor belum berkongsi sebarang projek."
+    }
+  },
+  "jb411": {
+    "kindLabel": "Jenis bil",
+    "tabLabel": "Status bil",
+    "kindTabs": {
+      "COMMISSION": "Bil komisen",
+      "SAAS": "Bil langganan"
+    },
+    "kindShort": {
+      "COMMISSION": "Komisen",
+      "SAAS": "Langganan"
+    },
+    "tabs": {
+      "pending": "Perlu dibayar",
+      "archived": "Diarkibkan",
+      "all": "Semua"
+    },
+    "apart": "Yuran langganan dan komisen dibilkan berasingan, dan tidak termasuk dalam laporan belian, jualan atau dagangan anda sendiri.",
+    "what": "bil",
+    "field": {
+      "invoiceNo": "No. Bil",
+      "kind": "Jenis",
+      "period": "Tempoh",
+      "periodStart": "Mula tempoh",
+      "periodEnd": "Akhir tempoh",
+      "orderCount": "Pesanan",
+      "totalWeight": "Jumlah berat (kg)",
+      "totalValue": "Jumlah dagangan",
+      "rate": "Kadar komisen",
+      "commission": "Komisen",
+      "amountDue": "Amaun perlu dibayar",
+      "paid": "Dibayar (disahkan MSE)",
+      "outstanding": "Baki perlu dibayar",
+      "dueOn": "Tarikh akhir",
+      "state": "Status",
+      "archivedOn": "Diarkibkan pada",
+      "dispatchNo": "No. pesanan",
+      "ticketNo": "No. tiket timbang",
+      "settledOn": "Diselesaikan pada",
+      "weight": "Berat (kg)",
+      "amount": "Jumlah dagangan"
+    },
+    "state": {
+      "pending": "Perlu dibayar",
+      "overdue": "Perlu dibayar (lewat tarikh akhir)",
+      "archived": "Diarkibkan"
+    },
+    "slipWaiting": "Slip dimuat naik, menunggu pengesahan MSE",
+    "archivedOn": "Diarkibkan {date}",
+    "ratePercent": "{rate}% daripada jumlah dagangan",
+    "rateTonne": "RM {rate} setiap tan",
+    "orders": "Pesanan",
+    "ordersNote": "Hanya pesanan daripada platform dikira; perniagaan pelanggan persendirian anda tidak.",
+    "total": "Jumlah ({count} pesanan)",
+    "slips": "Slip bayaran",
+    "noSlip": "Tiada slip dilampirkan",
+    "noPayments": "Belum ada slip bayaran dimuat naik.",
+    "search": {
+      "invoiceNo": "No. Bil",
+      "invoiceNoPlaceholder": "Taip nombor bil",
+      "month": "Bulan",
+      "from": "Tarikh dari",
+      "to": "Tarikh hingga",
+      "clear": "Kosongkan carian"
+    },
+    "empty": {
+      "pending": "Tiada bil perlu dibayar.",
+      "archived": "Belum ada bil diarkibkan.",
+      "all": "Belum ada bil.",
+      "search": "Tiada bil sepadan. Cuba nombor bil, bulan atau tarikh lain."
+    },
+    "upload": {
+      "button": "Muat naik slip bayaran",
+      "title": "Muat naik slip bayaran",
+      "description": "Bil {invoice}: selepas membayar, muat naik slip bank (foto atau PDF). Selepas MSE mengesahkan wang diterima, bil diarkibkan sendiri.",
+      "amount": "Amaun dibayar",
+      "paidOn": "Dibayar pada",
+      "slip": "Slip bayaran (foto atau PDF)",
+      "reference": "Rujukan bank",
+      "toast": "Slip bayaran dimuat naik. Menunggu MSE mengesahkan."
+    },
+    "cycle": "Setiap 30 hari",
+    "cycleHelp": "Bil komisen dikeluarkan setiap 30 hari, dikira dari hari pengitar semula mula menggunakan sistem."
+  },
+  "jb410": {
+    "gate": {
+      "subtitle": "Jambatan timbang mula menimbang sebaik lori naik, jadi pilih lori dahulu.",
+      "why": "Tiada siapa menekan mula: jambatan timbang menimbang sendiri sebaik lori berada di atasnya. Jadi pilih lori di sini sebelum ia naik. Berat kasar dan tara diasingkan secara automatik.",
+      "tabInbound": "Masuk",
+      "tabOutbound": "Keluar",
+      "bannerNone": "Belum ada lori dipilih. Sebelum lori naik, pilih di bawah.",
+      "bannerInbound": "{plate}, sila naik ke jambatan timbang (pesanan {no})",
+      "bannerOutboundEmpty": "{plate}, sila naik dalam keadaan kosong (pembeli {buyer})",
+      "bannerOutboundLoaded": "{plate}, sila naik selepas dimuat (pembeli {buyer})",
+      "thisLorry": "Lori ini",
+      "expired": "Terlalu lama menunggu, tidak sah lagi. Pilih lori sekali lagi.",
+      "cancelTitle": "Batalkan lori ini?",
+      "cancelDescription": "Lori seterusnya di jambatan timbang tidak akan dikira sebagai lori ini. Guna jika pemandu berpatah balik atau lori salah dipilih.",
+      "cancelConfirm": "Batalkan lori ini",
+      "search": "Taip nombor pesanan atau plat",
+      "noArrivals": "Tiada pesanan dalam perjalanan sekarang. Jika lori tiada dalam senarai, taip nombor pesanannya di atas.",
+      "notInList": "Tiada dalam senarai. Jika nombor pesanan ini betul, tekan butang di bawah.",
+      "weighThis": "Timbang lori ini",
+      "weighTyped": "Timbang pesanan {no}",
+      "notLoaded": "Pemandu belum menekan [Sudah dimuat]; boleh ditimbang selepas itu",
+      "secondPass": "Sudah dipunggah, timbang kosong",
+      "selected": "Sudah dipilih, menunggu jambatan timbang",
+      "driver": "Pemandu",
+      "outboundHelp": "Pembeli mengambil barang: timbang lori kosong dahulu, kemudian selepas dimuat; berat bersih dikira sendiri.",
+      "buyer": "Pembeli",
+      "newBuyer": "Tambah pembeli",
+      "newBuyerHelp": "Hanya nama syarikat diperlukan; tambah butiran lain kemudian di Pembeli & keluar.",
+      "buyerName": "Nama syarikat pembeli",
+      "buyerPhone": "Telefon",
+      "noBuyers": "Belum ada pembeli. Tekan [Tambah pembeli] dahulu.",
+      "plate": "Plat",
+      "materials": "Bahan (pilihan)",
+      "emptyOn": "Timbang kosong",
+      "waitingTitle": "Lori sedang dimuat",
+      "waitingRow": "{plate}: timbang semula selepas dimuat",
+      "emptyWeight": "Kosong",
+      "loadedOn": "Timbang selepas dimuat",
+      "noWaiting": "Tiada lori sedang dimuat."
+    },
+    "inventory": {
+      "subtitle": "Semua berat datang dari tiket timbang. Barang masuk dijumlahkan ikut platform dan pelanggan persendirian; barang keluar ditolak dari stok syarikat.",
+      "from": "Dari",
+      "to": "Hingga",
+      "allTime": "Semua tarikh",
+      "rangeHelp": "Tarikh mengubah jumlah terkumpul dan amaun; stok syarikat sentiasa angka hari ini.",
+      "platformHint": "Masuk dari platform, terkumpul",
+      "privateInbound": "Masuk pelanggan persendirian",
+      "privateHint": "Barang keluar tidak mengurangkan angka ini",
+      "outbound": "Barang keluar",
+      "totalHint": "Masuk − keluar ± pelarasan",
+      "inboundAmount": "Amaun masuk",
+      "outboundAmount": "Amaun keluar",
+      "reportTab": "Laporan berat",
+      "source": "Sumber",
+      "sourceName": {
+        "PLATFORM": "Platform",
+        "PRIVATE": "Pelanggan persendirian"
+      },
+      "kind": {
+        "INBOUND": "Masuk",
+        "OUTBOUND": "Keluar",
+        "ADJUSTMENT": "Pelarasan"
+      },
+      "ticket": "No. tiket timbang",
+      "weight": "Berat",
+      "totalAfter": "Stok syarikat",
+      "amount": "Amaun",
+      "operator": "Oleh",
+      "editAmount": "Isi amaun",
+      "fromSettlement": "Dari penyelesaian; boleh diubah",
+      "amountHelp": "Kos atau harga jualan sebenar muatan ini. Sistem hanya merekod dan menjumlahkan; tiada harga seunit.",
+      "settlementHint": "Amaun penyelesaian RM {amount}",
+      "adjustHelp": "Menambah atau menolak stok syarikat. Positif menambah, negatif menolak; sebab diperlukan. Setiap pelarasan disimpan selamanya.",
+      "report": {
+        "title": "Laporan berat",
+        "mode": "Laporan ikut",
+        "byDay": "Hari",
+        "byMonth": "Bulan",
+        "byRange": "Julat tarikh",
+        "day": "Tarikh",
+        "month": "Bulan",
+        "platformIn": "Masuk platform",
+        "privateIn": "Masuk persendirian",
+        "inbound": "Jumlah masuk",
+        "outbound": "Keluar",
+        "adjustment": "Pelarasan",
+        "closing": "Stok penutup",
+        "total": "Jumlah",
+        "empty": "Tiada rekod dalam tarikh ini.",
+        "dayHelp": "Satu baris sehari bulan ini.",
+        "monthHelp": "Satu baris sebulan tahun ini.",
+        "rangeHelp": "Pilih tarikh mula dan tamat; satu baris sehari.",
+        "pickRange": "Pilih tarikh mula dan tamat.",
+        "subtitle": "{from} hingga {to}"
+      }
+    },
+    "outbound": {
+      "ticket": "Tiket timbang",
+      "legacy": "Rekod lama (berat ditaip)",
+      "amount": "Amaun keluar",
+      "amountLabel": "Amaun keluar (RM)",
+      "formHelp": "Pilih tiket timbang keluar untuk muatan ini; berat diambil daripadanya, tiada perlu ditaip. Draf tidak menyentuh stok sehingga [Sahkan keluar].",
+      "noTickets": "Tiada tiket timbang keluar untuk dipilih. Timbang lori di Pintu › Keluar dahulu dan sahkan tiketnya.",
+      "weightHelp": "Berat bersih dari jambatan timbang; tidak boleh diubah.",
+      "buyerHelp": "Jika kosong, pembeli yang dipilih di pintu digunakan.",
+      "materials": "Bahan (pilihan)"
+    },
+    "toast": {
+      "amountSaved": "Amaun disimpan."
+    }
+  },
+  "jb409": {
+    "ticket": {
+      "title": "Tiket jambatan timbang",
+      "recycler": "Pengitar semula",
+      "ticketNo": "No. tiket",
+      "orderNo": "No. pesanan",
+      "contractor": "Kontraktor",
+      "project": "Projek",
+      "privateCustomer": "Pelanggan persendirian",
+      "buyer": "Pembeli",
+      "outboundNo": "No. penghantaran keluar",
+      "outboundMaterials": "Bahan keluar",
+      "plate": "No. pendaftaran kenderaan",
+      "wasteType": "Jenis sisa",
+      "status": "Status tiket",
+      "weighedAt": "Masa ditimbang",
+      "gross": "Berat kasar (bermuatan)",
+      "tare": "Berat tara (kosong)",
+      "net": "Berat bersih",
+      "netHint": "Kasar − tara, dikira oleh sistem",
+      "autoWeightsNote": "Berat kasar dan tara datang terus dari penunjuk jambatan timbang. Tiada sesiapa boleh menaip atau mengubahnya.",
+      "noPhoto": "Tiada foto kamera nombor plat",
+      "anprPhoto": "Foto kamera nombor plat",
+      "uploadedPhoto": "(dimuat naik secara manual)",
+      "storedTare": "Tara tetap",
+      "storedTareOn": "Tara tetap (ditimbang {date})",
+      "noTare": "Belum ada berat tara",
+      "finalHint": "Berat bersih − potongan yang dikira, dikira oleh sistem",
+      "confirmedBy": "Disahkan oleh",
+      "confirmedAt": "Masa disahkan",
+      "notConfirmed": "Belum disahkan",
+      "waitingTitle": "Pengitar semula belum mengesahkan tiket ini",
+      "waiting": "Selepas disahkan, anda akan melihat tiket penuh di sini dan boleh pratonton, eksport PDF dan cetak.",
+      "evidenceHint": "Lengkung berat dan semakan gangguan. Biasanya tidak perlu."
+    },
+    "section": {
+      "basic": "Butiran tiket",
+      "weighing": "Timbangan",
+      "deductions": "Potongan",
+      "final": "Berat penyelesaian akhir",
+      "confirm": "Pengesahan",
+      "settlement": "Penyelesaian",
+      "payments": "Bayaran",
+      "evidence": "Bukti timbangan"
+    },
+    "deduction": {
+      "add": "Tambah potongan",
+      "weight": "Berat potongan (kg)",
+      "reason": "Sebab",
+      "reasonHint": "Nyatakan apa bahan cemar itu, sekurang-kurangnya 10 aksara.",
+      "photo": "Foto",
+      "save": "Simpan potongan",
+      "none": "Tiada potongan pada muatan ini.",
+      "counted": "Potongan dikira: {weight} kg",
+      "agree": "Setuju",
+      "disagree": "Tidak setuju",
+      "agreeTitle": "Setuju dengan potongan ini?",
+      "agreeDescription": "Selepas anda setuju, berat ini ditolak daripada berat penyelesaian.",
+      "disagreeTitle": "Tidak setuju dengan potongan ini?",
+      "disagreeDescription": "Pengitar semula akan melihat sebab yang anda tulis.",
+      "disagreeReason": "Sebab"
+    },
+    "settlement": {
+      "unitPrice": "Harga seunit (RM / tan)",
+      "amount": "Jumlah penyelesaian",
+      "amountHint": "Berat penyelesaian akhir × harga seunit, dikira oleh sistem.",
+      "issue": "Keluarkan penyelesaian",
+      "settlementNo": "No. penyelesaian",
+      "paid": "Jumlah dibayar",
+      "outstanding": "Jumlah belum dibayar",
+      "overpaid": "Jumlah terlebih bayar",
+      "notYet": "Pengitar semula belum mengeluarkan penyelesaian.",
+      "waived": "Muatan ini tidak perlu penyelesaian; pesanan ditutup: {reason}"
+    },
+    "payment": {
+      "record": "Rekod bayaran",
+      "none": "Belum ada bayaran direkodkan.",
+      "slip": "Slip bayaran",
+      "noSlip": "Tiada slip"
+    },
+    "archive": {
+      "action": "Arkibkan",
+      "title": "Arkibkan tiket ini?",
+      "description": "Selepas diarkibkan, potongan dan penyelesaian tidak boleh diubah lagi; bayaran masih boleh ditambah.",
+      "note": "Catatan",
+      "archived": "Diarkibkan",
+      "archivedAt": "Masa diarkibkan"
+    },
+    "reason": {
+      "no_permission": "Anda tiada kebenaran untuk ini.",
+      "ticket_not_pending": "Tiket ini tidak menunggu pengesahan.",
+      "ticket_not_confirmed": "Sahkan tiket dahulu.",
+      "no_order": "Tiket ini tiada pesanan platform.",
+      "order_cancelled": "Pesanan ini telah dibatalkan.",
+      "settlement_archived": "Sudah diarkibkan; tidak boleh diubah lagi.",
+      "settlement_issued": "Penyelesaian sudah dikeluarkan.",
+      "settlement_not_issued": "Keluarkan penyelesaian dahulu.",
+      "deductions_open": "Masih ada potongan menunggu jawapan kontraktor."
+    },
+    "list": {
+      "party": "Kontraktor / projek",
+      "net": "Berat bersih",
+      "settled": "Berat penyelesaian",
+      "dates": "Tarikh",
+      "dateFrom": "Dari",
+      "dateTo": "Hingga"
+    },
+    "yardRules": {
+      "title": "Peraturan timbangan tapak",
+      "help": {
+        "twoPass": "Dua timbangan: lori bermuatan dan lori kosong masing-masing ditimbang sekali.",
+        "storedTare": "Tara tetap: lori kosong ditimbang sekali dan angka itu digunakan selepas ini.",
+        "requiresDispatch": "Pesanan dahulu: pilih pesanan sebelum lori naik; timbangan tanpa pesanan terbatal.",
+        "window": "Masa padanan: dalam berapa jam dua timbangan mesti selesai."
+      },
+      "mode": {
+        "TWO_PASS": "Dua timbangan",
+        "STORED_TARE": "Tara tetap"
+      },
+      "dispatch": {
+        "true": "Pesanan dahulu",
+        "false": "Tidak perlu pesanan dahulu"
+      },
+      "windowValue": "Masa padanan {hours} jam",
+      "field": {
+        "mode": "Cara timbangan",
+        "dispatch": "Pesanan dahulu",
+        "window": "Masa padanan (jam)"
+      },
+      "edit": "Ubah",
+      "save": "Simpan",
+      "saved": "Peraturan timbangan disimpan",
+      "none": "Pengitar semula ini belum ada tapak.",
+      "what": "senarai tapak",
+      "dialogTitle": "Peraturan timbangan {site}",
+      "dialogDescription": "Hanya MSE boleh mengubahnya. Pengitar semula tidak melihat tetapan ini."
     }
   }
 }

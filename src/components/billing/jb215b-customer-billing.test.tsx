@@ -70,8 +70,11 @@ describe("JB215B a customer's 账单 page", () => {
     expect(html).not.toContain(words.workflow.step.generate);
     expect(html).not.toContain(words.metric.saasBilled);
     expect(html).not.toContain(words.metric.saasCollected);
-    // Its own bills are still one tap away.
-    expect(html).toContain('href="/billing/search"');
+    // JB411: a recycler's bills are on the page itself (待付款 / 已归档 / 全部);
+    // a contractor's are still one tap away.
+    expect(html).toContain(zh.jb411.tabs.pending);
+    expect(html).toContain(zh.jb411.tabs.archived);
+    expect(render("MSE_TRACE", ["billing.view", "billing.pay"])).toContain('href="/billing/search"');
   });
 
   it("is unchanged for MSE Admin", () => {

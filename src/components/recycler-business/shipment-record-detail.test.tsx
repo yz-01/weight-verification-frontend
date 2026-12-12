@@ -69,7 +69,7 @@ describe("the outbound shipment detail (E8)", () => {
     expect(html).toContain(messages.recyclerBusiness.outboundState.DRAFT);
     expect(html).toContain("data-shell-facts");
     expect(html).toContain("Steel Buyer Sdn Bhd");
-    expect(html).toContain("850.000 kg");
+    expect(html).toContain("850 kg");
     expect(html).toContain(messages.recyclerBusiness.outbound.attachments);
     expect(html).toContain(messages.recyclerBusiness.outbound.noAttachments);
     expect(html).toContain(messages.recyclerBusiness.action.upload);

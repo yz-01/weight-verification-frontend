@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import { AlertTriangle, Eye, Flag, ScanLine } from "lucide-react";
+import { CalendarRange, Eye, Flag, ScanLine } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -10,49 +10,60 @@ import { useMemo } from "react";
 
 import { useAuth } from "@/components/providers/auth-provider";
 import { DataTable, SortableHeader } from "@/components/shared/data-table";
-import {
-  ListHeader,
-  StatusBadge,
-  TypeBadge,
-} from "@/components/shared/page-primitives";
+import { ListHeader, StatusBadge } from "@/components/shared/page-primitives";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ExportButton } from "@/components/shared/export-button";
 import { useListQuery } from "@/hooks/use-list-query";
-import type { SessionVerdict, WeighSessionRow } from "@/interfaces/weighing";
+import type { Paginated } from "@/interfaces/api";
+import type { WeighTicketRow } from "@/interfaces/weigh-ticket";
 import { getWeighSessions, exportWeighSessions } from "@/services/weighing.service";
 import { useDateFormat } from "@/lib/dates";
 import { TestChip } from "@/components/weighing/test-chip";
 import { ticketStatusKey } from "@/lib/weigh-ticket-words";
 
-const FILTER_KEYS = ["verdict", "requires_review"];
+const FILTER_KEYS = ["verdict", "requires_review", "date_from", "date_to"];
 
-const VERDICT_TONE: Record<SessionVerdict, "positive" | "danger" | "warning"> = {
-  VALID: "positive",
-  INVALID: "danger",
-  PENDING: "warning",
-};
+/** A weight in whole kilograms, right-aligned. */
+function Kg({ value, empty, strong = false }: { value?: string | null; empty: string; strong?: boolean }) {
+  const formatter = useFormatter();
+  if (value === null || value === undefined || value === "") {
+    return <span className="block text-right italic text-muted-foreground">{empty}</span>;
+  }
+  return (
+    <span className={strong ? "tabular block text-right font-semibold" : "tabular block text-right"}>
+      {formatter.number(Number(value), { maximumFractionDigits: 0 })} kg
+    </span>
+  );
+}
 
 export function WeighSessions() {
   const router = useRouter();
   const t = useTranslations();
   const df = useDateFormat();
-  const formatter = useFormatter();
   const { can } = useAuth();
   const list = useListQuery(FILTER_KEYS);
 
+  // One row per 地磅单 (JB409): a paired tare pass is opened from its ticket.
+  const query = useMemo(() => ({ ...list.query, tickets_only: "1" }), [list.query]);
   const { data, isLoading, isError } = useQuery({
-    queryKey: ["weigh-sessions", list.query],
-    queryFn: () => getWeighSessions(list.query),
+    queryKey: ["weigh-sessions", query],
+    queryFn: () => getWeighSessions(query) as Promise<Paginated<WeighTicketRow>>,
   });
 
-  const columns = useMemo<ColumnDef<WeighSessionRow, unknown>[]>(
+  // JB409 (客户 12-12b 事项 6 「地磅单应直接关联建筑商发出的订单编号及对应车辆」):
+  // the 称重记录 list is the list of 地磅单 - one row per ticket (a tare pass
+  // paired to its gross is part of that ticket), the columns the client
+  // listed, newest first; a row opens the ticket.
+  const columns = useMemo<ColumnDef<WeighTicketRow, unknown>[]>(
     () => [
       {
         accessorKey: "session_no",
-        meta: { label: t("weighing.field.sessionNo") },
+        meta: { label: t("jb409.ticket.ticketNo") },
         header: ({ column }) => (
           <SortableHeader
-            label={t("weighing.field.sessionNo")}
+            label={t("jb409.ticket.ticketNo")}
             isSorted={column.getIsSorted()}
             onToggle={() => column.toggleSorting(column.getIsSorted() === "asc")}
           />
@@ -63,13 +74,6 @@ export function WeighSessions() {
               {row.original.session_no}
             </span>
             <TestChip isTest={row.original.is_test} />
-            {/* Attempts past the first are the point of requirement rule 8, so
-                they are visible in the list rather than buried in the detail. */}
-            {row.original.attempt_no > 1 && (
-              <span className="tabular rounded-full bg-warning/12 px-1.5 py-0.5 text-2xs font-medium text-warning ring-1 ring-inset ring-warning/25">
-                #{row.original.attempt_no}
-              </span>
-            )}
             {row.original.requires_review && (
               <span
                 className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-1.5 py-0.5 text-2xs font-medium text-destructive ring-1 ring-inset ring-destructive/25"
@@ -83,28 +87,109 @@ export function WeighSessions() {
         ),
       },
       {
-        accessorKey: "verdict",
-        meta: { label: t("weighing.field.verdict") },
-        header: ({ column }) => (
-          <SortableHeader
-            label={t("weighing.field.verdict")}
-            isSorted={column.getIsSorted()}
-            onToggle={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          />
+        accessorKey: "dispatch_no",
+        meta: { label: t("jb409.ticket.orderNo") },
+        header: () => (
+          <span className="text-xs font-semibold text-muted-foreground">
+            {t("jb409.ticket.orderNo")}
+          </span>
         ),
         cell: ({ row }) => (
-          <StatusBadge
-            label={t(`weighing.verdict.${row.original.verdict}`)}
-            tone={VERDICT_TONE[row.original.verdict]}
-          />
+          <span className="tabular block max-w-45 truncate">
+            {row.original.purpose === "OUTBOUND"
+              ? row.original.outbound_summary?.outbound_no ?? t("common.emptyValue")
+              : row.original.dispatch_no ?? t("common.emptyValue")}
+          </span>
         ),
       },
       {
-        accessorKey: "ticket_status",
-        meta: { label: t("weighing.field.ticketStatus") },
+        accessorKey: "contractor_name",
+        meta: { label: t("jb409.list.party") },
         header: () => (
           <span className="text-xs font-semibold text-muted-foreground">
-            {t("weighing.field.ticketStatus")}
+            {t("jb409.list.party")}
+          </span>
+        ),
+        cell: ({ row }) => {
+          const ticket = row.original;
+          if (ticket.purpose === "OUTBOUND") {
+            return (
+              <span className="block max-w-45 truncate">
+                {t("jb409.ticket.buyer")}：{ticket.outbound_summary?.buyer_name ?? t("common.emptyValue")}
+              </span>
+            );
+          }
+          if (!ticket.dispatch && ticket.private_customer_name) {
+            return (
+              <span className="block max-w-45 truncate">
+                {t("jb409.ticket.privateCustomer")}：{ticket.private_customer_name}
+              </span>
+            );
+          }
+          return (
+            <div className="min-w-0">
+              <p className="max-w-45 truncate">{ticket.contractor_name ?? t("common.emptyValue")}</p>
+              {ticket.project_name && (
+                <p className="max-w-45 truncate text-xs text-muted-foreground">{ticket.project_name}</p>
+              )}
+            </div>
+          );
+        },
+      },
+      {
+        accessorKey: "vehicle_plate",
+        meta: { label: t("jb409.ticket.plate") },
+        header: () => (
+          <span className="text-xs font-semibold text-muted-foreground">
+            {t("jb409.ticket.plate")}
+          </span>
+        ),
+        cell: ({ row }) =>
+          row.original.vehicle_plate || (
+            <span className="italic text-muted-foreground">
+              {t("common.emptyValue")}
+            </span>
+          ),
+      },
+      {
+        accessorKey: "waste_type",
+        meta: { label: t("jb409.ticket.wasteType") },
+        header: () => (
+          <span className="text-xs font-semibold text-muted-foreground">
+            {t("jb409.ticket.wasteType")}
+          </span>
+        ),
+        cell: ({ row }) =>
+          row.original.waste_type
+            ? t(`dispatches.wasteType.${row.original.waste_type}` as never)
+            : t("common.emptyValue"),
+      },
+      {
+        accessorKey: "net_weight_kg",
+        meta: { label: t("jb409.list.net") },
+        header: () => (
+          <span className="block text-right text-xs font-semibold text-muted-foreground">
+            {t("jb409.list.net")}
+          </span>
+        ),
+        cell: ({ row }) => <Kg value={row.original.net_weight_kg} empty={t("common.emptyValue")} />,
+      },
+      {
+        accessorKey: "settled_weight_kg",
+        meta: { label: t("jb409.list.settled") },
+        header: () => (
+          <span className="block text-right text-xs font-semibold text-muted-foreground">
+            {t("jb409.list.settled")}
+          </span>
+        ),
+        cell: ({ row }) => <Kg value={row.original.settled_weight_kg} empty={t("common.emptyValue")} strong />,
+      },
+      {
+        accessorKey: "ticket_status",
+        meta: { label: t("jb409.ticket.status") },
+        header: () => (
+          <span className="text-xs font-semibold text-muted-foreground">
+            {t("jb409.ticket.status")}
           </span>
         ),
         cell: ({ row }) => (
@@ -123,137 +208,11 @@ export function WeighSessions() {
         ),
       },
       {
-        accessorKey: "stable_weight_kg",
-        meta: { label: t("weighing.field.stableWeight") },
-        header: ({ column }) => (
-          <div className="flex justify-end">
-            <SortableHeader
-              label={t("weighing.field.stableWeight")}
-              isSorted={column.getIsSorted()}
-              onToggle={() => column.toggleSorting(column.getIsSorted() === "asc")}
-            />
-          </div>
-        ),
-        cell: ({ row }) =>
-          row.original.stable_weight_kg ? (
-            <span className="tabular block text-right font-medium">
-              {formatter.number(Number(row.original.stable_weight_kg), {
-                maximumFractionDigits: 0,
-              })}{" "}
-              kg
-            </span>
-          ) : (
-            <span className="block text-right italic text-muted-foreground">
-              {t("common.emptyValue")}
-            </span>
-          ),
-      },
-      {
-        accessorKey: "anomaly_count",
-        meta: { label: t("weighing.field.anomalyCount") },
-        header: () => (
-          <span className="block text-right text-xs font-semibold text-muted-foreground">
-            {t("weighing.field.anomalyCount")}
-          </span>
-        ),
-        cell: ({ row }) =>
-          (row.original.anomaly_count ?? 0) > 0 ? (
-            // Icon plus number, never colour alone.
-            <span className="flex items-center justify-end gap-1.5 text-destructive">
-              <AlertTriangle className="h-3.5 w-3.5" />
-              <span className="tabular font-medium">
-                {row.original.anomaly_count}
-              </span>
-            </span>
-          ) : (
-            <span className="tabular block text-right text-muted-foreground">0</span>
-          ),
-      },
-      {
-        accessorKey: "vehicle_plate",
-        meta: { label: t("weighing.field.vehiclePlate") },
-        header: () => (
-          <span className="text-xs font-semibold text-muted-foreground">
-            {t("weighing.field.vehiclePlate")}
-          </span>
-        ),
-        cell: ({ row }) =>
-          row.original.vehicle_plate || (
-            <span className="italic text-muted-foreground">
-              {t("common.emptyValue")}
-            </span>
-          ),
-      },
-      {
-        accessorKey: "direction",
-        meta: { label: t("weighing.field.direction") },
-        header: () => (
-          <span className="text-xs font-semibold text-muted-foreground">
-            {t("weighing.field.direction")}
-          </span>
-        ),
-        cell: ({ row }) => (
-          <TypeBadge label={t(`weighing.direction.${row.original.direction}`)} />
-        ),
-      },
-      {
-        accessorKey: "scale_name",
-        meta: { label: t("weighing.field.scale") },
-        header: () => (
-          <span className="text-xs font-semibold text-muted-foreground">
-            {t("weighing.field.scale")}
-          </span>
-        ),
-        cell: ({ row }) => (
-          <div className="min-w-0">
-            <p className="max-w-45 truncate">{row.original.scale_name}</p>
-            <p className="max-w-45 truncate text-xs text-muted-foreground">
-              {row.original.site_name}
-            </p>
-          </div>
-        ),
-      },
-      {
-        accessorKey: "dispatch_no",
-        meta: { label: t("dispatches.field.dispatchNo") },
-        header: () => (
-          <span className="text-xs font-semibold text-muted-foreground">
-            {t("dispatches.field.dispatchNo")}
-          </span>
-        ),
-        cell: ({ row }) => (
-          <div className="min-w-0">
-            <p className="max-w-45 truncate">
-              {row.original.dispatch_no ?? t("tasks.noDispatch")}
-            </p>
-            {row.original.project_name && (
-              <p className="max-w-45 truncate text-xs text-muted-foreground">
-                {row.original.project_code} - {row.original.project_name}
-              </p>
-            )}
-          </div>
-        ),
-      },
-      {
-        accessorKey: "recycler_name",
-        meta: { label: t("dispatches.field.recycler") },
-        header: () => (
-          <span className="text-xs font-semibold text-muted-foreground">
-            {t("dispatches.field.recycler")}
-          </span>
-        ),
-        cell: ({ row }) => (
-          <span className="block max-w-45 truncate">
-            {row.original.recycler_name ?? t("common.emptyValue")}
-          </span>
-        ),
-      },
-      {
         accessorKey: "started_at",
-        meta: { label: t("weighing.field.startedAt") },
+        meta: { label: t("jb409.ticket.weighedAt") },
         header: ({ column }) => (
           <SortableHeader
-            label={t("weighing.field.startedAt")}
+            label={t("jb409.ticket.weighedAt")}
             isSorted={column.getIsSorted()}
             onToggle={() => column.toggleSorting(column.getIsSorted() === "asc")}
           />
@@ -290,7 +249,7 @@ export function WeighSessions() {
         ),
       },
     ],
-    [t, df, formatter],
+    [t, df],
   );
 
   const filterPills = [
@@ -346,7 +305,7 @@ export function WeighSessions() {
                   format,
                   title: t("weighing.title"),
                   subtitle: t("weighing.count", { count: totalCount }),
-                  query: list.query,
+                  query,
                   columns: [
                     { key: "session_no", label: t("weighing.field.sessionNo") },
                     {
@@ -407,8 +366,37 @@ export function WeighSessions() {
         search={list.search}
         sortBy={list.sortBy}
         sortOrder={list.sortOrder}
-        storageKey="weigh-sessions"
+        storageKey="weigh-tickets"
         filterPills={filterPills}
+        toolbarActions={
+          // 「查询」: by 地磅单编号 / 订单编号 / 车牌 (the search box) and by date.
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline">
+                <CalendarRange className="size-4" />
+                {t("jb409.list.dates")}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-72 space-y-3">
+              <label className="flex flex-col gap-1 text-xs font-medium">
+                <span>{t("jb409.list.dateFrom")}</span>
+                <Input
+                  type="date"
+                  value={list.filters.date_from ?? ""}
+                  onChange={(event) => list.setFilter("date_from", event.target.value || undefined)}
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-xs font-medium">
+                <span>{t("jb409.list.dateTo")}</span>
+                <Input
+                  type="date"
+                  value={list.filters.date_to ?? ""}
+                  onChange={(event) => list.setFilter("date_to", event.target.value || undefined)}
+                />
+              </label>
+            </PopoverContent>
+          </Popover>
+        }
         onSearchChange={list.setSearch}
         onSortChange={list.setSort}
         onPageChange={list.setPage}

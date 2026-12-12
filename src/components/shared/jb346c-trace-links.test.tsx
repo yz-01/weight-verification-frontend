@@ -42,7 +42,8 @@ describe("JB346c recycler chain trace links", () => {
   });
 
   it("the commission invoice opens each settlement it bills", () => {
-    const source = read("billing/invoice-list.tsx");
+    // JB411: the bill view is billing/invoice-detail.tsx, shared by MSE and the recycler.
+    const source = read("billing/invoice-detail.tsx");
     expect(source).toContain("href={`/settlements/${link.settlement}`}");
   });
 

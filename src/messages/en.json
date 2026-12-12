@@ -3763,6 +3763,7 @@
       "collection_plan_confirmed": "Collection plan confirmed",
       "collection_requested": "Collection requested",
       "collection_time_proposed_by_recycler": "Recycler proposed a collection time",
+      "collection_time_set_by_recycler": "Recycler set the collection time",
       "complete": "Completed",
       "confirm_draft": "Confirmed & archived",
       "confirm_weigh_ticket": "Weighing ticket confirmed",
@@ -4176,7 +4177,13 @@
       "test_hq_auto_approve_switch": "Test account: head-office auto-approval on / off",
       "test_account_auto_approved": "Approved by the system (test account)",
       "test_weighing": "Test weighing",
-      "test_weighbridge": "Test weighbridge weighed by itself"
+      "test_weighbridge": "Test weighbridge weighed by itself",
+      "invoice_pdf_previewed": "Previewed bill PDF",
+      "invoice_pdf_exported": "Exported bill PDF",
+      "inventory_amount_set": "Stock ledger amount entered",
+      "inventory_amount_from_settlement": "Incoming amount filled from the settlement",
+      "weight_report_exported": "Weight report exported",
+      "site_weighing_rules_updated": "Changed yard weighing rules"
     },
     "objectType": {
       "SignOffAssistant": "Assistant PIN",
@@ -9521,6 +9528,10 @@
       "submission_not_found": "That submission is not one of yours.",
       "supplier_not_found": "That supplier could not be found.",
       "task_already_running": "A trip is already running for that load.",
+      "driver_on_trip": "This driver is still on trip {task_no}. Finish or cancel that trip first, or choose another driver.",
+      "vehicle_on_trip": "This lorry is still on trip {task_no}. Finish or cancel that trip first, or choose another lorry.",
+      "dispatch_already_weighed": "Order {dispatch_no} has already been weighed both ways (loaded and empty). It does not go on the weighbridge again - confirm its weigh ticket under Weighing records.",
+      "recycler_device_setup_hidden": "MSE sets up your devices and system connections, so they are not shown in the recycler back office. Contact MSE if something needs to change.",
       "task_already_started": "This trip has already started and can no longer be reassigned.",
       "task_gatepass_required": "Photograph the gate pass the site gave you before marking the trip loaded. The loading photograph is already on file.",
       "task_invalid_transition": "A trip cannot move to that step from where it is now.",
@@ -10128,7 +10139,17 @@
       "email_change_password_incorrect": "The password is not right. Type it again.",
       "email_change_code_incorrect": "The code is not right. {attempts_left} tries left.",
       "email_change_code_expired": "The code has expired or was used up. Press Send again.",
-      "email_change_code_not_sent": "The e-mail could not be sent. Try again later, or contact MSE."
+      "email_change_code_not_sent": "The e-mail could not be sent. Try again later, or contact MSE.",
+      "partnership_contractor_chooses": "A partnership is started by the contractor. When it asks, press Accept on Contractor partnerships.",
+      "partnership_projects_contractor_only": "The contractor chooses which projects to share; you can only view them.",
+      "invoice_period_not_finished": "This recycler's current 30 days have not ended yet (they end on {date}); the commission bill comes the day after.",
+      "outbound_tare_not_waiting": "This empty lorry is no longer waiting to be loaded (already weighed, voided or waited too long). Press [Weigh empty] again.",
+      "outbound_ticket_required": "Choose this load's outgoing weigh ticket. The weight comes from it; nothing to type.",
+      "outbound_ticket_invalid": "This is not a confirmed outgoing weigh ticket. Confirm it under Weighing records first.",
+      "outbound_ticket_used": "This weigh ticket is already on outbound record {shipment_no}.",
+      "inventory_insufficient": "The company stock is only {available_kg} kg, not enough for {requested_kg} kg.",
+      "recycler_business_invalid": "This cannot be done right now. Refresh and try again.",
+      "inventory_amount_not_allowed": "A stock adjustment has no amount."
     },
     "backToDashboard": "Back to dashboard",
     "field": {
@@ -11067,7 +11088,7 @@
     "toast": {
       "cleared": "Weighbridge cleared",
       "manualReleased": "Recorded as released by hand",
-      "scanned": "Load queued at the weighbridge"
+      "scanned": "Selected - the lorry can drive onto the weighbridge"
     },
     "waiting": "Waiting for",
     "whyFirst": "The weighbridge starts recording by itself when weight lands on the deck, so the load has to be queued before the vehicle moves. There is no way to attach it afterwards.",
@@ -15930,7 +15951,7 @@
       "balances": "Current balances",
       "empty": "Inventory appears automatically after a confirmed weighing or adjustment.",
       "movements": "Permanent movements",
-      "platform": "Platform inventory",
+      "platform": "Platform-source stock",
       "private": "Private inventory",
       "subtitle": "Platform and private stock are kept in separate ledgers and combined only in the company total.",
       "title": "Recycler inventory",
@@ -15966,7 +15987,7 @@
       "buyersTab": "Buyers",
       "cancelHelp": "The cancelled draft stays in the audit history and does not deduct inventory.",
       "cancelTitle": "Cancel {no}",
-      "confirmHelp": "This permanently deducts {weight} kg from the selected inventory source. It cannot be edited or cancelled afterwards.",
+      "confirmHelp": "{weight} kg will be taken off the company stock for good; once confirmed it cannot be edited or cancelled.",
       "confirmTitle": "Confirm {no}",
       "createTitle": "New outbound draft",
       "detailHelp": "Confirmed details and permanent supporting files for this outbound movement.",
@@ -15975,7 +15996,7 @@
       "noAttachments": "No DO, E-Invoice, photo or other file has been uploaded yet.",
       "shipmentsTab": "Outbound records",
       "sourceHelp": "Choose the same source ledger as the material being sold.",
-      "subtitle": "Prepare an outbound draft, check stock, confirm it once, then keep its DO, E-Invoice and photos together.",
+      "subtitle": "Outgoing goods come from a weigh ticket: weigh at the gate, then choose the ticket here; confirming takes it off the company stock.",
       "title": "Buyers and outbound"
     },
     "outboundState": {
@@ -16089,7 +16110,8 @@
       "cycleValue": {
         "MONTHLY": "Monthly",
         "QUARTERLY": "Quarterly",
-        "YEARLY": "Yearly"
+        "YEARLY": "Yearly",
+        "EVERY_30_DAYS": "Every 30 days"
       },
       "help": "Read-only terms set by the MSE platform administrator. Private-customer business is excluded.",
       "none": "No active commission rule is assigned.",
@@ -17099,7 +17121,7 @@
       "deductionWeight": "Deductions (kg)",
       "dispatchNo": "Load",
       "issuedAt": "Issued",
-      "lockedAt": "Locked",
+      "lockedAt": "Archived at",
       "netWeight": "Net weight (kg)",
       "notes": "Notes",
       "outstanding": "Outstanding",
@@ -17127,9 +17149,9 @@
       "open": "Open this settlement"
     },
     "lock": {
-      "confirm": "Lock",
-      "description": "Ends the producer's ability to dispute anything on this load. Say why.",
-      "title": "Lock this settlement?"
+      "confirm": "Archive",
+      "description": "After archiving the contractor can no longer dispute this load, and deductions and the settlement can no longer change. The note is optional.",
+      "title": "Archive this settlement?"
     },
     "method": {
       "BANK_TRANSFER": "Bank transfer",
@@ -17192,12 +17214,12 @@
     "state": {
       "DRAFT": "Draft",
       "ISSUED": "Issued",
-      "LOCKED": "Locked"
+      "LOCKED": "Archived"
     },
     "title": "Settlements",
     "toast": {
       "issued": "Settlement issued",
-      "locked": "Settlement locked",
+      "locked": "Settlement archived",
       "paymentRecorded": "Payment recorded"
     },
     "viewTitle": "Settlement",
@@ -28023,6 +28045,368 @@
     "linkOff": {
       "title": "This feature is not switched on",
       "body": "Please contact the site office."
+    }
+  },
+  "jb407": {
+    "siteTime": "Time the site asked for",
+    "noSiteTime": "The site gave no time",
+    "agreedTime": "Agreed collection time",
+    "pickTime": "Collection time",
+    "pickTimeHint": "The site gave no time. Choose one and you can send a driver straight away; the site is told.",
+    "pickTimeFirst": "Choose the collection time first",
+    "changeTime": "Change the time",
+    "newTime": "New collection time",
+    "changeHint": "A changed time must be confirmed by the site before a driver can be sent.",
+    "saveTime": "Save time",
+    "keepTime": "Keep the time",
+    "waiting": "Changed to {time}. Waiting for the site to confirm; you will be told when to send a driver.",
+    "send": "Send driver",
+    "descriptionPickTime": "The contractor sent order {order}. Choose the collection time, fill in the driver and send.",
+    "descriptionWaiting": "Order {order} has a changed time waiting for the site to confirm.",
+    "toast": {
+      "timeSaved": "Collection time saved."
+    }
+  },
+  "jb408": {
+    "hint": "Only a contractor can ask to work with you. Its request appears here; press Accept to start.",
+    "projects": {
+      "button": "Partner projects",
+      "title": "Partner projects",
+      "description": "Projects {contractor} has shared with you. Only the contractor can add or remove them.",
+      "none": "The contractor has not shared any project yet."
+    }
+  },
+  "jb411": {
+    "kindLabel": "Bill type",
+    "tabLabel": "Bill status",
+    "kindTabs": {
+      "COMMISSION": "Commission bills",
+      "SAAS": "Subscription bills"
+    },
+    "kindShort": {
+      "COMMISSION": "Commission",
+      "SAAS": "Subscription"
+    },
+    "tabs": {
+      "pending": "To pay",
+      "archived": "Archived",
+      "all": "All"
+    },
+    "apart": "Subscription fees and commission are billed separately, and neither is part of your own purchase, sales or trade reports.",
+    "what": "bills",
+    "field": {
+      "invoiceNo": "Bill No.",
+      "kind": "Type",
+      "period": "Period",
+      "periodStart": "Period start",
+      "periodEnd": "Period end",
+      "orderCount": "Orders",
+      "totalWeight": "Total weight (kg)",
+      "totalValue": "Total trade amount",
+      "rate": "Commission rate",
+      "commission": "Commission",
+      "amountDue": "Amount due",
+      "paid": "Paid (confirmed by MSE)",
+      "outstanding": "Still to pay",
+      "dueOn": "Due on",
+      "state": "Status",
+      "archivedOn": "Archived on",
+      "dispatchNo": "Order No.",
+      "ticketNo": "Weighing ticket No.",
+      "settledOn": "Settled on",
+      "weight": "Weight (kg)",
+      "amount": "Trade amount"
+    },
+    "state": {
+      "pending": "To pay",
+      "overdue": "To pay (past due)",
+      "archived": "Archived"
+    },
+    "slipWaiting": "Slip uploaded, waiting for MSE to confirm",
+    "archivedOn": "Archived {date}",
+    "ratePercent": "{rate}% of the trade amount",
+    "rateTonne": "RM {rate} per tonne",
+    "orders": "Orders",
+    "ordersNote": "Only orders from the platform are counted; your private customers' business is not.",
+    "total": "Total ({count} orders)",
+    "slips": "Payment slips",
+    "noSlip": "No slip attached",
+    "noPayments": "No payment slip uploaded yet.",
+    "search": {
+      "invoiceNo": "Bill No.",
+      "invoiceNoPlaceholder": "Type a bill number",
+      "month": "Month",
+      "from": "Date from",
+      "to": "Date to",
+      "clear": "Clear search"
+    },
+    "empty": {
+      "pending": "No bills to pay.",
+      "archived": "No archived bills yet.",
+      "all": "No bills yet.",
+      "search": "No bill matches. Try another bill number, month or date."
+    },
+    "upload": {
+      "button": "Upload payment slip",
+      "title": "Upload payment slip",
+      "description": "Bill {invoice}: after paying, upload the bank slip (photo or PDF). Once MSE confirms the money, the bill is archived by itself.",
+      "amount": "Amount paid",
+      "paidOn": "Paid on",
+      "slip": "Payment slip (photo or PDF)",
+      "reference": "Bank reference",
+      "toast": "Payment slip uploaded. Waiting for MSE to confirm."
+    },
+    "cycle": "Every 30 days",
+    "cycleHelp": "A commission bill comes every 30 days, counted from the day the recycler started."
+  },
+  "jb410": {
+    "gate": {
+      "subtitle": "The weighbridge starts weighing as soon as a lorry drives on, so choose the lorry first.",
+      "why": "Nobody presses start: the weighbridge weighs by itself the moment a lorry is on it. So choose the lorry here before it drives on. Gross and tare are told apart automatically.",
+      "tabInbound": "Incoming",
+      "tabOutbound": "Outgoing",
+      "bannerNone": "No lorry chosen yet. Before a lorry drives on, choose it below.",
+      "bannerInbound": "{plate}, please drive onto the weighbridge (order {no})",
+      "bannerOutboundEmpty": "{plate}, please drive on empty (buyer {buyer})",
+      "bannerOutboundLoaded": "{plate}, please drive on loaded (buyer {buyer})",
+      "thisLorry": "This lorry",
+      "expired": "Waited too long, no longer valid. Choose the lorry again.",
+      "cancelTitle": "Cancel this lorry?",
+      "cancelDescription": "The next lorry on the weighbridge will not be counted as this one. Use it when the driver turned back or the wrong lorry was chosen.",
+      "cancelConfirm": "Cancel this lorry",
+      "search": "Type the order number or plate",
+      "noArrivals": "No orders on the way now. If the lorry is not listed, type its order number above.",
+      "notInList": "Not in the list. If this is the right order number, press the button below.",
+      "weighThis": "Weigh this lorry",
+      "weighTyped": "Weigh order {no}",
+      "notLoaded": "The driver has not pressed [Loaded] yet; it can be weighed after that",
+      "secondPass": "Unloaded, weigh empty",
+      "selected": "Chosen, waiting for the weighbridge",
+      "driver": "Driver",
+      "outboundHelp": "A buyer collecting goods: weigh the lorry empty first, then loaded; the net is worked out.",
+      "buyer": "Buyer",
+      "newBuyer": "Add buyer",
+      "newBuyerHelp": "Only the company name is needed; add the rest later under Buyers & outbound.",
+      "buyerName": "Buyer company name",
+      "buyerPhone": "Phone",
+      "noBuyers": "No buyers yet. Press [Add buyer] first.",
+      "plate": "Plate",
+      "materials": "Materials (optional)",
+      "emptyOn": "Weigh empty",
+      "waitingTitle": "Lorries being loaded",
+      "waitingRow": "{plate}: weigh again once loaded",
+      "emptyWeight": "Empty",
+      "loadedOn": "Weigh loaded",
+      "noWaiting": "No lorries being loaded."
+    },
+    "inventory": {
+      "subtitle": "Every weight comes from a weigh ticket. Incoming is totalled by platform and private customers; outgoing comes off the company stock.",
+      "from": "From",
+      "to": "To",
+      "allTime": "All dates",
+      "rangeHelp": "The dates change the running totals and amounts; the company stock is always today's.",
+      "platformHint": "Platform incoming, all time",
+      "privateInbound": "Private customer incoming",
+      "privateHint": "Outgoing never reduces this",
+      "outbound": "Outgoing",
+      "totalHint": "Incoming − outgoing ± adjustments",
+      "inboundAmount": "Incoming amount",
+      "outboundAmount": "Outgoing amount",
+      "reportTab": "Weight report",
+      "source": "Source",
+      "sourceName": {
+        "PLATFORM": "Platform",
+        "PRIVATE": "Private customer"
+      },
+      "kind": {
+        "INBOUND": "Incoming",
+        "OUTBOUND": "Outgoing",
+        "ADJUSTMENT": "Adjustment"
+      },
+      "ticket": "Weigh ticket no.",
+      "weight": "Weight",
+      "totalAfter": "Company stock",
+      "amount": "Amount",
+      "operator": "By",
+      "editAmount": "Enter amount",
+      "fromSettlement": "From the settlement; can be changed",
+      "amountHelp": "What this load actually cost or sold for. The system only records and adds it up; no unit prices.",
+      "settlementHint": "Settlement amount RM {amount}",
+      "adjustHelp": "Adds to or takes from the company stock. Positive adds, negative takes off; a reason is required. Every adjustment is kept for good.",
+      "report": {
+        "title": "Weight report",
+        "mode": "Report by",
+        "byDay": "Day",
+        "byMonth": "Month",
+        "byRange": "Date range",
+        "day": "Date",
+        "month": "Month",
+        "platformIn": "Platform incoming",
+        "privateIn": "Private incoming",
+        "inbound": "Total incoming",
+        "outbound": "Outgoing",
+        "adjustment": "Adjustments",
+        "closing": "Closing stock",
+        "total": "Total",
+        "empty": "No records in these dates.",
+        "dayHelp": "One row a day this month.",
+        "monthHelp": "One row a month this year.",
+        "rangeHelp": "Choose the start and end dates; one row a day.",
+        "pickRange": "Choose the start and end dates.",
+        "subtitle": "{from} to {to}"
+      }
+    },
+    "outbound": {
+      "ticket": "Weigh ticket",
+      "legacy": "Old record (weight typed)",
+      "amount": "Outgoing amount",
+      "amountLabel": "Outgoing amount (RM)",
+      "formHelp": "Choose this load's outgoing weigh ticket; the weight comes from it, nothing to type. A draft does not touch the stock until [Confirm outbound].",
+      "noTickets": "No outgoing weigh ticket to choose. Weigh the lorry under Gate › Outgoing first and confirm its ticket.",
+      "weightHelp": "The net weight from the weighbridge; it cannot be changed.",
+      "buyerHelp": "Left empty, the buyer chosen at the gate is used.",
+      "materials": "Materials (optional)"
+    },
+    "toast": {
+      "amountSaved": "Amount saved."
+    }
+  },
+  "jb409": {
+    "ticket": {
+      "title": "Weighbridge ticket",
+      "recycler": "Recycler",
+      "ticketNo": "Ticket no.",
+      "orderNo": "Order no.",
+      "contractor": "Contractor",
+      "project": "Project",
+      "privateCustomer": "Private customer",
+      "buyer": "Buyer",
+      "outboundNo": "Outbound no.",
+      "outboundMaterials": "Materials going out",
+      "plate": "Vehicle plate",
+      "wasteType": "Waste type",
+      "status": "Ticket status",
+      "weighedAt": "Weighed at",
+      "gross": "Gross weight (loaded)",
+      "tare": "Tare weight (empty)",
+      "net": "Net weight",
+      "netHint": "Gross − tare, worked out by the system",
+      "autoWeightsNote": "Gross and tare come straight from the weighbridge indicator. Nobody can type or change them.",
+      "noPhoto": "No plate camera photo",
+      "anprPhoto": "Plate camera photo",
+      "uploadedPhoto": "(uploaded by hand)",
+      "storedTare": "Stored tare",
+      "storedTareOn": "Stored tare (weighed {date})",
+      "noTare": "No tare weight yet",
+      "finalHint": "Net weight − counted deductions, worked out by the system",
+      "confirmedBy": "Confirmed by",
+      "confirmedAt": "Confirmed at",
+      "notConfirmed": "Not confirmed yet",
+      "waitingTitle": "The recycler has not confirmed this ticket yet",
+      "waiting": "Once it is confirmed you will see the whole ticket here and can preview, export the PDF and print it.",
+      "evidenceHint": "The weight curve and the tamper check. Usually not needed."
+    },
+    "section": {
+      "basic": "Ticket details",
+      "weighing": "Weighing",
+      "deductions": "Deductions",
+      "final": "Final settled weight",
+      "confirm": "Confirmation",
+      "settlement": "Settlement",
+      "payments": "Payments",
+      "evidence": "Weighing evidence"
+    },
+    "deduction": {
+      "add": "Add deduction",
+      "weight": "Deduction weight (kg)",
+      "reason": "Reason",
+      "reasonHint": "Say what the rubbish is, at least 10 characters.",
+      "photo": "Photo",
+      "save": "Save deduction",
+      "none": "No deductions on this load.",
+      "counted": "Deductions counted: {weight} kg",
+      "agree": "Agree",
+      "disagree": "Disagree",
+      "agreeTitle": "Agree to this deduction?",
+      "agreeDescription": "Once you agree, this weight comes off the settled weight.",
+      "disagreeTitle": "Disagree with this deduction?",
+      "disagreeDescription": "The recycler will see the reason you write.",
+      "disagreeReason": "Reason"
+    },
+    "settlement": {
+      "unitPrice": "Unit price (RM / tonne)",
+      "amount": "Settlement amount",
+      "amountHint": "Final settled weight × unit price, worked out by the system.",
+      "issue": "Issue settlement",
+      "settlementNo": "Settlement no.",
+      "paid": "Amount paid",
+      "outstanding": "Amount unpaid",
+      "overpaid": "Amount overpaid",
+      "notYet": "The recycler has not issued the settlement yet.",
+      "waived": "This load needs no settlement; the order is closed: {reason}"
+    },
+    "payment": {
+      "record": "Record payment",
+      "none": "No payments recorded yet.",
+      "slip": "Payment slip",
+      "noSlip": "No slip"
+    },
+    "archive": {
+      "action": "Archive",
+      "title": "Archive this ticket?",
+      "description": "After archiving, deductions and the settlement can no longer change; payments can still be added.",
+      "note": "Note",
+      "archived": "Archived",
+      "archivedAt": "Archived at"
+    },
+    "reason": {
+      "no_permission": "You do not have permission for this.",
+      "ticket_not_pending": "This ticket is not waiting for confirmation.",
+      "ticket_not_confirmed": "Confirm the ticket first.",
+      "no_order": "This ticket has no platform order.",
+      "order_cancelled": "This order was cancelled.",
+      "settlement_archived": "Already archived; it can no longer change.",
+      "settlement_issued": "The settlement has been issued.",
+      "settlement_not_issued": "Issue the settlement first.",
+      "deductions_open": "A deduction is still waiting for the contractor's answer."
+    },
+    "list": {
+      "party": "Contractor / project",
+      "net": "Net weight",
+      "settled": "Settled weight",
+      "dates": "Dates",
+      "dateFrom": "From",
+      "dateTo": "To"
+    },
+    "yardRules": {
+      "title": "Yard weighing rules",
+      "help": {
+        "twoPass": "Two passes: the loaded lorry and the empty lorry are each weighed once.",
+        "storedTare": "Stored tare: the empty lorry is weighed once and that figure is used after.",
+        "requiresDispatch": "Order first: pick the order before the lorry drives on; a weighing without one is void.",
+        "window": "Pairing time: within how many hours the two passes must be done."
+      },
+      "mode": {
+        "TWO_PASS": "Two passes",
+        "STORED_TARE": "Stored tare"
+      },
+      "dispatch": {
+        "true": "Order first",
+        "false": "No order needed first"
+      },
+      "windowValue": "Pairing time {hours} h",
+      "field": {
+        "mode": "Weighing method",
+        "dispatch": "Order first",
+        "window": "Pairing time (hours)"
+      },
+      "edit": "Edit",
+      "save": "Save",
+      "saved": "Weighing rules saved",
+      "none": "This recycler has no yard yet.",
+      "what": "yard list",
+      "dialogTitle": "Weighing rules of {site}",
+      "dialogDescription": "Only MSE can change these. The recycler does not see them."
     }
   }
 }
