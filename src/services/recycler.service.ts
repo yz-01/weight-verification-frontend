@@ -22,7 +22,9 @@ import type {
   DriverTaskDetail,
   DriverTaskPayload,
   FleetTaskHistory,
+  GateArrival,
   GateBinding,
+  OutboundWaiting,
   RecyclerSettings,
   ScanDispatchPayload,
   Settlement,
@@ -328,6 +330,53 @@ export async function scanDispatch(
   const binding = await api.post<GateBinding>(
     "/api/weigh-sessions/scan_dispatch/",
     payload,
+  );
+  toastSuccess("gate.toast.scanned");
+  return binding;
+}
+
+/** JB410 地磅门口 【进货】: today's orders to weigh. */
+export function getGateArrivals(scaleId: string): Promise<GateArrival[]> {
+  return api.get<GateArrival[]>("/api/weigh-sessions/gate_arrivals/", {
+    scale: scaleId,
+  });
+}
+
+/** JB410 【空车上磅】: a buyer's empty lorry about to drive on. */
+export async function queueOutbound(payload: {
+  scale: string;
+  buyer: string;
+  vehicle_plate: string;
+  materials: string[];
+}): Promise<GateBinding> {
+  const binding = await api.post<GateBinding>(
+    "/api/weigh-sessions/queue_outbound/",
+    payload,
+  );
+  toastSuccess("gate.toast.scanned");
+  return binding;
+}
+
+/** JB410: the yard's active buyers, names only, for 【出货】 at the gate. */
+export function getGateBuyers(): Promise<
+  { id: string; company_name: string; buyer_no: string }[]
+> {
+  return api.get("/api/weigh-sessions/gate_buyers/");
+}
+
+/** JB410: buyer lorries weighed empty, waiting to be loaded. */
+export function getOutboundWaiting(): Promise<OutboundWaiting[]> {
+  return api.get<OutboundWaiting[]>("/api/weigh-sessions/gate_outbound_waiting/");
+}
+
+/** JB410 【装货后上磅】: the same lorry, loaded, drives on again. */
+export async function queueOutboundLoaded(
+  scaleId: string,
+  tareSessionId: string,
+): Promise<GateBinding> {
+  const binding = await api.post<GateBinding>(
+    "/api/weigh-sessions/queue_outbound_loaded/",
+    { scale: scaleId, tare_session: tareSessionId },
   );
   toastSuccess("gate.toast.scanned");
   return binding;

@@ -55,9 +55,9 @@ import type {
   OutboundAttachmentKind,
   OutboundShipment,
   OutboundShipmentPayload,
-  RecyclerBusinessSource,
   RecyclerMaterialType,
 } from "@/interfaces/recycler-business";
+import type { WeighSessionRow } from "@/interfaces/weighing";
 import { RECYCLER_MATERIAL_TYPES } from "@/interfaces/recycler-business";
 import { useDateFormat } from "@/lib/dates";
 import {
@@ -72,6 +72,7 @@ import {
   updateOutboundShipment,
   uploadOutboundAttachment,
 } from "@/services/recycler-business.service";
+import { getWeighSessions } from "@/services/weighing.service";
 import { FileThumbs, pictureByName } from "@/components/shared/file-thumbs";
 import { localToday } from "@/lib/local-date";
 
@@ -99,12 +100,19 @@ export function RecyclerOutboundWorkspace() {
   );
 }
 
+/** The materials of a row: the ticked list, or an old record's one material. */
+function materialsOf(shipment: OutboundShipment): RecyclerMaterialType[] {
+  if (shipment.material_types?.length) return shipment.material_types;
+  return shipment.material_type ? [shipment.material_type] : [];
+}
+
 function ShipmentsPanel() {
   const t = useTranslations("recyclerBusiness");
+  const w = useTranslations("jb410.outbound");
   const common = useTranslations("common");
   const { can } = useAuth();
   const df = useDateFormat();
-  const list = useListQuery(["state", "business_source"]);
+  const list = useListQuery(["state"]);
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState<OutboundShipment | "new" | null>(null);
   const [viewing, setViewing] = useState<OutboundShipment | null>(null);
@@ -119,13 +127,14 @@ function ShipmentsPanel() {
   const columns = useMemo<ColumnDef<OutboundShipment, unknown>[]>(() => [
     { accessorKey: "shipment_no", meta: { label: t("field.shipmentNo") }, header: ({ column }) => <SortableHeader label={t("field.shipmentNo")} isSorted={column.getIsSorted()} onToggle={() => column.toggleSorting(column.getIsSorted() === "asc")} />, cell: ({ row }) => <span className="font-medium tabular-nums">{row.original.shipment_no}</span> },
     { accessorKey: "buyer_name", meta: { label: t("field.buyer") }, header: () => t("field.buyer"), cell: ({ row }) => <div className="max-w-52"><p className="truncate font-medium">{row.original.buyer_name}</p><p className="truncate text-xs text-muted-foreground">{row.original.buyer_no}</p></div> },
-    { accessorKey: "material_type", meta: { label: t("field.material") }, header: () => t("field.material"), cell: ({ row }) => <TypeBadge label={t(`material.${row.original.material_type}`)} /> },
-    { accessorKey: "business_source", meta: { label: t("field.source") }, header: () => t("field.source"), cell: ({ row }) => t(`source.${row.original.business_source}`) },
+    { accessorKey: "session_no", meta: { label: w("ticket") }, header: () => w("ticket"), cell: ({ row }) => row.original.session_no ? <span className="tabular-nums">{row.original.session_no}</span> : <StatusBadge label={w("legacy")} tone="neutral" /> },
+    { accessorKey: "material_types", meta: { label: t("field.material") }, header: () => t("field.material"), cell: ({ row }) => <div className="flex flex-wrap gap-1">{materialsOf(row.original).map((value) => <TypeBadge key={value} label={t(`material.${value}`)} />)}</div> },
     { accessorKey: "weight_kg", meta: { label: t("field.weight") }, header: ({ column }) => <div className="flex justify-end"><SortableHeader label={t("field.weight")} isSorted={column.getIsSorted()} onToggle={() => column.toggleSorting(column.getIsSorted() === "asc")} /></div>, cell: ({ row }) => <span className="block text-right font-semibold tabular-nums">{row.original.weight_kg} kg</span> },
+    { accessorKey: "amount_rm", meta: { label: w("amount") }, header: () => <span className="block text-right">{w("amount")}</span>, cell: ({ row }) => <span className="block text-right tabular-nums">{row.original.amount_rm ? `RM ${row.original.amount_rm}` : "—"}</span> },
     { accessorKey: "outbound_date", meta: { label: t("field.outboundDate") }, header: ({ column }) => <SortableHeader label={t("field.outboundDate")} isSorted={column.getIsSorted()} onToggle={() => column.toggleSorting(column.getIsSorted() === "asc")} />, cell: ({ row }) => <span className="tabular-nums">{df.date(row.original.outbound_date)}</span> },
     { accessorKey: "state", meta: { label: t("field.status") }, header: () => t("field.status"), cell: ({ row }) => <StatusBadge label={t(`outboundState.${row.original.state}`)} tone={row.original.state === "CONFIRMED" ? "positive" : row.original.state === "CANCELLED" ? "danger" : "warning"} /> },
     { id: "actions", enableHiding: false, header: () => <span className="sr-only">{common("actions")}</span>, cell: ({ row }) => <div className="flex items-center justify-end gap-0.5"><Button size="icon" variant="ghost" title={common("view")} onClick={() => setViewing(row.original)}><Eye /></Button>{row.original.state === "DRAFT" && can("outbound.manage") && <><Button size="icon" variant="ghost" title={common("edit")} onClick={() => setEditing(row.original)}><Pencil /></Button><Button size="sm" variant="outline" onClick={() => setConfirming(row.original)}><PackageCheck />{t("action.confirmShipment")}</Button><Button size="icon" variant="ghost" title={common("cancel")} onClick={() => setCancelling(row.original)}><X /></Button></>}</div> },
-  ], [can, common, df, t]);
+  ], [can, common, df, t, w]);
 
   return <div className="flex h-full min-h-0 flex-col">
     <DataTable
@@ -149,43 +158,74 @@ function ShipmentsPanel() {
   </div>;
 }
 
-const EMPTY_SHIPMENT: OutboundShipmentPayload = {
-  buyer: "",
-  material_type: "METAL",
-  business_source: "PLATFORM",
-  weight_kg: "",
-  outbound_date: localToday(),
-  vehicle_plate: "",
-  driver_name: "",
-  e_invoice_no: "",
-  notes: "",
+/** A confirmed 出货 ticket, with what JB410 adds to the weighing list. */
+type OutboundTicket = WeighSessionRow & {
+  purpose?: "INBOUND" | "OUTBOUND";
+  outbound_summary?: { outbound_id: string | null; outbound_no: string | null; buyer_name: string | null } | null;
 };
 
+/**
+ * 出货 (JB410, 客户 12-12b 事项 9 第 3 / 5 点): no 业务来源 any more, and no
+ * typed weight - the record picks its confirmed 出货 weighbridge ticket and
+ * the weight is that ticket's net weight. Buyer, plate and materials default
+ * to what the 地磅门口 recorded.
+ */
 function ShipmentDialog({ shipment, onClose }: { shipment: OutboundShipment | null; onClose: () => void }) {
   const t = useTranslations("recyclerBusiness");
+  const w = useTranslations("jb410.outbound");
   const common = useTranslations("common");
   const queryClient = useQueryClient();
-  const [form, setForm] = useState<OutboundShipmentPayload>(shipment ? {
-    buyer: shipment.buyer, material_type: shipment.material_type, business_source: shipment.business_source, weight_kg: shipment.weight_kg,
-    outbound_date: shipment.outbound_date, vehicle_plate: shipment.vehicle_plate, driver_name: shipment.driver_name, e_invoice_no: shipment.e_invoice_no, notes: shipment.notes,
-  } : EMPTY_SHIPMENT);
+  const [ticket, setTicket] = useState(shipment?.weigh_session ?? "");
+  const [buyer, setBuyer] = useState(shipment?.buyer ?? "");
+  const [materials, setMaterials] = useState<RecyclerMaterialType[]>(shipment?.material_types ?? []);
+  const [materialsTouched, setMaterialsTouched] = useState(false);
+  const [amount, setAmount] = useState(shipment?.amount_rm ?? "");
+  const [form, setForm] = useState({
+    outbound_date: shipment?.outbound_date ?? localToday(),
+    driver_name: shipment?.driver_name ?? "",
+    e_invoice_no: shipment?.e_invoice_no ?? "",
+    notes: shipment?.notes ?? "",
+  });
+  const tickets = useQuery({
+    queryKey: ["weigh-sessions", "outbound-tickets"],
+    queryFn: () => getWeighSessions({ page_size: 100, purpose: "OUTBOUND", direction: "GROSS", ticket_status: "CONFIRMED" }),
+  });
   const buyers = useQuery({ queryKey: ["recycler-buyers", "shipment-form"], queryFn: () => getBuyers({ page_size: 200 }) });
-  const save = useMutation({ mutationFn: () => shipment ? updateOutboundShipment(shipment.id, form) : createOutboundShipment(form), onSuccess: () => { void queryClient.invalidateQueries({ queryKey: ["recycler-outbound"] }); onClose(); } });
-  return <Dialog open onOpenChange={(open) => !open && onClose()}><DialogContent className="sm:max-w-2xl"><DialogHeader><DialogTitle>{t(shipment ? "outbound.editTitle" : "outbound.createTitle")}</DialogTitle><DialogDescription>{t("outbound.formHelp")}</DialogDescription></DialogHeader><div className="grid gap-4 sm:grid-cols-2">
-    <FieldWrapper label={t("field.buyer")} required><Select value={form.buyer} onValueChange={(buyer) => setForm({ ...form, buyer })}><SelectTrigger className="w-full"><SelectValue placeholder={common("selectPlaceholder")} /></SelectTrigger><SelectContent>{buyers.data?.results.filter((buyer) => buyer.is_active).map((buyer) => <SelectItem key={buyer.id} value={buyer.id}>{buyer.company_name} ({buyer.buyer_no})</SelectItem>)}</SelectContent></Select><QueryFailedNote query={buyers} what={t("what.buyers")} /></FieldWrapper>
-    <FieldWrapper label={t("field.material")} required><Select value={form.material_type} onValueChange={(value) => setForm({ ...form, material_type: value as RecyclerMaterialType })}><SelectTrigger className="w-full"><SelectValue /></SelectTrigger><SelectContent>{RECYCLER_MATERIAL_TYPES.map((value) => <SelectItem key={value} value={value}>{t(`material.${value}`)}</SelectItem>)}</SelectContent></Select></FieldWrapper>
-    <FieldWrapper label={t("field.source")} required hint={t("outbound.sourceHelp")}><Select value={form.business_source} onValueChange={(value) => setForm({ ...form, business_source: value as RecyclerBusinessSource })}><SelectTrigger className="w-full"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="PLATFORM">{t("source.PLATFORM")}</SelectItem><SelectItem value="PRIVATE">{t("source.PRIVATE")}</SelectItem></SelectContent></Select></FieldWrapper>
-    <FieldWrapper label={t("field.weight")} required><Input type="number" min="0.001" step="0.001" value={form.weight_kg} onChange={(event) => setForm({ ...form, weight_kg: event.target.value })} /></FieldWrapper>
+  // A ticket already on another live outbound record is not offered.
+  const free = ((tickets.data?.results ?? []) as OutboundTicket[]).filter(
+    (row) => !row.outbound_summary?.outbound_id || row.id === shipment?.weigh_session,
+  );
+  const chosen = free.find((row) => row.id === ticket);
+  const payload = (): OutboundShipmentPayload => ({
+    weigh_session: ticket,
+    ...(buyer ? { buyer } : {}),
+    ...(materialsTouched || shipment ? { material_types: materials } : {}),
+    amount_rm: amount.trim() === "" ? null : amount.trim(),
+    ...form,
+  }) as OutboundShipmentPayload;
+  const save = useMutation({
+    mutationFn: () => shipment ? updateOutboundShipment(shipment.id, payload()) : createOutboundShipment(payload()),
+    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: ["recycler-outbound"] }); void queryClient.invalidateQueries({ queryKey: ["weigh-sessions"] }); onClose(); },
+  });
+  return <Dialog open onOpenChange={(open) => !open && onClose()}><DialogContent className="sm:max-w-2xl"><DialogHeader><DialogTitle>{t(shipment ? "outbound.editTitle" : "outbound.createTitle")}</DialogTitle><DialogDescription>{w("formHelp")}</DialogDescription></DialogHeader><div className="grid gap-4 sm:grid-cols-2">
+    <FieldWrapper label={w("ticket")} required className="sm:col-span-2">
+      <Select value={ticket} onValueChange={setTicket}><SelectTrigger className="w-full"><SelectValue placeholder={common("selectPlaceholder")} /></SelectTrigger><SelectContent>{free.length === 0 ? <div className="px-2 py-3 text-center text-sm text-muted-foreground">{w("noTickets")}</div> : free.map((row) => <SelectItem key={row.id} value={row.id}>{row.session_no} · {row.vehicle_plate || "—"} · {row.net_weight_kg} kg{row.outbound_summary?.buyer_name ? ` · ${row.outbound_summary.buyer_name}` : ""}</SelectItem>)}</SelectContent></Select>
+      <QueryFailedNote query={tickets} what={w("ticket")} />
+    </FieldWrapper>
+    <FieldWrapper label={t("field.weight")} hint={w("weightHelp")}><Input readOnly value={chosen?.net_weight_kg ? `${chosen.net_weight_kg} kg` : shipment && shipment.weigh_session === ticket ? `${shipment.weight_kg} kg` : ""} className="bg-muted/50" /></FieldWrapper>
+    <FieldWrapper label={w("amountLabel")}><Input type="number" min="0" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} /></FieldWrapper>
+    <FieldWrapper label={t("field.buyer")} hint={w("buyerHelp")}><Select value={buyer} onValueChange={setBuyer}><SelectTrigger className="w-full"><SelectValue placeholder={chosen?.outbound_summary?.buyer_name ?? common("selectPlaceholder")} /></SelectTrigger><SelectContent>{buyers.data?.results.filter((row) => row.is_active).map((row) => <SelectItem key={row.id} value={row.id}>{row.company_name} ({row.buyer_no})</SelectItem>)}</SelectContent></Select><QueryFailedNote query={buyers} what={t("what.buyers")} /></FieldWrapper>
     <FieldWrapper label={t("field.outboundDate")} required><Input type="date" value={form.outbound_date} onChange={(event) => setForm({ ...form, outbound_date: event.target.value })} /></FieldWrapper>
-    <FieldWrapper label={t("field.vehiclePlate")}><Input value={form.vehicle_plate} onChange={(event) => setForm({ ...form, vehicle_plate: event.target.value.toUpperCase() })} /></FieldWrapper>
+    <FieldWrapper label={w("materials")} className="sm:col-span-2"><div className="flex flex-wrap gap-2">{RECYCLER_MATERIAL_TYPES.map((value) => { const on = materials.includes(value); return <Button key={value} type="button" size="sm" variant={on ? "default" : "outline"} aria-pressed={on} onClick={() => { setMaterialsTouched(true); setMaterials(on ? materials.filter((item) => item !== value) : [...materials, value]); }}>{t(`material.${value}`)}</Button>; })}</div></FieldWrapper>
     <FieldWrapper label={t("field.driverName")}><Input value={form.driver_name} onChange={(event) => setForm({ ...form, driver_name: event.target.value })} /></FieldWrapper>
     <FieldWrapper label={t("field.eInvoiceNo")}><Input value={form.e_invoice_no} onChange={(event) => setForm({ ...form, e_invoice_no: event.target.value })} /></FieldWrapper>
     <FieldWrapper label={t("field.notes")} className="sm:col-span-2"><Textarea value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} /></FieldWrapper>
-  </div><DialogFooter><Button variant="outline" onClick={onClose}><X />{common("cancel")}</Button><Button requires={[[form.buyer, t("field.buyer")], [Number(form.weight_kg) > 0, t("field.weight")], [form.outbound_date, t("field.outboundDate")]]} disabled={save.isPending} onClick={() => save.mutate()}>{save.isPending ? <Loader2 className="animate-spin" /> : <CheckCircle2 />}{common("save")}</Button></DialogFooter></DialogContent></Dialog>;
+  </div><DialogFooter><Button variant="outline" onClick={onClose}><X />{common("cancel")}</Button><Button requires={[[ticket, w("ticket")], [form.outbound_date, t("field.outboundDate")]]} disabled={save.isPending} onClick={() => save.mutate()}>{save.isPending ? <Loader2 className="animate-spin" /> : <CheckCircle2 />}{common("save")}</Button></DialogFooter></DialogContent></Dialog>;
 }
 
 export function ShipmentDetailDialog({ shipment, onClose }: { shipment: OutboundShipment; onClose: () => void }) {
   const t = useTranslations("recyclerBusiness");
+  const w = useTranslations("jb410.outbound");
   const common = useTranslations("common");
   const queryClient = useQueryClient();
   const [current, setCurrent] = useState(shipment);
@@ -201,9 +241,10 @@ export function ShipmentDetailDialog({ shipment, onClose }: { shipment: Outbound
       reference={current.shipment_no}
       facts={[
         { label: t("field.buyer"), value: current.buyer_name },
-        { label: t("field.material"), value: t(`material.${current.material_type}`) },
+        { label: w("ticket"), value: current.session_no ?? w("legacy") },
+        { label: t("field.material"), value: materialsOf(current).map((value) => t(`material.${value}`)).join("、") || "—" },
         { label: t("field.weight"), value: `${current.weight_kg} kg` },
-        { label: t("field.source"), value: t(`source.${current.business_source}`) },
+        { label: w("amount"), value: current.amount_rm ? `RM ${current.amount_rm}` : "—" },
         { label: t("field.vehiclePlate"), value: current.vehicle_plate || "—" },
         { label: t("field.balance"), value: current.balance_after_kg ? `${current.balance_after_kg} kg` : "—" },
       ]}
