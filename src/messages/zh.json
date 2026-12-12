@@ -4176,7 +4176,8 @@
       "test_hq_auto_approve_switch": "测试账号：总部审批自动批准 开 / 关",
       "test_account_auto_approved": "系统自动批准（测试账号）",
       "test_weighing": "测试称重",
-      "test_weighbridge": "测试地磅自动称重"
+      "test_weighbridge": "测试地磅自动称重",
+      "site_weighing_rules_updated": "修改回收场称重规则"
     },
     "objectType": {
       "SignOffAssistant": "助理副密码",
@@ -28130,6 +28131,36 @@
       "dates": "日期",
       "dateFrom": "从",
       "dateTo": "到"
+    },
+    "yardRules": {
+      "title": "回收场称重规则",
+      "help": {
+        "twoPass": "两次过磅：重车、空车各称一次。",
+        "storedTare": "固定皮重：空车只称一次，以后用这个数。",
+        "requiresDispatch": "必须先登记订单：上磅前要先点订单，没点的称重作废。",
+        "window": "配对时间：两次过磅要在几小时内完成。"
+      },
+      "mode": {
+        "TWO_PASS": "两次过磅",
+        "STORED_TARE": "固定皮重"
+      },
+      "dispatch": {
+        "true": "必须先登记订单",
+        "false": "不用先登记订单"
+      },
+      "windowValue": "配对时间 {hours} 小时",
+      "field": {
+        "mode": "称重方式",
+        "dispatch": "必须先登记订单",
+        "window": "配对时间（小时）"
+      },
+      "edit": "修改",
+      "save": "保存",
+      "saved": "称重规则已保存",
+      "none": "这家回收商还没有回收场。",
+      "what": "回收场列表",
+      "dialogTitle": "{site} 的称重规则",
+      "dialogDescription": "只有 MSE 可以改。回收商看不到这些设定。"
     }
   }
 }

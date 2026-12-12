@@ -4176,7 +4176,8 @@
       "test_hq_auto_approve_switch": "Test account: head-office auto-approval on / off",
       "test_account_auto_approved": "Approved by the system (test account)",
       "test_weighing": "Test weighing",
-      "test_weighbridge": "Test weighbridge weighed by itself"
+      "test_weighbridge": "Test weighbridge weighed by itself",
+      "site_weighing_rules_updated": "Changed yard weighing rules"
     },
     "objectType": {
       "SignOffAssistant": "Assistant PIN",
@@ -28130,6 +28131,36 @@
       "dates": "Dates",
       "dateFrom": "From",
       "dateTo": "To"
+    },
+    "yardRules": {
+      "title": "Yard weighing rules",
+      "help": {
+        "twoPass": "Two passes: the loaded lorry and the empty lorry are each weighed once.",
+        "storedTare": "Stored tare: the empty lorry is weighed once and that figure is used after.",
+        "requiresDispatch": "Order first: pick the order before the lorry drives on; a weighing without one is void.",
+        "window": "Pairing time: within how many hours the two passes must be done."
+      },
+      "mode": {
+        "TWO_PASS": "Two passes",
+        "STORED_TARE": "Stored tare"
+      },
+      "dispatch": {
+        "true": "Order first",
+        "false": "No order needed first"
+      },
+      "windowValue": "Pairing time {hours} h",
+      "field": {
+        "mode": "Weighing method",
+        "dispatch": "Order first",
+        "window": "Pairing time (hours)"
+      },
+      "edit": "Edit",
+      "save": "Save",
+      "saved": "Weighing rules saved",
+      "none": "This recycler has no yard yet.",
+      "what": "yard list",
+      "dialogTitle": "Weighing rules of {site}",
+      "dialogDescription": "Only MSE can change these. The recycler does not see them."
     }
   }
 }

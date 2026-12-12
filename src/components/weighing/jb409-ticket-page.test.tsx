@@ -335,3 +335,23 @@ describe("words", () => {
     }
   });
 });
+
+describe("Lucas 12-12 (B): MSE Admin sets each yard's weighing rules", () => {
+  it("a 「回收场称重规则」 card on a recycler's company page, with 【修改】 and one line on each rule", () => {
+    const page = read("src/components/companies/view-company.tsx");
+    expect(page).toContain("<CompanyYardWeighingRulesPanel company={data} />");
+    const panel = read("src/components/companies/company-yard-weighing-rules-panel.tsx");
+    expect(panel).toContain('if (company.type !== "RECYCLER") return null;');
+    expect(panel).toContain("getSites({ company: company.id");
+    expect(read("src/services/weigh-ticket.service.ts")).toContain("`/api/sites/${siteId}/update_weighing_rules/`");
+    const words = zh.jb409.yardRules;
+    expect(words.title).toBe("回收场称重规则");
+    expect(words.help.twoPass).toBe("两次过磅：重车、空车各称一次。");
+    expect(words.help.storedTare).toBe("固定皮重：空车只称一次，以后用这个数。");
+    expect(words.help.requiresDispatch).toBe("必须先登记订单：上磅前要先点订单，没点的称重作废。");
+    expect(words.help.window).toBe("配对时间：两次过磅要在几小时内完成。");
+    for (const messages of [zh, zhTW, en, ms]) {
+      expect((messages as unknown as { audit: { operation: Record<string, string> } }).audit.operation.site_weighing_rules_updated).toBeTruthy();
+    }
+  });
+});

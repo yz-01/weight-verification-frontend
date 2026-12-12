@@ -4176,7 +4176,8 @@
       "test_hq_auto_approve_switch": "Akaun ujian: kelulusan automatik ibu pejabat hidup / mati",
       "test_account_auto_approved": "Diluluskan oleh sistem (akaun ujian)",
       "test_weighing": "Timbangan ujian",
-      "test_weighbridge": "Jambatan timbang ujian menimbang sendiri"
+      "test_weighbridge": "Jambatan timbang ujian menimbang sendiri",
+      "site_weighing_rules_updated": "Ubah peraturan timbangan tapak"
     },
     "objectType": {
       "SignOffAssistant": "PIN pembantu",
@@ -28130,6 +28131,36 @@
       "dates": "Tarikh",
       "dateFrom": "Dari",
       "dateTo": "Hingga"
+    },
+    "yardRules": {
+      "title": "Peraturan timbangan tapak",
+      "help": {
+        "twoPass": "Dua timbangan: lori bermuatan dan lori kosong masing-masing ditimbang sekali.",
+        "storedTare": "Tara tetap: lori kosong ditimbang sekali dan angka itu digunakan selepas ini.",
+        "requiresDispatch": "Pesanan dahulu: pilih pesanan sebelum lori naik; timbangan tanpa pesanan terbatal.",
+        "window": "Masa padanan: dalam berapa jam dua timbangan mesti selesai."
+      },
+      "mode": {
+        "TWO_PASS": "Dua timbangan",
+        "STORED_TARE": "Tara tetap"
+      },
+      "dispatch": {
+        "true": "Pesanan dahulu",
+        "false": "Tidak perlu pesanan dahulu"
+      },
+      "windowValue": "Masa padanan {hours} jam",
+      "field": {
+        "mode": "Cara timbangan",
+        "dispatch": "Pesanan dahulu",
+        "window": "Masa padanan (jam)"
+      },
+      "edit": "Ubah",
+      "save": "Simpan",
+      "saved": "Peraturan timbangan disimpan",
+      "none": "Pengitar semula ini belum ada tapak.",
+      "what": "senarai tapak",
+      "dialogTitle": "Peraturan timbangan {site}",
+      "dialogDescription": "Hanya MSE boleh mengubahnya. Pengitar semula tidak melihat tetapan ini."
     }
   }
 }

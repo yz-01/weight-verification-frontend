@@ -4176,7 +4176,8 @@
       "test_hq_auto_approve_switch": "測試帳號：總部審批自動批准 開 / 關",
       "test_account_auto_approved": "系統自動批准（測試帳號）",
       "test_weighing": "測試稱重",
-      "test_weighbridge": "測試地磅自動稱重"
+      "test_weighbridge": "測試地磅自動稱重",
+      "site_weighing_rules_updated": "修改回收場稱重規則"
     },
     "objectType": {
       "SignOffAssistant": "助理副密碼",
@@ -28130,6 +28131,36 @@
       "dates": "日期",
       "dateFrom": "從",
       "dateTo": "到"
+    },
+    "yardRules": {
+      "title": "回收場稱重規則",
+      "help": {
+        "twoPass": "兩次過磅：重車、空車各稱一次。",
+        "storedTare": "固定皮重：空車只稱一次，以後用這個數。",
+        "requiresDispatch": "必須先登記訂單：上磅前要先點訂單，沒點的稱重作廢。",
+        "window": "配對時間：兩次過磅要在幾小時內完成。"
+      },
+      "mode": {
+        "TWO_PASS": "兩次過磅",
+        "STORED_TARE": "固定皮重"
+      },
+      "dispatch": {
+        "true": "必須先登記訂單",
+        "false": "不用先登記訂單"
+      },
+      "windowValue": "配對時間 {hours} 小時",
+      "field": {
+        "mode": "稱重方式",
+        "dispatch": "必須先登記訂單",
+        "window": "配對時間（小時）"
+      },
+      "edit": "修改",
+      "save": "保存",
+      "saved": "稱重規則已保存",
+      "none": "這家回收商還沒有回收場。",
+      "what": "回收場列表",
+      "dialogTitle": "{site} 的稱重規則",
+      "dialogDescription": "只有 MSE 可以改。回收商看不到這些設定。"
     }
   }
 }
