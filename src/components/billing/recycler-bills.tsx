@@ -14,8 +14,10 @@ import { RecordSendLog } from "@/components/shared/record-send-log";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { Invoice, InvoiceKind } from "@/interfaces/billing";
 import { useDateFormat } from "@/lib/dates";
+import { localToday } from "@/lib/local-date";
 import { createPayment, exportInvoices, getInvoice, getInvoices, invoicePdfFile } from "@/services/billing.service";
 
 export type BillTab = "pending" | "archived" | "all";
@@ -117,49 +119,49 @@ export function RecyclerBills() {
           <div className="ml-auto"><ExportButton onExport={runExport} disabled={rows.length === 0} /></div>
         </div>
       </div>
-      <div className="surface-panel min-h-0 flex-1 overflow-auto rounded-xl">
-        <table className="w-full min-w-[56rem] text-sm">
-          <thead className="sticky top-0 bg-muted/60 text-left text-xs text-muted-foreground">
-            <tr>
-              <th className="px-3 py-2 font-medium">{t("field.invoiceNo")}</th>
-              <th className="px-3 py-2 font-medium">{t("field.kind")}</th>
-              <th className="px-3 py-2 font-medium">{t("field.period")}</th>
-              {commission && <th className="px-3 py-2 text-right font-medium">{t("field.orderCount")}</th>}
-              {commission && <th className="px-3 py-2 text-right font-medium">{t("field.totalWeight")}</th>}
-              {commission && <th className="px-3 py-2 text-right font-medium">{t("field.totalValue")}</th>}
-              <th className="px-3 py-2 text-right font-medium">{t("field.amountDue")}</th>
-              <th className="px-3 py-2 font-medium">{t("field.dueOn")}</th>
-              <th className="px-3 py-2 font-medium">{t("field.state")}</th>
-              <th className="px-3 py-2"><span className="sr-only">{common("actions")}</span></th>
-            </tr>
-          </thead>
-          <tbody>
+      <div className="surface-panel flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl">
+        <Table fit containerClassName="min-h-0 flex-1">
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("field.invoiceNo")}</TableHead>
+              <TableHead>{t("field.kind")}</TableHead>
+              <TableHead>{t("field.period")}</TableHead>
+              {commission && <TableHead className="text-right">{t("field.orderCount")}</TableHead>}
+              {commission && <TableHead className="text-right">{t("field.totalWeight")}</TableHead>}
+              {commission && <TableHead className="text-right">{t("field.totalValue")}</TableHead>}
+              <TableHead className="text-right">{t("field.amountDue")}</TableHead>
+              <TableHead>{t("field.dueOn")}</TableHead>
+              <TableHead>{t("field.state")}</TableHead>
+              <TableHead pin="end"><span className="sr-only">{common("actions")}</span></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {bills.isLoading ? (
-              <tr><td colSpan={10} className="h-24 text-center text-muted-foreground">{common("loading")}</td></tr>
+              <TableRow><TableCell colSpan={10} className="h-24 text-center text-muted-foreground">{common("loading")}</TableCell></TableRow>
             ) : bills.isError ? (
-              <tr><td colSpan={10} className="p-4"><LoadFailed what={t("what")} onRetry={() => bills.refetch()} /></td></tr>
+              <TableRow><TableCell colSpan={10} className="p-4"><LoadFailed what={t("what")} onRetry={() => bills.refetch()} /></TableCell></TableRow>
             ) : rows.length === 0 ? (
-              <tr><td colSpan={10} className="h-24 text-center text-muted-foreground">{searching ? t("empty.search") : t(`empty.${tab}`)}</td></tr>
+              <TableRow><TableCell colSpan={10} className="h-24 text-center text-muted-foreground">{searching ? t("empty.search") : t(`empty.${tab}`)}</TableCell></TableRow>
             ) : rows.map((row) => (
-              <tr key={row.id} data-testid="jb411-bill-row" className="cursor-pointer border-t hover:bg-muted/40" onClick={() => setViewing(row)}>
-                <td className="px-3 py-2 font-medium tabular-nums">{row.invoice_no}</td>
-                <td className="px-3 py-2">{t(`kindShort.${row.kind}`)}</td>
-                <td className="whitespace-nowrap px-3 py-2 tabular-nums text-muted-foreground">{df.date(row.period_start)} - {df.date(row.period_end)}</td>
-                {commission && <td className="px-3 py-2 text-right tabular-nums">{row.order_count}</td>}
-                {commission && <td className="px-3 py-2 text-right tabular-nums">{weight(row.basis_weight_kg)}</td>}
-                {commission && <td className="px-3 py-2 text-right tabular-nums">{money(row.basis_amount, row.currency)}</td>}
-                <td className="px-3 py-2 text-right font-medium tabular-nums">{money(row.total_amount, row.currency)}</td>
-                <td className="px-3 py-2 tabular-nums text-muted-foreground">{row.due_on ? df.date(row.due_on) : "—"}</td>
-                <td className="px-3 py-2"><InvoiceStateCell invoice={row} /></td>
-                <td className="px-3 py-2 text-right" onClick={(event) => event.stopPropagation()}>
+              <TableRow key={row.id} data-testid="jb411-bill-row" className="cursor-pointer" onClick={() => setViewing(row)}>
+                <TableCell className="font-medium tabular-nums">{row.invoice_no}</TableCell>
+                <TableCell>{t(`kindShort.${row.kind}`)}</TableCell>
+                <TableCell className="tabular-nums text-muted-foreground">{df.date(row.period_start)} - {df.date(row.period_end)}</TableCell>
+                {commission && <TableCell className="text-right tabular-nums">{row.order_count}</TableCell>}
+                {commission && <TableCell className="text-right tabular-nums">{weight(row.basis_weight_kg)}</TableCell>}
+                {commission && <TableCell className="text-right tabular-nums">{money(row.basis_amount, row.currency)}</TableCell>}
+                <TableCell className="text-right font-medium tabular-nums">{money(row.total_amount, row.currency)}</TableCell>
+                <TableCell className="tabular-nums text-muted-foreground">{row.due_on ? df.date(row.due_on) : "—"}</TableCell>
+                <TableCell><InvoiceStateCell invoice={row} /></TableCell>
+                <TableCell pin="end" className="text-right" onClick={(event) => event.stopPropagation()}>
                   {can("billing.pay") && canUploadSlip(row) && (
                     <Button size="sm" onClick={() => setPaying(row)}><Upload className="size-4" />{t("upload.button")}</Button>
                   )}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
 
       <Dialog open={viewing !== null} onOpenChange={(open) => !open && setViewing(null)}>
@@ -196,7 +198,7 @@ function UploadSlipDialog({ invoice, onClose }: { invoice: Invoice | null; onClo
   if (invoice && openFor !== invoice.id) {
     setOpenFor(invoice.id);
     setAmount(invoice.amount_outstanding);
-    setPaidOn(new Date().toISOString().slice(0, 10));
+    setPaidOn(localToday());
     setReference("");
     setProof(null);
   }

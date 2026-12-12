@@ -84,7 +84,8 @@ const NOT_BUSINESS_RECORDS: Record<string, string> = {
   "src/components/fleet/fleet-detail.tsx#VehicleDetail": "master data: a vehicle",
   "src/components/site-workers/worker-detail.tsx#WorkerDetailDialog": "master data: a worker on the roster (I20)",
   "src/components/site-access/site-access-workspace.tsx#PassDetail": "master data: an access pass",
-  "src/components/billing/invoice-list.tsx#InvoiceDetailView": "billing: an invoice",
+  // JB411: the bill view moved to its own file, shared with the recycler's 账单与佣金.
+  "src/components/billing/invoice-detail.tsx#InvoiceDetailView": "billing: an invoice",
   "src/components/contractor-ops/issue-statement.tsx#StatementSheet": "材料领用结账单 (JB171): a statement of many issue lines laid out as its PDF prints, not one record",
   "src/components/notifications/admin-notification-workspace.tsx#NotificationDetails": "admin: a notification",
   "src/components/consultant-workflow/application-template-workspace.tsx#TemplateDetailsDialog": "settings: an application template",

@@ -6,6 +6,7 @@ import { InvoiceIssuer } from "@/components/billing/invoice-issuer";
 import { FileThumbs, pictureByName } from "@/components/shared/file-thumbs";
 import { StatusBadge } from "@/components/shared/page-primitives";
 import { TraceLink } from "@/components/shared/trace-link";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { Invoice, InvoiceDetail, InvoiceState } from "@/interfaces/billing";
 import { useDateFormat } from "@/lib/dates";
 
@@ -103,38 +104,38 @@ export function InvoiceDetailView({ invoice }: { invoice: InvoiceDetail }) {
       {commission ? (
         <div>
           <h3 className="mb-2 text-sm font-semibold">{t("orders")}</h3>
-          <div className="overflow-x-auto rounded-lg border">
-            <table className="w-full min-w-[40rem] text-xs">
-              <thead className="bg-muted/50 text-left text-muted-foreground">
-                <tr>
-                  <th className="px-2 py-2 font-medium">{t("field.dispatchNo")}</th>
-                  <th className="px-2 py-2 font-medium">{t("field.ticketNo")}</th>
-                  <th className="px-2 py-2 font-medium">{t("field.settledOn")}</th>
-                  <th className="px-2 py-2 text-right font-medium">{t("field.weight")}</th>
-                  <th className="px-2 py-2 text-right font-medium">{t("field.amount")}</th>
-                  {perLine && <th className="px-2 py-2 text-right font-medium">{t("field.commission")}</th>}
-                </tr>
-              </thead>
-              <tbody>
+          <div className="rounded-lg border">
+            <Table fit>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("field.dispatchNo")}</TableHead>
+                  <TableHead>{t("field.ticketNo")}</TableHead>
+                  <TableHead>{t("field.settledOn")}</TableHead>
+                  <TableHead className="text-right">{t("field.weight")}</TableHead>
+                  <TableHead className="text-right">{t("field.amount")}</TableHead>
+                  {perLine && <TableHead className="text-right">{t("field.commission")}</TableHead>}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {invoice.settlement_links.map((link) => (
-                  <tr key={link.id} className="border-t">
+                  <TableRow key={link.id}>
                     {/* JB346c: each billed order opens its own settlement. */}
-                    <td className="px-2 py-2 font-medium"><TraceLink href={`/settlements/${link.settlement}`}>{link.dispatch_no || link.settlement_no}</TraceLink></td>
-                    <td className="px-2 py-2 tabular-nums">{link.ticket_no || "—"}</td>
-                    <td className="px-2 py-2 tabular-nums">{link.issued_at ? df.date(link.issued_at) : "—"}</td>
-                    <td className="px-2 py-2 text-right tabular-nums">{weight(link.settled_weight_kg)}</td>
-                    <td className="px-2 py-2 text-right tabular-nums">{money(link.settled_amount)}</td>
-                    {perLine && <td className="px-2 py-2 text-right tabular-nums">{money(link.commission)}</td>}
-                  </tr>
+                    <TableCell className="font-medium"><TraceLink href={`/settlements/${link.settlement}`}>{link.dispatch_no || link.settlement_no}</TraceLink></TableCell>
+                    <TableCell className="tabular-nums">{link.ticket_no || "—"}</TableCell>
+                    <TableCell className="tabular-nums">{link.issued_at ? df.date(link.issued_at) : "—"}</TableCell>
+                    <TableCell className="text-right tabular-nums">{weight(link.settled_weight_kg)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{money(link.settled_amount)}</TableCell>
+                    {perLine && <TableCell className="text-right tabular-nums">{money(link.commission)}</TableCell>}
+                  </TableRow>
                 ))}
-                <tr className="border-t bg-muted/30 font-semibold">
-                  <td className="px-2 py-2" colSpan={3}>{t("total", { count: invoice.order_count })}</td>
-                  <td className="px-2 py-2 text-right tabular-nums">{weight(invoice.basis_weight_kg)}</td>
-                  <td className="px-2 py-2 text-right tabular-nums">{money(invoice.basis_amount)}</td>
-                  {perLine && <td className="px-2 py-2 text-right tabular-nums">{money(invoice.total_amount)}</td>}
-                </tr>
-              </tbody>
-            </table>
+                <TableRow className="bg-muted/30 font-semibold">
+                  <TableCell colSpan={3}>{t("total", { count: invoice.order_count })}</TableCell>
+                  <TableCell className="text-right tabular-nums">{weight(invoice.basis_weight_kg)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{money(invoice.basis_amount)}</TableCell>
+                  {perLine && <TableCell className="text-right tabular-nums">{money(invoice.total_amount)}</TableCell>}
+                </TableRow>
+              </TableBody>
+            </Table>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">{t("ordersNote")}</p>
         </div>
