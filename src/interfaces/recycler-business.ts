@@ -104,6 +104,8 @@ export interface PrivateIntake {
   gross_session: string | null;
   session_no: string | null;
   net_weight_kg: string | null;
+  /** JB410: 进货总金额 (RM) the recycler typed. */
+  amount_rm?: string | null;
   completed_at: string | null;
   cancelled_at: string | null;
   cancellation_reason: string;
@@ -130,40 +132,79 @@ export interface InventoryAccount {
 /** As `recycler_business.services.inventory_totals` sends them (W1-14: the
  * page read PLATFORM / PRIVATE / TOTAL, which never came, so 0.000 kg). */
 export interface InventoryTotals {
+  /** JB410 (客户 12-12b 事项 9): 平台来源累计进货 - never reduced by outbound. */
   platform_weight_kg: string;
+  /** 私人客户累计进货 - never reduced by outbound. */
   private_weight_kg: string;
+  inbound_weight_kg?: string;
+  outbound_weight_kg?: string;
+  adjustment_weight_kg?: string;
+  /** 公司总库存 now (one company total). */
   total_weight_kg: string;
+  inbound_amount_rm?: string;
+  outbound_amount_rm?: string;
+  date_from?: string | null;
+  date_to?: string | null;
 }
 
 export interface InventorySnapshot {
   totals: InventoryTotals;
-  results: InventoryAccount[];
 }
 
 export interface InventoryMovement {
   id: string;
   movement_no: string;
-  material_type: RecyclerMaterialType;
-  business_source: RecyclerBusinessSource;
+  /** Information only; empty on outbound / adjustment rows. */
+  material_type: RecyclerMaterialType | "";
+  /** 来源 of an INBOUND row; empty on outbound / adjustment rows. */
+  business_source: RecyclerBusinessSource | "";
   kind: InventoryMovementKind;
   quantity_kg: string;
   balance_after_kg: string;
+  /** 公司总库存 after this row. */
+  company_balance_after_kg: string | null;
   weigh_session: string | null;
   session_no: string | null;
   private_intake: string | null;
   intake_no: string | null;
   outbound: string | null;
   shipment_no: string | null;
+  party_name: string | null;
+  amount_rm: string | null;
+  amount_from_settlement: boolean;
+  can_set_amount: boolean;
+  settlement_amount_rm: string | null;
   reason: string;
   occurred_at: string;
   recorded_by_name: string | null;
+  operator_name: string | null;
 }
 
 export interface InventoryAdjustmentPayload {
-  material_type: RecyclerMaterialType;
-  business_source: RecyclerBusinessSource;
   quantity_kg: string;
   reason: string;
+}
+
+export type WeightReportPeriod = "day" | "month";
+
+export interface WeightReportRow {
+  period: string;
+  platform_inbound_kg: string;
+  private_inbound_kg: string;
+  inbound_kg: string;
+  outbound_kg: string;
+  adjustment_kg: string;
+  closing_stock_kg: string;
+}
+
+export interface WeightReport {
+  period: WeightReportPeriod;
+  date_from: string;
+  date_to: string;
+  opening_stock_kg: string;
+  rows: WeightReportRow[];
+  totals: Omit<WeightReportRow, "period">;
+  current_stock_kg: string;
 }
 
 export interface Buyer {
@@ -207,9 +248,16 @@ export interface OutboundShipment {
   buyer: string;
   buyer_no: string;
   buyer_name: string;
-  material_type: RecyclerMaterialType;
-  business_source: RecyclerBusinessSource;
+  /** JB410: the confirmed 出货 weighbridge ticket (null on old typed rows). */
+  weigh_session: string | null;
+  session_no: string | null;
+  /** 旧记录（手填重量）: before 12-12b the weight was typed. */
+  is_legacy_weight: boolean;
+  material_type: RecyclerMaterialType | "";
+  material_types: RecyclerMaterialType[];
+  business_source: RecyclerBusinessSource | "";
   weight_kg: string;
+  amount_rm: string | null;
   outbound_date: string;
   vehicle_plate: string;
   driver_name: string;
@@ -228,9 +276,10 @@ export interface OutboundShipment {
 
 export interface OutboundShipmentPayload {
   buyer: string;
-  material_type: RecyclerMaterialType;
-  business_source: RecyclerBusinessSource;
-  weight_kg: string;
+  /** JB410: the weight comes from this ticket; nobody types it. */
+  weigh_session: string;
+  material_types: RecyclerMaterialType[];
+  amount_rm: string | null;
   outbound_date: string;
   vehicle_plate?: string;
   driver_name?: string;

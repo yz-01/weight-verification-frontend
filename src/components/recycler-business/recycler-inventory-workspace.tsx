@@ -3,19 +3,24 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import {
+  Banknote,
   Boxes,
   CheckCircle2,
   Loader2,
+  PackageMinus,
   PackagePlus,
+  Pencil,
   Plus,
   Scale,
   X,
 } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import { useAuth } from "@/components/providers/auth-provider";
-import { DataTable, SortableHeader } from "@/components/shared/data-table";
+import { DataTable } from "@/components/shared/data-table";
+import { ExportButton } from "@/components/shared/export-button";
 import {
   FieldWrapper,
   ListHeader,
@@ -53,31 +58,53 @@ import { useListQuery } from "@/hooks/use-list-query";
 import type {
   InventoryAdjustmentPayload,
   InventoryMovement,
-  RecyclerBusinessSource,
-  RecyclerMaterialType,
+  InventoryTotals,
+  WeightReportPeriod,
 } from "@/interfaces/recycler-business";
-import { RECYCLER_MATERIAL_TYPES } from "@/interfaces/recycler-business";
 import { useDateFormat } from "@/lib/dates";
 import {
   adjustInventory,
+  exportWeightReport,
   getInventory,
   getInventoryMovements,
+  getWeightReport,
+  setInventoryAmount,
 } from "@/services/recycler-business.service";
+
+/**
+ * 库存管理 (JB410, 客户 12-12b 事项 9).
+ *
+ * One company stock, worked out from the weighbridge: 平台来源 and 私人客户
+ * inbound are each added up for ever (an outbound never reduces them), the
+ * outbound comes off ONE 公司总库存, and every row of the permanent ledger
+ * names its weighbridge ticket. Amounts are what the recycler typed (a
+ * platform load's issued settlement fills its own).
+ */
+const EMPTY_TOTALS: InventoryTotals = {
+  platform_weight_kg: "0.000",
+  private_weight_kg: "0.000",
+  total_weight_kg: "0.000",
+};
 
 export function RecyclerInventoryWorkspace() {
   const t = useTranslations("recyclerBusiness");
+  const w = useTranslations("jb410.inventory");
   const { can } = useAuth();
   const [adjusting, setAdjusting] = useState(false);
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const range = { date_from: dateFrom || undefined, date_to: dateTo || undefined };
   const inventory = useQuery({
-    queryKey: ["recycler-inventory"],
-    queryFn: () => getInventory(),
+    queryKey: ["recycler-inventory", dateFrom, dateTo],
+    queryFn: () => getInventory(range),
   });
+  const totals: InventoryTotals = inventory.data?.totals ?? EMPTY_TOTALS;
 
   return (
-    <div className="flex h-[calc(100dvh-5rem)] min-h-0 flex-col gap-4">
+    <div className="flex min-h-0 flex-col gap-4">
       <ListHeader
         title={t("inventory.title")}
-        subtitle={t("inventory.subtitle")}
+        subtitle={w("subtitle")}
         action={
           can("inventory.manage") ? (
             <Button onClick={() => setAdjusting(true)}>
@@ -88,88 +115,82 @@ export function RecyclerInventoryWorkspace() {
         }
       />
 
-      <div className="grid shrink-0 gap-3 sm:grid-cols-3">
-        <SummaryTile
-          icon={PackagePlus}
-          label={t("inventory.platform")}
-          value={inventory.data?.totals.platform_weight_kg ?? "0.000"}
-          tone="text-info"
-        />
-        <SummaryTile
-          icon={Boxes}
-          label={t("inventory.private")}
-          value={inventory.data?.totals.private_weight_kg ?? "0.000"}
-          tone="text-warning"
-        />
-        <SummaryTile
-          icon={Scale}
-          label={t("inventory.total")}
-          value={inventory.data?.totals.total_weight_kg ?? "0.000"}
-          tone="text-success"
-        />
+      <div className="flex flex-wrap items-end gap-3" data-inventory-range="">
+        <FieldWrapper label={w("from")}>
+          <Input type="date" value={dateFrom} onChange={(event) => setDateFrom(event.target.value)} />
+        </FieldWrapper>
+        <FieldWrapper label={w("to")}>
+          <Input type="date" value={dateTo} onChange={(event) => setDateTo(event.target.value)} />
+        </FieldWrapper>
+        {(dateFrom || dateTo) && (
+          <Button variant="ghost" onClick={() => { setDateFrom(""); setDateTo(""); }}>
+            <X />
+            {w("allTime")}
+          </Button>
+        )}
+        <p className="pb-2 text-xs text-muted-foreground">{w("rangeHelp")}</p>
       </div>
 
-      <Tabs defaultValue="balances" className="min-h-0 flex-1">
+      {inventory.isError ? (
+        <LoadFailed onRetry={() => void inventory.refetch()} />
+      ) : (
+        <div className="grid shrink-0 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <SummaryTile
+            icon={PackagePlus}
+            label={t("inventory.platform")}
+            hint={w("platformHint")}
+            value={`${totals.platform_weight_kg ?? "0.000"} kg`}
+            tone="text-info"
+          />
+          <SummaryTile
+            icon={Boxes}
+            label={w("privateInbound")}
+            hint={w("privateHint")}
+            value={`${totals.private_weight_kg ?? "0.000"} kg`}
+            tone="text-warning"
+          />
+          <SummaryTile
+            icon={PackageMinus}
+            label={w("outbound")}
+            value={`${totals.outbound_weight_kg ?? "0.000"} kg`}
+            tone="text-destructive"
+          />
+          <SummaryTile
+            icon={Scale}
+            label={t("inventory.total")}
+            hint={w("totalHint")}
+            value={`${totals.total_weight_kg ?? "0.000"} kg`}
+            tone="text-success"
+          />
+          <SummaryTile
+            icon={Banknote}
+            label={w("inboundAmount")}
+            value={`RM ${totals.inbound_amount_rm ?? "0.00"}`}
+            tone="text-info"
+          />
+          <SummaryTile
+            icon={Banknote}
+            label={w("outboundAmount")}
+            value={`RM ${totals.outbound_amount_rm ?? "0.00"}`}
+            tone="text-success"
+          />
+        </div>
+      )}
+
+      <Tabs defaultValue="movements" className="min-h-0 flex-1">
         <TabsList className="h-11 w-full justify-start p-1 sm:w-fit">
-          <TabsTrigger value="balances" className="px-5 py-2">
-            {t("inventory.balances")}
-          </TabsTrigger>
           <TabsTrigger value="movements" className="px-5 py-2">
             {t("inventory.movements")}
           </TabsTrigger>
+          <TabsTrigger value="report" className="px-5 py-2">
+            {w("reportTab")}
+          </TabsTrigger>
         </TabsList>
-        <TabsContent
-          value="balances"
-          className="surface-panel min-h-0 flex-none overflow-auto rounded-xl"
-        >
-          <Table className="min-w-180 table-fixed">
-            <TableHeader className="sticky top-0 bg-card">
-              <TableRow>
-                <TableHead>{t("field.material")}</TableHead>
-                <TableHead>{t("field.source")}</TableHead>
-                <TableHead className="text-right">{t("field.currentWeight")}</TableHead>
-                <TableHead>{t("field.lastMovement")}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {inventory.isError ? (
-                <LoadFailed onRetry={() => void inventory.refetch()} />
-              ) : inventory.isLoading ? (
-                <TableRow className="hover:bg-transparent">
-                  <TableCell colSpan={4} className="h-36 p-0 text-center">
-                    <div className="sticky left-0 grid w-[100cqw] sm:w-full place-items-center">
-                      <Loader2 className="size-5 animate-spin text-muted-foreground" />
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ) : inventory.data?.results.length ? (
-                inventory.data.results.map((account) => (
-                  <TableRow key={account.id}>
-                    <TableCell className="font-medium">{t(`material.${account.material_type}`)}</TableCell>
-                    <TableCell><TypeBadge label={t(`source.${account.business_source}`)} /></TableCell>
-                    <TableCell className="text-right text-base font-semibold tabular-nums">{account.current_weight_kg} kg</TableCell>
-                    <TableCell className="text-muted-foreground">{account.last_movement_at ? new Date(account.last_movement_at).toLocaleString() : "—"}</TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableRow className="hover:bg-transparent">
-                  <TableCell colSpan={4} className="h-36 p-0 text-center">
-                    <div className="sticky left-0 flex w-[100cqw] sm:w-full flex-col items-center gap-2 px-6 text-muted-foreground">
-                      <div className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary">
-                        <Boxes className="size-5" />
-                      </div>
-                      <p className="max-w-md whitespace-normal leading-6">
-                        {t("inventory.empty")}
-                      </p>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </TabsContent>
         <TabsContent value="movements" className="min-h-0">
-          <MovementsPanel />
+          <MovementsPanel dateFrom={dateFrom} dateTo={dateTo} />
+        </TabsContent>
+        <TabsContent value="report" className="min-h-0">
+          <WeightReportPanel />
         </TabsContent>
       </Tabs>
       {adjusting && <AdjustmentDialog onClose={() => setAdjusting(false)} />}
@@ -180,11 +201,13 @@ export function RecyclerInventoryWorkspace() {
 function SummaryTile({
   icon: Icon,
   label,
+  hint,
   value,
   tone,
 }: {
   icon: typeof Boxes;
   label: string;
+  hint?: string;
   value: string;
   tone: string;
 }) {
@@ -195,65 +218,82 @@ function SummaryTile({
       </div>
       <div className="min-w-0">
         <p className="truncate text-xs font-medium text-muted-foreground">{label}</p>
-        <p className="text-xl font-semibold tabular-nums">{value} kg</p>
+        <p className="text-xl font-semibold tabular-nums">{value}</p>
+        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
       </div>
     </div>
   );
 }
 
-function MovementsPanel() {
+function MovementsPanel({ dateFrom, dateTo }: { dateFrom: string; dateTo: string }) {
   const t = useTranslations("recyclerBusiness");
+  const w = useTranslations("jb410.inventory");
   const df = useDateFormat();
-  const list = useListQuery(["business_source", "material_type"]);
+  const { can } = useAuth();
+  const list = useListQuery(["kind"]);
+  const [editing, setEditing] = useState<InventoryMovement | null>(null);
+  const query = {
+    ...list.query,
+    ...(dateFrom ? { date_from: dateFrom } : {}),
+    ...(dateTo ? { date_to: dateTo } : {}),
+  };
   const movements = useQuery({
-    queryKey: ["recycler-inventory-movements", list.query],
-    queryFn: () => getInventoryMovements(list.query),
+    queryKey: ["recycler-inventory-movements", query],
+    queryFn: () => getInventoryMovements(query),
   });
+  const mayEdit = can("inventory.manage");
 
   const columns = useMemo<ColumnDef<InventoryMovement, unknown>[]>(
     () => [
       {
-        accessorKey: "movement_no",
-        meta: { label: t("field.movementNo") },
-        header: ({ column }) => (
-          <SortableHeader
-            label={t("field.movementNo")}
-            isSorted={column.getIsSorted()}
-            onToggle={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          />
-        ),
-        cell: ({ row }) => <span className="font-medium tabular-nums">{row.original.movement_no}</span>,
-      },
-      {
-        accessorKey: "material_type",
-        meta: { label: t("field.material") },
-        header: () => t("field.material"),
-        cell: ({ row }) => t(`material.${row.original.material_type}`),
-      },
-      {
-        accessorKey: "business_source",
-        meta: { label: t("field.source") },
-        header: () => t("field.source"),
-        cell: ({ row }) => <TypeBadge label={t(`source.${row.original.business_source}`)} />,
+        accessorKey: "occurred_at",
+        meta: { label: t("field.occurredAt") },
+        header: () => t("field.occurredAt"),
+        cell: ({ row }) => <span className="tabular-nums text-muted-foreground">{df.dateTime(row.original.occurred_at)}</span>,
       },
       {
         accessorKey: "kind",
         meta: { label: t("field.type") },
         header: () => t("field.type"),
-        cell: ({ row }) => t(`movementKind.${row.original.kind}`),
+        cell: ({ row }) => w(`kind.${row.original.kind}`),
+      },
+      {
+        accessorKey: "business_source",
+        meta: { label: w("source") },
+        header: () => w("source"),
+        cell: ({ row }) =>
+          row.original.kind === "INBOUND" && row.original.business_source ? (
+            <div className="space-y-1">
+              <TypeBadge label={w(`sourceName.${row.original.business_source}`)} />
+              {row.original.party_name && <p className="text-xs text-muted-foreground">{row.original.party_name}</p>}
+            </div>
+          ) : row.original.kind === "OUTBOUND" && row.original.party_name ? (
+            <span className="text-xs text-muted-foreground">{row.original.party_name}</span>
+          ) : (
+            <span className="text-muted-foreground">—</span>
+          ),
+      },
+      {
+        accessorKey: "session_no",
+        meta: { label: w("ticket") },
+        header: () => w("ticket"),
+        cell: ({ row }) =>
+          row.original.weigh_session && row.original.session_no ? (
+            <Link
+              href={`/weighing/${row.original.weigh_session}`}
+              className="font-medium tabular-nums text-primary underline-offset-4 hover:underline"
+              onClick={(event) => event.stopPropagation()}
+            >
+              {row.original.session_no}
+            </Link>
+          ) : (
+            <span className="text-muted-foreground">{row.original.kind === "ADJUSTMENT" ? row.original.reason : "—"}</span>
+          ),
       },
       {
         accessorKey: "quantity_kg",
-        meta: { label: t("field.change") },
-        header: ({ column }) => (
-          <div className="flex justify-end">
-            <SortableHeader
-              label={t("field.change")}
-              isSorted={column.getIsSorted()}
-              onToggle={() => column.toggleSorting(column.getIsSorted() === "asc")}
-            />
-          </div>
-        ),
+        meta: { label: w("weight") },
+        header: () => <span className="block text-right">{w("weight")}</span>,
         cell: ({ row }) => (
           <span className={row.original.quantity_kg.startsWith("-") ? "block text-right font-semibold text-destructive tabular-nums" : "block text-right font-semibold text-success tabular-nums"}>
             {row.original.quantity_kg.startsWith("-") ? "" : "+"}{row.original.quantity_kg} kg
@@ -261,62 +301,249 @@ function MovementsPanel() {
         ),
       },
       {
-        accessorKey: "balance_after_kg",
-        meta: { label: t("field.balance") },
-        header: () => <span className="block text-right">{t("field.balance")}</span>,
-        cell: ({ row }) => <span className="block text-right font-medium tabular-nums">{row.original.balance_after_kg} kg</span>,
+        accessorKey: "company_balance_after_kg",
+        meta: { label: w("totalAfter") },
+        header: () => <span className="block text-right">{w("totalAfter")}</span>,
+        cell: ({ row }) => (
+          <span className="block text-right font-medium tabular-nums">
+            {row.original.company_balance_after_kg ?? row.original.balance_after_kg} kg
+          </span>
+        ),
       },
       {
-        accessorKey: "occurred_at",
-        meta: { label: t("field.occurredAt") },
-        header: ({ column }) => (
-          <SortableHeader
-            label={t("field.occurredAt")}
-            isSorted={column.getIsSorted()}
-            onToggle={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          />
+        accessorKey: "amount_rm",
+        meta: { label: w("amount") },
+        header: () => <span className="block text-right">{w("amount")}</span>,
+        cell: ({ row }) => (
+          <div className="flex items-center justify-end gap-0.5">
+            <div className="text-right">
+              <span className="tabular-nums">{row.original.amount_rm !== null ? `RM ${row.original.amount_rm}` : "—"}</span>
+              {row.original.amount_from_settlement && (
+                <p className="text-xs text-muted-foreground">{w("fromSettlement")}</p>
+              )}
+            </div>
+            {mayEdit && row.original.can_set_amount && (
+              <Button
+                size="icon"
+                variant="ghost"
+                title={w("editAmount")}
+                aria-label={w("editAmount")}
+                onClick={(event) => { event.stopPropagation(); setEditing(row.original); }}
+              >
+                <Pencil />
+              </Button>
+            )}
+          </div>
         ),
-        cell: ({ row }) => <span className="tabular-nums text-muted-foreground">{df.dateTime(row.original.occurred_at)}</span>,
+      },
+      {
+        accessorKey: "operator_name",
+        meta: { label: w("operator") },
+        header: () => w("operator"),
+        cell: ({ row }) => row.original.operator_name ?? row.original.recorded_by_name ?? "—",
       },
     ],
-    [df, t],
+    [df, t, w, mayEdit],
   );
 
   return (
-    <DataTable
-      columns={columns}
-      rows={movements.data?.results ?? []}
-      totalCount={movements.data?.count ?? 0}
-      page={list.page}
-      pageSize={list.pageSize}
-      isLoading={movements.isLoading}
-      isError={movements.isError}
-      hasFilters={list.hasFilters}
-      search={list.search}
-      sortBy={list.sortBy}
-      sortOrder={list.sortOrder}
-      storageKey="recycler-inventory-movements"
-      filterPills={[
-        { key: "all", label: t("filter.all"), active: !list.filters.business_source, onSelect: () => list.setFilter("business_source", undefined) },
-        { key: "platform", label: t("source.PLATFORM"), active: list.filters.business_source === "PLATFORM", onSelect: () => list.setFilter("business_source", "PLATFORM") },
-        { key: "private", label: t("source.PRIVATE"), active: list.filters.business_source === "PRIVATE", onSelect: () => list.setFilter("business_source", "PRIVATE") },
-      ]}
-      onSearchChange={list.setSearch}
-      onSortChange={list.setSort}
-      onPageChange={list.setPage}
-      onPageSizeChange={list.setPageSize}
-      onClearFilters={list.clearFilters}
-    />
+    <>
+      <DataTable
+        columns={columns}
+        rows={movements.data?.results ?? []}
+        totalCount={movements.data?.count ?? 0}
+        page={list.page}
+        pageSize={list.pageSize}
+        isLoading={movements.isLoading}
+        isError={movements.isError}
+        hasFilters={list.hasFilters}
+        search={list.search}
+        sortBy={list.sortBy}
+        sortOrder={list.sortOrder}
+        storageKey="recycler-inventory-movements-jb410"
+        filterPills={[
+          { key: "all", label: t("filter.all"), active: !list.filters.kind, onSelect: () => list.setFilter("kind", undefined) },
+          { key: "in", label: w("kind.INBOUND"), active: list.filters.kind === "INBOUND", onSelect: () => list.setFilter("kind", "INBOUND") },
+          { key: "out", label: w("kind.OUTBOUND"), active: list.filters.kind === "OUTBOUND", onSelect: () => list.setFilter("kind", "OUTBOUND") },
+          { key: "adjust", label: w("kind.ADJUSTMENT"), active: list.filters.kind === "ADJUSTMENT", onSelect: () => list.setFilter("kind", "ADJUSTMENT") },
+        ]}
+        onSearchChange={list.setSearch}
+        onSortChange={list.setSort}
+        onPageChange={list.setPage}
+        onPageSizeChange={list.setPageSize}
+        onClearFilters={list.clearFilters}
+      />
+      {editing && <AmountDialog movement={editing} onClose={() => setEditing(null)} />}
+    </>
+  );
+}
+
+function AmountDialog({ movement, onClose }: { movement: InventoryMovement; onClose: () => void }) {
+  const w = useTranslations("jb410.inventory");
+  const common = useTranslations("common");
+  const queryClient = useQueryClient();
+  const [amount, setAmount] = useState(movement.amount_rm ?? "");
+  const save = useMutation({
+    mutationFn: () => setInventoryAmount(movement.id, amount.trim() === "" ? null : amount.trim()),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["recycler-inventory"] });
+      void queryClient.invalidateQueries({ queryKey: ["recycler-inventory-movements"] });
+      onClose();
+    },
+  });
+  const label = movement.kind === "OUTBOUND" ? w("outboundAmount") : w("inboundAmount");
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{label}</DialogTitle>
+          <DialogDescription>{w("amountHelp")}</DialogDescription>
+        </DialogHeader>
+        <FieldWrapper
+          label={`${label} (RM)`}
+          hint={
+            movement.settlement_amount_rm
+              ? w("settlementHint", { amount: movement.settlement_amount_rm })
+              : undefined
+          }
+        >
+          <Input type="number" min="0" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} autoFocus />
+        </FieldWrapper>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}><X />{common("cancel")}</Button>
+          <Button disabled={save.isPending || (amount.trim() !== "" && !(Number(amount) >= 0))} onClick={() => save.mutate()}>
+            {save.isPending ? <Loader2 className="animate-spin" /> : <CheckCircle2 />}
+            {common("save")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+type ReportMode = "day" | "month" | "range";
+
+function WeightReportPanel() {
+  const w = useTranslations("jb410.inventory");
+  const [mode, setMode] = useState<ReportMode>("day");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const period: WeightReportPeriod = mode === "month" ? "month" : "day";
+  const query = {
+    period,
+    ...(mode === "range" && dateFrom ? { date_from: dateFrom } : {}),
+    ...(mode === "range" && dateTo ? { date_to: dateTo } : {}),
+  };
+  const report = useQuery({
+    queryKey: ["recycler-weight-report", query],
+    queryFn: () => getWeightReport(query),
+    enabled: mode !== "range" || (dateFrom !== "" && dateTo !== ""),
+  });
+  const columns = [
+    { key: "period", label: mode === "month" ? w("report.month") : w("report.day") },
+    { key: "platform_inbound_kg", label: w("report.platformIn") },
+    { key: "private_inbound_kg", label: w("report.privateIn") },
+    { key: "inbound_kg", label: w("report.inbound") },
+    { key: "outbound_kg", label: w("report.outbound") },
+    { key: "adjustment_kg", label: w("report.adjustment") },
+    { key: "closing_stock_kg", label: w("report.closing") },
+  ] as const;
+  const data = report.data;
+  const subtitle = data ? w("report.subtitle", { from: data.date_from, to: data.date_to }) : "";
+
+  return (
+    <div className="surface-panel space-y-4 rounded-xl p-4 sm:p-6" data-weight-report="">
+      <div className="flex flex-wrap items-end gap-3">
+        <FieldWrapper label={w("report.mode")}>
+          <Select value={mode} onValueChange={(value) => setMode(value as ReportMode)}>
+            <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="day">{w("report.byDay")}</SelectItem>
+              <SelectItem value="month">{w("report.byMonth")}</SelectItem>
+              <SelectItem value="range">{w("report.byRange")}</SelectItem>
+            </SelectContent>
+          </Select>
+        </FieldWrapper>
+        {mode === "range" && (
+          <>
+            <FieldWrapper label={w("from")} required>
+              <Input type="date" value={dateFrom} onChange={(event) => setDateFrom(event.target.value)} />
+            </FieldWrapper>
+            <FieldWrapper label={w("to")} required>
+              <Input type="date" value={dateTo} onChange={(event) => setDateTo(event.target.value)} />
+            </FieldWrapper>
+          </>
+        )}
+        <div className="ml-auto">
+          <ExportButton
+            disabled={!data}
+            title={w("report.title")}
+            onExport={(format) =>
+              exportWeightReport(query, format, {
+                title: w("report.title"),
+                subtitle,
+                total_label: w("report.total"),
+                empty_label: w("report.empty"),
+                columns: columns.map((column) => ({ key: column.key, label: column.label })),
+              })
+            }
+          />
+        </div>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        {mode === "day" ? w("report.dayHelp") : mode === "month" ? w("report.monthHelp") : w("report.rangeHelp")}
+        {data ? ` ${subtitle}` : ""}
+      </p>
+      {report.isError ? (
+        <LoadFailed onRetry={() => void report.refetch()} />
+      ) : !data ? (
+        <p className="py-6 text-center text-sm text-muted-foreground">
+          {report.isLoading && report.fetchStatus !== "idle" ? <Loader2 className="mx-auto size-5 animate-spin" /> : w("report.pickRange")}
+        </p>
+      ) : (
+        <div className="overflow-auto">
+          <Table className="min-w-200">
+            <TableHeader>
+              <TableRow>
+                <TableHead>{columns[0].label}</TableHead>
+                {columns.slice(1).map((column) => (
+                  <TableHead key={column.key} className="text-right">{column.label}</TableHead>
+                ))}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.rows.map((row) => (
+                <TableRow key={row.period}>
+                  <TableCell className="tabular-nums">{row.period}</TableCell>
+                  {columns.slice(1).map((column) => (
+                    <TableCell key={column.key} className="text-right tabular-nums">
+                      {row[column.key as Exclude<typeof column.key, "period">]} kg
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))}
+              <TableRow className="bg-muted/40 font-semibold">
+                <TableCell>{w("report.total")}</TableCell>
+                {columns.slice(1).map((column) => (
+                  <TableCell key={column.key} className="text-right tabular-nums">
+                    {data.totals[column.key as Exclude<typeof column.key, "period">]} kg
+                  </TableCell>
+                ))}
+              </TableRow>
+            </TableBody>
+          </Table>
+        </div>
+      )}
+    </div>
   );
 }
 
 function AdjustmentDialog({ onClose }: { onClose: () => void }) {
   const t = useTranslations("recyclerBusiness");
+  const w = useTranslations("jb410.inventory");
   const common = useTranslations("common");
   const queryClient = useQueryClient();
   const [form, setForm] = useState<InventoryAdjustmentPayload>({
-    material_type: "METAL",
-    business_source: "PLATFORM",
     quantity_kg: "",
     reason: "",
   });
@@ -334,25 +561,13 @@ function AdjustmentDialog({ onClose }: { onClose: () => void }) {
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{t("inventory.adjustTitle")}</DialogTitle>
-          <DialogDescription>{t("inventory.adjustHelp")}</DialogDescription>
+          <DialogDescription>{w("adjustHelp")}</DialogDescription>
         </DialogHeader>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <FieldWrapper label={t("field.material")} required>
-            <Select value={form.material_type} onValueChange={(value) => setForm({ ...form, material_type: value as RecyclerMaterialType })}>
-              <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
-              <SelectContent>{RECYCLER_MATERIAL_TYPES.map((value) => <SelectItem key={value} value={value}>{t(`material.${value}`)}</SelectItem>)}</SelectContent>
-            </Select>
-          </FieldWrapper>
-          <FieldWrapper label={t("field.source")} required>
-            <Select value={form.business_source} onValueChange={(value) => setForm({ ...form, business_source: value as RecyclerBusinessSource })}>
-              <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
-              <SelectContent><SelectItem value="PLATFORM">{t("source.PLATFORM")}</SelectItem><SelectItem value="PRIVATE">{t("source.PRIVATE")}</SelectItem></SelectContent>
-            </Select>
-          </FieldWrapper>
+        <div className="grid gap-4">
           <FieldWrapper label={t("field.adjustmentWeight")} required hint={t("inventory.adjustmentHint")}>
             <Input type="number" step="0.001" value={form.quantity_kg} onChange={(event) => setForm({ ...form, quantity_kg: event.target.value })} />
           </FieldWrapper>
-          <FieldWrapper label={t("field.reason")} required className="sm:col-span-2">
+          <FieldWrapper label={t("field.reason")} required>
             <Textarea rows={4} value={form.reason} onChange={(event) => setForm({ ...form, reason: event.target.value })} />
           </FieldWrapper>
         </div>

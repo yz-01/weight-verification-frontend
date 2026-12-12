@@ -14,8 +14,10 @@ import type {
   RecyclerCustomer,
   RecyclerCustomerPayload,
   StartPrivateIntakePayload,
+  WeightReport,
+  WeightReportPeriod,
 } from "@/interfaces/recycler-business";
-import { api, toastSuccess } from "@/services/api-client";
+import { api, download, toastSuccess } from "@/services/api-client";
 
 export function getRecyclerCustomers(
   query: ListQuery,
@@ -164,6 +166,48 @@ export async function adjustInventory(
   );
   toastSuccess("recyclerBusiness.toast.inventoryAdjusted");
   return result;
+}
+
+/** JB410: 进货总金额 / 出货总金额 of one ledger row; null clears it. */
+export async function setInventoryAmount(
+  movementId: string,
+  amountRm: string | null,
+): Promise<InventoryMovement> {
+  const result = await api.post<InventoryMovement>(
+    `/api/recycler-inventory/set-amount/${movementId}/`,
+    { amount_rm: amountRm },
+  );
+  toastSuccess("jb410.toast.amountSaved");
+  return result;
+}
+
+export interface WeightReportQuery {
+  period: WeightReportPeriod;
+  date_from?: string;
+  date_to?: string;
+}
+
+/** JB410 重量报表 (客户 12-12b 事项 9 第 8 点). */
+export function getWeightReport(query: WeightReportQuery): Promise<WeightReport> {
+  return api.get("/api/recycler-inventory/get-weight-report/", { ...query });
+}
+
+export function exportWeightReport(
+  query: WeightReportQuery,
+  format: "pdf" | "xlsx",
+  words: {
+    title: string;
+    subtitle: string;
+    total_label: string;
+    empty_label: string;
+    columns: { key: string; label: string }[];
+  },
+): Promise<void> {
+  return download("/api/recycler-inventory/export-weight-report/", {
+    method: "POST",
+    body: { ...query, format, ...words },
+    fallbackFilename: `weight-report.${format}`,
+  });
 }
 
 export function getBuyers(query: ListQuery): Promise<Paginated<Buyer>> {

@@ -5,13 +5,18 @@ import {
   Hand,
   Info,
   Loader2,
-  ScanLine,
+  PackageMinus,
+  PackagePlus,
+  Plus,
+  Search,
+  Truck,
   TriangleAlert,
   X,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
+import { useAuth } from "@/components/providers/auth-provider";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import {
   FieldWrapper,
@@ -30,7 +35,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ApiError } from "@/interfaces/api";
+import { RECYCLER_MATERIAL_TYPES } from "@/interfaces/recycler-business";
 import { useDateFormat } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { Textarea } from "@/components/ui/textarea";
@@ -42,11 +49,22 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { GateBinding, ReleaseCommand } from "@/interfaces/recycler";
+import type {
+  GateArrival,
+  GateBinding,
+  OutboundWaiting,
+  ReleaseCommand,
+} from "@/interfaces/recycler";
+import { createBuyer } from "@/services/recycler-business.service";
 import {
   clearGateBinding,
+  getGateArrivals,
   getGateBinding,
+  getGateBuyers,
+  getOutboundWaiting,
   manualRelease,
+  queueOutbound,
+  queueOutboundLoaded,
   scanDispatch,
 } from "@/services/recycler.service";
 import { getScales } from "@/services/weighing.service";
@@ -168,32 +186,24 @@ function ReleasePanel({
 }
 
 /**
- * The screen an operator leaves open at the barrier.
+ * The 地磅门口 (JB410, 客户 12-12b 事项 6 第 2 点 / 事项 9).
  *
- * It exists because of one property of the engine: a weighing starts by itself
- * when weight lands on the deck, with no operator button. That was chosen so
- * nobody can delay the start past the part they would rather not have on
- * record — and it means the paperwork has to be attached *before* the vehicle
- * moves. There is no later moment.
- *
- * So the whole screen answers one question: is this weighbridge ready for the
- * lorry sitting in front of me. Everything else is secondary to making that
- * legible from a few feet away, which is why the waiting load is a large
- * panel rather than a row in a table.
+ * 「我们的业务是根据建筑商发出的订单编号，关联对应车辆进行称重…并不是大型钢铁厂
+ * 或冶炼厂」. The weighbridge starts recording by itself the moment a lorry
+ * drives on (so nobody can choose the moment), which is why the lorry is
+ * chosen first - but simply: 【进货】 lists the orders on their way, one big
+ * 【这辆车上磅】 per row; 【出货】 is a buyer's lorry, weighed empty first and
+ * loaded second (Lucas 12-12 新增出货过磅). No queue words, no 扫码人 to type.
  */
 export function GateConsole() {
   const t = useTranslations();
-  const df = useDateFormat();
   const queryClient = useQueryClient();
 
   const [chosenScale, setChosenScale] = useState("");
-  const [dispatchNo, setDispatchNo] = useState("");
-  const [plate, setPlate] = useState("");
-  const [scannedBy, setScannedBy] = useState("");
+  const [tab, setTab] = useState<"in" | "out">("in");
   const [clearing, setClearing] = useState(false);
   const [releasingByHand, setReleasingByHand] = useState(false);
   const [releaseReason, setReleaseReason] = useState("");
-  const [formError, setFormError] = useState<string | null>(null);
 
   const scaleQuery = useQuery({
     queryKey: ["scales", "options"],
@@ -201,46 +211,29 @@ export function GateConsole() {
   });
   const scalePage = scaleQuery.data;
   const scales = useMemo(() => scalePage?.results ?? [], [scalePage]);
-
-  // Most yards run one weighbridge, so it is selected for the operator rather
-  // than made a click on every vehicle. Derived rather than pushed into state
-  // by an effect: an effect would fire a second render on every load, and the
-  // value is a pure function of what has been chosen and what exists.
+  // Most yards run one weighbridge: chosen for the operator, and the picker
+  // only shows when there is more than one.
   const scaleId = chosenScale || scales[0]?.id || "";
 
   const binding = useQuery({
     queryKey: ["gate-binding", scaleId],
     queryFn: () => getGateBinding(scaleId),
     enabled: scaleId !== "",
-    // The binding is consumed by the engine, not by this screen, so the only
-    // way it learns the vehicle drove on is to look again.
+    // The engine consumes it when the lorry drives on; look again.
     refetchInterval: 5000,
   });
 
-  const scan = useMutation({
-    mutationFn: () =>
-      scanDispatch({
-        scale: scaleId,
-        dispatch_no: dispatchNo.trim(),
-        vehicle_plate: plate.trim(),
-        scanned_by_name: scannedBy.trim(),
-      }),
-    onSuccess: () => {
-      setDispatchNo("");
-      setPlate("");
-      setFormError(null);
-      void queryClient.invalidateQueries({ queryKey: ["gate-binding"] });
-    },
-    onError: (error) => {
-      if (error instanceof ApiError) setFormError(error.message);
-    },
-  });
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: ["gate-binding"] });
+    void queryClient.invalidateQueries({ queryKey: ["gate-arrivals"] });
+    void queryClient.invalidateQueries({ queryKey: ["gate-outbound-waiting"] });
+  };
 
   const clear = useMutation({
     mutationFn: () => clearGateBinding(scaleId),
     onSuccess: () => {
       setClearing(false);
-      void queryClient.invalidateQueries({ queryKey: ["gate-binding"] });
+      refresh();
     },
   });
 
@@ -255,262 +248,141 @@ export function GateConsole() {
 
   const waiting = binding.data ?? null;
   const expired = waiting !== null && !waiting.is_live;
-  const plateMismatch =
-    waiting !== null &&
-    plate.trim() !== "" &&
-    waiting.expected_plate !== "" &&
-    waiting.expected_plate.replace(/\s/g, "").toUpperCase() !==
-      plate.trim().replace(/\s/g, "").toUpperCase();
 
   return (
     <div className="flex flex-col gap-4">
       {/* Not ListHeader: that adds a help button this page never had. */}
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <span aria-hidden className="h-10 w-1 shrink-0 rounded-full bg-primary shadow-glow-sm" />
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <h2 className="text-xl font-semibold leading-tight sm:text-2xl">{t("gate.title")}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{t("gate.subtitle")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t("jb410.gate.subtitle")}</p>
         </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {/* What the bridge is expecting. Deliberately the loudest thing on
-            the page: the operator reads it from the barrier, not the desk. */}
-        <div
-          className={cn(
-            "rounded-xl",
-            waiting && !expired
-              ? "border border-primary/30 bg-primary/5"
-              : "surface-panel",
-          )}
-        >
-          <div className="flex min-h-14 items-center gap-2 border-b px-4 py-3 sm:px-6">
-            <h3 className="panel-title">
-              {t("gate.waiting")}
-            </h3>
-            {waiting && !expired && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="ml-auto text-destructive hover:bg-destructive/10"
-                onClick={() => setClearing(true)}
-              >
-                <X className="size-4" />
-                {t("gate.clear")}
-              </Button>
-            )}
-          </div>
-
-          <div className="p-4 sm:p-6">
-            {binding.isError ? (
-              <LoadFailed onRetry={() => void binding.refetch()} />
-            ) : binding.isLoading ? (
-              <p className="text-sm text-muted-foreground">
-                {t("common.loading")}
-              </p>
-            ) : waiting === null ? (
-              <p className="py-6 text-center text-sm text-muted-foreground">
-                {t("gate.nothingQueued")}
-              </p>
-            ) : (
-              <div className="space-y-3">
-                <p className="tabular text-2xl font-semibold text-foreground">
-                  {waiting.dispatch_no}
-                </p>
-                <div className="flex flex-wrap items-center gap-2">
-                  <TypeBadge
-                    label={t(`dispatches.wasteType.${waiting.waste_type}`)}
-                  />
-                  <StatusBadge
-                    label={t(`gate.direction.${waiting.direction}`)}
-                    tone={waiting.direction === "GROSS" ? "info" : "neutral"}
-                  />
-                </div>
-                <dl className="space-y-1 text-sm">
-                  <div className="flex gap-2">
-                    <dt className="w-28 shrink-0 text-muted-foreground">
-                      {t("incoming.field.contractor")}
-                    </dt>
-                    <dd className="text-foreground">
-                      {waiting.contractor_name}
-                    </dd>
-                  </div>
-                  <div className="flex gap-2">
-                    <dt className="w-28 shrink-0 text-muted-foreground">
-                      {t("gate.field.vehiclePlate")}
-                    </dt>
-                    <dd className="tabular text-foreground">
-                      {waiting.expected_plate || t("common.emptyValue")}
-                    </dd>
-                  </div>
-                  <div className="flex gap-2">
-                    <dt className="w-28 shrink-0 text-muted-foreground">
-                      {t("gate.expiresAt")}
-                    </dt>
-                    <dd className="tabular text-foreground">
-                      {df.dateTime(waiting.expires_at)}
-                    </dd>
-                  </div>
-                </dl>
-
-                {waiting.test_weighbridge_seconds ? (
-                  <p
-                    data-test-weighbridge=""
-                    className="rounded-lg border border-info/30 bg-info/10 px-3 py-2 text-sm font-medium text-info"
-                  >
-                    {t("jb404.gate.testWeighbridge", {
-                      seconds: waiting.test_weighbridge_seconds,
-                    })}
-                  </p>
-                ) : null}
-
-                <ReleasePanel
-                  binding={waiting}
-                  onManualRelease={() => setReleasingByHand(true)}
-                />
-
-                {expired && (
-                  <p className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-xs font-medium text-warning">
-                    <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                    {t("gate.expired")}
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="surface-panel rounded-xl">
-          <div className="flex min-h-14 items-center gap-2 border-b px-4 py-3 sm:px-6">
-            <h3 className="panel-title">
-              {t("gate.scan")}
-            </h3>
-          </div>
-
-          <form
-            className="space-y-4 p-4 sm:p-6"
-            onSubmit={(event) => {
-              event.preventDefault();
-              scan.mutate();
-            }}
-          >
-            <FieldWrapper label={t("gate.selectScale")} required>
+        {scales.length > 1 && (
+          <div className="w-full sm:w-64" data-scale-picker="">
+            <FieldWrapper label={t("gate.selectScale")}>
               <Select value={scaleId} onValueChange={setChosenScale}>
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder={t("common.selectPlaceholder")} />
                 </SelectTrigger>
                 <SelectContent>
-                  {scales.length === 0 ? (
-                    scaleQuery.isError ? null : (
-                      <div className="px-2 py-3 text-center text-sm text-muted-foreground">
-                        {t("gate.noScales")}
-                      </div>
-                    )
-                  ) : (
-                    scales.map((scale) => (
-                      <SelectItem key={scale.id} value={scale.id}>
-                        {scale.code} — {scale.name}
-                      </SelectItem>
-                    ))
-                  )}
+                  {scales.map((scale) => (
+                    <SelectItem key={scale.id} value={scale.id}>
+                      {scale.name}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
-              <QueryFailedNote query={scaleQuery} what={t("gate.what.scales")} />
             </FieldWrapper>
+          </div>
+        )}
+      </div>
+      <QueryFailedNote query={scaleQuery} what={t("gate.what.scales")} />
+      {!scaleQuery.isLoading && !scaleQuery.isError && scales.length === 0 && (
+        <p className="rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning">
+          {t("gate.noScales")}
+        </p>
+      )}
 
-            <FieldWrapper label={t("gate.field.dispatchNo")} required>
-              <Input
-                value={dispatchNo}
-                onChange={(event) => setDispatchNo(event.target.value)}
-                // The note is usually scanned, and a scanner types fast into
-                // whichever field has focus. Giving it focus on load means the
-                // operator does not have to click first every single vehicle.
-                autoFocus
-                className="tabular"
-              />
-            </FieldWrapper>
-
-            <div className="space-y-2">
-              <Label className="text-sm font-medium">
-                {t("gate.sequenceTitle")}
-              </Label>
-              <div className="grid grid-cols-1 divide-y rounded-lg border bg-muted/30 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-                <div className="flex items-center gap-3 px-3 py-2.5">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
-                    1
-                  </span>
-                  <span className="text-sm font-medium text-foreground">
-                    {t("gate.firstPass")}
-                  </span>
-                </div>
-                <div className="flex items-center gap-3 px-3 py-2.5">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">
-                    2
-                  </span>
-                  <span className="text-sm font-medium text-foreground">
-                    {t("gate.secondPass")}
-                  </span>
-                </div>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {t("gate.sequenceHelp")}
+      {/* The one thing the operator reads from the barrier: which lorry may
+          drive on now. */}
+      <div
+        data-gate-banner=""
+        className={cn(
+          "rounded-xl p-4 sm:p-6",
+          waiting && !expired
+            ? "border-2 border-primary/40 bg-primary/5"
+            : "surface-panel",
+        )}
+      >
+        {binding.isError ? (
+          <LoadFailed onRetry={() => void binding.refetch()} />
+        ) : binding.isLoading && scaleId !== "" ? (
+          <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
+        ) : waiting === null ? (
+          <p className="py-2 text-center text-base text-muted-foreground">
+            {t("jb410.gate.bannerNone")}
+          </p>
+        ) : (
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-start gap-3">
+              <Truck className="mt-1 size-7 shrink-0 text-primary" />
+              <p className="min-w-0 flex-1 text-2xl font-semibold leading-snug text-foreground">
+                {bannerText(t, waiting)}
               </p>
+              <Button
+                variant="outline-destructive"
+                size="lg"
+                onClick={() => setClearing(true)}
+              >
+                <X className="size-4" />
+                {t("common.cancel")}
+              </Button>
             </div>
-
-            <div className="space-y-1.5">
-              <Label className="text-sm font-medium">
-                {t("gate.field.vehiclePlate")}
-              </Label>
-              <Input
-                value={plate}
-                onChange={(event) => setPlate(event.target.value)}
-                className="tabular"
-              />
-              {plateMismatch && (
-                <p className="text-xs font-medium text-warning">
-                  {t("gate.plateMismatch", {
-                    expected: waiting?.expected_plate ?? "",
-                  })}
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-1.5">
-              <Label className="text-sm font-medium">
-                {t("gate.field.scannedBy")}
-              </Label>
-              <Input
-                value={scannedBy}
-                onChange={(event) => setScannedBy(event.target.value)}
+            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+              {waiting.purpose !== "OUTBOUND" && waiting.contractor_name ? (
+                <span>
+                  {waiting.contractor_name}
+                  {waiting.project_name ? ` / ${waiting.project_name}` : ""}
+                </span>
+              ) : null}
+              {waiting.purpose !== "OUTBOUND" && waiting.waste_type ? (
+                <TypeBadge label={t(`dispatches.wasteType.${waiting.waste_type}`)} />
+              ) : null}
+              <StatusBadge
+                label={t(`gate.direction.${waiting.direction}`)}
+                tone={waiting.direction === "GROSS" ? "info" : "neutral"}
               />
             </div>
 
-            {formError && (
-              <p className="text-sm font-medium text-destructive">
-                {formError}
+            {waiting.test_weighbridge_seconds ? (
+              <p
+                data-test-weighbridge=""
+                className="rounded-lg border border-info/30 bg-info/10 px-3 py-2 text-sm font-medium text-info"
+              >
+                {t("jb404.gate.testWeighbridge", {
+                  seconds: waiting.test_weighbridge_seconds,
+                })}
+              </p>
+            ) : null}
+
+            <ReleasePanel
+              binding={waiting}
+              onManualRelease={() => setReleasingByHand(true)}
+            />
+
+            {expired && (
+              <p className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-xs font-medium text-warning">
+                <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                {t("jb410.gate.expired")}
               </p>
             )}
-
-            <Button
-              type="submit"
-              requires={[[scaleId, t("gate.selectScale")], [dispatchNo, t("gate.field.dispatchNo")]]}
-              disabled={scan.isPending}
-              className="w-full sm:w-auto"
-            >
-              {scan.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <ScanLine className="h-4 w-4" />
-              )}
-              {t("gate.scan")}
-            </Button>
-          </form>
-        </div>
+          </div>
+        )}
       </div>
+
+      <Tabs value={tab} onValueChange={(value) => setTab(value as "in" | "out")}>
+        <TabsList className="h-12 w-full justify-start p-1 sm:w-fit">
+          <TabsTrigger value="in" className="px-6 py-2 text-base">
+            <PackagePlus className="size-4" />
+            {t("jb410.gate.tabInbound")}
+          </TabsTrigger>
+          <TabsTrigger value="out" className="px-6 py-2 text-base">
+            <PackageMinus className="size-4" />
+            {t("jb410.gate.tabOutbound")}
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="in" className="mt-3">
+          <InboundPanel scaleId={scaleId} onQueued={refresh} />
+        </TabsContent>
+        <TabsContent value="out" className="mt-3">
+          <OutboundPanel scaleId={scaleId} onQueued={refresh} />
+        </TabsContent>
+      </Tabs>
 
       <p className="flex items-start gap-2 text-xs text-muted-foreground">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-        {t("gate.whyFirst")}
+        {t("jb410.gate.why")}
       </p>
 
       <Dialog
@@ -562,14 +434,402 @@ export function GateConsole() {
         <ConfirmDialog
           open
           onOpenChange={() => setClearing(false)}
-          title={t("gate.clearTitle")}
-          description={t("gate.clearDescription")}
-          confirmLabel={t("gate.clearConfirm")}
+          title={t("jb410.gate.cancelTitle")}
+          description={t("jb410.gate.cancelDescription")}
+          confirmLabel={t("jb410.gate.cancelConfirm")}
           confirmIcon={X}
           isPending={clear.isPending}
           onConfirm={() => clear.mutate()}
         />
       )}
     </div>
+  );
+}
+
+type Translate = ReturnType<typeof useTranslations>;
+
+/** 「请 <车牌> 开上地磅（订单 DS-…）」 and its two 出货 forms. */
+export function bannerText(t: Translate, binding: GateBinding): string {
+  const plate = binding.expected_plate || t("jb410.gate.thisLorry");
+  if (binding.purpose === "OUTBOUND") {
+    return t(
+      binding.direction === "TARE"
+        ? "jb410.gate.bannerOutboundEmpty"
+        : "jb410.gate.bannerOutboundLoaded",
+      { plate, buyer: binding.buyer_name ?? "" },
+    );
+  }
+  return t("jb410.gate.bannerInbound", { plate, no: binding.dispatch_no ?? "" });
+}
+
+function InboundPanel({
+  scaleId,
+  onQueued,
+}: {
+  scaleId: string;
+  onQueued: () => void;
+}) {
+  const t = useTranslations();
+  const [search, setSearch] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  const arrivals = useQuery({
+    queryKey: ["gate-arrivals", scaleId],
+    queryFn: () => getGateArrivals(scaleId),
+    enabled: scaleId !== "",
+    refetchInterval: 15000,
+  });
+
+  const weigh = useMutation({
+    // 【这辆车上磅】: the signed-in person is 扫码人 by itself (server).
+    mutationFn: (dispatchNo: string) =>
+      scanDispatch({ scale: scaleId, dispatch_no: dispatchNo }),
+    onSuccess: () => {
+      setSearch("");
+      setError(null);
+      onQueued();
+    },
+    onError: (failure) => {
+      if (failure instanceof ApiError) setError(failure.message);
+    },
+  });
+
+  const needle = search.trim().replace(/\s/g, "").toUpperCase();
+  const rows = (arrivals.data ?? []).filter(
+    (row) =>
+      needle === "" ||
+      row.dispatch_no.toUpperCase().includes(needle) ||
+      row.vehicle_plate.replace(/\s/g, "").toUpperCase().includes(needle),
+  );
+
+  return (
+    <div className="surface-panel space-y-3 rounded-xl p-4 sm:p-6">
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder={t("jb410.gate.search")}
+          aria-label={t("jb410.gate.search")}
+          // A scanner types fast into whichever field has focus.
+          autoFocus
+          className="h-11 pl-9 tabular"
+        />
+      </div>
+      {error && <p className="text-sm font-medium text-destructive">{error}</p>}
+
+      {arrivals.isError ? (
+        <LoadFailed onRetry={() => void arrivals.refetch()} />
+      ) : arrivals.isLoading && scaleId !== "" ? (
+        <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
+      ) : rows.length === 0 ? (
+        <div className="space-y-3 py-4 text-center">
+          <p className="text-sm text-muted-foreground">
+            {needle === "" ? t("jb410.gate.noArrivals") : t("jb410.gate.notInList")}
+          </p>
+          {needle !== "" && (
+            // A lorry that is not in the list: the order number typed.
+            <Button
+              size="lg"
+              disabledReason={scaleId === "" ? t("gate.noScales") : undefined}
+              disabled={weigh.isPending || scaleId === ""}
+              onClick={() => weigh.mutate(search.trim())}
+            >
+              {weigh.isPending ? <Loader2 className="animate-spin" /> : <Truck />}
+              {t("jb410.gate.weighTyped", { no: search.trim() })}
+            </Button>
+          )}
+        </div>
+      ) : (
+        <ul className="divide-y rounded-lg border" data-gate-arrivals="">
+          {rows.map((row) => (
+            <ArrivalRow
+              key={row.id}
+              row={row}
+              pending={weigh.isPending && weigh.variables === row.dispatch_no}
+              disabled={weigh.isPending || scaleId === ""}
+              onWeigh={() => weigh.mutate(row.dispatch_no)}
+            />
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function ArrivalRow({
+  row,
+  pending,
+  disabled,
+  onWeigh,
+}: {
+  row: GateArrival;
+  pending: boolean;
+  disabled: boolean;
+  onWeigh: () => void;
+}) {
+  const t = useTranslations();
+  return (
+    <li className={cn("flex flex-wrap items-center gap-3 px-3 py-3 sm:px-4", !row.can_weigh && "opacity-70")}>
+      <div className="min-w-0 flex-1 space-y-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="tabular text-lg font-semibold text-foreground">
+            {row.vehicle_plate || t("common.emptyValue")}
+          </span>
+          <span className="tabular text-sm text-muted-foreground">{row.dispatch_no}</span>
+          {row.waste_type && (
+            <TypeBadge label={t(`dispatches.wasteType.${row.waste_type}`)} />
+          )}
+          {row.can_weigh && row.next_pass === "TARE" && (
+            <StatusBadge label={t("jb410.gate.secondPass")} tone="neutral" />
+          )}
+          {row.queued && <StatusBadge label={t("jb410.gate.selected")} tone="info" />}
+        </div>
+        <p className="text-sm text-muted-foreground">
+          {row.contractor_name}
+          {row.project_name ? ` / ${row.project_name}` : ""}
+          {row.driver_name ? ` · ${t("jb410.gate.driver")}: ${row.driver_name}` : ""}
+        </p>
+      </div>
+      {row.can_weigh ? (
+        <Button size="lg" disabled={disabled} onClick={onWeigh} className="w-full sm:w-auto">
+          {pending ? <Loader2 className="animate-spin" /> : <Truck />}
+          {t("jb410.gate.weighThis")}
+        </Button>
+      ) : (
+        <p className="w-full text-sm font-medium text-warning sm:w-auto">
+          {t("jb410.gate.notLoaded")}
+        </p>
+      )}
+    </li>
+  );
+}
+
+function OutboundPanel({
+  scaleId,
+  onQueued,
+}: {
+  scaleId: string;
+  onQueued: () => void;
+}) {
+  const t = useTranslations();
+  const df = useDateFormat();
+  const { can } = useAuth();
+  const queryClient = useQueryClient();
+  const [buyer, setBuyer] = useState("");
+  const [plate, setPlate] = useState("");
+  const [materials, setMaterials] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [addingBuyer, setAddingBuyer] = useState(false);
+
+  const buyers = useQuery({ queryKey: ["gate-buyers"], queryFn: getGateBuyers });
+  const waiting = useQuery({
+    queryKey: ["gate-outbound-waiting"],
+    queryFn: getOutboundWaiting,
+    refetchInterval: 15000,
+  });
+
+  const empty = useMutation({
+    mutationFn: () =>
+      queueOutbound({ scale: scaleId, buyer, vehicle_plate: plate.trim(), materials }),
+    onSuccess: () => {
+      setPlate("");
+      setMaterials([]);
+      setError(null);
+      onQueued();
+    },
+    onError: (failure) => {
+      if (failure instanceof ApiError) setError(failure.message);
+    },
+  });
+  const loaded = useMutation({
+    mutationFn: (row: OutboundWaiting) => queueOutboundLoaded(scaleId, row.id),
+    onSuccess: () => {
+      setError(null);
+      onQueued();
+    },
+    onError: (failure) => {
+      if (failure instanceof ApiError) setError(failure.message);
+    },
+  });
+
+  const list = buyers.data ?? [];
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      <div className="surface-panel space-y-4 rounded-xl p-4 sm:p-6">
+        <p className="text-sm text-muted-foreground">{t("jb410.gate.outboundHelp")}</p>
+        <FieldWrapper label={t("jb410.gate.buyer")} required>
+          <div className="flex gap-2">
+            <Select value={buyer} onValueChange={setBuyer}>
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder={t("common.selectPlaceholder")} />
+              </SelectTrigger>
+              <SelectContent>
+                {list.length === 0 ? (
+                  <div className="px-2 py-3 text-center text-sm text-muted-foreground">
+                    {t("jb410.gate.noBuyers")}
+                  </div>
+                ) : (
+                  list.map((row) => (
+                    <SelectItem key={row.id} value={row.id}>
+                      {row.company_name}
+                    </SelectItem>
+                  ))
+                )}
+              </SelectContent>
+            </Select>
+            {can("outbound.manage") && (
+              <Button variant="outline" onClick={() => setAddingBuyer(true)}>
+                <Plus />
+                {t("jb410.gate.newBuyer")}
+              </Button>
+            )}
+          </div>
+          <QueryFailedNote query={buyers} what={t("jb410.gate.buyer")} />
+        </FieldWrapper>
+        <FieldWrapper label={t("jb410.gate.plate")} required>
+          <Input
+            value={plate}
+            onChange={(event) => setPlate(event.target.value)}
+            className="h-11 tabular uppercase"
+          />
+        </FieldWrapper>
+        <FieldWrapper label={t("jb410.gate.materials")}>
+          <div className="flex flex-wrap gap-2">
+            {RECYCLER_MATERIAL_TYPES.map((value) => {
+              const on = materials.includes(value);
+              return (
+                <Button
+                  key={value}
+                  type="button"
+                  size="sm"
+                  variant={on ? "default" : "outline"}
+                  aria-pressed={on}
+                  onClick={() =>
+                    setMaterials(on ? materials.filter((item) => item !== value) : [...materials, value])
+                  }
+                >
+                  {t(`recyclerBusiness.material.${value}`)}
+                </Button>
+              );
+            })}
+          </div>
+        </FieldWrapper>
+        {error && <p className="text-sm font-medium text-destructive">{error}</p>}
+        <Button
+          size="lg"
+          className="w-full sm:w-auto"
+          requires={[[buyer, t("jb410.gate.buyer")], [plate.trim(), t("jb410.gate.plate")]]}
+          disabledReason={scaleId === "" ? t("gate.noScales") : undefined}
+          disabled={empty.isPending || scaleId === ""}
+          onClick={() => empty.mutate()}
+        >
+          {empty.isPending ? <Loader2 className="animate-spin" /> : <Truck />}
+          {t("jb410.gate.emptyOn")}
+        </Button>
+      </div>
+
+      <div className="surface-panel space-y-3 rounded-xl p-4 sm:p-6">
+        <h3 className="panel-title">{t("jb410.gate.waitingTitle")}</h3>
+        {waiting.isError ? (
+          <LoadFailed onRetry={() => void waiting.refetch()} />
+        ) : (waiting.data ?? []).length === 0 ? (
+          <p className="py-4 text-center text-sm text-muted-foreground">
+            {waiting.isLoading ? t("common.loading") : t("jb410.gate.noWaiting")}
+          </p>
+        ) : (
+          <ul className="divide-y rounded-lg border" data-gate-outbound-waiting="">
+            {(waiting.data ?? []).map((row) => (
+              <li key={row.id} className="flex flex-wrap items-center gap-3 px-3 py-3 sm:px-4">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="text-base font-semibold text-foreground">
+                    {t("jb410.gate.waitingRow", { plate: row.vehicle_plate })}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    {row.buyer_name}
+                    {row.tare_weight_kg ? ` · ${t("jb410.gate.emptyWeight")} ${row.tare_weight_kg} kg` : ""}
+                    {row.weighed_at ? ` · ${df.dateTime(row.weighed_at)}` : ""}
+                  </p>
+                  {row.queued && <StatusBadge label={t("jb410.gate.selected")} tone="info" />}
+                </div>
+                <Button
+                  size="lg"
+                  className="w-full sm:w-auto"
+                  disabledReason={scaleId === "" ? t("gate.noScales") : undefined}
+                  disabled={loaded.isPending || scaleId === ""}
+                  onClick={() => loaded.mutate(row)}
+                >
+                  {loaded.isPending && loaded.variables?.id === row.id ? (
+                    <Loader2 className="animate-spin" />
+                  ) : (
+                    <Truck />
+                  )}
+                  {t("jb410.gate.loadedOn")}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {addingBuyer && (
+        <NewBuyerDialog
+          onClose={() => setAddingBuyer(false)}
+          onCreated={(id) => {
+            void queryClient.invalidateQueries({ queryKey: ["gate-buyers"] });
+            setBuyer(id);
+            setAddingBuyer(false);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function NewBuyerDialog({
+  onClose,
+  onCreated,
+}: {
+  onClose: () => void;
+  onCreated: (id: string) => void;
+}) {
+  const t = useTranslations();
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const save = useMutation({
+    mutationFn: () => createBuyer({ company_name: name.trim(), contact_phone: phone.trim() }),
+    onSuccess: (created) => onCreated(created.id),
+  });
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{t("jb410.gate.newBuyer")}</DialogTitle>
+          <DialogDescription>{t("jb410.gate.newBuyerHelp")}</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4">
+          <FieldWrapper label={t("jb410.gate.buyerName")} required>
+            <Input value={name} onChange={(event) => setName(event.target.value)} autoFocus />
+          </FieldWrapper>
+          <FieldWrapper label={t("jb410.gate.buyerPhone")}>
+            <Input value={phone} onChange={(event) => setPhone(event.target.value)} />
+          </FieldWrapper>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            {t("common.cancel")}
+          </Button>
+          <Button
+            requires={[[name.trim(), t("jb410.gate.buyerName")]]}
+            disabled={save.isPending}
+            onClick={() => save.mutate()}
+          >
+            {save.isPending ? <Loader2 className="animate-spin" /> : <Plus />}
+            {t("jb410.gate.newBuyer")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
