@@ -46,18 +46,19 @@ import { getSitesOfflineAware } from "@/services/recycler-offline.service";
 export function AssignTripPanel({
   load,
   onAssigned,
-  beforeAssign,
+  collectionAt,
   blockedReason,
   assignLabel,
 }: {
   load: Pick<WasteDispatch, "id" | "dispatch_no">;
   onAssigned?: (task: DriverTaskDetail) => void;
   /**
-   * JB407: run first, inside the same 【派车】 press - the order window saves
-   * the yard's collection time here when the site sent none, so one button
-   * does both (客户 12-12b 事项2 「减少不必要的操作」).
+   * JB407: the yard's collection time, for an order the site sent without
+   * one - sent with the same 【派车】 press so one button does both (客户
+   * 12-12b 事项2 「减少不必要的操作」). The server saves the time and the trip
+   * together: a refused 派车 leaves the order without a time (walk 12-12b).
    */
-  beforeAssign?: () => Promise<unknown>;
+  collectionAt?: string;
   /** JB407: what still has to be filled in above the panel (said on 【派车】). */
   blockedReason?: string;
   /** JB407: the button's words in the order window (【派车】). */
@@ -92,10 +93,10 @@ export function AssignTripPanel({
 
   const assign = useMutation({
     mutationFn: async () => {
-      if (beforeAssign) await beforeAssign();
       return createTask({
         dispatch: load.id,
         site: chosenSite,
+        ...(collectionAt ? { collection_at: collectionAt } : {}),
         ...crewPayload(crew),
         ...tripLinkRulePayload(rule),
       });

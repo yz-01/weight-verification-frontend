@@ -9528,6 +9528,8 @@
       "submission_not_found": "That submission is not one of yours.",
       "supplier_not_found": "That supplier could not be found.",
       "task_already_running": "A trip is already running for that load.",
+      "driver_on_trip": "This driver is still on trip {task_no}. Finish or cancel that trip first, or choose another driver.",
+      "vehicle_on_trip": "This lorry is still on trip {task_no}. Finish or cancel that trip first, or choose another lorry.",
       "task_already_started": "This trip has already started and can no longer be reassigned.",
       "task_gatepass_required": "Photograph the gate pass the site gave you before marking the trip loaded. The loading photograph is already on file.",
       "task_invalid_transition": "A trip cannot move to that step from where it is now.",

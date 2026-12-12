@@ -85,9 +85,26 @@ describe("JB407 order window", () => {
       "load.state === \"ACCEPTED\" && !agreedAt && !load.proposed_collection_at;",
     );
     expect(incoming).toContain('blockedReason={proposedAt ? undefined : t("jb407.pickTimeFirst")}');
-    expect(incoming).toContain("{ quiet: true },");
-    expect(panel).toContain("if (beforeAssign) await beforeAssign();");
+    // Walk 12-12b: the time rides on the 派车 request itself, so a refused
+    // 派车 saves no time (the server writes both or neither).
+    expect(incoming).toContain(
+      "collectionAt={proposedAt ? new Date(proposedAt).toISOString() : undefined}",
+    );
+    expect(incoming).not.toContain("beforeAssign");
+    expect(panel).toContain("...(collectionAt ? { collection_at: collectionAt } : {}),");
+    expect(panel).not.toContain("beforeAssign");
     expect(panel).toContain("if (blockedReason) {");
+  });
+
+  it("walk 12-12b: a driver or lorry on another trip is refused in the reader's words", () => {
+    for (const messages of [zh, zhTW, en, ms]) {
+      const api = (messages as unknown as { errors: { api: Record<string, string> } }).errors.api;
+      expect(api.driver_on_trip).toContain("{task_no}");
+      expect(api.vehicle_on_trip).toContain("{task_no}");
+    }
+    expect(zh.errors.api.driver_on_trip).toContain("你");
+    expect(zh.errors.api.driver_on_trip).not.toContain("您");
+    expect(zh.errors.api.driver_on_trip.replace("{task_no}", "")).not.toMatch(/[A-Za-z]{3,}/);
   });
 
   it("7: the 「已接受，不需要再接受」 line is gone", () => {

@@ -508,9 +508,6 @@ function OrderAssignmentDialog({
   const [proposalNote, setProposalNote] = useState("");
   // JB407: 【需要改时间】 opens the time box; otherwise the time is just shown.
   const [changing, setChanging] = useState(false);
-  // JB407: the time saved inside 【派车】 (order sent without one) - kept
-  // fixed afterwards, so a retry after a refused 派车 is not a "change".
-  const [savedAt, setSavedAt] = useState("");
 
   /*
    * Kept for the orders that are still waiting (T-226).
@@ -654,7 +651,6 @@ function OrderAssignmentDialog({
                   type="datetime-local"
                   min={earliestInput()}
                   value={proposedAt}
-                  disabled={Boolean(savedAt)}
                   onChange={(event) => setProposedAt(event.target.value)}
                 />
               </FieldWrapper>
@@ -721,15 +717,7 @@ function OrderAssignmentDialog({
                   onAssigned={onDone}
                   assignLabel={t("jb407.send")}
                   blockedReason={proposedAt ? undefined : t("jb407.pickTimeFirst")}
-                  beforeAssign={async () => {
-                    if (savedAt) return;
-                    await saveCollectionTime(
-                      load.id,
-                      { collectionAt: new Date(proposedAt).toISOString() },
-                      { quiet: true },
-                    );
-                    setSavedAt(proposedAt);
-                  }}
+                  collectionAt={proposedAt ? new Date(proposedAt).toISOString() : undefined}
                 />
               ) : (
                 <AssignTripPanel load={load} onAssigned={onDone} assignLabel={t("jb407.send")} />

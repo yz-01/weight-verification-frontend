@@ -65,6 +65,27 @@ describe("field errors reaching the form", () => {
     expect(failure.errors.driver).toBe(written);
   });
 
+  // Walk 12-12b (JB407): the trip conflict now has its own code and the
+  // trip number, so the 派车 window words it in the reader's language.
+  it("words a driver on another trip from the catalogue, with the trip number", async () => {
+    respondWith({
+      success: false,
+      message: "That driver is already on trip TK-YD-01-000004.",
+      code: "driver_on_trip",
+      values: { task_no: "TK-YD-01-000004" },
+      errors: { driver: [{ code: "driver_on_trip", message: "That driver is already on trip TK-YD-01-000004 (loaded)." }] },
+    });
+    let failure: ApiError | undefined;
+    try {
+      await api.post("/api/tasks/create_task/", {}, { silent: true });
+    } catch (error) {
+      failure = error as ApiError;
+    }
+    const worded = en.errors.api.driver_on_trip.replace("{task_no}", "TK-YD-01-000004");
+    expect(failure?.message).toBe(worded);
+    expect(failure?.errors.driver).toBe(worded);
+  });
+
   it("still words the structural failures from the catalogue", async () => {
     const failure = await failureFrom({
       success: false,

@@ -9528,6 +9528,8 @@
       "submission_not_found": "這條記錄不是你提交的。",
       "supplier_not_found": "找不到這家供應商。",
       "task_already_running": "這車貨已經有一趟任務在跑了。",
+      "driver_on_trip": "這位司機還在跑 {task_no} 這一趟。你先把那一趟完成或取消，再派車，或者換一位司機。",
+      "vehicle_on_trip": "這輛車還在跑 {task_no} 這一趟。你先把那一趟完成或取消，再派車，或者換一輛車。",
       "task_already_started": "這趟任務已經開始，無法再改派。",
       "task_gatepass_required": "標記裝載完成前，請拍下工地給你的出門證。裝載照片已經上傳了。",
       "task_invalid_transition": "從當前狀態無法進到那一步。",

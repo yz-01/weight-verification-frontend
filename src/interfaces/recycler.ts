@@ -467,6 +467,11 @@ export interface DriverTaskPayload {
   link_idle_days?: number;
   scheduled_for?: string | null;
   notes?: string;
+  /**
+   * JB407: the yard's collection time for an order sent without one, saved
+   * by the server together with the trip (both or neither).
+   */
+  collection_at?: string;
   /** Replay key: the same press sent twice answers with the same trip. */
   client_event_id?: string;
 }

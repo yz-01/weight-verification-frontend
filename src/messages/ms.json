@@ -9528,6 +9528,8 @@
       "submission_not_found": "Rekod ini bukan hantaran anda.",
       "supplier_not_found": "Pembekal itu tidak dijumpai.",
       "task_already_running": "Satu perjalanan sudah berjalan untuk muatan itu.",
+      "driver_on_trip": "Pemandu ini masih dalam perjalanan {task_no}. Selesaikan atau batalkan perjalanan itu dahulu, atau pilih pemandu lain.",
+      "vehicle_on_trip": "Lori ini masih dalam perjalanan {task_no}. Selesaikan atau batalkan perjalanan itu dahulu, atau pilih lori lain.",
       "task_already_started": "Perjalanan ini telah bermula dan tidak boleh ditugaskan semula.",
       "task_gatepass_required": "Ambil foto pas keluar yang diberi tapak sebelum menandakan perjalanan sebagai telah dimuatkan. Foto pemuatan sudah ada.",
       "task_invalid_transition": "Perjalanan tidak boleh bergerak ke langkah itu dari keadaan sekarang.",
