@@ -13,7 +13,7 @@ import {
   TriangleAlert,
   X,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuth } from "@/components/providers/auth-provider";
@@ -632,6 +632,8 @@ function OutboundPanel({
 }) {
   const t = useTranslations();
   const df = useDateFormat();
+  // Walk 12-12b: 「空车 8,450.095 kg」 like the other pages, not the raw decimal.
+  const format = useFormatter();
   const { can } = useAuth();
   const queryClient = useQueryClient();
   const [buyer, setBuyer] = useState("");
@@ -766,7 +768,9 @@ function OutboundPanel({
                   </p>
                   <p className="text-sm text-muted-foreground">
                     {row.buyer_name}
-                    {row.tare_weight_kg ? ` · ${t("jb410.gate.emptyWeight")} ${row.tare_weight_kg} kg` : ""}
+                    {row.tare_weight_kg
+                      ? ` · ${t("jb410.gate.emptyWeight")} ${format.number(Number(row.tare_weight_kg), { maximumFractionDigits: 3 })} kg`
+                      : ""}
                     {row.weighed_at ? ` · ${df.dateTime(row.weighed_at)}` : ""}
                   </p>
                   {row.queued && <StatusBadge label={t("jb410.gate.selected")} tone="info" />}

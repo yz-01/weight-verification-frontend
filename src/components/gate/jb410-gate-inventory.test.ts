@@ -16,6 +16,7 @@ import { describe, expect, it } from "vitest";
 import en from "@/messages/en.json";
 import ms from "@/messages/ms.json";
 import zhTW from "@/messages/zh-TW.json";
+import { groupMoney } from "@/components/contractor-ops/category-management";
 import zh from "@/messages/zh.json";
 
 const read = (file: string) => readFileSync(path.join(process.cwd(), file), "utf8");
@@ -179,5 +180,28 @@ describe("words", () => {
     expect(gate).toContain('failure.code === "dispatch_already_weighed"');
     // 你, never 您.
     expect(JSON.stringify(zh.jb410)).not.toContain("您");
+  });
+});
+
+
+describe("walk 12-12b: numbers read like the other pages", () => {
+  it("等装货的车 writes the empty weight with grouping (8,450.095 kg)", () => {
+    expect(gate).not.toContain("${row.tare_weight_kg} kg");
+    expect(gate).toContain(
+      "format.number(Number(row.tare_weight_kg), { maximumFractionDigits: 3 })",
+    );
+  });
+
+  it("库存管理 and 出货 write money as RM 7,045.99", () => {
+    expect(groupMoney("7045.99")).toBe("7,045.99");
+    expect(groupMoney("9270.00")).toBe("9,270.00");
+    expect(inventory).toContain('`RM ${groupMoney(totals.inbound_amount_rm ?? "0.00")}`');
+    expect(inventory).toContain('`RM ${groupMoney(totals.outbound_amount_rm ?? "0.00")}`');
+    expect(inventory).toContain("`RM ${groupMoney(row.original.amount_rm)}`");
+    expect(outbound).toContain("`RM ${groupMoney(row.original.amount_rm)}`");
+    expect(outbound).toContain("`RM ${groupMoney(current.amount_rm)}`");
+    for (const source of [inventory, outbound]) {
+      expect(source).not.toMatch(/`RM \$\{(totals|row\.original|current)\.\w+( \?\? "0\.00")?\}`/);
+    }
   });
 });

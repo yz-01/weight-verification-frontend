@@ -18,6 +18,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useMemo, useRef, useState } from "react";
 
+import { groupMoney } from "@/components/contractor-ops/category-management";
 import { useAuth } from "@/components/providers/auth-provider";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DataTable, SortableHeader } from "@/components/shared/data-table";
@@ -130,7 +131,7 @@ function ShipmentsPanel() {
     { accessorKey: "session_no", meta: { label: w("ticket") }, header: () => w("ticket"), cell: ({ row }) => row.original.session_no ? <span className="tabular-nums">{row.original.session_no}</span> : <StatusBadge label={w("legacy")} tone="neutral" /> },
     { accessorKey: "material_types", meta: { label: t("field.material") }, header: () => t("field.material"), cell: ({ row }) => <div className="flex flex-wrap gap-1">{materialsOf(row.original).map((value) => <TypeBadge key={value} label={t(`material.${value}`)} />)}</div> },
     { accessorKey: "weight_kg", meta: { label: t("field.weight") }, header: ({ column }) => <div className="flex justify-end"><SortableHeader label={t("field.weight")} isSorted={column.getIsSorted()} onToggle={() => column.toggleSorting(column.getIsSorted() === "asc")} /></div>, cell: ({ row }) => <span className="block text-right font-semibold tabular-nums">{row.original.weight_kg} kg</span> },
-    { accessorKey: "amount_rm", meta: { label: w("amount") }, header: () => <span className="block text-right">{w("amount")}</span>, cell: ({ row }) => <span className="block text-right tabular-nums">{row.original.amount_rm ? `RM ${row.original.amount_rm}` : "—"}</span> },
+    { accessorKey: "amount_rm", meta: { label: w("amount") }, header: () => <span className="block text-right">{w("amount")}</span>, cell: ({ row }) => <span className="block text-right tabular-nums">{row.original.amount_rm ? `RM ${groupMoney(row.original.amount_rm)}` : "—"}</span> },
     { accessorKey: "outbound_date", meta: { label: t("field.outboundDate") }, header: ({ column }) => <SortableHeader label={t("field.outboundDate")} isSorted={column.getIsSorted()} onToggle={() => column.toggleSorting(column.getIsSorted() === "asc")} />, cell: ({ row }) => <span className="tabular-nums">{df.date(row.original.outbound_date)}</span> },
     { accessorKey: "state", meta: { label: t("field.status") }, header: () => t("field.status"), cell: ({ row }) => <StatusBadge label={t(`outboundState.${row.original.state}`)} tone={row.original.state === "CONFIRMED" ? "positive" : row.original.state === "CANCELLED" ? "danger" : "warning"} /> },
     { id: "actions", enableHiding: false, header: () => <span className="sr-only">{common("actions")}</span>, cell: ({ row }) => <div className="flex items-center justify-end gap-0.5"><Button size="icon" variant="ghost" title={common("view")} onClick={() => setViewing(row.original)}><Eye /></Button>{row.original.state === "DRAFT" && can("outbound.manage") && <><Button size="icon" variant="ghost" title={common("edit")} onClick={() => setEditing(row.original)}><Pencil /></Button><Button size="sm" variant="outline" onClick={() => setConfirming(row.original)}><PackageCheck />{t("action.confirmShipment")}</Button><Button size="icon" variant="ghost" title={common("cancel")} onClick={() => setCancelling(row.original)}><X /></Button></>}</div> },
@@ -244,7 +245,7 @@ export function ShipmentDetailDialog({ shipment, onClose }: { shipment: Outbound
         { label: w("ticket"), value: current.session_no ?? w("legacy") },
         { label: t("field.material"), value: materialsOf(current).map((value) => t(`material.${value}`)).join("、") || "—" },
         { label: t("field.weight"), value: `${current.weight_kg} kg` },
-        { label: w("amount"), value: current.amount_rm ? `RM ${current.amount_rm}` : "—" },
+        { label: w("amount"), value: current.amount_rm ? `RM ${groupMoney(current.amount_rm)}` : "—" },
         { label: t("field.vehiclePlate"), value: current.vehicle_plate || "—" },
         { label: t("field.balance"), value: current.balance_after_kg ? `${current.balance_after_kg} kg` : "—" },
       ]}

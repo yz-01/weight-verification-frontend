@@ -18,6 +18,7 @@ import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
 
+import { groupMoney } from "@/components/contractor-ops/category-management";
 import { useAuth } from "@/components/providers/auth-provider";
 import { DataTable } from "@/components/shared/data-table";
 import { ExportButton } from "@/components/shared/export-button";
@@ -176,13 +177,13 @@ export function RecyclerInventoryWorkspace() {
           <SummaryTile
             icon={Banknote}
             label={w("inboundAmount")}
-            value={`RM ${totals.inbound_amount_rm ?? "0.00"}`}
+            value={`RM ${groupMoney(totals.inbound_amount_rm ?? "0.00")}`}
             tone="text-info"
           />
           <SummaryTile
             icon={Banknote}
             label={w("outboundAmount")}
-            value={`RM ${totals.outbound_amount_rm ?? "0.00"}`}
+            value={`RM ${groupMoney(totals.outbound_amount_rm ?? "0.00")}`}
             tone="text-success"
           />
         </div>
@@ -329,7 +330,7 @@ function MovementsPanel({ dateFrom, dateTo }: { dateFrom: string; dateTo: string
         cell: ({ row }) => (
           <div className="flex items-center justify-end gap-0.5">
             <div className="text-right">
-              <span className="tabular-nums">{row.original.amount_rm !== null ? `RM ${row.original.amount_rm}` : "—"}</span>
+              <span className="tabular-nums">{row.original.amount_rm !== null ? `RM ${groupMoney(row.original.amount_rm)}` : "—"}</span>
               {row.original.amount_from_settlement && (
                 <p className="text-xs text-muted-foreground">{w("fromSettlement")}</p>
               )}
@@ -415,7 +416,7 @@ function AmountDialog({ movement, onClose }: { movement: InventoryMovement; onCl
           label={`${label} (RM)`}
           hint={
             movement.settlement_amount_rm
-              ? w("settlementHint", { amount: movement.settlement_amount_rm })
+              ? w("settlementHint", { amount: groupMoney(movement.settlement_amount_rm) })
               : undefined
           }
         >
