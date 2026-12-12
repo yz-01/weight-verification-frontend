@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuth } from "@/components/providers/auth-provider";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -248,6 +248,20 @@ export function GateConsole() {
 
   const waiting = binding.data ?? null;
   const expired = waiting !== null && !waiting.is_live;
+
+  // The lorry drove on and the weighbridge took its selection: the order rows
+  // (「已选好，等上磅」 → 「卸完货，称空车」) and the lorries waiting to load
+  // change at the same moment, so look at them again now, not at their next
+  // 15-second poll (12-12b walk).
+  const lastWaitingId = useRef<string | null>(null);
+  const waitingId = waiting?.id ?? null;
+  useEffect(() => {
+    if (lastWaitingId.current !== null && lastWaitingId.current !== waitingId) {
+      void queryClient.invalidateQueries({ queryKey: ["gate-arrivals"] });
+      void queryClient.invalidateQueries({ queryKey: ["gate-outbound-waiting"] });
+    }
+    lastWaitingId.current = waitingId;
+  }, [waitingId, queryClient]);
 
   return (
     <div className="flex flex-col gap-4">

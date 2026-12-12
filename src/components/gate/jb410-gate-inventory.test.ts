@@ -80,6 +80,11 @@ describe("地磅门口 is simple (事项 6 第 2 点)", () => {
     expect(gate).toContain('can("outbound.manage") && (');
   });
 
+  it("refreshes the order rows the moment the weighbridge takes the selected lorry (12-12b walk)", () => {
+    expect(gate).toContain("lastWaitingId.current !== waitingId");
+    expect(gate).toMatch(/useEffect\(\(\) => \{\s*if \(lastWaitingId[\s\S]*?queryKey: \["gate-arrivals"\]/);
+  });
+
   it("keeps the test weighbridge note (JB404)", () => {
     expect(gate).toContain("waiting.test_weighbridge_seconds ? (");
   });
