@@ -4177,7 +4177,9 @@
       "test_hq_auto_approve_switch": "Akaun ujian: kelulusan automatik ibu pejabat hidup / mati",
       "test_account_auto_approved": "Diluluskan oleh sistem (akaun ujian)",
       "test_weighing": "Timbangan ujian",
-      "test_weighbridge": "Jambatan timbang ujian menimbang sendiri"
+      "test_weighbridge": "Jambatan timbang ujian menimbang sendiri",
+      "invoice_pdf_previewed": "Pratonton PDF bil",
+      "invoice_pdf_exported": "Eksport PDF bil"
     },
     "objectType": {
       "SignOffAssistant": "PIN pembantu",
@@ -10131,7 +10133,8 @@
       "email_change_code_expired": "Kod telah tamat tempoh atau terlalu banyak cubaan. Tekan Hantar semula.",
       "email_change_code_not_sent": "E-mel tidak dapat dihantar. Cuba lagi nanti, atau hubungi MSE.",
       "partnership_contractor_chooses": "Kerjasama dimulakan oleh kontraktor. Apabila ia memohon, tekan Terima di Kerjasama kontraktor.",
-      "partnership_projects_contractor_only": "Kontraktor memilih projek yang dikongsi; anda hanya boleh melihatnya."
+      "partnership_projects_contractor_only": "Kontraktor memilih projek yang dikongsi; anda hanya boleh melihatnya.",
+      "invoice_period_not_finished": "30 hari semasa pengitar semula ini belum tamat (tamat pada {date}); bil komisen dikeluarkan pada hari berikutnya."
     },
     "backToDashboard": "Kembali ke papan pemuka",
     "field": {
@@ -28056,5 +28059,87 @@
       "description": "Projek yang dikongsi oleh {contractor} dengan anda. Hanya kontraktor boleh menambah atau membuangnya.",
       "none": "Kontraktor belum berkongsi sebarang projek."
     }
+  },
+  "jb411": {
+    "kindLabel": "Jenis bil",
+    "tabLabel": "Status bil",
+    "kindTabs": {
+      "COMMISSION": "Bil komisen",
+      "SAAS": "Bil langganan"
+    },
+    "kindShort": {
+      "COMMISSION": "Komisen",
+      "SAAS": "Langganan"
+    },
+    "tabs": {
+      "pending": "Perlu dibayar",
+      "archived": "Diarkibkan",
+      "all": "Semua"
+    },
+    "apart": "Yuran langganan dan komisen dibilkan berasingan, dan tidak termasuk dalam laporan belian, jualan atau dagangan anda sendiri.",
+    "what": "bil",
+    "field": {
+      "invoiceNo": "No. Bil",
+      "kind": "Jenis",
+      "period": "Tempoh",
+      "periodStart": "Mula tempoh",
+      "periodEnd": "Akhir tempoh",
+      "orderCount": "Pesanan",
+      "totalWeight": "Jumlah berat (kg)",
+      "totalValue": "Jumlah dagangan",
+      "rate": "Kadar komisen",
+      "commission": "Komisen",
+      "amountDue": "Amaun perlu dibayar",
+      "paid": "Dibayar (disahkan MSE)",
+      "outstanding": "Baki perlu dibayar",
+      "dueOn": "Tarikh akhir",
+      "state": "Status",
+      "archivedOn": "Diarkibkan pada",
+      "dispatchNo": "No. pesanan",
+      "ticketNo": "No. tiket timbang",
+      "settledOn": "Diselesaikan pada",
+      "weight": "Berat (kg)",
+      "amount": "Jumlah dagangan"
+    },
+    "state": {
+      "pending": "Perlu dibayar",
+      "overdue": "Perlu dibayar (lewat tarikh akhir)",
+      "archived": "Diarkibkan"
+    },
+    "slipWaiting": "Slip dimuat naik, menunggu pengesahan MSE",
+    "archivedOn": "Diarkibkan {date}",
+    "ratePercent": "{rate}% daripada jumlah dagangan",
+    "rateTonne": "RM {rate} setiap tan",
+    "orders": "Pesanan",
+    "ordersNote": "Hanya pesanan daripada platform dikira; perniagaan pelanggan persendirian anda tidak.",
+    "total": "Jumlah ({count} pesanan)",
+    "slips": "Slip bayaran",
+    "noSlip": "Tiada slip dilampirkan",
+    "noPayments": "Belum ada slip bayaran dimuat naik.",
+    "search": {
+      "invoiceNo": "No. Bil",
+      "invoiceNoPlaceholder": "Taip nombor bil",
+      "month": "Bulan",
+      "from": "Tarikh dari",
+      "to": "Tarikh hingga",
+      "clear": "Kosongkan carian"
+    },
+    "empty": {
+      "pending": "Tiada bil perlu dibayar.",
+      "archived": "Belum ada bil diarkibkan.",
+      "all": "Belum ada bil.",
+      "search": "Tiada bil sepadan. Cuba nombor bil, bulan atau tarikh lain."
+    },
+    "upload": {
+      "button": "Muat naik slip bayaran",
+      "title": "Muat naik slip bayaran",
+      "description": "Bil {invoice}: selepas membayar, muat naik slip bank (foto atau PDF). Selepas MSE mengesahkan wang diterima, bil diarkibkan sendiri.",
+      "amount": "Amaun dibayar",
+      "paidOn": "Dibayar pada",
+      "slip": "Slip bayaran (foto atau PDF)",
+      "reference": "Rujukan bank"
+    },
+    "cycle": "Setiap 30 hari",
+    "cycleHelp": "Bil komisen dikeluarkan setiap 30 hari, dikira dari hari pengitar semula mula menggunakan sistem."
   }
 }

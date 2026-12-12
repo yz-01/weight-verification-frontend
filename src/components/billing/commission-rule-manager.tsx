@@ -51,7 +51,8 @@ const EMPTY: CommissionRulePayload = {
   name: "",
   basis: "SETTLED_AMOUNT",
   rate: "0.000",
-  cycle: "MONTHLY",
+  // JB411: every commission bill covers 30 days.
+  cycle: "EVERY_30_DAYS",
   payment_term_days: 30,
   minimum_amount: "0.00",
   maximum_amount: null,
@@ -66,7 +67,9 @@ function toPayload(rule: CommissionRule): CommissionRulePayload {
     name: rule.name,
     basis: rule.basis,
     rate: rule.rate,
-    cycle: rule.cycle,
+    // JB411: a rule saved before keeps its old value readable; saving it again
+    // says what is true now - every 30 days.
+    cycle: "EVERY_30_DAYS",
     payment_term_days: rule.payment_term_days,
     minimum_amount: rule.minimum_amount,
     maximum_amount: rule.maximum_amount,
@@ -79,6 +82,7 @@ function toPayload(rule: CommissionRule): CommissionRulePayload {
 
 export function CommissionRuleManager() {
   const t = useTranslations("billing");
+  const jb411 = useTranslations("jb411");
   const common = useTranslations("common");
   const df = useDateFormat();
   const { can } = useAuth();
@@ -198,7 +202,8 @@ export function CommissionRuleManager() {
                     </span>
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">
-                    {t(`cycle.${rule.cycle}`)}
+                    {/* JB411 (Lucas 12-12 「每 30 天一张佣金账单」): whatever an old rule says. */}
+                    {jb411("cycle")}
                   </TableCell>
                   <TableCell>
                     <span className="tabular whitespace-nowrap text-sm text-muted-foreground">
@@ -331,6 +336,7 @@ function CommissionRuleDialog({
   onClose: () => void;
 }) {
   const t = useTranslations("billing");
+  const jb411 = useTranslations("jb411");
   const common = useTranslations("common");
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
@@ -387,18 +393,12 @@ function CommissionRuleDialog({
               }
             />
           </FieldWrapper>
-          <SelectField
-            label={t("field.settlementCycle")}
-            value={form.cycle}
-            options={["MONTHLY", "QUARTERLY", "YEARLY"]}
-            render={(value) => t(`cycle.${value}`)}
-            onChange={(cycle) =>
-              setForm((current) => ({
-                ...current,
-                cycle: cycle as CommissionRulePayload["cycle"],
-              }))
-            }
-          />
+          {/* JB411 (客户 12-12b 事项10, Lucas 12-12): no calendar choice any more -
+              every commission bill covers 30 days from the recycler's first day. */}
+          <FieldWrapper label={t("field.settlementCycle")}>
+            <p data-testid="jb411-cycle" className="flex h-9 items-center text-sm font-medium">{jb411("cycle")}</p>
+            <p className="text-xs text-muted-foreground">{jb411("cycleHelp")}</p>
+          </FieldWrapper>
           <FieldWrapper label={t("field.paymentTerm")} required>
             <Input
               type="number"
@@ -542,6 +542,7 @@ export const PLATFORM_DEFAULT_COMMISSION_KEY = [
 export function PlatformDefaultCommissionCard() {
   const t = useTranslations("adminSystemSettings");
   const billing = useTranslations("billing");
+  const jb411 = useTranslations("jb411");
   const df = useDateFormat();
   const { can } = useAuth();
   const queryClient = useQueryClient();
@@ -607,7 +608,7 @@ export function PlatformDefaultCommissionCard() {
                 {[
                   [t("commissionCard.rate"), rate(inForce)],
                   [t("commissionCard.basis"), billing(`basis.${inForce.basis}`)],
-                  [t("commissionCard.cycle"), billing(`cycle.${inForce.cycle}`)],
+                  [t("commissionCard.cycle"), jb411("cycle")],
                   [t("commissionCard.effectiveFrom"), df.date(inForce.effective_from)],
                 ].map(([label, value]) => (
                   <div key={label} className="border-b px-4 py-3 last:border-b-0 sm:border-b-0">

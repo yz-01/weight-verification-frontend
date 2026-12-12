@@ -4177,7 +4177,9 @@
       "test_hq_auto_approve_switch": "Test account: head-office auto-approval on / off",
       "test_account_auto_approved": "Approved by the system (test account)",
       "test_weighing": "Test weighing",
-      "test_weighbridge": "Test weighbridge weighed by itself"
+      "test_weighbridge": "Test weighbridge weighed by itself",
+      "invoice_pdf_previewed": "Previewed bill PDF",
+      "invoice_pdf_exported": "Exported bill PDF"
     },
     "objectType": {
       "SignOffAssistant": "Assistant PIN",
@@ -10131,7 +10133,8 @@
       "email_change_code_expired": "The code has expired or was used up. Press Send again.",
       "email_change_code_not_sent": "The e-mail could not be sent. Try again later, or contact MSE.",
       "partnership_contractor_chooses": "A partnership is started by the contractor. When it asks, press Accept on Contractor partnerships.",
-      "partnership_projects_contractor_only": "The contractor chooses which projects to share; you can only view them."
+      "partnership_projects_contractor_only": "The contractor chooses which projects to share; you can only view them.",
+      "invoice_period_not_finished": "This recycler's current 30 days have not ended yet (they end on {date}); the commission bill comes the day after."
     },
     "backToDashboard": "Back to dashboard",
     "field": {
@@ -28056,5 +28059,87 @@
       "description": "Projects {contractor} has shared with you. Only the contractor can add or remove them.",
       "none": "The contractor has not shared any project yet."
     }
+  },
+  "jb411": {
+    "kindLabel": "Bill type",
+    "tabLabel": "Bill status",
+    "kindTabs": {
+      "COMMISSION": "Commission bills",
+      "SAAS": "Subscription bills"
+    },
+    "kindShort": {
+      "COMMISSION": "Commission",
+      "SAAS": "Subscription"
+    },
+    "tabs": {
+      "pending": "To pay",
+      "archived": "Archived",
+      "all": "All"
+    },
+    "apart": "Subscription fees and commission are billed separately, and neither is part of your own purchase, sales or trade reports.",
+    "what": "bills",
+    "field": {
+      "invoiceNo": "Bill No.",
+      "kind": "Type",
+      "period": "Period",
+      "periodStart": "Period start",
+      "periodEnd": "Period end",
+      "orderCount": "Orders",
+      "totalWeight": "Total weight (kg)",
+      "totalValue": "Total trade amount",
+      "rate": "Commission rate",
+      "commission": "Commission",
+      "amountDue": "Amount due",
+      "paid": "Paid (confirmed by MSE)",
+      "outstanding": "Still to pay",
+      "dueOn": "Due on",
+      "state": "Status",
+      "archivedOn": "Archived on",
+      "dispatchNo": "Order No.",
+      "ticketNo": "Weighing ticket No.",
+      "settledOn": "Settled on",
+      "weight": "Weight (kg)",
+      "amount": "Trade amount"
+    },
+    "state": {
+      "pending": "To pay",
+      "overdue": "To pay (past due)",
+      "archived": "Archived"
+    },
+    "slipWaiting": "Slip uploaded, waiting for MSE to confirm",
+    "archivedOn": "Archived {date}",
+    "ratePercent": "{rate}% of the trade amount",
+    "rateTonne": "RM {rate} per tonne",
+    "orders": "Orders",
+    "ordersNote": "Only orders from the platform are counted; your private customers' business is not.",
+    "total": "Total ({count} orders)",
+    "slips": "Payment slips",
+    "noSlip": "No slip attached",
+    "noPayments": "No payment slip uploaded yet.",
+    "search": {
+      "invoiceNo": "Bill No.",
+      "invoiceNoPlaceholder": "Type a bill number",
+      "month": "Month",
+      "from": "Date from",
+      "to": "Date to",
+      "clear": "Clear search"
+    },
+    "empty": {
+      "pending": "No bills to pay.",
+      "archived": "No archived bills yet.",
+      "all": "No bills yet.",
+      "search": "No bill matches. Try another bill number, month or date."
+    },
+    "upload": {
+      "button": "Upload payment slip",
+      "title": "Upload payment slip",
+      "description": "Bill {invoice}: after paying, upload the bank slip (photo or PDF). Once MSE confirms the money, the bill is archived by itself.",
+      "amount": "Amount paid",
+      "paidOn": "Paid on",
+      "slip": "Payment slip (photo or PDF)",
+      "reference": "Bank reference"
+    },
+    "cycle": "Every 30 days",
+    "cycleHelp": "A commission bill comes every 30 days, counted from the day the recycler started."
   }
 }
