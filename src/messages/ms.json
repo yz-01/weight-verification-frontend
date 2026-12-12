@@ -3763,6 +3763,7 @@
       "collection_plan_confirmed": "Pelan kutipan disahkan",
       "collection_requested": "Kutipan dimohon",
       "collection_time_proposed_by_recycler": "Pengitar semula mencadangkan masa kutipan",
+      "collection_time_set_by_recycler": "Pengitar semula menetapkan masa kutipan",
       "complete": "Selesai",
       "confirm_draft": "Disahkan & diarkibkan",
       "confirm_weigh_ticket": "Tiket timbang disahkan",
@@ -28023,6 +28024,26 @@
     "linkOff": {
       "title": "Fungsi ini tidak dibuka",
       "body": "Sila hubungi pejabat tapak."
+    }
+  },
+  "jb407": {
+    "siteTime": "Masa yang diminta tapak",
+    "noSiteTime": "Tapak tidak memberi masa",
+    "agreedTime": "Masa kutipan yang dipersetujui",
+    "pickTime": "Masa kutipan",
+    "pickTimeHint": "Tapak tidak memberi masa. Pilih satu dan anda boleh terus menghantar pemandu; tapak akan dimaklumkan.",
+    "pickTimeFirst": "Pilih masa kutipan dahulu",
+    "changeTime": "Tukar masa",
+    "newTime": "Masa kutipan baharu",
+    "changeHint": "Masa yang ditukar mesti disahkan oleh tapak sebelum pemandu boleh dihantar.",
+    "saveTime": "Simpan masa",
+    "keepTime": "Kekalkan masa",
+    "waiting": "Ditukar ke {time}. Menunggu tapak mengesahkan; anda akan dimaklumkan bila boleh menghantar pemandu.",
+    "send": "Hantar pemandu",
+    "descriptionPickTime": "Kontraktor menghantar pesanan {order}. Pilih masa kutipan, isi pemandu dan hantar.",
+    "descriptionWaiting": "Pesanan {order} mempunyai masa baharu yang menunggu pengesahan tapak.",
+    "toast": {
+      "timeSaved": "Masa kutipan disimpan."
     }
   }
 }

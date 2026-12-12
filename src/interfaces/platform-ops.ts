@@ -22,7 +22,8 @@ export type NotificationKind =
   | "ASSET"
   | "PARTNER"
   | "waste.collection_date_proposed"
-  | "waste.collection_date_confirmed";
+  | "waste.collection_date_confirmed"
+  | "waste.collection_date_set";
 
 /**
  * What is happening to the thing a notice is about (D-206).

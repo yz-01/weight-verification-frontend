@@ -3763,6 +3763,7 @@
       "collection_plan_confirmed": "Collection plan confirmed",
       "collection_requested": "Collection requested",
       "collection_time_proposed_by_recycler": "Recycler proposed a collection time",
+      "collection_time_set_by_recycler": "Recycler set the collection time",
       "complete": "Completed",
       "confirm_draft": "Confirmed & archived",
       "confirm_weigh_ticket": "Weighing ticket confirmed",
@@ -28023,6 +28024,26 @@
     "linkOff": {
       "title": "This feature is not switched on",
       "body": "Please contact the site office."
+    }
+  },
+  "jb407": {
+    "siteTime": "Time the site asked for",
+    "noSiteTime": "The site gave no time",
+    "agreedTime": "Agreed collection time",
+    "pickTime": "Collection time",
+    "pickTimeHint": "The site gave no time. Choose one and you can send a driver straight away; the site is told.",
+    "pickTimeFirst": "Choose the collection time first",
+    "changeTime": "Change the time",
+    "newTime": "New collection time",
+    "changeHint": "A changed time must be confirmed by the site before a driver can be sent.",
+    "saveTime": "Save time",
+    "keepTime": "Keep the time",
+    "waiting": "Changed to {time}. Waiting for the site to confirm; you will be told when to send a driver.",
+    "send": "Send driver",
+    "descriptionPickTime": "The contractor sent order {order}. Choose the collection time, fill in the driver and send.",
+    "descriptionWaiting": "Order {order} has a changed time waiting for the site to confirm.",
+    "toast": {
+      "timeSaved": "Collection time saved."
     }
   }
 }

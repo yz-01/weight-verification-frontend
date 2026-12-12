@@ -3763,6 +3763,7 @@
       "collection_plan_confirmed": "確認收運安排",
       "collection_requested": "申請收運",
       "collection_time_proposed_by_recycler": "回收商提出收運時間",
+      "collection_time_set_by_recycler": "回收商定了收運時間",
       "complete": "完成",
       "confirm_draft": "確認歸檔",
       "confirm_weigh_ticket": "確認過磅單",
@@ -28023,6 +28024,26 @@
     "linkOff": {
       "title": "這個功能沒有開通",
       "body": "請聯絡工地辦公室。"
+    }
+  },
+  "jb407": {
+    "siteTime": "工地希望的收運時間",
+    "noSiteTime": "工地沒有填時間",
+    "agreedTime": "約好的收運時間",
+    "pickTime": "收運時間",
+    "pickTimeHint": "工地沒有填時間。你定好時間就可以直接派車，工地會收到通知。",
+    "pickTimeFirst": "請先選收運時間",
+    "changeTime": "需要改時間",
+    "newTime": "新的收運時間",
+    "changeHint": "改了時間，要等工地確認後才能派車。",
+    "saveTime": "儲存時間",
+    "keepTime": "不改了",
+    "waiting": "已改成 {time}，等工地確認。工地確認後會通知你派車。",
+    "send": "派車",
+    "descriptionPickTime": "建築商發來了訂單 {order}。定好收運時間，填好司機，就可以派車。",
+    "descriptionWaiting": "訂單 {order} 改了時間，等工地確認。",
+    "toast": {
+      "timeSaved": "收運時間已儲存。"
     }
   }
 }
