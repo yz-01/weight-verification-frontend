@@ -11084,7 +11084,7 @@
     "toast": {
       "cleared": "Weighbridge cleared",
       "manualReleased": "Recorded as released by hand",
-      "scanned": "Load queued at the weighbridge"
+      "scanned": "Selected - the lorry can drive onto the weighbridge"
     },
     "waiting": "Waiting for",
     "whyFirst": "The weighbridge starts recording by itself when weight lands on the deck, so the load has to be queued before the vehicle moves. There is no way to attach it afterwards.",

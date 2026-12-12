@@ -11084,7 +11084,7 @@
     "toast": {
       "cleared": "Jambatan timbang dikosongkan",
       "manualReleased": "Direkodkan sebagai dilepaskan secara manual",
-      "scanned": "Muatan dibariskan"
+      "scanned": "Sudah dipilih - lori boleh naik ke jambatan timbang"
     },
     "waiting": "Sedang menunggu",
     "whyFirst": "Jambatan timbang mula merekod sendiri apabila berat turun ke atas dek, jadi muatan mesti dibariskan sebelum kenderaan bergerak. Tiada cara untuk melampirkannya selepas itu.",
