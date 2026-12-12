@@ -21,8 +21,9 @@ import zh from "@/messages/zh.json";
 import zhTW from "@/messages/zh-TW.json";
 
 let permissions: string[] = ["category.manage", "category.view"];
+let modulesOff: string[] = [];
 vi.mock("@/components/providers/auth-provider", () => ({
-  useAuth: () => ({ can: (code: string) => permissions.includes(code) }),
+  useAuth: () => ({ can: (code: string) => permissions.includes(code), user: { modules_off: modulesOff } }),
 }));
 // `?company=…` opens one list (JB216's 「管理施工类别」).
 const address = vi.hoisted(() => ({ search: "" }));
@@ -142,6 +143,21 @@ describe("公司通用分类 needs no project (JB103 第 1、2 点)", () => {
     const waste = read("src/components/contractor-ops/waste-category-dialog.tsx");
     expect(waste).not.toMatch(/setCode|code: code/);
     expect(waste).toMatch(/\{category && \(\s*<FieldWrapper label=\{w\("category\.code"\)\}>/);
+  });
+});
+
+describe("MR／其他申请 switched off (JB406, 客户 12-12 事项 11)", () => {
+  it("leaves 申请类型 out of the company's lists, and keeps it when the module is on", () => {
+    const label = zh.categoryManagement.company.module.requestType;
+    expect(render()).toContain(label);
+    modulesOff = ["material_requests"];
+    try {
+      const html = render();
+      expect(html).not.toContain(label);
+      expect(html).toContain(zh.categoryManagement.company.module.material);
+    } finally {
+      modulesOff = [];
+    }
   });
 });
 

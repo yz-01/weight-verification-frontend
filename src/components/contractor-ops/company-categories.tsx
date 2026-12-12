@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { useAuth } from "@/components/providers/auth-provider";
+import { companyModulesOff } from "@/lib/company-modules";
 import { CompanyMaterialForm } from "@/components/contractor-ops/company-material-form";
 import { CategoryNameFields, hasAName, namesOf, namesPayload } from "@/components/contractor-ops/category-name-fields";
 import { PermitWorkTypesPanel } from "@/components/contractor-ops/permit-work-types";
@@ -95,11 +96,14 @@ interface CompanyModule {
   kind?: CompanyCategoryKind;
   /** Who may add and change here; the buttons follow it. */
   manage: string[];
+  /** The company module whose switch also closes this list (JB406). */
+  module?: string;
 }
 
 export const COMPANY_MODULES: CompanyModule[] = [
   { key: "material", kind: "MATERIAL", manage: ["category.manage"] },
-  { key: "requestType", kind: "REQUEST_TYPE", manage: ["category.manage"] },
+  // JB406 (客户 12-12 事项 11): MR／其他申请 switched off closes its 申请类型 here too.
+  { key: "requestType", kind: "REQUEST_TYPE", manage: ["category.manage"], module: "material_requests" },
   { key: "ehs", kind: "EHS", manage: ["category.manage"] },
   { key: "claim", kind: "CLAIM", manage: ["category.manage"] },
   // 「设备」 since JB96 is its name only (客户 11-03 第 1 点).
@@ -206,8 +210,10 @@ type Editing =
 export function CompanyCategories() {
   const t = useTranslations("categoryManagement");
   const tAll = useTranslations();
-  const { can } = useAuth();
+  const { can, user } = useAuth();
   const qc = useQueryClient();
+  const modulesOff = companyModulesOff(user);
+  const shownModules = COMPANY_MODULES.filter((entry) => !entry.module || !modulesOff.has(entry.module));
   // `?company=permitWorkType` - the e-permit's 「管理施工类别」 (JB216) - opens
   // that list.
   // (No address at all outside the app's router - a test's render.)
@@ -221,7 +227,7 @@ export function CompanyCategories() {
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set());
   // 导入 Excel (JB244): materials and specifications from the client's own file.
   const [importing, setImporting] = useState(false);
-  const active = COMPANY_MODULES.find((entry) => entry.key === moduleKey) ?? COMPANY_MODULES[0];
+  const active = shownModules.find((entry) => entry.key === moduleKey) ?? shownModules[0];
   const canManage = active.manage.some((code) => can(code));
   const seesAmounts = useSeesAmounts();
 
@@ -296,7 +302,7 @@ export function CompanyCategories() {
       )}
       <div className="grid gap-4 lg:grid-cols-[14rem_1fr]">
         <nav aria-label={t("company.modules")} className="flex flex-col gap-1">
-          {COMPANY_MODULES.map((entry) => {
+          {shownModules.map((entry) => {
             const current = entry.key === active.key;
             return (
               <button
