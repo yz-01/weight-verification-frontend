@@ -19,6 +19,7 @@ import type { Invoice, InvoiceKind } from "@/interfaces/billing";
 import { useDateFormat } from "@/lib/dates";
 import { localToday } from "@/lib/local-date";
 import { createPayment, exportInvoices, getInvoice, getInvoices, invoicePdfFile } from "@/services/billing.service";
+import { clickOpensRow } from "@/components/shared/inside-row-control";
 
 export type BillTab = "pending" | "archived" | "all";
 
@@ -143,7 +144,7 @@ export function RecyclerBills() {
             ) : rows.length === 0 ? (
               <TableRow><TableCell colSpan={10} className="h-24 text-center text-muted-foreground">{searching ? t("empty.search") : t(`empty.${tab}`)}</TableCell></TableRow>
             ) : rows.map((row) => (
-              <TableRow key={row.id} data-testid="jb411-bill-row" className="cursor-pointer" onClick={() => setViewing(row)}>
+              <TableRow key={row.id} data-testid="jb411-bill-row" className="cursor-pointer" onClick={(event) => { if (clickOpensRow(event)) setViewing(row); }}>
                 <TableCell className="font-medium tabular-nums">{row.invoice_no}</TableCell>
                 <TableCell>{t(`kindShort.${row.kind}`)}</TableCell>
                 <TableCell className="tabular-nums text-muted-foreground">{df.date(row.period_start)} - {df.date(row.period_end)}</TableCell>
@@ -153,7 +154,7 @@ export function RecyclerBills() {
                 <TableCell className="text-right font-medium tabular-nums">{money(row.total_amount, row.currency)}</TableCell>
                 <TableCell className="tabular-nums text-muted-foreground">{row.due_on ? df.date(row.due_on) : "—"}</TableCell>
                 <TableCell><InvoiceStateCell invoice={row} /></TableCell>
-                <TableCell pin="end" className="text-right" onClick={(event) => event.stopPropagation()}>
+                <TableCell pin="end" className="text-right">
                   {can("billing.pay") && canUploadSlip(row) && (
                     <Button size="sm" onClick={() => setPaying(row)}><Upload className="size-4" />{t("upload.button")}</Button>
                   )}
