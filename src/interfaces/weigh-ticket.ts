@@ -27,6 +27,8 @@ export interface WeighTicketOutbound {
   outbound_id?: string;
   outbound_no?: string;
   buyer_name?: string;
+  /** Walk 12-12b: the material types ticked at the 地磅门口 (出货材料). */
+  materials?: string[];
 }
 
 export interface WeighTicketPhoto {

@@ -28279,6 +28279,7 @@
       "privateCustomer": "Private customer",
       "buyer": "Buyer",
       "outboundNo": "Outbound no.",
+      "outboundMaterials": "Materials going out",
       "plate": "Vehicle plate",
       "wasteType": "Waste type",
       "status": "Ticket status",

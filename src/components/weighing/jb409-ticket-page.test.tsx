@@ -137,6 +137,25 @@ describe("事项 6.3 地磅单: every field the client listed, in his words", ()
     }
   });
 
+  it("walk 12-12b: a 出货 ticket shows the materials ticked at the gate as 出货材料", () => {
+    const outbound = {
+      ...TICKET,
+      purpose: "OUTBOUND",
+      order: null,
+      waste_type: null,
+      outbound_summary: { buyer_name: "大成钢铁贸易", materials: ["METAL", "PLASTIC"] },
+    } as unknown as WeighTicket;
+    const html = render(<TicketFacts ticket={outbound} />);
+    expect(html).toContain("出货材料");
+    expect(html).toContain("废金属、塑料");
+    expect(html).not.toContain("废料种类");
+    // Inbound unchanged.
+    expect(render(<TicketFacts ticket={TICKET} />)).not.toContain("出货材料");
+    for (const messages of [zh, zhTW, en, ms]) {
+      expect((messages.jb409.ticket as Record<string, string>).outboundMaterials).toBeTruthy();
+    }
+  });
+
   it("重车毛重 / 空车皮重 with 称重时间 and the camera photo; 实际净重 automatic; no box to type a weight", () => {
     const html = render(<PassesSection ticket={TICKET} />);
     for (const words of ["重车毛重", "26,000 kg", "空车皮重", "9,000 kg", "称重时间", "实际净重", "17,000 kg", "系统自动计算"]) {

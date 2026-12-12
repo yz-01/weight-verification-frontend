@@ -357,10 +357,23 @@ export function TicketFacts({ ticket }: { ticket: WeighTicket }) {
           <ReadField label={t("jb409.ticket.orderNo")} value={null} />
         )}
         <ReadField label={t("jb409.ticket.plate")} value={ticket.vehicle_plate} />
-        <ReadField
-          label={t("jb409.ticket.wasteType")}
-          value={ticket.waste_type ? t(`dispatches.wasteType.${ticket.waste_type}` as never) : null}
-        />
+        {outbound ? (
+          // Walk 12-12b: a buyer's lorry carries the materials ticked at the
+          // gate, not a 废料种类 (that is the builder's order's).
+          <ReadField
+            label={t("jb409.ticket.outboundMaterials")}
+            value={
+              (ticket.outbound_summary?.materials ?? [])
+                .map((value) => t(`recyclerBusiness.material.${value}` as never))
+                .join("、") || null
+            }
+          />
+        ) : (
+          <ReadField
+            label={t("jb409.ticket.wasteType")}
+            value={ticket.waste_type ? t(`dispatches.wasteType.${ticket.waste_type}` as never) : null}
+          />
+        )}
       </div>
     </section>
   );

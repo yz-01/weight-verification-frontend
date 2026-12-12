@@ -28279,6 +28279,7 @@
       "privateCustomer": "私人客戶",
       "buyer": "買家",
       "outboundNo": "出貨單號",
+      "outboundMaterials": "出貨材料",
       "plate": "車牌號碼",
       "wasteType": "廢料種類",
       "status": "地磅單狀態",
