@@ -31,6 +31,7 @@ import {
 } from "@/components/platform-access/closed";
 import { useAuth } from "@/components/providers/auth-provider";
 import { PrintTicketButton } from "@/components/weighing/print-ticket-button";
+import { WeighTicketPage } from "@/components/weighing/weigh-ticket";
 import {
   DetailHeader,
   LoadFailed,
@@ -80,13 +81,25 @@ const VERDICT_TONE: Record<SessionVerdict, "positive" | "danger" | "warning"> = 
 };
 
 /**
+ * `/weighing/<id>`: a company - the recycler and the builder - opens the 地磅单
+ * (JB409, 客户 12-12b 事项 6 / 7: one page, no rule settings or device ids);
+ * MSE keeps the technical page below, unchanged.
+ */
+export function ViewWeighSession({ id }: { id: string }) {
+  const { user } = useAuth();
+  if (!user) return <FormSkeleton sections={3} />;
+  if (!user.is_platform_staff) return <WeighTicketPage id={id} />;
+  return <WeighSessionTechnical id={id} />;
+}
+
+/**
  * One weighing, in full.
  *
  * Ordered the way a dispute gets settled: the verdict, then the trace that
  * justifies it, then the thresholds that produced it, then the proof that
  * none of it has been altered since.
  */
-export function ViewWeighSession({ id }: { id: string }) {
+function WeighSessionTechnical({ id }: { id: string }) {
   const t = useTranslations();
   const df = useDateFormat();
   const formatter = useFormatter();
@@ -485,7 +498,7 @@ export function ViewWeighSession({ id }: { id: string }) {
                       <SelectValue aria-label={t("weighing.attachment.kind")} />
                     </SelectTrigger>
                     <SelectContent>
-                      {(["LOADING", "WEIGHBRIDGE", "CCTV", "ANPR", "OTHER"] as const).map(
+                      {(["LOADING", "WEIGHBRIDGE", "CCTV", "OTHER"] as const).map(
                         (kind) => (
                           <SelectItem key={kind} value={kind}>
                             {t(`weighing.attachment.${kind}`)}

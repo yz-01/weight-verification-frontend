@@ -547,7 +547,10 @@ export function ViewDispatch({
                     { label: t("dispatches.field.netWeight"), value: execution.weighing.net_weight_kg ? `${execution.weighing.net_weight_kg} kg` : null },
                   ]}
                 />
-                <div className="mt-3"><PrintTicketButton sessionId={execution.weighing.session_id} sessionNo={execution.weighing.session_no} /></div>
+                {/* JB409: the official ticket prints once the recycler confirmed it. */}
+                {execution.weighing.ticket_status === "CONFIRMED" && (
+                  <div className="mt-3"><PrintTicketButton sessionId={execution.weighing.session_id} sessionNo={execution.weighing.session_no} /></div>
+                )}
               </ShellPanel>
             )}
             {execution?.settlement && (

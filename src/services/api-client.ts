@@ -999,6 +999,10 @@ const FIELD_TAKES_REFUSAL = new Set([
   "geofence_name_taken",
   "geofence_invalid_shape",
   "geofence_primary_conflict",
+  // JB407 walk: 派车 to a driver / lorry still on another trip - the
+  // sentence with the trip number under the box, not the server's English.
+  "driver_on_trip",
+  "vehicle_on_trip",
 ]);
 
 /**

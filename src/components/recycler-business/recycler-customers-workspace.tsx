@@ -554,7 +554,7 @@ function CompleteIntakeDialog({ intake, onClose }: { intake: PrivateIntake; onCl
   // Only a confirmed ticket can complete an intake (recycler_business/services.py);
   // one not yet confirmed was offered and then refused with a general sentence
   // (JB207-10, Lucas 11-16 audit).
-  const sessions = useQuery({ queryKey: ["weigh-sessions", "private-intake", intake.site], queryFn: () => getWeighSessions({ page_size: 100, site: intake.site, state: "COMPLETED", verdict: "VALID", direction: "GROSS", ticket_status: "CONFIRMED" }) });
+  const sessions = useQuery({ queryKey: ["weigh-sessions", "private-intake", intake.site], queryFn: () => getWeighSessions({ page_size: 100, site: intake.site, state: "COMPLETED", verdict: "VALID", direction: "GROSS", ticket_status: "CONFIRMED", purpose: "INBOUND" }) });
   const completedIntakes = useQuery({ queryKey: ["private-intakes", "used-weigh-sessions"], queryFn: () => getPrivateIntakes({ page_size: 100, state: "COMPLETED" }) });
   const usedSessionIds = new Set((completedIntakes.data?.results ?? []).map((row) => row.gross_session).filter(Boolean));
   const candidates = completedIntakes.isSuccess ? (sessions.data?.results ?? []).filter((row: WeighSessionRow) => row.direction === "GROSS" && row.state === "COMPLETED" && row.verdict === "VALID" && row.ticket_status === "CONFIRMED" && !row.dispatch_no && !usedSessionIds.has(row.id)) : [];

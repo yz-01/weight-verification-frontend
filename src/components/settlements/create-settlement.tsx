@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, FileCheck2, Info, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -44,7 +45,10 @@ export function CreateSettlement() {
   const finish = useFinishForm();
   const queryClient = useQueryClient();
 
-  const [dispatch, setDispatch] = useState("");
+  // JB409 (客户 12-12b 事项 7 「无需重复填写资料」): opened from a 地磅单 or an
+  // order (`?dispatch=<id>`), the load is already chosen.
+  const presetDispatch = useSearchParams().get("dispatch") ?? "";
+  const [dispatch, setDispatch] = useState(presetDispatch);
   const [unitPrice, setUnitPrice] = useState("");
   const [notes, setNotes] = useState("");
   const [formError, setFormError] = useState<string | null>(null);

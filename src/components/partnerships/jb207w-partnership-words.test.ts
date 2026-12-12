@@ -22,10 +22,11 @@ function buttonAround(source: string, marker: string): string {
 describe("建筑商合作 row buttons in words", () => {
   const source = read("src/components/partnerships/partnerships.tsx");
 
-  it("管理项目 and 暂停 carry their label beside the icon", () => {
+  // JB408 (客户 12-12b 事项3): 管理项目 became the read-only 合作项目.
+  it("合作项目 and 暂停 carry their label beside the icon", () => {
     const manage = buttonAround(source, "setManagingId(partnership.id)");
     const suspend = buttonAround(source, "setSuspending(partnership)");
-    expect(manage).toContain('{t("partnerships.projects.manage")}');
+    expect(manage).toContain('{t("jb408.projects.button")}');
     expect(suspend).toContain('{t("partnerships.suspend.confirm")}');
     expect(manage + suspend).not.toContain('size="icon-sm"');
   });

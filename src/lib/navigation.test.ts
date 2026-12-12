@@ -695,8 +695,12 @@ describe("the contractor's technical pages (JB99)", () => {
     expect(isRouteAllowed("MSE_TRACE", features, "/company-settings", everything)).toBe(true);
   });
 
-  it("keeps 系统集成 for a recycler", () => {
-    expect(isRouteAllowed("MSE_SCRAP", features, "/integrations", ["integration.view"])).toBe(true);
+  // JB409 (客户 12-12b 事项4): not the recycler's any more either - MSE sets
+  // its connections and devices up.
+  it("hides 系统集成 and 外部设备接入 from a recycler (JB409)", () => {
+    const all = ["integration.view", "integration.manage"];
+    expect(isRouteAllowed("MSE_SCRAP", features, "/integrations", all)).toBe(false);
+    expect(isRouteAllowed("MSE_SCRAP", features, "/device-integration", all)).toBe(false);
   });
 
   it("puts 部门与工种 under 用户, for whoever reads either list", () => {

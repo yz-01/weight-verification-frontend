@@ -46,9 +46,23 @@ import { getSitesOfflineAware } from "@/services/recycler-offline.service";
 export function AssignTripPanel({
   load,
   onAssigned,
+  collectionAt,
+  blockedReason,
+  assignLabel,
 }: {
   load: Pick<WasteDispatch, "id" | "dispatch_no">;
   onAssigned?: (task: DriverTaskDetail) => void;
+  /**
+   * JB407: the yard's collection time, for an order the site sent without
+   * one - sent with the same 【派车】 press so one button does both (客户
+   * 12-12b 事项2 「减少不必要的操作」). The server saves the time and the trip
+   * together: a refused 派车 leaves the order without a time (walk 12-12b).
+   */
+  collectionAt?: string;
+  /** JB407: what still has to be filled in above the panel (said on 【派车】). */
+  blockedReason?: string;
+  /** JB407: the button's words in the order window (【派车】). */
+  assignLabel?: string;
 }) {
   const t = useTranslations();
   const queryClient = useQueryClient();
@@ -66,7 +80,9 @@ export function AssignTripPanel({
     queryFn: () => getSitesOfflineAware(ownerId, { page_size: 100 }),
     enabled: Boolean(ownerId),
   });
-  const siteRows = sites.data?.results ?? [];
+  // JB407: only yards in use count - one active 回收场 is used without
+  // asking (客户 12-12b 事项2 「为什么安排司机之前必须新增回收场」).
+  const siteRows = (sites.data?.results ?? []).filter((row) => row.is_active !== false);
   const chosenSite = site || (siteRows.length === 1 ? siteRows[0].id : "");
   // Loaded, and there is none: an empty 回收场 box and 「必填」 told nobody
   // what to do (JB207-10, Lucas 11-16 audit), so it is said in words, with
@@ -76,13 +92,15 @@ export function AssignTripPanel({
   const noSitesText = canAddSite ? t("tasks.crew.noSites") : t("tasks.crew.noSitesAskAdmin");
 
   const assign = useMutation({
-    mutationFn: () =>
-      createTask({
+    mutationFn: async () => {
+      return createTask({
         dispatch: load.id,
         site: chosenSite,
+        ...(collectionAt ? { collection_at: collectionAt } : {}),
         ...crewPayload(crew),
         ...tripLinkRulePayload(rule),
-      }),
+      });
+    },
     onSuccess: (task) => {
       void queryClient.invalidateQueries({ queryKey: ["incoming"] });
       void queryClient.invalidateQueries({ queryKey: ["tasks"] });
@@ -113,6 +131,10 @@ export function AssignTripPanel({
     setSiteError(chosenSite ? undefined : required);
     if (Object.keys(missing).length > 0 || !chosenSite || !linkRuleIsComplete(rule)) {
       toast.error(t("tasks.crew.incomplete"));
+      return;
+    }
+    if (blockedReason) {
+      toast.error(blockedReason);
       return;
     }
     assign.mutate();
@@ -172,7 +194,7 @@ export function AssignTripPanel({
         onClick={submit}
       >
         {assign.isPending ? <Loader2 className="animate-spin" /> : <Truck />}
-        {t("tasks.crew.assign")}
+        {assignLabel ?? t("tasks.crew.assign")}
       </Button>
     </div>
   );

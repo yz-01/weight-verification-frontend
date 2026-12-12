@@ -43,7 +43,8 @@ const OFFICE: SettingsReader = {
   company_type: "CONTRACTOR",
 };
 
-/** A recycler's office: its back office keeps 系统集成 (「回收商后台不动」). */
+/** A recycler's office. Since JB409 (客户 12-12b 事项4) without 系统集成 /
+ * 外部设备接入 - MSE sets them up - even holding the codes. */
 const YARD: SettingsReader = {
   ...OFFICE,
   portal: "MSE_SCRAP",
@@ -88,15 +89,20 @@ describe("who sees what", () => {
     expect(hrefs).not.toContain("/integrations");
     expect(hrefs).not.toContain("/device-integration");
     expect(found("集成", noIntegrations)).toEqual([]);
-    // With it, they are there - on a recycler's back office; a contractor's
-    // has no 系统集成 since JB99.
-    expect(visibleSettings(YARD).map((row) => row.href)).toContain("/integrations");
+    // A contractor's has no 系统集成 since JB99, a recycler's none since JB409
+    // (「回收商后台的通讯协议、网关及所有地磅技术配置资料，请全部隐藏」).
+    const yard = visibleSettings(YARD).map((row) => row.href);
+    expect(yard).not.toContain("/integrations");
+    expect(yard).not.toContain("/device-integration");
+    expect(found("集成", YARD)).toEqual([]);
   });
 
   it("keeps a section that needs its own permission for who holds it", () => {
-    const viewOnly = { ...YARD, permissions: ["integration.view"] };
+    // MSE's own 系统集成 (under 系统设置) is where it lives now.
+    const hq = { ...OFFICE, portal: "MSE_ADMIN", features: ["platform_settings"], company_type: null };
+    const viewOnly = { ...hq, permissions: ["integration.view"] };
     expect(visibleSettings(viewOnly).map((row) => row.anchor)).not.toContain("integrations-new");
-    expect(visibleSettings(YARD).map((row) => row.anchor)).toContain("integrations-new");
+    expect(visibleSettings(hq).map((row) => row.anchor)).toContain("integrations-new");
   });
 
   it("finds no technical setting for a contractor (JB99)", () => {

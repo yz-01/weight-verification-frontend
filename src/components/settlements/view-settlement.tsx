@@ -349,7 +349,8 @@ function Figure({
   );
 }
 
-function PaymentDialog({
+/** 记录付款 - also on the 地磅单 page (JB409, 客户 12-12b 事项 7). */
+export function PaymentDialog({
   settlementId,
   currency,
   outstanding,

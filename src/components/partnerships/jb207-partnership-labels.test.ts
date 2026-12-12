@@ -34,11 +34,13 @@ describe("JB207-10: 接受 / 拒绝 say so in words", () => {
   });
 });
 
-describe("JB207-5b: a rejected or suspended partner can be asked again", () => {
-  it("is not left out of the recycler's request picker", () => {
+describe("JB207-5b → JB408: only the contractor asks (again)", () => {
+  // JB408 (客户 12-12b 事项3, Lucas 12-12): the recycler's 建筑商合作 has no
+  // request picker any more; a rejected or suspended pair is reopened by the
+  // contractor's 申请合作 on 合作回收商, which the recycler answers.
+  it("the recycler's page has no request picker", () => {
     const source = read("src/components/partnerships/partnerships.tsx");
-    const start = source.indexOf("const excludedCompanyIds");
-    const excluded = source.slice(start, source.indexOf("return (", start));
-    expect(excluded).toContain('partnership.status === "PENDING" || partnership.status === "ACTIVE"');
+    expect(source).not.toContain("excludedCompanyIds");
+    expect(source).not.toContain("RequestPartnershipDialog");
   });
 });
