@@ -28151,7 +28151,8 @@
       "amount": "Amount paid",
       "paidOn": "Paid on",
       "slip": "Payment slip (photo or PDF)",
-      "reference": "Bank reference"
+      "reference": "Bank reference",
+      "toast": "Payment slip uploaded. Waiting for MSE to confirm."
     },
     "cycle": "Every 30 days",
     "cycleHelp": "A commission bill comes every 30 days, counted from the day the recycler started."

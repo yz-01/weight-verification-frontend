@@ -154,6 +154,11 @@ export function getPayments(query?: ListQuery): Promise<Paginated<Payment>> {
 
 export async function createPayment(
   payload: CreatePaymentPayload,
+  /**
+   * Walk 12-12b: the recycler uploading a 付款凭证 reads its own words
+   * (「付款凭证已上传，等待 MSE 确认。」), not MSE's 「收款已记录…」.
+   */
+  options: { toast?: string } = {},
 ): Promise<Payment> {
   const form = new FormData();
   form.append("invoice", payload.invoice);
@@ -164,7 +169,7 @@ export async function createPayment(
   form.append("notes", payload.notes);
   if (payload.proof) form.append("proof", payload.proof);
   const payment = await api.post<Payment>("/api/payments/create_payment/", form);
-  toastSuccess("billing.toast.paymentCreated");
+  toastSuccess(options.toast ?? "billing.toast.paymentCreated");
   return payment;
 }
 

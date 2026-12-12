@@ -204,7 +204,7 @@ function UploadSlipDialog({ invoice, onClose }: { invoice: Invoice | null; onClo
     setProof(null);
   }
   const upload = useMutation({
-    mutationFn: () => createPayment({ invoice: invoice!.id, amount, paid_on: paidOn, method: "BANK_TRANSFER", reference: reference.trim(), notes: "", proof }),
+    mutationFn: () => createPayment({ invoice: invoice!.id, amount, paid_on: paidOn, method: "BANK_TRANSFER", reference: reference.trim(), notes: "", proof }, { toast: "jb411.upload.toast" }),
     onSuccess: () => { onClose(); setOpenFor(null); void queryClient.invalidateQueries({ queryKey: ["billing"] }); },
   });
   return (

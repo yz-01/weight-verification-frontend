@@ -28151,7 +28151,8 @@
       "amount": "Amaun dibayar",
       "paidOn": "Dibayar pada",
       "slip": "Slip bayaran (foto atau PDF)",
-      "reference": "Rujukan bank"
+      "reference": "Rujukan bank",
+      "toast": "Slip bayaran dimuat naik. Menunggu MSE mengesahkan."
     },
     "cycle": "Setiap 30 hari",
     "cycleHelp": "Bil komisen dikeluarkan setiap 30 hari, dikira dari hari pengitar semula mula menggunakan sistem."

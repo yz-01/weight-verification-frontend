@@ -197,3 +197,15 @@ describe("JB411 words", () => {
     expect(JSON.stringify(zh.jb411)).not.toContain("您");
   });
 });
+
+
+describe("walk 12-12b: the recycler's own words after uploading a slip", () => {
+  it("says the slip waits for MSE, not MSE's 「收款已记录」", () => {
+    expect(read("components/billing/recycler-bills.tsx")).toContain('{ toast: "jb411.upload.toast" }');
+    expect(read("services/billing.service.ts")).toContain(
+      'toastSuccess(options.toast ?? "billing.toast.paymentCreated");',
+    );
+    expect(zh.jb411.upload.toast).toBe("付款凭证已上传，等待 MSE 确认。");
+    for (const messages of [zhTW, en, ms]) expect(messages.jb411.upload.toast).toBeTruthy();
+  });
+});
