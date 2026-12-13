@@ -28408,5 +28408,109 @@
       "dialogTitle": "{site} 的稱重規則",
       "dialogDescription": "只有 MSE 可以改。回收商看不到這些設定。"
     }
+  },
+  "jb413": {
+    "steps": {
+      "gross": "入磅（毛重）",
+      "tare": "出磅（皮重）",
+      "done": "交易完成",
+      "now": "正在進行",
+      "todo": "還沒到",
+      "storedTare": "用固定皮重",
+      "voided": "這張地磅單已作廢"
+    },
+    "photo": {
+      "front": "車頭照片",
+      "rear": "車尾照片",
+      "indicator": "儀表照片",
+      "other": "其他照片",
+      "none": "未接攝影機 / 沒有照片"
+    },
+    "anpr": {
+      "title": "車牌辨識（ANPR）",
+      "readAt": "辨識時間",
+      "confidence": "置信度",
+      "none": "沒有車牌辨識紀錄（在地磅門口選的車）"
+    },
+    "weight": {
+      "stable": "重量穩定"
+    },
+    "facts": {
+      "instrumentNo": "儀表編號",
+      "scaleCode": "地磅編號",
+      "mode": "稱重模式",
+      "stableRange": "穩定範圍",
+      "communication": "通訊狀態",
+      "ok": "正常",
+      "broken": "中途斷過",
+      "modeName": {
+        "TWO_PASS": "兩次過磅",
+        "STORED_TARE": "固定皮重"
+      }
+    },
+    "curve": {
+      "title": "重量曲線",
+      "unit": "單位：kg",
+      "stableZone": "穩定區間",
+      "none": "這次過磅沒有讀數"
+    },
+    "log": {
+      "title": "操作日誌",
+      "empty": "還沒有紀錄",
+      "byWeighbridge": "地磅自動",
+      "who": "操作人：{name}",
+      "weight": "重量：{weight} kg",
+      "amount": "金額：{amount}",
+      "reason": "原因：{reason}",
+      "kind": {
+        "REWEIGH_OF": "重新過磅（原地磅單 {no}）",
+        "GROSS_WEIGHED": "入磅稱重（毛重）",
+        "TARE_WEIGHED": "出磅稱重（皮重）",
+        "NET_DONE": "淨重計算完成",
+        "CONFIRMED": "確認地磅單",
+        "VOIDED": "作廢地磅單",
+        "REWEIGH_REQUESTED": "作廢並要求重新過磅",
+        "DEDUCTION_ADDED": "加扣雜",
+        "DEDUCTION_AUTO_ACCEPTED": "扣雜自動生效（沒超過要建築商確認的重量）",
+        "DEDUCTION_AGREED": "建築商同意扣雜",
+        "DEDUCTION_REJECTED": "建築商不同意扣雜",
+        "DEDUCTION_RECHECK": "建築商要求複核扣雜",
+        "DEDUCTION_WITHDRAWN": "回收商撤回扣雜",
+        "SETTLEMENT_ISSUED": "出結算單",
+        "PAYMENT_RECORDED": "記錄付款",
+        "ARCHIVED": "歸檔"
+      }
+    },
+    "gate": {
+      "title": "即時稱重",
+      "hint": "每 2 秒自動更新。重量由地磅儀表自動傳來，不能手動輸入。",
+      "weight": "地磅上現在的重量",
+      "stable": "重量穩定",
+      "moving": "重量變動中",
+      "noReading": "還沒有收到地磅讀數",
+      "comm": "通訊狀態",
+      "online": "正常",
+      "offline": "斷線（最後收到 {time}）",
+      "offlineNever": "斷線（還沒有收到過地磅讀數）",
+      "cameras": "攝影機最新照片",
+      "noCamera": "未接攝影機",
+      "noPhotoYet": "還沒有照片",
+      "camera": {
+        "FRONT": "車頭攝影機",
+        "REAR": "車尾攝影機",
+        "INDICATOR": "儀表攝影機",
+        "OTHER": "攝影機"
+      }
+    },
+    "device": {
+      "view": "這個攝影機拍哪裡",
+      "viewHint": "地磅單會把它的照片放進對應的格子：車頭、車尾或儀表。",
+      "viewNone": "沒有設定（車牌攝影機算車頭，其他放「其他照片」）",
+      "viewName": {
+        "FRONT": "車頭",
+        "REAR": "車尾",
+        "INDICATOR": "儀表"
+      }
+    }
   }
 }

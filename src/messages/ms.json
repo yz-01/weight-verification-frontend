@@ -28408,5 +28408,109 @@
       "dialogTitle": "Peraturan timbangan {site}",
       "dialogDescription": "Hanya MSE boleh mengubahnya. Pengitar semula tidak melihat tetapan ini."
     }
+  },
+  "jb413": {
+    "steps": {
+      "gross": "Timbang masuk (kasar)",
+      "tare": "Timbang keluar (tara)",
+      "done": "Urus niaga selesai",
+      "now": "Sedang berjalan",
+      "todo": "Belum",
+      "storedTare": "Guna tara tetap",
+      "voided": "Tiket timbang ini telah dibatalkan"
+    },
+    "photo": {
+      "front": "Gambar depan lori",
+      "rear": "Gambar belakang lori",
+      "indicator": "Gambar penunjuk",
+      "other": "Gambar lain",
+      "none": "Tiada kamera / tiada gambar"
+    },
+    "anpr": {
+      "title": "Pengecaman plat (ANPR)",
+      "readAt": "Masa dibaca",
+      "confidence": "Keyakinan",
+      "none": "Tiada bacaan kamera plat (lori dipilih di pintu)"
+    },
+    "weight": {
+      "stable": "Berat stabil"
+    },
+    "facts": {
+      "instrumentNo": "No. penunjuk",
+      "scaleCode": "No. jambatan timbang",
+      "mode": "Cara timbang",
+      "stableRange": "Julat stabil",
+      "communication": "Sambungan",
+      "ok": "Normal",
+      "broken": "Terputus semasa timbang",
+      "modeName": {
+        "TWO_PASS": "Timbang masuk dan keluar",
+        "STORED_TARE": "Tara tetap"
+      }
+    },
+    "curve": {
+      "title": "Lengkung berat",
+      "unit": "Unit: kg",
+      "stableZone": "Zon stabil",
+      "none": "Tiada bacaan untuk timbangan ini"
+    },
+    "log": {
+      "title": "Log aktiviti",
+      "empty": "Belum ada rekod",
+      "byWeighbridge": "Jambatan timbang (automatik)",
+      "who": "Oleh: {name}",
+      "weight": "Berat: {weight} kg",
+      "amount": "Jumlah: {amount}",
+      "reason": "Sebab: {reason}",
+      "kind": {
+        "REWEIGH_OF": "Timbang semula (tiket asal {no})",
+        "GROSS_WEIGHED": "Timbang masuk (kasar)",
+        "TARE_WEIGHED": "Timbang keluar (tara)",
+        "NET_DONE": "Berat bersih dikira",
+        "CONFIRMED": "Tiket disahkan",
+        "VOIDED": "Tiket dibatalkan",
+        "REWEIGH_REQUESTED": "Dibatalkan dan diminta timbang semula",
+        "DEDUCTION_ADDED": "Potongan ditambah",
+        "DEDUCTION_AUTO_ACCEPTED": "Potongan dikira secara automatik (di bawah berat kelulusan pembina)",
+        "DEDUCTION_AGREED": "Pembina bersetuju dengan potongan",
+        "DEDUCTION_REJECTED": "Pembina tidak bersetuju dengan potongan",
+        "DEDUCTION_RECHECK": "Pembina minta potongan disemak semula",
+        "DEDUCTION_WITHDRAWN": "Pengitar semula menarik balik potongan",
+        "SETTLEMENT_ISSUED": "Penyelesaian dikeluarkan",
+        "PAYMENT_RECORDED": "Bayaran direkodkan",
+        "ARCHIVED": "Diarkibkan"
+      }
+    },
+    "gate": {
+      "title": "Timbangan langsung",
+      "hint": "Dikemas kini setiap 2 saat. Berat datang dari penunjuk jambatan timbang dan tidak boleh ditaip.",
+      "weight": "Berat di jambatan timbang sekarang",
+      "stable": "Berat stabil",
+      "moving": "Berat sedang berubah",
+      "noReading": "Belum ada bacaan dari jambatan timbang",
+      "comm": "Sambungan",
+      "online": "Normal",
+      "offline": "Terputus (terakhir diterima {time})",
+      "offlineNever": "Terputus (belum pernah menerima bacaan)",
+      "cameras": "Gambar terkini kamera",
+      "noCamera": "Tiada kamera disambung",
+      "noPhotoYet": "Belum ada gambar",
+      "camera": {
+        "FRONT": "Kamera depan",
+        "REAR": "Kamera belakang",
+        "INDICATOR": "Kamera penunjuk",
+        "OTHER": "Kamera"
+      }
+    },
+    "device": {
+      "view": "Apa yang dirakam kamera ini",
+      "viewHint": "Tiket timbang meletakkan gambarnya di petak yang sepadan: depan, belakang atau penunjuk.",
+      "viewNone": "Tidak ditetapkan (kamera plat dikira depan; yang lain di Gambar lain)",
+      "viewName": {
+        "FRONT": "Depan lori",
+        "REAR": "Belakang lori",
+        "INDICATOR": "Penunjuk"
+      }
+    }
   }
 }
