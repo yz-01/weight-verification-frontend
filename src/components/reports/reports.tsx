@@ -14,6 +14,8 @@ import {
   YAxis,
 } from "recharts";
 
+import { ChartTooltip, useReducedMotion } from "@/components/charts/chart-kit";
+import { ANIMATION, BAR_CURSOR, BAR_RADIUS, SERIES } from "@/components/charts/chart-theme";
 import { useUnitName } from "@/hooks/use-material-units";
 import { DISPATCH_STATE_TONE } from "@/components/dispatches/dispatches";
 import { useCurrentProject } from "@/components/providers/current-project-provider";
@@ -273,9 +275,8 @@ function textWidth(label: string): number {
  * quote the wrong one. That is also why the axis is not drawn: with the
  * numbers on the bars it would be redundant furniture.
  *
- * Slot 1 is the only palette entry that has been through the contrast
- * validator — the note in `globals.css` says the others have not — so keeping
- * every chart to a single series is what stays inside that guarantee.
+ * One series in the chart kit's slot 1 (JB415: `--viz-1`, validated light
+ * and dark) - keeping every chart to a single series stays inside that.
  */
 function RankedBars({
   data,
@@ -291,6 +292,7 @@ function RankedBars({
   // room to spare.
   const widest = Math.max(...data.map((row) => textWidth(row.label)), 8);
   const nameWidth = Math.min(Math.round(widest * 6.4) + 14, 220);
+  const reduced = useReducedMotion();
 
   return (
     <div style={{ height: Math.max(data.length * 34 + 16, 90) }} className="w-full">
@@ -301,11 +303,7 @@ function RankedBars({
           margin={{ top: 4, right: 56, bottom: 4, left: 0 }}
           barCategoryGap="22%"
         >
-          <CartesianGrid
-            strokeDasharray="3 3"
-            horizontal={false}
-            stroke="var(--border)"
-          />
+          <CartesianGrid horizontal={false} stroke="var(--viz-grid)" />
           <XAxis type="number" hide />
           <YAxis
             type="category"
@@ -315,17 +313,16 @@ function RankedBars({
             tickLine={false}
             axisLine={false}
           />
-          <Tooltip
-            cursor={{ fill: "var(--muted)" }}
-            contentStyle={{
-              background: "var(--popover)",
-              border: "1px solid var(--border)",
-              borderRadius: "0.5rem",
-              fontSize: "0.8125rem",
-              color: "var(--popover-foreground)",
-            }}
-          />
-          <Bar dataKey={valueKey} fill="var(--chart-1)" radius={[0, 4, 4, 0]}>
+          <Tooltip cursor={BAR_CURSOR} content={<ChartTooltip indicator="square" />} />
+          <Bar
+            dataKey={valueKey}
+            fill={SERIES[0]}
+            radius={BAR_RADIUS}
+            maxBarSize={20}
+            activeBar={{ fillOpacity: 0.85 }}
+            isAnimationActive={!reduced}
+            {...ANIMATION}
+          >
             <LabelList
               dataKey={valueKey}
               position="right"

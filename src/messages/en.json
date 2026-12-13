@@ -3767,6 +3767,7 @@
       "complete": "Completed",
       "confirm_draft": "Confirmed & archived",
       "confirm_weigh_ticket": "Weighing ticket confirmed",
+      "upload_builder_einvoice": "Uploaded the builder's e-Invoice",
       "consultant_registered": "Consultant registered",
       "correct_trip": "Trip corrected",
       "create_revision": "New version made",
@@ -10149,7 +10150,10 @@
       "outbound_ticket_used": "This weigh ticket is already on outbound record {shipment_no}.",
       "inventory_insufficient": "The company stock is only {available_kg} kg, not enough for {requested_kg} kg.",
       "recycler_business_invalid": "This cannot be done right now. Refresh and try again.",
-      "inventory_amount_not_allowed": "A stock adjustment has no amount."
+      "inventory_amount_not_allowed": "A stock adjustment has no amount.",
+      "einvoice_not_builder": "Only the builder of this order can upload its e-Invoice.",
+      "einvoice_ticket_not_confirmed": "The recycler has not confirmed this weighing ticket yet, so the e-Invoice cannot be uploaded.",
+      "einvoice_no_order": "This weighing has no builder order, so it has no e-Invoice."
     },
     "backToDashboard": "Back to dashboard",
     "field": {
@@ -24641,6 +24645,25 @@
     "noPlan": "This project has no schedule yet.",
     "lastConfirmed": "Last confirmed {time}"
   },
+  "jb412": {
+    "noPhase": "Not chosen",
+    "lineOwn": "Construction phase: {name}",
+    "lineParent": "Construction phase: {name} (from the task above)",
+    "lineRecords": "Construction phase: {name} (from its site records)",
+    "lineNone": "Construction phase: not classified",
+    "dialogTitle": "Construction phase of the task",
+    "dialogHelp": "Only the construction phase changes; the plan's dates and weight stay as confirmed. Project progress summary draws one curve per construction phase.",
+    "field": "Construction phase",
+    "fieldHint": "For the per-phase curves in the progress summary. Leave it empty and the task follows the task above it.",
+    "button": "Phase",
+    "mappingField": "Construction phase",
+    "mappingHint": "Optional. Matched to this project's construction phases by name or code; a name not found is left empty.",
+    "sectionTitle": "Progress curves by construction phase",
+    "sectionHelp": "Drawn automatically for each construction phase: dashed line planned, solid line actual, one colour per phase. Each progress confirmation updates its phase's curve and keeps the earlier points.",
+    "noPhases": "No task of this schedule has a construction phase yet. In Construction schedule, choose a construction phase for the tasks (button 「Phase」 on each row, or a column in the Excel import) and the curves appear here.",
+    "unclassified": "Not classified (tasks without a construction phase)",
+    "figures": "{count} task(s) · planned {planned} · actual {actual}"
+  },
   "jb289": {
     "lockCarriesProgress": "Progress confirmed after this draft was opened is carried into the new version.",
     "curveTitle": "Progress curve",
@@ -28407,6 +28430,194 @@
       "what": "yard list",
       "dialogTitle": "Weighing rules of {site}",
       "dialogDescription": "Only MSE can change these. The recycler does not see them."
+    }
+  },
+  "charts": {
+    "empty": "No data for this period yet"
+  },
+  "jb413": {
+    "steps": {
+      "gross": "Weigh in (gross)",
+      "tare": "Weigh out (tare)",
+      "done": "Deal complete",
+      "now": "In progress",
+      "todo": "Not yet",
+      "storedTare": "Stored tare used",
+      "voided": "This weighing ticket is void"
+    },
+    "photo": {
+      "front": "Front of lorry",
+      "rear": "Back of lorry",
+      "indicator": "Indicator display",
+      "other": "Other photos",
+      "none": "No camera / no photo"
+    },
+    "anpr": {
+      "title": "Plate recognition (ANPR)",
+      "readAt": "Read at",
+      "confidence": "Confidence",
+      "none": "No plate camera read (lorry chosen at the gate)"
+    },
+    "weight": {
+      "stable": "Weight steady"
+    },
+    "facts": {
+      "instrumentNo": "Indicator no.",
+      "scaleCode": "Weighbridge no.",
+      "mode": "Weighing mode",
+      "stableRange": "Steady range",
+      "communication": "Connection",
+      "ok": "Normal",
+      "broken": "Dropped during weighing",
+      "modeName": {
+        "TWO_PASS": "Weigh in and out",
+        "STORED_TARE": "Stored tare"
+      }
+    },
+    "curve": {
+      "title": "Weight curve",
+      "unit": "Unit: kg",
+      "stableZone": "Steady zone",
+      "none": "No readings for this pass"
+    },
+    "log": {
+      "title": "Activity log",
+      "empty": "Nothing recorded yet",
+      "byWeighbridge": "Weighbridge (automatic)",
+      "who": "By: {name}",
+      "weight": "Weight: {weight} kg",
+      "amount": "Amount: {amount}",
+      "reason": "Reason: {reason}",
+      "kind": {
+        "REWEIGH_OF": "Re-weighing (original ticket {no})",
+        "GROSS_WEIGHED": "Weighed in (gross)",
+        "TARE_WEIGHED": "Weighed out (tare)",
+        "NET_DONE": "Net weight worked out",
+        "CONFIRMED": "Ticket confirmed",
+        "VOIDED": "Ticket voided",
+        "REWEIGH_REQUESTED": "Voided and sent back to re-weigh",
+        "DEDUCTION_ADDED": "Deduction added",
+        "DEDUCTION_AUTO_ACCEPTED": "Deduction counted automatically (under the builder's approval weight)",
+        "DEDUCTION_AGREED": "Builder agreed to the deduction",
+        "DEDUCTION_REJECTED": "Builder disagreed with the deduction",
+        "DEDUCTION_RECHECK": "Builder asked to recheck the deduction",
+        "DEDUCTION_WITHDRAWN": "Recycler withdrew the deduction",
+        "SETTLEMENT_ISSUED": "Settlement issued",
+        "PAYMENT_RECORDED": "Payment recorded",
+        "ARCHIVED": "Archived"
+      }
+    },
+    "gate": {
+      "title": "Live weighing",
+      "hint": "Updates every 2 seconds. The weight comes from the weighbridge indicator and cannot be typed.",
+      "weight": "Weight on the weighbridge now",
+      "stable": "Weight steady",
+      "moving": "Weight changing",
+      "noReading": "No reading from the weighbridge yet",
+      "comm": "Connection",
+      "online": "Normal",
+      "offline": "Disconnected (last heard {time})",
+      "offlineNever": "Disconnected (nothing heard from the weighbridge yet)",
+      "cameras": "Latest camera photos",
+      "noCamera": "No camera connected",
+      "noPhotoYet": "No photo yet",
+      "camera": {
+        "FRONT": "Front camera",
+        "REAR": "Back camera",
+        "INDICATOR": "Indicator camera",
+        "OTHER": "Camera"
+      }
+    },
+    "device": {
+      "view": "What this camera looks at",
+      "viewHint": "The weighing ticket puts its photos in the matching slot: front, back or indicator.",
+      "viewNone": "Not set (a plate camera counts as front; others go under Other photos)",
+      "viewName": {
+        "FRONT": "Front of lorry",
+        "REAR": "Back of lorry",
+        "INDICATOR": "Indicator display"
+      }
+    }
+  },
+  "jb414": {
+    "docs": {
+      "title": "Transaction documents",
+      "hint": "The deal's paperwork is complete when all three are in: the weighing ticket, the transfer slip (recycler uploads) and the e-Invoice (builder uploads).",
+      "complete": "Complete",
+      "missing": "Documents still missing",
+      "ticket": {
+        "title": "Weighing ticket",
+        "waiting": "Made once the recycler confirms it",
+        "ready": "Confirmed"
+      },
+      "proof": {
+        "title": "Transfer slip (recycler uploads)",
+        "waiting": "Waiting for the recycler to upload",
+        "slip": "Transfer slip"
+      },
+      "einvoice": {
+        "title": "e-Invoice (builder uploads)",
+        "waiting": "Waiting for the builder to upload the e-Invoice",
+        "waitingFor": "Waiting for {company} to upload the e-Invoice",
+        "no": "e-Invoice number",
+        "uploadedAt": "Uploaded at",
+        "uploadedBy": "Uploaded by",
+        "file": "e-Invoice file",
+        "fileHint": "A PDF or a photo (JPG / PNG), up to 15 MB.",
+        "notes": "Note",
+        "upload": "Upload e-Invoice",
+        "reupload": "Upload again",
+        "dialogTitle": "Upload e-Invoice",
+        "dialogDescription": "Enter the e-Invoice number and choose the file. The recycler is told once it is uploaded.",
+        "reuploadNote": "The earlier file is kept under 「Earlier uploads」; nothing is deleted.",
+        "submit": "Upload",
+        "uploaded": "e-Invoice uploaded",
+        "history": "Earlier uploads (replaced, still viewable)"
+      },
+      "reason": {
+        "not_builder": "Only the builder of this order uploads its e-Invoice",
+        "ticket_not_confirmed": "The recycler has not confirmed the weighing ticket yet; you can upload once it is confirmed",
+        "no_permission": "Your account cannot upload the e-Invoice; ask your company admin",
+        "no_order": "This weighing has no builder order, so no e-Invoice is needed"
+      }
+    },
+    "progress": {
+      "title": "Dispatch progress & driver arrival (live)",
+      "step": {
+        "DISPATCHED": "Lorry sent",
+        "DEPARTED": "Driver set off",
+        "ARRIVED": "Driver arrived",
+        "WEIGH_IN": "Weighing in (full)",
+        "WEIGH_OUT": "Weighing out (empty)",
+        "COMPLETED": "Deal completed"
+      },
+      "by": {
+        "DISPATCHED": "Sent by: {name}",
+        "driver": "Driver: {name}",
+        "plate": "Lorry: {name}",
+        "COMPLETED": "By: {name}"
+      },
+      "storedTare": "Stored empty weight, no second weighing",
+      "noRecord": "Not recorded",
+      "notYet": "Not yet",
+      "now": "Now",
+      "cancelled": "This order was cancelled"
+    },
+    "location": {
+      "title": "Live position",
+      "noGps": "The driver has not started sharing the location yet",
+      "updatedAt": "Updated: {time}",
+      "live": "Refreshes by itself every 15 seconds",
+      "ended": "The trip has ended; this is the last position",
+      "routeToday": "The line is today's route",
+      "routeGap": "No position for {minutes} min",
+      "map": "Driver position map",
+      "plate": "Lorry: {plate}",
+      "driver": "Driver: {name}"
+    },
+    "what": {
+      "progress": "dispatch progress",
+      "einvoice": "the e-Invoice"
     }
   }
 }

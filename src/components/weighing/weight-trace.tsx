@@ -17,6 +17,13 @@ import {
   YAxis,
 } from "recharts";
 
+import {
+  AXIS_TICK,
+  GRID_PROPS,
+  LINE_CURSOR,
+  LINE_PROPS,
+  activeDot,
+} from "@/components/charts/chart-theme";
 import { Button } from "@/components/ui/button";
 import type { WeighAnomaly, WeightReading } from "@/interfaces/weighing";
 
@@ -206,7 +213,7 @@ export function WeightTrace({
               <ReferenceArea
                 y1={settled - tolerance}
                 y2={settled + tolerance}
-                fill="var(--chart-1)"
+                fill="var(--viz-1)"
                 fillOpacity={0.08}
                 stroke="none"
               />
@@ -218,34 +225,29 @@ export function WeightTrace({
               <ReferenceArea
                 x1={windowFrom}
                 x2={windowTo}
-                fill="var(--chart-1)"
+                fill="var(--viz-1)"
                 fillOpacity={0.04}
                 stroke="none"
               />
             )}
 
-            <CartesianGrid
-              stroke="var(--border)"
-              strokeDasharray="2 4"
-              vertical={false}
-            />
+            <CartesianGrid {...GRID_PROPS} />
 
             <XAxis
               dataKey="elapsed"
               type="number"
               domain={["dataMin", "dataMax"]}
               tickFormatter={(value: number) => `${value.toFixed(0)}s`}
-              stroke="var(--border)"
-              tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+              tick={AXIS_TICK}
               tickLine={false}
-              axisLine={{ stroke: "var(--border)" }}
+              axisLine={false}
+              tickMargin={10}
             />
             <YAxis
               domain={domain}
               allowDataOverflow
               tickFormatter={(value: number) => formatter.number(value)}
-              stroke="var(--border)"
-              tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+              tick={AXIS_TICK}
               tickLine={false}
               axisLine={false}
               width={64}
@@ -272,24 +274,22 @@ export function WeightTrace({
             {settled !== null && (
               <ReferenceLine
                 y={settled}
-                stroke="var(--chart-1)"
+                stroke="var(--viz-1)"
                 strokeDasharray="6 3"
                 strokeOpacity={0.65}
               />
             )}
 
             <Tooltip
-              cursor={{ stroke: "var(--muted-foreground)", strokeWidth: 1 }}
+              cursor={LINE_CURSOR}
               content={<TraceTooltip />}
             />
 
             <Line
-              type="monotone"
+              {...LINE_PROPS}
               dataKey="weight"
-              stroke="var(--chart-1)"
-              strokeWidth={2}
-              dot={false}
-              activeDot={{ r: 4, strokeWidth: 0 }}
+              stroke="var(--viz-1)"
+              activeDot={activeDot("var(--viz-1)")}
               isAnimationActive={false}
             />
 

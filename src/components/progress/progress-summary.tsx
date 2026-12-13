@@ -32,18 +32,41 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { Fragment, useState } from "react";
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
   LabelList,
-  Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
 
+import {
+  ChartEmpty,
+  ChartTooltip,
+  SeriesGradients,
+  useChartNumber,
+  useGradientId,
+  useReducedMotion,
+} from "@/components/charts/chart-kit";
+import {
+  ANIMATION,
+  BAR_CURSOR,
+  CHART_MARGIN,
+  COLUMN_RADIUS,
+  GRID_PROPS,
+  LINE_CURSOR,
+  LINE_PROPS,
+  MAX_BAR_SIZE,
+  SERIES,
+  X_AXIS_PROPS,
+  Y_AXIS_PROPS,
+  activeDot,
+  largest,
+} from "@/components/charts/chart-theme";
 import {
   PhotoGrid,
   PhotoTile,
@@ -452,53 +475,61 @@ function PhotoGroup({ block, reference }: { block: SummaryPhotosBlock; reference
   );
 }
 
-const AXIS_TICK = { fontSize: 11, fill: "var(--muted-foreground)" };
-const TOOLTIP_STYLE = {
-  background: "var(--popover)",
-  border: "1px solid var(--border)",
-  borderRadius: "0.5rem",
-  fontSize: "0.8125rem",
-  color: "var(--popover-foreground)",
-};
-
 /** A bar or line chart of the figures typed into the block. */
 export function SummaryChart({ block }: { block: SummaryChartBlock }) {
   const t = useTranslations("progressPage.summary");
   const data = chartData(block);
   const name = block.series || t("value");
+  const reduced = useReducedMotion();
+  const gradient = useGradientId("summary");
+  const { axis } = useChartNumber(largest(data, ["value"]));
+  const color = SERIES[0];
   return (
     <section className="rounded-lg border bg-card p-3">
       {block.title && <h3 className="mb-2 text-sm font-medium">{block.title}</h3>}
       {data.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("chartEmpty")}</p>
+        <ChartEmpty message={t("chartEmpty")} className="h-32" />
       ) : (
         <div className="h-56 w-full">
           <ResponsiveContainer width="100%" height="100%">
             {block.chart === "line" ? (
-              <LineChart data={data} margin={{ top: 16, right: 16, bottom: 4, left: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
-                <XAxis dataKey="label" tick={AXIS_TICK} tickLine={false} axisLine={false} />
-                <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} width={40} />
-                <Tooltip contentStyle={TOOLTIP_STYLE} />
-                <Line
-                  type="monotone"
+              <AreaChart data={data} margin={{ ...CHART_MARGIN, top: 20 }}>
+                <SeriesGradients id={gradient} colors={[color]} />
+                <CartesianGrid {...GRID_PROPS} />
+                <XAxis dataKey="label" {...X_AXIS_PROPS} />
+                <YAxis {...Y_AXIS_PROPS} tickFormatter={axis} />
+                <Tooltip cursor={LINE_CURSOR} content={<ChartTooltip indicator="line" />} />
+                <Area
+                  {...LINE_PROPS}
                   dataKey="value"
                   name={name}
-                  stroke="var(--chart-1)"
-                  strokeWidth={2}
-                  dot={{ r: 3, fill: "var(--chart-1)" }}
+                  stroke={color}
+                  fill={`url(#${gradient}-0)`}
+                  dot={{ r: 3, fill: color, stroke: "var(--card)", strokeWidth: 1.5 }}
+                  activeDot={activeDot(color)}
+                  isAnimationActive={!reduced}
+                  {...ANIMATION}
                 >
-                  <LabelList dataKey="value" position="top" style={{ fill: "var(--foreground)", fontSize: 11 }} />
-                </Line>
-              </LineChart>
+                  <LabelList dataKey="value" position="top" offset={8} className="tabular" style={{ fill: "var(--foreground)", fontSize: 11 }} />
+                </Area>
+              </AreaChart>
             ) : (
-              <BarChart data={data} margin={{ top: 16, right: 16, bottom: 4, left: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
-                <XAxis dataKey="label" tick={AXIS_TICK} tickLine={false} axisLine={false} />
-                <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} width={40} />
-                <Tooltip cursor={{ fill: "var(--muted)" }} contentStyle={TOOLTIP_STYLE} />
-                <Bar dataKey="value" name={name} fill="var(--chart-1)" radius={[4, 4, 0, 0]}>
-                  <LabelList dataKey="value" position="top" style={{ fill: "var(--foreground)", fontSize: 11 }} />
+              <BarChart data={data} margin={{ ...CHART_MARGIN, top: 20 }} barCategoryGap="28%">
+                <CartesianGrid {...GRID_PROPS} />
+                <XAxis dataKey="label" {...X_AXIS_PROPS} />
+                <YAxis {...Y_AXIS_PROPS} tickFormatter={axis} />
+                <Tooltip cursor={BAR_CURSOR} content={<ChartTooltip indicator="square" />} />
+                <Bar
+                  dataKey="value"
+                  name={name}
+                  fill={color}
+                  radius={COLUMN_RADIUS}
+                  maxBarSize={MAX_BAR_SIZE}
+                  activeBar={{ fillOpacity: 0.85 }}
+                  isAnimationActive={!reduced}
+                  {...ANIMATION}
+                >
+                  <LabelList dataKey="value" position="top" offset={6} className="tabular" style={{ fill: "var(--foreground)", fontSize: 11 }} />
                 </Bar>
               </BarChart>
             )}

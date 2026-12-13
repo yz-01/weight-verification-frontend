@@ -20,19 +20,9 @@ import {
 import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Legend,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 
+import { SERIES } from "@/components/charts/chart-theme";
+import { ColumnChart, TrendChart } from "@/components/charts/kit-charts";
 import { FilterBar, FilterField, QueryFailedNote, StatusBadge } from "@/components/shared/page-primitives";
 import { LocationMap, type LocationMapMarker, type LocationMapPath, type LocationMapZone } from "@/components/shared/location-map";
 import { Button } from "@/components/ui/button";
@@ -77,11 +67,13 @@ interface QuickAction {
   icon: LucideIcon;
 }
 
+// JB415: the chart kit's validated series colours (cyan, amber); a chart
+// with one series takes slot 1.
 const CHART_COLORS = {
-  platform: "var(--chart-1)",
-  private: "var(--chart-7)",
-  total: "var(--chart-2)",
-  outbound: "var(--chart-4)",
+  platform: SERIES[0],
+  private: SERIES[1],
+  total: SERIES[0],
+  outbound: SERIES[0],
 } as const;
 
 /** Sentinel for "the whole company"; an empty string is not a valid id. */
@@ -412,74 +404,34 @@ export function RecyclerDashboard({ features }: { features: string[] }) {
             <ChartPanel
               title={`${t("dashboard.admin.metric.recoveredWeight")} · ${t("wasteOutgoing.totals.today")}`}
             >
-              <LineChart
-                data={chartRows.today}
-                margin={{ left: 0, right: 12, top: 8, bottom: 0 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="label" tickLine={false} axisLine={false} />
-                <YAxis tickLine={false} axisLine={false} width={52} />
-                <Tooltip />
-                <Legend />
-                <Line
-                  type="monotone"
-                  dataKey="platform"
-                  name={t("recyclerBusiness.source.PLATFORM")}
-                  stroke={CHART_COLORS.platform}
-                  strokeWidth={2}
-                  dot={false}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="private"
-                  name={t("recyclerBusiness.source.PRIVATE")}
-                  stroke={CHART_COLORS.private}
-                  strokeWidth={2}
-                  dot={false}
-                />
-              </LineChart>
+              <TrendChart
+                rows={chartRows.today}
+                xKey="label"
+                series={[
+                  { key: "platform", name: t("recyclerBusiness.source.PLATFORM"), color: CHART_COLORS.platform },
+                  { key: "private", name: t("recyclerBusiness.source.PRIVATE"), color: CHART_COLORS.private },
+                ]}
+              />
             </ChartPanel>
 
             <ChartPanel
               title={`${t("dashboard.admin.metric.recoveredWeight")} · ${t("wasteOutgoing.totals.month")}`}
             >
-              <LineChart
-                data={chartRows.month}
-                margin={{ left: 0, right: 12, top: 8, bottom: 0 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis
-                  dataKey="day"
-                  tickLine={false}
-                  axisLine={false}
-                  minTickGap={28}
-                />
-                <YAxis tickLine={false} axisLine={false} width={52} />
-                <Tooltip />
-                <Legend />
-                <Line
-                  type="monotone"
-                  dataKey="platform"
-                  name={t("recyclerBusiness.source.PLATFORM")}
-                  stroke={CHART_COLORS.platform}
-                  strokeWidth={2}
-                  dot={false}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="private"
-                  name={t("recyclerBusiness.source.PRIVATE")}
-                  stroke={CHART_COLORS.private}
-                  strokeWidth={2}
-                  dot={false}
-                />
-              </LineChart>
+              <TrendChart
+                rows={chartRows.month}
+                xKey="day"
+                minTickGap={28}
+                series={[
+                  { key: "platform", name: t("recyclerBusiness.source.PLATFORM"), color: CHART_COLORS.platform },
+                  { key: "private", name: t("recyclerBusiness.source.PRIVATE"), color: CHART_COLORS.private },
+                ]}
+              />
             </ChartPanel>
 
             {data.inventory && (
               <ChartPanel title={t("recyclerBusiness.inventory.title")}>
-                <BarChart
-                  data={[
+                <ColumnChart
+                  rows={[
                     {
                       name: t("recyclerBusiness.source.PLATFORM"),
                       weight: Number(data.inventory.platform_weight_kg),
@@ -489,19 +441,9 @@ export function RecyclerDashboard({ features }: { features: string[] }) {
                       weight: Number(data.inventory.private_weight_kg),
                     },
                   ]}
-                  margin={{ left: 0, right: 12, top: 8, bottom: 0 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey="name" tickLine={false} axisLine={false} />
-                  <YAxis tickLine={false} axisLine={false} width={52} />
-                  <Tooltip />
-                  <Bar
-                    dataKey="weight"
-                    name={t("recyclerBusiness.field.weight")}
-                    fill={CHART_COLORS.total}
-                    radius={[4, 4, 0, 0]}
-                  />
-                </BarChart>
+                  xKey="name"
+                  series={[{ key: "weight", name: t("recyclerBusiness.field.weight"), color: CHART_COLORS.total }]}
+                />
               </ChartPanel>
             )}
 
@@ -509,27 +451,12 @@ export function RecyclerDashboard({ features }: { features: string[] }) {
               <ChartPanel
                 title={`${t("recyclerBusiness.outbound.title")} · ${t("wasteOutgoing.totals.month")}`}
               >
-                <BarChart
-                  data={chartRows.outbound}
-                  margin={{ left: 0, right: 12, top: 8, bottom: 0 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                  <XAxis
-                    dataKey="day"
-                    tickLine={false}
-                    axisLine={false}
-                    minTickGap={28}
-                  />
-                  <YAxis tickLine={false} axisLine={false} width={52} />
-                  <Tooltip />
-                  <Legend />
-                  <Bar
-                    dataKey="weight"
-                    name={t("recyclerBusiness.field.weight")}
-                    fill={CHART_COLORS.outbound}
-                    radius={[4, 4, 0, 0]}
-                  />
-                </BarChart>
+                <ColumnChart
+                  rows={chartRows.outbound}
+                  xKey="day"
+                  minTickGap={28}
+                  series={[{ key: "weight", name: t("recyclerBusiness.field.weight"), color: CHART_COLORS.outbound }]}
+                />
               </ChartPanel>
             )}
           </div>
@@ -951,11 +878,7 @@ function ChartPanel({
   return (
     <div className="space-y-3 surface-panel rounded-xl p-4">
       <h3 className="text-sm font-semibold">{title}</h3>
-      <div className="h-72 min-w-0">
-        <ResponsiveContainer width="100%" height="100%">
-          {children}
-        </ResponsiveContainer>
-      </div>
+      <div className="h-72 min-w-0">{children}</div>
     </div>
   );
 }

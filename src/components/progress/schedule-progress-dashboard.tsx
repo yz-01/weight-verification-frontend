@@ -17,6 +17,7 @@ import { AlertTriangle, Archive, BarChart3, Check, Gauge } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { PhaseProgressCurves } from "@/components/progress/phase-progress-curves";
 import { ScheduleProgressCurveChart } from "@/components/progress/schedule-progress-curve";
 import { useAuth } from "@/components/providers/auth-provider";
 import { versionLine } from "@/components/schedule-planning/schedule-export-words";
@@ -102,6 +103,8 @@ export function ScheduleProgressFigures({ plan }: { plan: ScheduleProjectProgres
       </section>
       {/* JB289 一 (客户 11-27c): the 计划 / 实际 曲线, below the 对比条, by itself. */}
       <ScheduleProgressCurveChart curve={plan.curve} />
+      {/* JB412 (客户 12-14 事项 1): 各工种进度曲线, one under the other. */}
+      <PhaseProgressCurves phases={plan.phase_curves} />
     </div>
   );
 }

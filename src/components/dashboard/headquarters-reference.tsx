@@ -46,6 +46,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
+import { ringSegments } from "@/components/charts/chart-theme";
 import { useAuth } from "@/components/providers/auth-provider";
 import { KpiCard } from "@/components/shared/kpi-card";
 import { cardModuleOff } from "@/lib/company-modules";
@@ -460,7 +461,11 @@ export function HeadquartersPresenceSplit({ data }: { data: HeadquartersOverview
   };
   const total = SPLIT.reduce((sum, { key }) => sum + (values[key] ?? 0), 0);
   const circumference = 2 * Math.PI * 40;
-  let offset = 0;
+  // JB415: the chart kit's ring - a thin gap of card colour between slices.
+  const segments = ringSegments(
+    SPLIT.map(({ key }) => values[key] ?? 0),
+    circumference,
+  );
   return (
     <section className="surface-panel space-y-3 rounded-2xl p-4 sm:p-5" data-presence-split>
       <h2 className="flex items-center gap-2 text-base font-semibold">
@@ -469,11 +474,11 @@ export function HeadquartersPresenceSplit({ data }: { data: HeadquartersOverview
       </h2>
       <div className="flex items-center gap-5">
         <svg viewBox="0 0 100 100" className="size-32 shrink-0 -rotate-90" role="img" aria-label={t("presenceTotal", { count: data.totals.on_site_now })}>
-          <circle cx="50" cy="50" r="40" fill="none" strokeWidth="12" className="stroke-muted" />
+          <circle cx="50" cy="50" r="40" fill="none" strokeWidth="12" className="stroke-muted opacity-60" />
           {total > 0
-            ? SPLIT.map(({ key, tone }) => {
-                const length = ((values[key] ?? 0) / total) * circumference;
-                const segment = (
+            ? SPLIT.map(({ key, tone }, index) => {
+                const { length, offset } = segments[index];
+                return (
                   <circle
                     key={key}
                     cx="50"
@@ -483,15 +488,13 @@ export function HeadquartersPresenceSplit({ data }: { data: HeadquartersOverview
                     stroke="currentColor"
                     strokeWidth="12"
                     strokeDasharray={`${length} ${circumference - length}`}
-                    strokeDashoffset={-offset}
+                    strokeDashoffset={offset}
                     className={TONES[tone].text}
                   />
                 );
-                offset += length;
-                return segment;
               })
             : null}
-          <text x="50" y="50" textAnchor="middle" dominantBaseline="central" className="rotate-90 fill-foreground text-lg font-bold" transform="rotate(90 50 50)">
+          <text x="50" y="50" textAnchor="middle" dominantBaseline="central" className="rotate-90 fill-foreground text-lg font-bold tabular-nums" transform="rotate(90 50 50)">
             {format.number(data.totals.on_site_now)}
           </text>
         </svg>

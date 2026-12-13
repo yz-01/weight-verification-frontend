@@ -16,6 +16,7 @@ import {
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { GateLivePanel } from "@/components/gate/gate-live-panel";
 import { useAuth } from "@/components/providers/auth-provider";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import {
@@ -297,6 +298,9 @@ export function GateConsole() {
           {t("gate.noScales")}
         </p>
       )}
+
+      {/* JB413 (客户 12-14 图10): the weight on the deck right now, and the cameras. */}
+      {scaleId !== "" && <GateLivePanel scaleId={scaleId} />}
 
       {/* The one thing the operator reads from the barrier: which lorry may
           drive on now. */}

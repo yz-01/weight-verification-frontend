@@ -39,6 +39,32 @@ export interface WeighTicketPhoto {
   source: "camera" | "upload";
 }
 
+/** JB413 (客户 12-14 图11): which slot a pass's picture goes in. */
+export type WeighPhotoView = "FRONT" | "REAR" | "INDICATOR" | "OTHER";
+
+export interface WeighTicketCameraPhoto extends WeighTicketPhoto {
+  view: WeighPhotoView;
+}
+
+/** JB413: 车牌识别（ANPR）of a pass - only when a plate camera's read opened it. */
+export interface WeighTicketAnpr {
+  plate: string;
+  read_at: string;
+  /** 0-100, as text; null when the camera did not say. */
+  confidence: string | null;
+}
+
+/** JB413: 仪表编号 / 地磅编号 / 称重模式 / 稳定范围 / 通讯状态 of one pass. */
+export interface WeighTicketPassFacts {
+  instrument_no: string | null;
+  scale_code: string;
+  weighing_mode: string | null;
+  /** ± kg the engine allowed; null when unknown (then not shown). */
+  stable_range_kg: string | null;
+  communication_ok: boolean;
+  stable: boolean;
+}
+
 export interface WeighTicketPass {
   session_id: string | null;
   session_no: string | null;
@@ -48,6 +74,50 @@ export interface WeighTicketPass {
   /** Tare only: the vehicle's stored 固定皮重 was used (no tare pass). */
   stored?: boolean;
   stored_on?: string | null;
+  /** JB413: every picture of the pass with its slot (车头 / 车尾 / 仪表 / 其他). */
+  camera_photos?: WeighTicketCameraPhoto[];
+  anpr?: WeighTicketAnpr | null;
+  facts?: WeighTicketPassFacts | null;
+}
+
+/** JB413 (客户 12-14 图11 「操作日志」): one line - when, what, who. */
+export type OperationLogKind =
+  | "REWEIGH_OF"
+  | "GROSS_WEIGHED"
+  | "TARE_WEIGHED"
+  | "NET_DONE"
+  | "CONFIRMED"
+  | "VOIDED"
+  | "REWEIGH_REQUESTED"
+  | "DEDUCTION_ADDED"
+  | "DEDUCTION_AUTO_ACCEPTED"
+  | "DEDUCTION_AGREED"
+  | "DEDUCTION_REJECTED"
+  | "DEDUCTION_RECHECK"
+  | "DEDUCTION_WITHDRAWN"
+  | "SETTLEMENT_ISSUED"
+  | "PAYMENT_RECORDED"
+  | "ARCHIVED";
+
+export interface OperationLogEntry {
+  at: string;
+  kind: OperationLogKind;
+  who: string;
+  weight_kg?: string;
+  amount?: string | null;
+  currency?: string;
+  reason?: string;
+  reweigh_of_no?: string;
+}
+
+/** JB413 地磅门口 (客户 12-14 图10): the weighbridge right now. */
+export interface GateLive {
+  scale: { id: string; code: string; name: string };
+  reading: { weight_kg: string; unit: string; at: string | null; stable: boolean | null } | null;
+  online: boolean;
+  last_heard_at: string | null;
+  has_gateway: boolean;
+  cameras: { key: string; view: WeighPhotoView; photo: { url: string; captured_at: string } | null }[];
 }
 
 export interface WeighTicketOrder {
@@ -114,6 +184,8 @@ export interface WeighTicket extends WeighTicketRow {
   settlement: Settlement | null;
   settlement_waived: { at: string; reason: string } | null;
   actions: Record<WeighTicketActionKey, WeighTicketAction>;
+  /** JB413: 操作日志, oldest first. */
+  operation_log?: OperationLogEntry[];
 }
 
 export type WeighTicketResponse = WeighTicket | WeighTicketWaiting;

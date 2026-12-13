@@ -59,6 +59,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { PrintTicketButton } from "@/components/weighing/print-ticket-button";
 import { TestChip } from "@/components/weighing/test-chip";
+import { OperationLog, PassDetail, StableMark, TicketSteps } from "@/components/weighing/ticket-detail";
+import { TicketDocuments } from "@/components/weighing/ticket-documents"; // JB414
 import { WeightTrace } from "@/components/weighing/weight-trace";
 import { useAuth } from "@/components/providers/auth-provider";
 import { ApiError } from "@/interfaces/api";
@@ -71,7 +73,6 @@ import {
 import type {
   WeighTicket,
   WeighTicketAction,
-  WeighTicketPass,
 } from "@/interfaces/weigh-ticket";
 import { useDateFormat } from "@/lib/dates";
 import { ticketStatusKey } from "@/lib/weigh-ticket-words";
@@ -247,6 +248,8 @@ function TicketBody({ ticket, goBack }: { ticket: WeighTicket; goBack: () => voi
             <StatusBadge label={t("jb409.archive.archived")} tone="positive" />
           )}
         </div>
+        {/* JB413 (客户 12-14 图11): ① 入磅 → ② 出磅 → ③ 交易完成. */}
+        <TicketSteps ticket={ticket} />
 
         <div className="divide-y border-t">
           <TicketFacts ticket={ticket} />
@@ -275,9 +278,13 @@ function TicketBody({ ticket, goBack }: { ticket: WeighTicket; goBack: () => voi
             </div>
           </section>
           {platformLoad && <SettlementSection ticket={ticket} onChanged={refresh} />}
+          <TicketDocuments ticket={ticket} />{/* JB414 */}
           <EvidenceFold ticket={ticket} />
         </div>
       </div>
+
+      {/* JB413 (客户 12-14 图11 「操作日志」). */}
+      <OperationLog ticket={ticket} />
 
       <ConfirmDialog
         open={confirmOpen}
@@ -379,31 +386,6 @@ export function TicketFacts({ ticket }: { ticket: WeighTicket }) {
   );
 }
 
-function PhotoSlot({ pass }: { pass: WeighTicketPass | null }) {
-  const t = useTranslations();
-  const df = useDateFormat();
-  if (!pass || pass.photos.length === 0) {
-    return <p className="text-sm text-muted-foreground" data-jb409-no-photo>{t("jb409.ticket.noPhoto")}</p>;
-  }
-  return (
-    <div className="space-y-1">
-      <FileThumbs
-        all
-        files={pass.photos.map((photo) => ({
-          id: photo.id,
-          name: `${t("jb409.ticket.anprPhoto")} ${df.dateTime(photo.captured_at)}`,
-          thumbnail_url: photo.url || null,
-          href: photo.url || null,
-        }))}
-      />
-      <p className="text-xs text-muted-foreground">
-        {t("jb409.ticket.anprPhoto")}
-        {pass.photos.some((photo) => photo.source === "upload") ? ` ${t("jb409.ticket.uploadedPhoto")}` : ""}
-      </p>
-    </div>
-  );
-}
-
 /** 重车毛重 | 空车皮重 with their time and photo, then 实际净重. */
 export function PassesSection({ ticket }: { ticket: WeighTicket }) {
   const t = useTranslations();
@@ -417,15 +399,18 @@ export function PassesSection({ ticket }: { ticket: WeighTicket }) {
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <div className="space-y-2 rounded-lg border p-3" data-jb409-gross>
           <p className="text-sm font-medium">{t("jb409.ticket.gross")}</p>
-          <p className="tabular text-xl font-semibold">{kgText(gross.weight_kg, formatter) ?? "—"}</p>
+          <p className="tabular text-3xl font-semibold text-success">{kgText(gross.weight_kg, formatter) ?? "—"}</p>
+          <StableMark pass={gross} />
           <p className="text-sm text-muted-foreground">
             {t("jb409.ticket.weighedAt")}：{gross.weighed_at ? df.dateTime(gross.weighed_at) : "—"}
           </p>
-          <PhotoSlot pass={gross} />
+          {/* JB413 (客户 12-14 图11): 车头 / 车尾 / 仪表照片, 车牌识别, 仪表 facts, its curve. */}
+          <PassDetail pass={gross} />
         </div>
         <div className="space-y-2 rounded-lg border p-3" data-jb409-tare>
           <p className="text-sm font-medium">{t("jb409.ticket.tare")}</p>
-          <p className="tabular text-xl font-semibold">{kgText(tare?.weight_kg, formatter) ?? "—"}</p>
+          <p className="tabular text-3xl font-semibold text-primary">{kgText(tare?.weight_kg, formatter) ?? "—"}</p>
+          {tare && <StableMark pass={tare} />}
           {tare?.stored ? (
             <p className="text-sm text-muted-foreground">
               {tare.stored_on
@@ -437,7 +422,7 @@ export function PassesSection({ ticket }: { ticket: WeighTicket }) {
               <p className="text-sm text-muted-foreground">
                 {t("jb409.ticket.weighedAt")}：{tare?.weighed_at ? df.dateTime(tare.weighed_at) : "—"}
               </p>
-              {tare ? <PhotoSlot pass={tare} /> : <p className="text-sm text-muted-foreground">{t("jb409.ticket.noTare")}</p>}
+              {tare ? <PassDetail pass={tare} /> : <p className="text-sm text-muted-foreground">{t("jb409.ticket.noTare")}</p>}
             </>
           )}
         </div>

@@ -3767,6 +3767,7 @@
       "complete": "Selesai",
       "confirm_draft": "Disahkan & diarkibkan",
       "confirm_weigh_ticket": "Tiket timbang disahkan",
+      "upload_builder_einvoice": "Muat naik e-Invois pembina",
       "consultant_registered": "Perunding didaftarkan",
       "correct_trip": "Trip dibetulkan",
       "create_revision": "Versi baharu dibuat",
@@ -10149,7 +10150,10 @@
       "outbound_ticket_used": "Tiket timbang ini sudah digunakan dalam rekod keluar {shipment_no}.",
       "inventory_insufficient": "Stok syarikat hanya {available_kg} kg, tidak cukup untuk {requested_kg} kg.",
       "recycler_business_invalid": "Ini tidak boleh dibuat sekarang. Muat semula dan cuba lagi.",
-      "inventory_amount_not_allowed": "Pelarasan stok tiada amaun."
+      "inventory_amount_not_allowed": "Pelarasan stok tiada amaun.",
+      "einvoice_not_builder": "Hanya pembina pesanan ini boleh memuat naik e-Invoisnya.",
+      "einvoice_ticket_not_confirmed": "Pengitar semula belum mengesahkan tiket timbang ini, jadi e-Invois belum boleh dimuat naik.",
+      "einvoice_no_order": "Penimbangan ini tiada pesanan pembina, jadi tiada e-Invois."
     },
     "backToDashboard": "Kembali ke papan pemuka",
     "field": {
@@ -24641,6 +24645,25 @@
     "noPlan": "Projek ini belum ada jadual.",
     "lastConfirmed": "Disahkan terakhir {time}"
   },
+  "jb412": {
+    "noPhase": "Tidak dipilih",
+    "lineOwn": "Fasa pembinaan: {name}",
+    "lineParent": "Fasa pembinaan: {name} (ikut tugas atas)",
+    "lineRecords": "Fasa pembinaan: {name} (ikut rekod tapak)",
+    "lineNone": "Fasa pembinaan: belum dikelaskan",
+    "dialogTitle": "Fasa pembinaan tugas",
+    "dialogHelp": "Hanya fasa pembinaan berubah; tarikh dan pemberat pelan kekal. Ringkasan kemajuan melukis satu lengkung bagi setiap fasa.",
+    "field": "Fasa pembinaan",
+    "fieldHint": "Untuk lengkung mengikut fasa. Jika kosong, ikut tugas di atasnya.",
+    "button": "Fasa",
+    "mappingField": "Fasa pembinaan",
+    "mappingHint": "Pilihan. Dipadankan dengan nama atau kod fasa projek ini; yang tidak dijumpai dibiarkan kosong.",
+    "sectionTitle": "Lengkung kemajuan mengikut fasa pembinaan",
+    "sectionHelp": "Dilukis automatik bagi setiap fasa: garis putus dirancang, garis penuh sebenar, satu warna setiap fasa. Setiap pengesahan mengemas kini lengkung fasanya.",
+    "noPhases": "Belum ada tugas dengan fasa pembinaan. Di Jadual pembinaan, pilih fasa bagi tugas (butang 「Fasa」 atau lajur semasa import Excel) dan lengkung akan muncul di sini.",
+    "unclassified": "Belum dikelaskan",
+    "figures": "{count} tugas · dirancang {planned} · sebenar {actual}"
+  },
   "jb289": {
     "lockCarriesProgress": "Kemajuan yang disahkan selepas draf ini dibuka akan dibawa ke versi baharu.",
     "curveTitle": "Lengkung kemajuan",
@@ -28407,6 +28430,194 @@
       "what": "senarai tapak",
       "dialogTitle": "Peraturan timbangan {site}",
       "dialogDescription": "Hanya MSE boleh mengubahnya. Pengitar semula tidak melihat tetapan ini."
+    }
+  },
+  "charts": {
+    "empty": "Belum ada data untuk tempoh ini"
+  },
+  "jb413": {
+    "steps": {
+      "gross": "Timbang masuk (kasar)",
+      "tare": "Timbang keluar (tara)",
+      "done": "Urus niaga selesai",
+      "now": "Sedang berjalan",
+      "todo": "Belum",
+      "storedTare": "Guna tara tetap",
+      "voided": "Tiket timbang ini telah dibatalkan"
+    },
+    "photo": {
+      "front": "Gambar depan lori",
+      "rear": "Gambar belakang lori",
+      "indicator": "Gambar penunjuk",
+      "other": "Gambar lain",
+      "none": "Tiada kamera / tiada gambar"
+    },
+    "anpr": {
+      "title": "Pengecaman plat (ANPR)",
+      "readAt": "Masa dibaca",
+      "confidence": "Keyakinan",
+      "none": "Tiada bacaan kamera plat (lori dipilih di pintu)"
+    },
+    "weight": {
+      "stable": "Berat stabil"
+    },
+    "facts": {
+      "instrumentNo": "No. penunjuk",
+      "scaleCode": "No. jambatan timbang",
+      "mode": "Cara timbang",
+      "stableRange": "Julat stabil",
+      "communication": "Sambungan",
+      "ok": "Normal",
+      "broken": "Terputus semasa timbang",
+      "modeName": {
+        "TWO_PASS": "Timbang masuk dan keluar",
+        "STORED_TARE": "Tara tetap"
+      }
+    },
+    "curve": {
+      "title": "Lengkung berat",
+      "unit": "Unit: kg",
+      "stableZone": "Zon stabil",
+      "none": "Tiada bacaan untuk timbangan ini"
+    },
+    "log": {
+      "title": "Log aktiviti",
+      "empty": "Belum ada rekod",
+      "byWeighbridge": "Jambatan timbang (automatik)",
+      "who": "Oleh: {name}",
+      "weight": "Berat: {weight} kg",
+      "amount": "Jumlah: {amount}",
+      "reason": "Sebab: {reason}",
+      "kind": {
+        "REWEIGH_OF": "Timbang semula (tiket asal {no})",
+        "GROSS_WEIGHED": "Timbang masuk (kasar)",
+        "TARE_WEIGHED": "Timbang keluar (tara)",
+        "NET_DONE": "Berat bersih dikira",
+        "CONFIRMED": "Tiket disahkan",
+        "VOIDED": "Tiket dibatalkan",
+        "REWEIGH_REQUESTED": "Dibatalkan dan diminta timbang semula",
+        "DEDUCTION_ADDED": "Potongan ditambah",
+        "DEDUCTION_AUTO_ACCEPTED": "Potongan dikira secara automatik (di bawah berat kelulusan pembina)",
+        "DEDUCTION_AGREED": "Pembina bersetuju dengan potongan",
+        "DEDUCTION_REJECTED": "Pembina tidak bersetuju dengan potongan",
+        "DEDUCTION_RECHECK": "Pembina minta potongan disemak semula",
+        "DEDUCTION_WITHDRAWN": "Pengitar semula menarik balik potongan",
+        "SETTLEMENT_ISSUED": "Penyelesaian dikeluarkan",
+        "PAYMENT_RECORDED": "Bayaran direkodkan",
+        "ARCHIVED": "Diarkibkan"
+      }
+    },
+    "gate": {
+      "title": "Timbangan langsung",
+      "hint": "Dikemas kini setiap 2 saat. Berat datang dari penunjuk jambatan timbang dan tidak boleh ditaip.",
+      "weight": "Berat di jambatan timbang sekarang",
+      "stable": "Berat stabil",
+      "moving": "Berat sedang berubah",
+      "noReading": "Belum ada bacaan dari jambatan timbang",
+      "comm": "Sambungan",
+      "online": "Normal",
+      "offline": "Terputus (terakhir diterima {time})",
+      "offlineNever": "Terputus (belum pernah menerima bacaan)",
+      "cameras": "Gambar terkini kamera",
+      "noCamera": "Tiada kamera disambung",
+      "noPhotoYet": "Belum ada gambar",
+      "camera": {
+        "FRONT": "Kamera depan",
+        "REAR": "Kamera belakang",
+        "INDICATOR": "Kamera penunjuk",
+        "OTHER": "Kamera"
+      }
+    },
+    "device": {
+      "view": "Apa yang dirakam kamera ini",
+      "viewHint": "Tiket timbang meletakkan gambarnya di petak yang sepadan: depan, belakang atau penunjuk.",
+      "viewNone": "Tidak ditetapkan (kamera plat dikira depan; yang lain di Gambar lain)",
+      "viewName": {
+        "FRONT": "Depan lori",
+        "REAR": "Belakang lori",
+        "INDICATOR": "Penunjuk"
+      }
+    }
+  },
+  "jb414": {
+    "docs": {
+      "title": "Dokumen transaksi",
+      "hint": "Dokumen urus niaga lengkap apabila ketiga-tiganya ada: tiket timbang, slip pindahan (dimuat naik oleh pengitar semula) dan e-Invois (dimuat naik oleh pembina).",
+      "complete": "Lengkap",
+      "missing": "Dokumen belum lengkap",
+      "ticket": {
+        "title": "Tiket timbang",
+        "waiting": "Dijana selepas pengitar semula mengesahkannya",
+        "ready": "Disahkan"
+      },
+      "proof": {
+        "title": "Slip pindahan (dimuat naik oleh pengitar semula)",
+        "waiting": "Menunggu pengitar semula memuat naik",
+        "slip": "Slip pindahan"
+      },
+      "einvoice": {
+        "title": "e-Invois (dimuat naik oleh pembina)",
+        "waiting": "Menunggu pembina memuat naik e-Invois",
+        "waitingFor": "Menunggu {company} memuat naik e-Invois",
+        "no": "Nombor e-Invois",
+        "uploadedAt": "Dimuat naik pada",
+        "uploadedBy": "Dimuat naik oleh",
+        "file": "Fail e-Invois",
+        "fileHint": "PDF atau gambar (JPG / PNG), sehingga 15 MB.",
+        "notes": "Catatan",
+        "upload": "Muat naik e-Invois",
+        "reupload": "Muat naik semula",
+        "dialogTitle": "Muat naik e-Invois",
+        "dialogDescription": "Masukkan nombor e-Invois dan pilih fail. Pengitar semula akan dimaklumkan selepas dimuat naik.",
+        "reuploadNote": "Fail terdahulu disimpan di bawah 「Muat naik terdahulu」; tiada yang dipadam.",
+        "submit": "Muat naik",
+        "uploaded": "e-Invois dimuat naik",
+        "history": "Muat naik terdahulu (diganti, masih boleh dilihat)"
+      },
+      "reason": {
+        "not_builder": "Hanya pembina pesanan ini boleh memuat naik e-Invoisnya",
+        "ticket_not_confirmed": "Pengitar semula belum mengesahkan tiket timbang; anda boleh memuat naik selepas ia disahkan",
+        "no_permission": "Akaun anda tidak boleh memuat naik e-Invois; minta pentadbir syarikat anda",
+        "no_order": "Penimbangan ini tiada pesanan pembina, jadi e-Invois tidak diperlukan"
+      }
+    },
+    "progress": {
+      "title": "Kemajuan penghantaran & ketibaan pemandu (langsung)",
+      "step": {
+        "DISPATCHED": "Lori dihantar",
+        "DEPARTED": "Pemandu bertolak",
+        "ARRIVED": "Pemandu tiba",
+        "WEIGH_IN": "Timbang masuk (penuh)",
+        "WEIGH_OUT": "Timbang keluar (kosong)",
+        "COMPLETED": "Urus niaga selesai"
+      },
+      "by": {
+        "DISPATCHED": "Dihantar oleh: {name}",
+        "driver": "Pemandu: {name}",
+        "plate": "Lori: {name}",
+        "COMPLETED": "Oleh: {name}"
+      },
+      "storedTare": "Berat kosong tersimpan, tiada timbangan kedua",
+      "noRecord": "Tiada rekod",
+      "notYet": "Belum lagi",
+      "now": "Sekarang",
+      "cancelled": "Pesanan ini telah dibatalkan"
+    },
+    "location": {
+      "title": "Kedudukan langsung",
+      "noGps": "Pemandu belum mula berkongsi lokasi",
+      "updatedAt": "Dikemas kini: {time}",
+      "live": "Dikemas kini sendiri setiap 15 saat",
+      "ended": "Perjalanan telah tamat; ini kedudukan terakhir",
+      "routeToday": "Garisan ialah laluan hari ini",
+      "routeGap": "Tiada kedudukan selama {minutes} min",
+      "map": "Peta kedudukan pemandu",
+      "plate": "Lori: {plate}",
+      "driver": "Pemandu: {name}"
+    },
+    "what": {
+      "progress": "kemajuan penghantaran",
+      "einvoice": "e-Invois"
     }
   }
 }

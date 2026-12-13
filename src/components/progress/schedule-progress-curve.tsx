@@ -26,14 +26,24 @@ import {
   YAxis,
 } from "recharts";
 
+import { useReducedMotion } from "@/components/charts/chart-kit";
+import {
+  CHART_MARGIN,
+  GRID_PROPS,
+  LINE_CURSOR,
+  X_AXIS_PROPS,
+  Y_AXIS_PROPS,
+  activeDot,
+} from "@/components/charts/chart-theme";
 import type {
   ScheduleCurveActualPoint,
   ScheduleProgressCurve,
 } from "@/interfaces/schedule-planning";
 
-const AXIS_TICK = { fill: "var(--muted-foreground)", fontSize: 11 };
-const PLANNED_COLOUR = "var(--chart-2)";
-const ACTUAL_COLOUR = "var(--chart-5)";
+// JB415: the system's chart kit - the planned line a muted dashed reference,
+// the actual line the first series colour.
+const PLANNED_COLOUR = "var(--muted-foreground)";
+const ACTUAL_COLOUR = "var(--viz-1)";
 
 /** A `YYYY-MM-DD` day as the UTC midnight the axis counts in. */
 export function dayValue(day: string): number {
@@ -85,12 +95,32 @@ export function curveRows(curve: ScheduleProgressCurve): CurveRow[] {
     .map(({ row }) => row);
 }
 
-export function ScheduleProgressCurveChart({ curve }: { curve: ScheduleProgressCurve | undefined }) {
+export function ScheduleProgressCurveChart({
+  curve,
+  title,
+  help,
+  colour,
+  slot = "schedule-progress-curve",
+  heightClass = "h-64",
+}: {
+  curve: ScheduleProgressCurve | undefined;
+  /** JB412: a 施工分类's curve names itself and draws both lines in its colour. */
+  title?: string;
+  help?: string;
+  colour?: string;
+  slot?: string;
+  heightClass?: string;
+}) {
   const t = useTranslations("jb289");
+  const still = useReducedMotion();
+  const heading = title ?? t("curveTitle");
+  const explain = help ?? t("curveHelp");
+  const plannedColour = colour ?? PLANNED_COLOUR;
+  const actualColour = colour ?? ACTUAL_COLOUR;
   if (!curve || curve.planned.length === 0) {
     return (
-      <section className="rounded-lg border bg-card p-3" aria-label={t("curveTitle")} data-slot="schedule-progress-curve">
-        <h3 className="mb-1 text-sm font-medium">{t("curveTitle")}</h3>
+      <section className="rounded-lg border bg-card p-3" aria-label={heading} data-slot={slot}>
+        <h3 className="mb-1 text-sm font-medium">{heading}</h3>
         <p className="text-sm text-muted-foreground" data-slot="curve-empty">{t("noCurve")}</p>
       </section>
     );
@@ -101,59 +131,57 @@ export function ScheduleProgressCurveChart({ curve }: { curve: ScheduleProgressC
   const start = rows[0]?.t ?? 0;
   const end = rows.at(-1)?.t ?? start;
   return (
-    <section className="rounded-lg border bg-card p-3" aria-label={t("curveTitle")} data-slot="schedule-progress-curve">
+    <section className="rounded-lg border bg-card p-3" aria-label={heading} data-slot={slot}>
       <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className="text-sm font-medium">{t("curveTitle")}</h3>
-          <p className="text-xs text-muted-foreground">{t("curveHelp")}</p>
+          <h3 className="text-sm font-medium">{heading}</h3>
+          <p className="text-xs text-muted-foreground">{explain}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground" data-slot="curve-legend">
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-0 w-5 border-t-2 border-dashed" style={{ borderColor: PLANNED_COLOUR }} />
+            <span className="inline-block h-0 w-5 border-t-2 border-dashed" style={{ borderColor: plannedColour }} />
             {t("curvePlanned")}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-0.5 w-5 rounded" style={{ backgroundColor: ACTUAL_COLOUR }} />
+            <span className="inline-block h-0.5 w-5 rounded" style={{ backgroundColor: actualColour }} />
             {t("curveActual")}
           </span>
         </div>
       </div>
-      <div className="h-64 w-full" data-slot="curve-chart">
+      <div className={`${heightClass} w-full`} data-slot="curve-chart">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={rows} margin={{ top: 8, right: 16, bottom: 4, left: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
+          <LineChart data={rows} margin={CHART_MARGIN}>
+            <CartesianGrid {...GRID_PROPS} />
             <XAxis
+              {...X_AXIS_PROPS}
               type="number"
               dataKey="t"
               scale="time"
               domain={[start, end]}
               tickFormatter={(value: number) => dayText(value)}
-              tick={AXIS_TICK}
-              tickLine={false}
-              axisLine={false}
               minTickGap={24}
             />
             <YAxis
+              {...Y_AXIS_PROPS}
               domain={[0, 100]}
               ticks={[0, 20, 40, 60, 80, 100]}
               tickFormatter={(value: number) => `${value}%`}
-              tick={AXIS_TICK}
-              tickLine={false}
-              axisLine={false}
               width={44}
             />
             {today !== null && today >= start && today <= end ? (
               <ReferenceLine x={today} stroke="var(--muted-foreground)" strokeDasharray="2 3" label={{ value: t("today"), position: "insideTopLeft", fill: "var(--muted-foreground)", fontSize: 11 }} />
             ) : null}
-            <Tooltip content={<CurveTooltip />} />
+            <Tooltip cursor={LINE_CURSOR} content={<CurveTooltip />} />
             <Line
               type="linear"
               dataKey="planned"
               name={t("curvePlanned")}
-              stroke={PLANNED_COLOUR}
-              strokeWidth={2}
-              strokeDasharray="6 3"
+              stroke={plannedColour}
+              strokeWidth={1.75}
+              strokeDasharray="6 4"
+              strokeLinecap="round"
               dot={false}
+              activeDot={activeDot(plannedColour)}
               connectNulls
               isAnimationActive={false}
             />
@@ -161,11 +189,15 @@ export function ScheduleProgressCurveChart({ curve }: { curve: ScheduleProgressC
               type="stepAfter"
               dataKey="actual"
               name={t("curveActual")}
-              stroke={ACTUAL_COLOUR}
+              stroke={actualColour}
               strokeWidth={2.5}
-              dot={{ r: 3, fill: ACTUAL_COLOUR }}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              dot={{ r: 3, fill: actualColour, stroke: "var(--card)", strokeWidth: 1.5 }}
+              activeDot={activeDot(actualColour)}
               connectNulls
-              isAnimationActive={false}
+              isAnimationActive={!still}
+              animationDuration={700}
             />
           </LineChart>
         </ResponsiveContainer>
@@ -192,7 +224,7 @@ function CurveTooltip({
   if (!active || !row) return null;
   const confirmation = row.confirmation;
   return (
-    <div className="rounded-md border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-sm">
+    <div className="rounded-xl border border-border/60 bg-popover/90 px-3 py-2 text-xs text-popover-foreground shadow-lg backdrop-blur-sm tabular-nums">
       <p className="font-medium">{dayText(label ?? row.t)}</p>
       {row.planned != null ? <p>{t("tooltipLine", { label: t("curvePlanned"), value: percent(row.planned) })}</p> : null}
       {row.actual != null ? <p>{t("tooltipLine", { label: t("curveActual"), value: percent(row.actual) })}</p> : null}

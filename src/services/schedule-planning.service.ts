@@ -143,6 +143,13 @@ export const updateScheduleTask = async (
   return row;
 };
 
+/** JB412: 【施工分类】 on a task of any version - only the 施工分类 changes. */
+export const setScheduleTaskPhase = async (id: string, phase: string | null) => {
+  const row = await api.post<ScheduleTask>(`/api/schedule-tasks/${id}/set_phase/`, { phase });
+  toastSuccess("schedulePlanning.toast.taskSaved");
+  return row;
+};
+
 export const deleteScheduleTask = async (id: string) => {
   await api.delete(`/api/schedule-tasks/${id}/delete_task/`);
   toastSuccess("schedulePlanning.toast.taskRemoved");
