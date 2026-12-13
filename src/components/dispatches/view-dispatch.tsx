@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { DISPATCH_STATE_TONE } from "@/components/dispatches/dispatches";
+import { OrderProgressPanel } from "@/components/dispatches/order-progress";
 import { PhotoLink } from "@/components/shared/photo-link";
 import { useAuth } from "@/components/providers/auth-provider";
 import { PhotoFileInput } from "@/components/shared/photo-file-input";
@@ -436,6 +437,8 @@ export function ViewDispatch({
         }
         panel={
           <div className="space-y-4">
+            {/* JB414 (客户 12-14 图10): 派车进度 + 实时位置, both sides. */}
+            {data.state !== "DRAFT" && <OrderProgressPanel dispatchId={data.id} />}
             {data.source_record && (
               <ShellPanel title={t("dispatches.section.application")}>
                 <PanelFacts
