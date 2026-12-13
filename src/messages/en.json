@@ -10149,7 +10149,10 @@
       "outbound_ticket_used": "This weigh ticket is already on outbound record {shipment_no}.",
       "inventory_insufficient": "The company stock is only {available_kg} kg, not enough for {requested_kg} kg.",
       "recycler_business_invalid": "This cannot be done right now. Refresh and try again.",
-      "inventory_amount_not_allowed": "A stock adjustment has no amount."
+      "inventory_amount_not_allowed": "A stock adjustment has no amount.",
+      "einvoice_not_builder": "Only the builder of this order can upload its e-Invoice.",
+      "einvoice_ticket_not_confirmed": "The recycler has not confirmed this weighing ticket yet, so the e-Invoice cannot be uploaded.",
+      "einvoice_no_order": "This weighing has no builder order, so it has no e-Invoice."
     },
     "backToDashboard": "Back to dashboard",
     "field": {
@@ -28533,6 +28536,87 @@
         "REAR": "Back of lorry",
         "INDICATOR": "Indicator display"
       }
+    }
+  },
+  "jb414": {
+    "docs": {
+      "title": "Transaction documents",
+      "hint": "The deal's paperwork is complete when all three are in: the weighing ticket, the transfer slip (recycler uploads) and the e-Invoice (builder uploads).",
+      "complete": "Complete",
+      "missing": "Documents still missing",
+      "ticket": {
+        "title": "Weighing ticket",
+        "waiting": "Made once the recycler confirms it",
+        "ready": "Confirmed"
+      },
+      "proof": {
+        "title": "Transfer slip (recycler uploads)",
+        "waiting": "Waiting for the recycler to upload",
+        "slip": "Transfer slip"
+      },
+      "einvoice": {
+        "title": "e-Invoice (builder uploads)",
+        "waiting": "Waiting for the builder to upload the e-Invoice",
+        "waitingFor": "Waiting for {company} to upload the e-Invoice",
+        "no": "e-Invoice number",
+        "uploadedAt": "Uploaded at",
+        "uploadedBy": "Uploaded by",
+        "file": "e-Invoice file",
+        "fileHint": "A PDF or a photo (JPG / PNG), up to 15 MB.",
+        "notes": "Note",
+        "upload": "Upload e-Invoice",
+        "reupload": "Upload again",
+        "dialogTitle": "Upload e-Invoice",
+        "dialogDescription": "Enter the e-Invoice number and choose the file. The recycler is told once it is uploaded.",
+        "reuploadNote": "The earlier file is kept under 「Earlier uploads」; nothing is deleted.",
+        "submit": "Upload",
+        "uploaded": "e-Invoice uploaded",
+        "history": "Earlier uploads (replaced, still viewable)"
+      },
+      "reason": {
+        "not_builder": "Only the builder of this order uploads its e-Invoice",
+        "ticket_not_confirmed": "The recycler has not confirmed the weighing ticket yet; you can upload once it is confirmed",
+        "no_permission": "Your account cannot upload the e-Invoice; ask your company admin",
+        "no_order": "This weighing has no builder order, so no e-Invoice is needed"
+      }
+    },
+    "progress": {
+      "title": "Dispatch progress & driver arrival (live)",
+      "step": {
+        "DISPATCHED": "Lorry sent",
+        "DEPARTED": "Driver set off",
+        "ARRIVED": "Driver arrived",
+        "WEIGH_IN": "Weighing in (full)",
+        "WEIGH_OUT": "Weighing out (empty)",
+        "COMPLETED": "Deal completed"
+      },
+      "by": {
+        "DISPATCHED": "Sent by: {name}",
+        "driver": "Driver: {name}",
+        "plate": "Lorry: {name}",
+        "COMPLETED": "By: {name}"
+      },
+      "storedTare": "Stored empty weight, no second weighing",
+      "noRecord": "Not recorded",
+      "notYet": "Not yet",
+      "now": "Now",
+      "cancelled": "This order was cancelled"
+    },
+    "location": {
+      "title": "Live position",
+      "noGps": "The driver has not started sharing the location yet",
+      "updatedAt": "Updated: {time}",
+      "live": "Refreshes by itself every 15 seconds",
+      "ended": "The trip has ended; this is the last position",
+      "routeToday": "The line is today's route",
+      "routeGap": "No position for {minutes} min",
+      "map": "Driver position map",
+      "plate": "Lorry: {plate}",
+      "driver": "Driver: {name}"
+    },
+    "what": {
+      "progress": "dispatch progress",
+      "einvoice": "the e-Invoice"
     }
   }
 }

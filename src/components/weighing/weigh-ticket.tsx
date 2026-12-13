@@ -60,6 +60,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { PrintTicketButton } from "@/components/weighing/print-ticket-button";
 import { TestChip } from "@/components/weighing/test-chip";
 import { OperationLog, PassDetail, StableMark, TicketSteps } from "@/components/weighing/ticket-detail";
+import { TicketDocuments } from "@/components/weighing/ticket-documents"; // JB414
 import { WeightTrace } from "@/components/weighing/weight-trace";
 import { useAuth } from "@/components/providers/auth-provider";
 import { ApiError } from "@/interfaces/api";
@@ -277,6 +278,7 @@ function TicketBody({ ticket, goBack }: { ticket: WeighTicket; goBack: () => voi
             </div>
           </section>
           {platformLoad && <SettlementSection ticket={ticket} onChanged={refresh} />}
+          <TicketDocuments ticket={ticket} />{/* JB414 */}
           <EvidenceFold ticket={ticket} />
         </div>
       </div>
