@@ -28430,5 +28430,109 @@
   },
   "charts": {
     "empty": "No data for this period yet"
+  },
+  "jb413": {
+    "steps": {
+      "gross": "Weigh in (gross)",
+      "tare": "Weigh out (tare)",
+      "done": "Deal complete",
+      "now": "In progress",
+      "todo": "Not yet",
+      "storedTare": "Stored tare used",
+      "voided": "This weighing ticket is void"
+    },
+    "photo": {
+      "front": "Front of lorry",
+      "rear": "Back of lorry",
+      "indicator": "Indicator display",
+      "other": "Other photos",
+      "none": "No camera / no photo"
+    },
+    "anpr": {
+      "title": "Plate recognition (ANPR)",
+      "readAt": "Read at",
+      "confidence": "Confidence",
+      "none": "No plate camera read (lorry chosen at the gate)"
+    },
+    "weight": {
+      "stable": "Weight steady"
+    },
+    "facts": {
+      "instrumentNo": "Indicator no.",
+      "scaleCode": "Weighbridge no.",
+      "mode": "Weighing mode",
+      "stableRange": "Steady range",
+      "communication": "Connection",
+      "ok": "Normal",
+      "broken": "Dropped during weighing",
+      "modeName": {
+        "TWO_PASS": "Weigh in and out",
+        "STORED_TARE": "Stored tare"
+      }
+    },
+    "curve": {
+      "title": "Weight curve",
+      "unit": "Unit: kg",
+      "stableZone": "Steady zone",
+      "none": "No readings for this pass"
+    },
+    "log": {
+      "title": "Activity log",
+      "empty": "Nothing recorded yet",
+      "byWeighbridge": "Weighbridge (automatic)",
+      "who": "By: {name}",
+      "weight": "Weight: {weight} kg",
+      "amount": "Amount: {amount}",
+      "reason": "Reason: {reason}",
+      "kind": {
+        "REWEIGH_OF": "Re-weighing (original ticket {no})",
+        "GROSS_WEIGHED": "Weighed in (gross)",
+        "TARE_WEIGHED": "Weighed out (tare)",
+        "NET_DONE": "Net weight worked out",
+        "CONFIRMED": "Ticket confirmed",
+        "VOIDED": "Ticket voided",
+        "REWEIGH_REQUESTED": "Voided and sent back to re-weigh",
+        "DEDUCTION_ADDED": "Deduction added",
+        "DEDUCTION_AUTO_ACCEPTED": "Deduction counted automatically (under the builder's approval weight)",
+        "DEDUCTION_AGREED": "Builder agreed to the deduction",
+        "DEDUCTION_REJECTED": "Builder disagreed with the deduction",
+        "DEDUCTION_RECHECK": "Builder asked to recheck the deduction",
+        "DEDUCTION_WITHDRAWN": "Recycler withdrew the deduction",
+        "SETTLEMENT_ISSUED": "Settlement issued",
+        "PAYMENT_RECORDED": "Payment recorded",
+        "ARCHIVED": "Archived"
+      }
+    },
+    "gate": {
+      "title": "Live weighing",
+      "hint": "Updates every 2 seconds. The weight comes from the weighbridge indicator and cannot be typed.",
+      "weight": "Weight on the weighbridge now",
+      "stable": "Weight steady",
+      "moving": "Weight changing",
+      "noReading": "No reading from the weighbridge yet",
+      "comm": "Connection",
+      "online": "Normal",
+      "offline": "Disconnected (last heard {time})",
+      "offlineNever": "Disconnected (nothing heard from the weighbridge yet)",
+      "cameras": "Latest camera photos",
+      "noCamera": "No camera connected",
+      "noPhotoYet": "No photo yet",
+      "camera": {
+        "FRONT": "Front camera",
+        "REAR": "Back camera",
+        "INDICATOR": "Indicator camera",
+        "OTHER": "Camera"
+      }
+    },
+    "device": {
+      "view": "What this camera looks at",
+      "viewHint": "The weighing ticket puts its photos in the matching slot: front, back or indicator.",
+      "viewNone": "Not set (a plate camera counts as front; others go under Other photos)",
+      "viewName": {
+        "FRONT": "Front of lorry",
+        "REAR": "Back of lorry",
+        "INDICATOR": "Indicator display"
+      }
+    }
   }
 }

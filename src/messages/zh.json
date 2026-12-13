@@ -28430,5 +28430,109 @@
   },
   "charts": {
     "empty": "这段时间还没有数据"
+  },
+  "jb413": {
+    "steps": {
+      "gross": "入磅（毛重）",
+      "tare": "出磅（皮重）",
+      "done": "交易完成",
+      "now": "正在进行",
+      "todo": "还没到",
+      "storedTare": "用固定皮重",
+      "voided": "这张地磅单已作废"
+    },
+    "photo": {
+      "front": "车头照片",
+      "rear": "车尾照片",
+      "indicator": "仪表照片",
+      "other": "其他照片",
+      "none": "未接摄像头 / 没有照片"
+    },
+    "anpr": {
+      "title": "车牌识别（ANPR）",
+      "readAt": "识别时间",
+      "confidence": "置信度",
+      "none": "没有车牌识别记录（在地磅门口选的车）"
+    },
+    "weight": {
+      "stable": "重量稳定"
+    },
+    "facts": {
+      "instrumentNo": "仪表编号",
+      "scaleCode": "地磅编号",
+      "mode": "称重模式",
+      "stableRange": "稳定范围",
+      "communication": "通讯状态",
+      "ok": "正常",
+      "broken": "中途断过",
+      "modeName": {
+        "TWO_PASS": "两次过磅",
+        "STORED_TARE": "固定皮重"
+      }
+    },
+    "curve": {
+      "title": "重量曲线",
+      "unit": "单位：kg",
+      "stableZone": "稳定区间",
+      "none": "这次过磅没有读数"
+    },
+    "log": {
+      "title": "操作日志",
+      "empty": "还没有记录",
+      "byWeighbridge": "地磅自动",
+      "who": "操作人：{name}",
+      "weight": "重量：{weight} kg",
+      "amount": "金额：{amount}",
+      "reason": "原因：{reason}",
+      "kind": {
+        "REWEIGH_OF": "重新过磅（原地磅单 {no}）",
+        "GROSS_WEIGHED": "入磅称重（毛重）",
+        "TARE_WEIGHED": "出磅称重（皮重）",
+        "NET_DONE": "净重计算完成",
+        "CONFIRMED": "确认地磅单",
+        "VOIDED": "作废地磅单",
+        "REWEIGH_REQUESTED": "作废并要求重新过磅",
+        "DEDUCTION_ADDED": "加扣杂",
+        "DEDUCTION_AUTO_ACCEPTED": "扣杂自动生效（没超过要建筑商确认的重量）",
+        "DEDUCTION_AGREED": "建筑商同意扣杂",
+        "DEDUCTION_REJECTED": "建筑商不同意扣杂",
+        "DEDUCTION_RECHECK": "建筑商要求复核扣杂",
+        "DEDUCTION_WITHDRAWN": "回收商撤回扣杂",
+        "SETTLEMENT_ISSUED": "出结算单",
+        "PAYMENT_RECORDED": "记录付款",
+        "ARCHIVED": "归档"
+      }
+    },
+    "gate": {
+      "title": "实时称重",
+      "hint": "每 2 秒自动更新。重量由地磅仪表自动传来，不能手动输入。",
+      "weight": "地磅上现在的重量",
+      "stable": "重量稳定",
+      "moving": "重量变动中",
+      "noReading": "还没有收到地磅读数",
+      "comm": "通讯状态",
+      "online": "正常",
+      "offline": "断线（最后收到 {time}）",
+      "offlineNever": "断线（还没有收到过地磅读数）",
+      "cameras": "摄像头最新照片",
+      "noCamera": "未接摄像头",
+      "noPhotoYet": "还没有照片",
+      "camera": {
+        "FRONT": "车头摄像头",
+        "REAR": "车尾摄像头",
+        "INDICATOR": "仪表摄像头",
+        "OTHER": "摄像头"
+      }
+    },
+    "device": {
+      "view": "这个摄像头拍哪里",
+      "viewHint": "地磅单会把它的照片放进对应的格子：车头、车尾或仪表。",
+      "viewNone": "没有设定（车牌摄像头算车头，其它放「其他照片」）",
+      "viewName": {
+        "FRONT": "车头",
+        "REAR": "车尾",
+        "INDICATOR": "仪表"
+      }
+    }
   }
 }
