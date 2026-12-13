@@ -21,6 +21,8 @@ import {
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { useGradientId } from "@/components/charts/chart-kit";
+import { areaUnder, ringSegments } from "@/components/charts/chart-theme";
 import { LocationMap, type LocationMapMarker } from "@/components/shared/location-map";
 import type {
   WallEsg,
@@ -677,6 +679,7 @@ function ProgressRing({ planned, actual }: { planned: number; actual: number }) 
 /** 动态曲线: the schedule's 计划 and 实际 lines, drawn as the slide opens. */
 function ProgressCurve({ progress }: { progress: NonNullable<WallProject["progress"]> }) {
   const format = useFormatter();
+  const wash = useGradientId("wall-curve");
   const points = [...progress.curve.planned, ...progress.curve.actual];
   const dates = points.map((point) => point.date).sort();
   const start = progress.start && progress.start < (dates[0] ?? progress.start) ? progress.start : dates[0];
@@ -686,6 +689,8 @@ function ProgressCurve({ progress }: { progress: NonNullable<WallProject["progre
   if (!start || !end) return null;
   const planned = curvePath(progress.curve.planned, start, end, width, height);
   const actual = curvePath(progress.curve.actual, start, end, width, height);
+  // JB415: a soft cyan wash under 实际, fading to nothing at 0 %.
+  const actualArea = actual ? areaUnder(actual, height) : "";
   const label = (day: string) => format.dateTime(new Date(`${day}T12:00:00Z`), { year: "numeric", month: "short" });
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-[0.5rem]" data-wall-curve>
@@ -704,12 +709,28 @@ function ProgressCurve({ progress }: { progress: NonNullable<WallProject["progre
             </span>
           ))}
           <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible" role="img" aria-hidden>
+          <defs>
+            <linearGradient id={wash} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--tone-cyan)" stopOpacity={0.28} />
+              <stop offset="100%" stopColor="var(--tone-cyan)" stopOpacity={0} />
+            </linearGradient>
+          </defs>
           {[0, 25, 50, 75, 100].map((tick) => {
             const y = height - (tick / 100) * height;
             return <line key={tick} x1="0" x2={width} y1={y} y2={y} className="stroke-panel-border" strokeWidth="1" vectorEffect="non-scaling-stroke" />;
           })}
           {planned && (
             <path d={planned} fill="none" className="stroke-tone-slate" strokeWidth="3" strokeDasharray="10 8" vectorEffect="non-scaling-stroke" />
+          )}
+          {actualArea && (
+            <path
+              d={actualArea}
+              fill={`url(#${wash})`}
+              stroke="none"
+              data-wall-motion
+              data-wall-curve-area
+              style={{ animation: "wall-fade 2.4s ease-out forwards" }}
+            />
           )}
           {actual && (
             <path
@@ -995,24 +1016,26 @@ function Donut({
     const frame = window.requestAnimationFrame(() => setDrawn(true));
     return () => window.cancelAnimationFrame(frame);
   }, []);
-  let offset = 0;
+  // JB415: the chart kit's ring - a thin gap of card colour between slices.
+  const segments = ringSegments(
+    parts.map((part) => part.value),
+    circumference,
+  );
   return (
     <svg viewBox="0 0 100 100" className="size-[9.5rem] shrink-0 -rotate-90" role="img" aria-label={label} data-wall-donut>
       <circle cx="50" cy="50" r="40" fill="none" strokeWidth="14" className="stroke-muted" />
       {total > 0 &&
-        parts.map((part) => {
-          const length = (part.value / total) * circumference;
-          const segment = (
+        parts.map((part, index) => {
+          const { length, offset } = segments[index];
+          return (
             <circle
               key={part.key}
               cx="50" cy="50" r="40" fill="none" strokeWidth="14"
               className={cn("transition-[stroke-dasharray] duration-[1400ms]", toneStroke(part.tone))}
               strokeDasharray={drawn ? `${length} ${circumference - length}` : `0 ${circumference}`}
-              strokeDashoffset={-offset}
+              strokeDashoffset={offset}
             />
           );
-          offset += length;
-          return segment;
         })}
       {centre && (
         <text x="50" y="50" textAnchor="middle" dominantBaseline="central" transform="rotate(90 50 50)" className="fill-foreground" fontSize="18" fontWeight="700">

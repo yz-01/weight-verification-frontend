@@ -22,17 +22,8 @@ import {
 import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import {
-  CartesianGrid,
-  Legend,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 
+import { TrendChart } from "@/components/charts/kit-charts";
 import { useAuth } from "@/components/providers/auth-provider";
 import { OperatingStatsPanel } from "@/components/dashboard/operating-stats";
 import { PlatformHiddenPins } from "@/components/platform-access/closed";
@@ -753,54 +744,16 @@ export function AdminDashboard({
                   {t("trends.operatingTitle")}
                 </h2>
                 <div className="h-80 surface-panel rounded-xl p-4">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart
-                      data={trendRows}
-                      margin={{ left: 0, right: 16, top: 8, bottom: 0 }}
-                    >
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                      <XAxis
-                        dataKey="month"
-                        tickLine={false}
-                        axisLine={false}
-                      />
-                      <YAxis tickLine={false} axisLine={false} width={44} />
-                      <Tooltip />
-                      <Legend />
-                      <Line
-                        type="monotone"
-                        dataKey="contractors"
-                        name={t("trends.contractors")}
-                        stroke="var(--chart-1)"
-                        strokeWidth={2}
-                        dot={false}
-                      />
-                      <Line
-                        type="monotone"
-                        dataKey="recyclers"
-                        name={t("trends.recyclers")}
-                        stroke="var(--chart-7)"
-                        strokeWidth={2}
-                        dot={false}
-                      />
-                      <Line
-                        type="monotone"
-                        dataKey="orders"
-                        name={t("trends.orders")}
-                        stroke="var(--chart-2)"
-                        strokeWidth={2}
-                        dot={false}
-                      />
-                      <Line
-                        type="monotone"
-                        dataKey="weight"
-                        name={t("trends.weight")}
-                        stroke="var(--chart-4)"
-                        strokeWidth={2}
-                        dot={false}
-                      />
-                    </LineChart>
-                  </ResponsiveContainer>
+                  <TrendChart
+                    rows={trendRows}
+                    xKey="month"
+                    series={[
+                      { key: "contractors", name: t("trends.contractors") },
+                      { key: "recyclers", name: t("trends.recyclers") },
+                      { key: "orders", name: t("trends.orders") },
+                      { key: "weight", name: t("trends.weight") },
+                    ]}
+                  />
                 </div>
               </section>
 
@@ -815,38 +768,14 @@ export function AdminDashboard({
                   {t("trends.revenueTitle")}
                 </h2>
                 <div className="h-72 surface-panel rounded-xl p-4">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart
-                      data={trendRows}
-                      margin={{ left: 0, right: 16, top: 8, bottom: 0 }}
-                    >
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                      <XAxis
-                        dataKey="month"
-                        tickLine={false}
-                        axisLine={false}
-                      />
-                      <YAxis tickLine={false} axisLine={false} width={44} />
-                      <Tooltip />
-                      <Legend />
-                      <Line
-                        type="monotone"
-                        dataKey="saasRevenue"
-                        name={t("trends.saasRevenue")}
-                        stroke="var(--chart-3)"
-                        strokeWidth={2}
-                        dot={false}
-                      />
-                      <Line
-                        type="monotone"
-                        dataKey="commissionRevenue"
-                        name={t("trends.commissionRevenue")}
-                        stroke="var(--chart-5)"
-                        strokeWidth={2}
-                        dot={false}
-                      />
-                    </LineChart>
-                  </ResponsiveContainer>
+                  <TrendChart
+                    rows={trendRows}
+                    xKey="month"
+                    series={[
+                      { key: "saasRevenue", name: t("trends.saasRevenue") },
+                      { key: "commissionRevenue", name: t("trends.commissionRevenue") },
+                    ]}
+                  />
                 </div>
               </section>
             </div>

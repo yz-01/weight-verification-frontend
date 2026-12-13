@@ -36,6 +36,8 @@ import {
   YAxis,
 } from "recharts";
 
+import { ChartTooltip } from "@/components/charts/chart-kit";
+import { BAR_CURSOR, GRID_PROPS, MAX_BAR_SIZE, X_AXIS_PROPS, Y_AXIS_PROPS } from "@/components/charts/chart-theme";
 import { money } from "@/components/contractor-ops/company-material-list";
 import { useCurrentProject } from "@/components/providers/current-project-provider";
 import { ReportClearButton } from "@/components/reports/report-filter-bar";
@@ -269,9 +271,10 @@ export function SiteCostOverview() {
                       data={pie}
                       dataKey="value"
                       nameKey="name"
-                      innerRadius="62%"
+                      innerRadius="66%"
                       outerRadius="92%"
-                      paddingAngle={1}
+                      paddingAngle={1.5}
+                      cornerRadius={4}
                       stroke="var(--card)"
                       strokeWidth={2}
                       isAnimationActive={false}
@@ -281,12 +284,9 @@ export function SiteCostOverview() {
                       ))}
                     </Pie>
                     <Tooltip
-                      formatter={(value) => rm(String(value))}
-                      contentStyle={{
-                        background: "var(--popover)",
-                        border: "1px solid var(--border)",
-                        borderRadius: "0.5rem",
-                      }}
+                      content={
+                        <ChartTooltip indicator="square" hideLabel valueFormatter={(value) => rm(String(value))} />
+                      }
                     />
                   </PieChart>
                 </ResponsiveContainer>
@@ -378,23 +378,21 @@ export function SiteCostOverview() {
             {trend.some((row) => row.total > 0) ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={trend} margin={{ top: 24, right: 8, bottom: 0, left: 8 }} barCategoryGap="30%">
-                  <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="var(--border)" />
-                  <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+                  <CartesianGrid {...GRID_PROPS} />
+                  <XAxis dataKey="month" {...X_AXIS_PROPS} />
                   <YAxis
-                    tickLine={false}
-                    axisLine={false}
-                    width={72}
-                    tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+                    {...Y_AXIS_PROPS}
                     tickFormatter={(value: number) => value.toLocaleString("en-US")}
                   />
                   <Tooltip
-                    cursor={{ fill: "var(--muted)" }}
-                    formatter={(value, key) => [rm(String(value)), name(key as SiteCostSource)]}
-                    contentStyle={{
-                      background: "var(--popover)",
-                      border: "1px solid var(--border)",
-                      borderRadius: "0.5rem",
-                    }}
+                    cursor={BAR_CURSOR}
+                    content={
+                      <ChartTooltip
+                        indicator="square"
+                        valueFormatter={(value) => rm(String(value))}
+                        nameFormatter={(_name, item) => name(item.dataKey as SiteCostSource)}
+                      />
+                    }
                   />
                   {SITE_COST_SOURCES.map((key, index) => (
                     <Bar
@@ -403,7 +401,8 @@ export function SiteCostOverview() {
                       stackId="cost"
                       fill={SOURCE_COLOR[key]}
                       stroke="var(--card)"
-                      strokeWidth={1}
+                      strokeWidth={2}
+                      maxBarSize={MAX_BAR_SIZE}
                       isAnimationActive={false}
                     >
                       {index === SITE_COST_SOURCES.length - 1 ? (

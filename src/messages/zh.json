@@ -28427,5 +28427,8 @@
       "dialogTitle": "{site} 的称重规则",
       "dialogDescription": "只有 MSE 可以改。回收商看不到这些设定。"
     }
+  },
+  "charts": {
+    "empty": "这段时间还没有数据"
   }
 }
