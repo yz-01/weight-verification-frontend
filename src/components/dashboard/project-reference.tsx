@@ -44,6 +44,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
+import { ringSegments } from "@/components/charts/chart-theme";
 import { ScheduleSummary } from "@/components/dashboard/contractor-dashboard";
 import { Delta } from "@/components/dashboard/headquarters-reference";
 import { ProjectSiteMap } from "@/components/dashboard/project-site-map";
@@ -373,14 +374,12 @@ function Mix({
   const format = useFormatter();
   const total = rows.reduce((sum, row) => sum + Number(row.tonnes), 0);
   const circumference = 2 * Math.PI * 40;
-  // Each slice's length and where it starts, worked out before drawing.
-  const segments = rows.map((row, index) => {
-    const before = rows.slice(0, index).reduce((sum, earlier) => sum + Number(earlier.tonnes), 0);
-    return {
-      length: total ? (Number(row.tonnes) / total) * circumference : 0,
-      start: total ? (before / total) * circumference : 0,
-    };
-  });
+  // Each slice's length and where it starts, worked out before drawing
+  // (JB415: the chart kit's ring, a thin gap of card colour between slices).
+  const segments = ringSegments(
+    rows.map((row) => Number(row.tonnes)),
+    circumference,
+  );
   return (
     <Panel title={t(titleKey)} icon={icon}>
       {total === 0 ? (
@@ -388,7 +387,7 @@ function Mix({
       ) : (
         <div className="flex items-center gap-4">
           <svg viewBox="0 0 100 100" className="size-32 shrink-0 -rotate-90" role="img" aria-label={t("mixTotal", { value: format.number(total, { maximumFractionDigits: 2 }) })}>
-            <circle cx="50" cy="50" r="40" fill="none" strokeWidth="14" className="stroke-muted" />
+            <circle cx="50" cy="50" r="40" fill="none" strokeWidth="14" className="stroke-muted opacity-60" />
             {rows.map((row, index) => (
               <circle
                 key={`${row.name}-${index}`}
@@ -399,11 +398,11 @@ function Mix({
                 stroke="currentColor"
                 strokeWidth="14"
                 strokeDasharray={`${segments[index].length} ${circumference - segments[index].length}`}
-                strokeDashoffset={-segments[index].start}
+                strokeDashoffset={segments[index].offset}
                 className={TONES[MIX_TONES[index % MIX_TONES.length]].text}
               />
             ))}
-            <text x="50" y="50" textAnchor="middle" dominantBaseline="central" className="fill-foreground text-sm font-bold" transform="rotate(90 50 50)">
+            <text x="50" y="50" textAnchor="middle" dominantBaseline="central" className="fill-foreground text-sm font-bold tabular-nums" transform="rotate(90 50 50)">
               {format.number(total, { maximumFractionDigits: 1 })}
             </text>
           </svg>

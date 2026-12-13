@@ -74,6 +74,11 @@ vi.mock("@/components/shared/location-map", () => ({
 vi.mock("recharts", () => {
   const Empty = () => null;
   return {
+    // JB415: the trend charts draw through the shared chart kit (areas).
+    Area: Empty,
+    AreaChart: Empty,
+    Bar: Empty,
+    BarChart: Empty,
     CartesianGrid: Empty,
     Legend: Empty,
     Line: Empty,
