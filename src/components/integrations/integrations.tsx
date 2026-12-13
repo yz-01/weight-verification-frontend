@@ -1261,6 +1261,10 @@ function DeviceEditDialog({
   const [project, setProject] = useState(device.project ?? "");
   const [site, setSite] = useState(device.site ?? "");
   const [scale, setScale] = useState(device.scale ?? "");
+  // JB413 (客户 12-14 图11): what a weighbridge camera looks at - its pictures
+  // go in the 地磅单's 车头 / 车尾 / 仪表 slot. Sent only when changed.
+  const savedView = String(device.settings?.view ?? "");
+  const [cameraView, setCameraView] = useState(savedView);
   const [firmware, setFirmware] = useState(device.firmware_version ?? "");
   const [isActive, setIsActive] = useState(device.is_active);
   const [secret, setSecret] = useState("");
@@ -1276,6 +1280,7 @@ function DeviceEditDialog({
           scale: companyType === "RECYCLER" ? scale || null : null,
           firmware_version: firmware.trim(),
           is_active: isActive,
+          ...(cameraView !== savedView ? { settings: { ...device.settings, view: cameraView } } : {}),
           // An empty box means "leave the key alone", not "clear the key".
           ...(secret ? { secret } : {}),
         },
@@ -1360,6 +1365,23 @@ function DeviceEditDialog({
                   ))}
                 </select>
               </FieldWrapper>
+              {scale && (
+                <FieldWrapper label={t("jb413.device.view")} hint={t("jb413.device.viewHint")}>
+                  <select
+                    className="native-control"
+                    value={cameraView}
+                    onChange={(event) => setCameraView(event.target.value)}
+                    data-jb413-camera-view
+                  >
+                    <option value="">{t("jb413.device.viewNone")}</option>
+                    {(["FRONT", "REAR", "INDICATOR"] as const).map((view) => (
+                      <option key={view} value={view}>
+                        {t(`jb413.device.viewName.${view}`)}
+                      </option>
+                    ))}
+                  </select>
+                </FieldWrapper>
+              )}
             </>
           )}
 
