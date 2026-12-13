@@ -80,6 +80,8 @@ const NOT_BUSINESS_RECORDS: Record<string, string> = {
   "src/components/companies/view-company.tsx#ViewCompany": "master data: a company",
   "src/components/settlements/view-settlement.tsx#ViewSettlement": "billing: a settlement statement",
   "src/components/weighing/view-weigh-session.tsx#ViewWeighSession": "recycler weighbridge session, an admin view (E8 brief)",
+  "src/components/weighing/ticket-detail.tsx#PassDetail":
+    "JB413: the photos / ANPR / facts / curve block under one pass, inside the 地磅单 page (weigh-ticket.tsx), not a record of its own",
   "src/components/fleet/fleet-detail.tsx#DriverDetail": "master data: a driver",
   "src/components/fleet/fleet-detail.tsx#VehicleDetail": "master data: a vehicle",
   "src/components/site-workers/worker-detail.tsx#WorkerDetailDialog": "master data: a worker on the roster (I20)",
