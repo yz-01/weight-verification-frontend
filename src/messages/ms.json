@@ -28408,5 +28408,8 @@
       "dialogTitle": "Peraturan timbangan {site}",
       "dialogDescription": "Hanya MSE boleh mengubahnya. Pengitar semula tidak melihat tetapan ini."
     }
+  },
+  "charts": {
+    "empty": "Belum ada data untuk tempoh ini"
   }
 }

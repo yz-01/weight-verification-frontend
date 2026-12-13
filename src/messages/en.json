@@ -28408,5 +28408,8 @@
       "dialogTitle": "Weighing rules of {site}",
       "dialogDescription": "Only MSE can change these. The recycler does not see them."
     }
+  },
+  "charts": {
+    "empty": "No data for this period yet"
   }
 }

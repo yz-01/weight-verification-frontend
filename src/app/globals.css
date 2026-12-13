@@ -229,6 +229,20 @@
   --chart-6: #e11d48;
   --chart-7: #ea580c;
   --chart-8: #64748b;
+  /* JB415 series colours for every chart (one kit, src/components/charts):
+   * cyan, amber, blue, green, violet, pink in this fixed order - checked with
+   * the dataviz validator (lightness band, colour-blind separation, contrast)
+   * against the white card. --viz-grid is the faint solid gridline, --viz-cursor
+   * the hover band behind a bar, --viz-tooltip the frosted tooltip card. */
+  --viz-1: #0891b2;
+  --viz-2: #d97706;
+  --viz-3: #2563eb;
+  --viz-4: #059669;
+  --viz-5: #7c3aed;
+  --viz-6: #db2777;
+  --viz-grid: rgb(15 23 42 / 7%);
+  --viz-cursor: rgb(15 23 42 / 4%);
+  --viz-tooltip: rgb(255 255 255 / 88%);
 
   --radius: 0.625rem;
 
@@ -339,6 +353,17 @@
   --chart-6: #fb7185;
   --chart-7: #fb923c;
   --chart-8: #94a3b8;
+  /* JB415 series colours, dark: the same six hues stepped into the dark band
+   * and validated against the navy card. */
+  --viz-1: #0891b2;
+  --viz-2: #d97706;
+  --viz-3: #3b82f6;
+  --viz-4: #10b981;
+  --viz-5: #7c3aed;
+  --viz-6: #db2777;
+  --viz-grid: rgb(148 197 255 / 8%);
+  --viz-cursor: rgb(148 197 255 / 6%);
+  --viz-tooltip: rgb(12 23 41 / 86%);
 
   --panel-bg: linear-gradient(180deg, rgb(15 27 48 / 94%), rgb(9 17 32 / 94%));
   --panel-border: rgb(56 189 248 / 22%);
@@ -435,6 +460,17 @@
     --chart-6: #fb7185;
     --chart-7: #fb923c;
     --chart-8: #94a3b8;
+    /* JB415 series colours, dark: the same six hues stepped into the dark band
+     * and validated against the navy card. */
+    --viz-1: #0891b2;
+    --viz-2: #d97706;
+    --viz-3: #3b82f6;
+    --viz-4: #10b981;
+    --viz-5: #7c3aed;
+    --viz-6: #db2777;
+    --viz-grid: rgb(148 197 255 / 8%);
+    --viz-cursor: rgb(148 197 255 / 6%);
+    --viz-tooltip: rgb(12 23 41 / 86%);
 
     --panel-bg: linear-gradient(180deg, rgb(15 27 48 / 94%), rgb(9 17 32 / 94%));
     --panel-border: rgb(56 189 248 / 22%);
@@ -524,6 +560,20 @@
     --chart-6: #e11d48;
     --chart-7: #ea580c;
     --chart-8: #64748b;
+    /* JB415 series colours for every chart (one kit, src/components/charts):
+     * cyan, amber, blue, green, violet, pink in this fixed order - checked with
+     * the dataviz validator (lightness band, colour-blind separation, contrast)
+     * against the white card. --viz-grid is the faint solid gridline, --viz-cursor
+     * the hover band behind a bar, --viz-tooltip the frosted tooltip card. */
+    --viz-1: #0891b2;
+    --viz-2: #d97706;
+    --viz-3: #2563eb;
+    --viz-4: #059669;
+    --viz-5: #7c3aed;
+    --viz-6: #db2777;
+    --viz-grid: rgb(15 23 42 / 7%);
+    --viz-cursor: rgb(15 23 42 / 4%);
+    --viz-tooltip: rgb(255 255 255 / 88%);
     --radius: 0.625rem;
     --panel-bg: var(--card);
     --panel-border: #d8e0ea;
@@ -1067,6 +1117,11 @@
 @keyframes wall-draw {
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
+}
+/* JB415: the wash under the wall's 实际 curve fades in as the line draws. */
+@keyframes wall-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   [data-wall-motion] {

@@ -28408,5 +28408,8 @@
       "dialogTitle": "{site} 的稱重規則",
       "dialogDescription": "只有 MSE 可以改。回收商看不到這些設定。"
     }
+  },
+  "charts": {
+    "empty": "這段時間還沒有資料"
   }
 }
