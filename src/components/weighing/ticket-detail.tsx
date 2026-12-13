@@ -26,6 +26,7 @@ import {
   YAxis,
 } from "recharts";
 
+import { GRID_PROPS, LINE_PROPS, X_AXIS_PROPS, Y_AXIS_PROPS } from "@/components/charts/chart-theme";
 import { LoadFailed, StatusBadge } from "@/components/shared/page-primitives";
 import { PhotoLink } from "@/components/shared/photo-link";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -246,36 +247,34 @@ export function PassCurve({ sessionId }: { sessionId: string }) {
         <div className="h-40 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+              <CartesianGrid {...GRID_PROPS} />
               <XAxis
+                {...X_AXIS_PROPS}
                 dataKey="ts"
                 type="number"
                 domain={["dataMin", "dataMax"]}
                 tickFormatter={(value: number) => clockOf(df, value)}
-                tick={{ fontSize: 10 }}
                 minTickGap={24}
               />
               <YAxis
+                {...Y_AXIS_PROPS}
                 tickFormatter={(value: number) => formatter.number(value, { maximumFractionDigits: 0 })}
-                tick={{ fontSize: 10 }}
                 width={52}
               />
               {from !== null && to !== null && (
                 <ReferenceArea
                   x1={from}
                   x2={to}
-                  fill="var(--chart-1)"
-                  fillOpacity={0.12}
+                  fill="var(--viz-1)"
+                  fillOpacity={0.1}
                   label={{ value: t("jb413.curve.stableZone"), position: "insideTop", fontSize: 11 }}
                 />
               )}
               <Line
-                type="monotone"
+                {...LINE_PROPS}
                 dataKey="weight"
-                dot={false}
                 isAnimationActive={false}
-                stroke="var(--chart-1)"
-                strokeWidth={2}
+                stroke="var(--viz-1)"
               />
             </LineChart>
           </ResponsiveContainer>
