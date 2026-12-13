@@ -153,8 +153,9 @@ describe("JB289 一 曲线图 in 项目进度摘要", () => {
 
   it("uses the product's chart colours (two different ones) in light and dark", () => {
     const source = read("components/progress/schedule-progress-curve.tsx");
-    expect(source).toContain('PLANNED_COLOUR = "var(--chart-2)"');
-    expect(source).toContain('ACTUAL_COLOUR = "var(--chart-5)"');
+    // JB415: the chart kit's colours - a muted dashed 计划 and the first series colour for 实际.
+    expect(source).toContain('PLANNED_COLOUR = "var(--muted-foreground)"');
+    expect(source).toContain('ACTUAL_COLOUR = "var(--viz-1)"');
     expect(source).toContain('from "recharts"');
   });
 

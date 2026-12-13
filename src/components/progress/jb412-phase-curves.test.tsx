@@ -120,7 +120,7 @@ describe("JB412 各工种进度曲线 on 项目进度摘要", () => {
     expect(new Set(PHASE_COLOURS).size).toBe(PHASE_COLOURS.length);
     expect(phaseColour(PHASE_COLOURS.length)).toBe(PHASE_COLOURS[0]);
     // The theme's chart colours, light and dark (the PDF prints the light ones).
-    expect(PHASE_COLOURS[0]).toBe("var(--chart-1)");
+    expect(PHASE_COLOURS[0]).toBe("var(--viz-1)");
   });
 
   it("says where to choose a 施工分类 while no task has one, and says nothing to an older server", () => {
@@ -128,11 +128,10 @@ describe("JB412 各工种进度曲线 on 项目进度摘要", () => {
     expect(render(<PhaseProgressCurves phases={undefined} />)).toBe("");
   });
 
-  it("leaves the 总曲线's own look as it was", () => {
+  it("keeps the 总曲线 itself, drawn with the chart kit", () => {
     const source = read("components/progress/schedule-progress-curve.tsx");
-    expect(source).toContain('PLANNED_COLOUR = "var(--chart-2)"');
-    expect(source).toContain('ACTUAL_COLOUR = "var(--chart-5)"');
     expect(source).toContain('slot = "schedule-progress-curve"');
+    expect(source).toContain('PLANNED_COLOUR = "var(--muted-foreground)"');
   });
 });
 

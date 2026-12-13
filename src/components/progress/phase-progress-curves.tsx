@@ -18,15 +18,16 @@
 import { Layers } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { SERIES } from "@/components/charts/chart-theme";
 import { ScheduleProgressCurveChart } from "@/components/progress/schedule-progress-curve";
 import type { SchedulePhaseCurve } from "@/interfaces/schedule-planning";
 
 /**
- * One colour per 施工分类, in order: the theme's eight chart colours, so they
- * follow light and dark. The PDF report prints the light ones in the same
- * order (`report_pdf.PHASE_COLOURS`).
+ * One colour per 施工分类, in order: the chart kit's six series colours (JB415,
+ * checked for colour-blind readers in light and dark). The PDF report prints
+ * the light ones in the same order (`report_pdf.PHASE_COLOURS`).
  */
-export const PHASE_COLOURS = Array.from({ length: 8 }, (_, index) => `var(--chart-${index + 1})`);
+export const PHASE_COLOURS: readonly string[] = SERIES;
 
 export function phaseColour(index: number): string {
   const safe = Number.isFinite(index) && index >= 0 ? Math.floor(index) : 0;
