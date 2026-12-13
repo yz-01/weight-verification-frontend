@@ -112,6 +112,15 @@ export interface ScheduleTask {
    * 顾问申请; absent from an older backend.
    */
   consultant_approvals?: ScheduleConsultantApproval[];
+  /** JB412: the task's own 施工分类 (null when none was chosen). */
+  phase?: string | null;
+  phase_name?: string | null;
+  /**
+   * JB412: the 施工分类 项目进度摘要 groups the task under - its own (OWN), its
+   * parent's (PARENT) or the one its linked site records share (RECORDS);
+   * null = 「未归类」.
+   */
+  grouped_phase?: { id: string; name: string; source: "OWN" | "PARENT" | "RECORDS" } | null;
   created_at: string;
   updated_at: string;
 }
@@ -230,6 +239,23 @@ export interface ScheduleProjectProgressPlan extends ScheduleOverview {
   }>;
   /** JB289 一: the 计划 / 实际 curve - the schedule's planned rule by day and one point per 「确认实际进度」. */
   curve?: ScheduleProgressCurve;
+  /** JB412 (客户 12-14 事项 1): one curve per 施工分类; empty while no task has one. */
+  phase_curves?: SchedulePhaseCurve[];
+}
+
+/** One 施工分类's curve on 项目进度摘要 (JB412). */
+export interface SchedulePhaseCurve {
+  phase_id: string | null;
+  code: string;
+  name: string;
+  /** The tasks with no 施工分类 (「未归类」). */
+  unclassified: boolean;
+  /** Its colour: the position in the list (same order as the PDF). */
+  colour_index: number;
+  task_count: number;
+  planned_progress: string;
+  actual_progress: string;
+  curve: ScheduleProgressCurve;
 }
 
 /** One day of the planned line (JB289). */
@@ -264,6 +290,8 @@ export interface ScheduleProgressCurve {
 
 export interface ScheduleTaskPayload {
   weight?: string;
+  /** JB412: the task's 施工分类, or null. */
+  phase?: string | null;
   revision: string;
   parent?: string | null;
   wbs_code: string;

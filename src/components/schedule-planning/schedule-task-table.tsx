@@ -1,12 +1,13 @@
 "use client";
 
-import { Check, Pencil, Trash2 } from "lucide-react";
+import { Check, Layers, Pencil, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 
 import { StatusBadge } from "@/components/shared/page-primitives";
 import { ConsultantApprovalCell, LinkedRecordsCount } from "@/components/schedule-planning/schedule-records";
 import { lateLabelKey, taskStatusView } from "@/components/schedule-planning/task-status";
+import { TaskPhaseLine } from "@/components/schedule-planning/task-phase";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -43,6 +44,7 @@ export function ScheduleTaskTable({
   emptyText,
   onEdit,
   onProgress,
+  onPhase,
   onRemove,
   onLinkedRecords,
   onOpenApplication,
@@ -55,6 +57,8 @@ export function ScheduleTaskTable({
   emptyText: string;
   onEdit: (row: ScheduleTask) => void;
   onProgress: (row: ScheduleTask) => void;
+  /** JB412: 【施工分类】 on a confirmed version's task; without it no button. */
+  onPhase?: (row: ScheduleTask) => void;
   onRemove: (row: ScheduleTask) => void;
   /** 「附 N 条现场记录」 pressed (JB273). */
   onLinkedRecords?: (row: ScheduleTask) => void;
@@ -63,6 +67,7 @@ export function ScheduleTaskTable({
 }) {
   const t = useTranslations("schedulePlanning");
   const tU = useTranslations("jb266");
+  const tPhase = useTranslations("jb412");
   const df = useDateFormat();
   const depths = useMemo(() => {
     const byId = new Map(rows.map((row) => [row.id, row]));
@@ -91,7 +96,8 @@ export function ScheduleTaskTable({
 
   const confirmed = revision?.status === "CONFIRMED";
   const draft = revision?.status === "DRAFT";
-  const hasActions = (canConfirm && confirmed) || (canManage && draft);
+  const phaseOnConfirmed = canManage && confirmed && Boolean(onPhase);
+  const hasActions = (canConfirm && confirmed) || (canManage && draft) || phaseOnConfirmed;
 
   return (
     <div className="surface-panel overflow-hidden rounded-xl" data-slot="schedule-task-table">
@@ -130,6 +136,7 @@ export function ScheduleTaskTable({
                           .join(" · ")}
                       </p>
                     )}
+                    <TaskPhaseLine task={row} />
                   </div>
                 </TableCell>
                 <TableCell className="whitespace-nowrap tabular-nums">{df.date(row.planned_start)}</TableCell>
@@ -178,6 +185,11 @@ export function ScheduleTaskTable({
                       {canConfirm && confirmed && (
                         <Button size="sm" variant="outline" onClick={() => onProgress(row)}>
                           <Check />{t("action.confirmProgress")}
+                        </Button>
+                      )}
+                      {phaseOnConfirmed && (
+                        <Button size="sm" variant="ghost" onClick={() => onPhase?.(row)} data-slot="task-phase-button">
+                          <Layers />{tPhase("button")}
                         </Button>
                       )}
                       {canManage && draft && (

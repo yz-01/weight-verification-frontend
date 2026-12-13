@@ -85,12 +85,31 @@ export function curveRows(curve: ScheduleProgressCurve): CurveRow[] {
     .map(({ row }) => row);
 }
 
-export function ScheduleProgressCurveChart({ curve }: { curve: ScheduleProgressCurve | undefined }) {
+export function ScheduleProgressCurveChart({
+  curve,
+  title,
+  help,
+  colour,
+  slot = "schedule-progress-curve",
+  heightClass = "h-64",
+}: {
+  curve: ScheduleProgressCurve | undefined;
+  /** JB412: a 施工分类's curve names itself and draws both lines in its colour. */
+  title?: string;
+  help?: string;
+  colour?: string;
+  slot?: string;
+  heightClass?: string;
+}) {
   const t = useTranslations("jb289");
+  const heading = title ?? t("curveTitle");
+  const explain = help ?? t("curveHelp");
+  const plannedColour = colour ?? PLANNED_COLOUR;
+  const actualColour = colour ?? ACTUAL_COLOUR;
   if (!curve || curve.planned.length === 0) {
     return (
-      <section className="rounded-lg border bg-card p-3" aria-label={t("curveTitle")} data-slot="schedule-progress-curve">
-        <h3 className="mb-1 text-sm font-medium">{t("curveTitle")}</h3>
+      <section className="rounded-lg border bg-card p-3" aria-label={heading} data-slot={slot}>
+        <h3 className="mb-1 text-sm font-medium">{heading}</h3>
         <p className="text-sm text-muted-foreground" data-slot="curve-empty">{t("noCurve")}</p>
       </section>
     );
@@ -101,24 +120,24 @@ export function ScheduleProgressCurveChart({ curve }: { curve: ScheduleProgressC
   const start = rows[0]?.t ?? 0;
   const end = rows.at(-1)?.t ?? start;
   return (
-    <section className="rounded-lg border bg-card p-3" aria-label={t("curveTitle")} data-slot="schedule-progress-curve">
+    <section className="rounded-lg border bg-card p-3" aria-label={heading} data-slot={slot}>
       <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className="text-sm font-medium">{t("curveTitle")}</h3>
-          <p className="text-xs text-muted-foreground">{t("curveHelp")}</p>
+          <h3 className="text-sm font-medium">{heading}</h3>
+          <p className="text-xs text-muted-foreground">{explain}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground" data-slot="curve-legend">
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-0 w-5 border-t-2 border-dashed" style={{ borderColor: PLANNED_COLOUR }} />
+            <span className="inline-block h-0 w-5 border-t-2 border-dashed" style={{ borderColor: plannedColour }} />
             {t("curvePlanned")}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-0.5 w-5 rounded" style={{ backgroundColor: ACTUAL_COLOUR }} />
+            <span className="inline-block h-0.5 w-5 rounded" style={{ backgroundColor: actualColour }} />
             {t("curveActual")}
           </span>
         </div>
       </div>
-      <div className="h-64 w-full" data-slot="curve-chart">
+      <div className={`${heightClass} w-full`} data-slot="curve-chart">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={rows} margin={{ top: 8, right: 16, bottom: 4, left: 0 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
@@ -150,7 +169,7 @@ export function ScheduleProgressCurveChart({ curve }: { curve: ScheduleProgressC
               type="linear"
               dataKey="planned"
               name={t("curvePlanned")}
-              stroke={PLANNED_COLOUR}
+              stroke={plannedColour}
               strokeWidth={2}
               strokeDasharray="6 3"
               dot={false}
@@ -161,9 +180,9 @@ export function ScheduleProgressCurveChart({ curve }: { curve: ScheduleProgressC
               type="stepAfter"
               dataKey="actual"
               name={t("curveActual")}
-              stroke={ACTUAL_COLOUR}
+              stroke={actualColour}
               strokeWidth={2.5}
-              dot={{ r: 3, fill: ACTUAL_COLOUR }}
+              dot={{ r: 3, fill: actualColour }}
               connectNulls
               isAnimationActive={false}
             />

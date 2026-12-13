@@ -24641,6 +24641,25 @@
     "noPlan": "This project has no schedule yet.",
     "lastConfirmed": "Last confirmed {time}"
   },
+  "jb412": {
+    "noPhase": "Not chosen",
+    "lineOwn": "Construction phase: {name}",
+    "lineParent": "Construction phase: {name} (from the task above)",
+    "lineRecords": "Construction phase: {name} (from its site records)",
+    "lineNone": "Construction phase: not classified",
+    "dialogTitle": "Construction phase of the task",
+    "dialogHelp": "Only the construction phase changes; the plan's dates and weight stay as confirmed. Project progress summary draws one curve per construction phase.",
+    "field": "Construction phase",
+    "fieldHint": "For the per-phase curves in the progress summary. Leave it empty and the task follows the task above it.",
+    "button": "Phase",
+    "mappingField": "Construction phase",
+    "mappingHint": "Optional. Matched to this project's construction phases by name or code; a name not found is left empty.",
+    "sectionTitle": "Progress curves by construction phase",
+    "sectionHelp": "Drawn automatically for each construction phase: dashed line planned, solid line actual, one colour per phase. Each progress confirmation updates its phase's curve and keeps the earlier points.",
+    "noPhases": "No task of this schedule has a construction phase yet. In Construction schedule, choose a construction phase for the tasks (button 「Phase」 on each row, or a column in the Excel import) and the curves appear here.",
+    "unclassified": "Not classified (tasks without a construction phase)",
+    "figures": "{count} task(s) · planned {planned} · actual {actual}"
+  },
   "jb289": {
     "lockCarriesProgress": "Progress confirmed after this draft was opened is carried into the new version.",
     "curveTitle": "Progress curve",

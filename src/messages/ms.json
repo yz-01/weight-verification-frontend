@@ -24641,6 +24641,25 @@
     "noPlan": "Projek ini belum ada jadual.",
     "lastConfirmed": "Disahkan terakhir {time}"
   },
+  "jb412": {
+    "noPhase": "Tidak dipilih",
+    "lineOwn": "Fasa pembinaan: {name}",
+    "lineParent": "Fasa pembinaan: {name} (ikut tugas atas)",
+    "lineRecords": "Fasa pembinaan: {name} (ikut rekod tapak)",
+    "lineNone": "Fasa pembinaan: belum dikelaskan",
+    "dialogTitle": "Fasa pembinaan tugas",
+    "dialogHelp": "Hanya fasa pembinaan berubah; tarikh dan pemberat pelan kekal. Ringkasan kemajuan melukis satu lengkung bagi setiap fasa.",
+    "field": "Fasa pembinaan",
+    "fieldHint": "Untuk lengkung mengikut fasa. Jika kosong, ikut tugas di atasnya.",
+    "button": "Fasa",
+    "mappingField": "Fasa pembinaan",
+    "mappingHint": "Pilihan. Dipadankan dengan nama atau kod fasa projek ini; yang tidak dijumpai dibiarkan kosong.",
+    "sectionTitle": "Lengkung kemajuan mengikut fasa pembinaan",
+    "sectionHelp": "Dilukis automatik bagi setiap fasa: garis putus dirancang, garis penuh sebenar, satu warna setiap fasa. Setiap pengesahan mengemas kini lengkung fasanya.",
+    "noPhases": "Belum ada tugas dengan fasa pembinaan. Di Jadual pembinaan, pilih fasa bagi tugas (butang 「Fasa」 atau lajur semasa import Excel) dan lengkung akan muncul di sini.",
+    "unclassified": "Belum dikelaskan",
+    "figures": "{count} tugas · dirancang {planned} · sebenar {actual}"
+  },
   "jb289": {
     "lockCarriesProgress": "Kemajuan yang disahkan selepas draf ini dibuka akan dibawa ke versi baharu.",
     "curveTitle": "Lengkung kemajuan",
