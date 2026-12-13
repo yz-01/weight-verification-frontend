@@ -10149,7 +10149,10 @@
       "outbound_ticket_used": "这张地磅单已经用在出货记录 {shipment_no}。",
       "inventory_insufficient": "公司总库存只有 {available_kg} kg，不够扣 {requested_kg} kg。",
       "recycler_business_invalid": "这个操作现在不能做，请刷新后再试。",
-      "inventory_amount_not_allowed": "库存调整没有金额。"
+      "inventory_amount_not_allowed": "库存调整没有金额。",
+      "einvoice_not_builder": "只有这张订单的建筑商可以上传 e-Invoice。",
+      "einvoice_ticket_not_confirmed": "回收商还没确认这张地磅单，暂时不能上传 e-Invoice。",
+      "einvoice_no_order": "这次称重没有建筑商订单，不需要 e-Invoice。"
     },
     "backToDashboard": "返回仪表板",
     "field": {
@@ -28407,6 +28410,87 @@
       "what": "回收场列表",
       "dialogTitle": "{site} 的称重规则",
       "dialogDescription": "只有 MSE 可以改。回收商看不到这些设定。"
+    }
+  },
+  "jb414": {
+    "docs": {
+      "title": "交易资料",
+      "hint": "地磅单、转账凭证（回收商上传）、e-Invoice（建筑商上传）三样都齐了，这笔交易的资料才算完整。",
+      "complete": "资料已齐全",
+      "missing": "待完善资料",
+      "ticket": {
+        "title": "地磅单",
+        "waiting": "回收商确认后生成",
+        "ready": "已确认"
+      },
+      "proof": {
+        "title": "转账凭证（回收商上传）",
+        "waiting": "等待回收商上传",
+        "slip": "转账凭证"
+      },
+      "einvoice": {
+        "title": "e-Invoice（建筑商上传）",
+        "waiting": "等待建筑商上传 e-Invoice",
+        "waitingFor": "等待 {company} 上传 e-Invoice",
+        "no": "e-Invoice 号码",
+        "uploadedAt": "上传时间",
+        "uploadedBy": "上传人",
+        "file": "e-Invoice 文件",
+        "fileHint": "PDF 或照片（JPG / PNG），15 MB 以内。",
+        "notes": "备注",
+        "upload": "上传 e-Invoice",
+        "reupload": "重新上传",
+        "dialogTitle": "上传 e-Invoice",
+        "dialogDescription": "填上 e-Invoice 号码，再选文件。上传后回收商会收到通知。",
+        "reuploadNote": "之前上传的文件会留在下面「之前上传的」里，不会删除。",
+        "submit": "上传",
+        "uploaded": "e-Invoice 已上传",
+        "history": "之前上传的（已被替换，仍可查看）"
+      },
+      "reason": {
+        "not_builder": "只有这张订单的建筑商可以上传 e-Invoice",
+        "ticket_not_confirmed": "回收商还没确认地磅单，确认后才能上传",
+        "no_permission": "你的账号不能上传 e-Invoice，请找公司管理员开通",
+        "no_order": "这次称重没有建筑商订单，不需要 e-Invoice"
+      }
+    },
+    "progress": {
+      "title": "派车进度 & 司机到场状态（实时）",
+      "step": {
+        "DISPATCHED": "已派车",
+        "DEPARTED": "司机出发",
+        "ARRIVED": "司机到场",
+        "WEIGH_IN": "正在过磅（入磅）",
+        "WEIGH_OUT": "出磅",
+        "COMPLETED": "已完成交易"
+      },
+      "by": {
+        "DISPATCHED": "派车人：{name}",
+        "driver": "司机：{name}",
+        "plate": "车牌：{name}",
+        "COMPLETED": "经手人：{name}"
+      },
+      "storedTare": "用固定皮重，不用再过磅",
+      "noRecord": "没有记录",
+      "notYet": "还没到这一步",
+      "now": "进行中",
+      "cancelled": "这张订单已取消"
+    },
+    "location": {
+      "title": "实时位置",
+      "noGps": "司机还没有开始分享位置",
+      "updatedAt": "更新时间：{time}",
+      "live": "每 15 秒自动更新",
+      "ended": "行程已结束，显示最后的位置",
+      "routeToday": "线条是今天走过的路线",
+      "routeGap": "{minutes} 分钟没有定位",
+      "map": "司机位置地图",
+      "plate": "车牌：{plate}",
+      "driver": "司机：{name}"
+    },
+    "what": {
+      "progress": "派车进度",
+      "einvoice": "e-Invoice"
     }
   }
 }

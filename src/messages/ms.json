@@ -10149,7 +10149,10 @@
       "outbound_ticket_used": "Tiket timbang ini sudah digunakan dalam rekod keluar {shipment_no}.",
       "inventory_insufficient": "Stok syarikat hanya {available_kg} kg, tidak cukup untuk {requested_kg} kg.",
       "recycler_business_invalid": "Ini tidak boleh dibuat sekarang. Muat semula dan cuba lagi.",
-      "inventory_amount_not_allowed": "Pelarasan stok tiada amaun."
+      "inventory_amount_not_allowed": "Pelarasan stok tiada amaun.",
+      "einvoice_not_builder": "Hanya pembina pesanan ini boleh memuat naik e-Invoisnya.",
+      "einvoice_ticket_not_confirmed": "Pengitar semula belum mengesahkan tiket timbang ini, jadi e-Invois belum boleh dimuat naik.",
+      "einvoice_no_order": "Penimbangan ini tiada pesanan pembina, jadi tiada e-Invois."
     },
     "backToDashboard": "Kembali ke papan pemuka",
     "field": {
@@ -28407,6 +28410,87 @@
       "what": "senarai tapak",
       "dialogTitle": "Peraturan timbangan {site}",
       "dialogDescription": "Hanya MSE boleh mengubahnya. Pengitar semula tidak melihat tetapan ini."
+    }
+  },
+  "jb414": {
+    "docs": {
+      "title": "Dokumen transaksi",
+      "hint": "Dokumen urus niaga lengkap apabila ketiga-tiganya ada: tiket timbang, slip pindahan (dimuat naik oleh pengitar semula) dan e-Invois (dimuat naik oleh pembina).",
+      "complete": "Lengkap",
+      "missing": "Dokumen belum lengkap",
+      "ticket": {
+        "title": "Tiket timbang",
+        "waiting": "Dijana selepas pengitar semula mengesahkannya",
+        "ready": "Disahkan"
+      },
+      "proof": {
+        "title": "Slip pindahan (dimuat naik oleh pengitar semula)",
+        "waiting": "Menunggu pengitar semula memuat naik",
+        "slip": "Slip pindahan"
+      },
+      "einvoice": {
+        "title": "e-Invois (dimuat naik oleh pembina)",
+        "waiting": "Menunggu pembina memuat naik e-Invois",
+        "waitingFor": "Menunggu {company} memuat naik e-Invois",
+        "no": "Nombor e-Invois",
+        "uploadedAt": "Dimuat naik pada",
+        "uploadedBy": "Dimuat naik oleh",
+        "file": "Fail e-Invois",
+        "fileHint": "PDF atau gambar (JPG / PNG), sehingga 15 MB.",
+        "notes": "Catatan",
+        "upload": "Muat naik e-Invois",
+        "reupload": "Muat naik semula",
+        "dialogTitle": "Muat naik e-Invois",
+        "dialogDescription": "Masukkan nombor e-Invois dan pilih fail. Pengitar semula akan dimaklumkan selepas dimuat naik.",
+        "reuploadNote": "Fail terdahulu disimpan di bawah 「Muat naik terdahulu」; tiada yang dipadam.",
+        "submit": "Muat naik",
+        "uploaded": "e-Invois dimuat naik",
+        "history": "Muat naik terdahulu (diganti, masih boleh dilihat)"
+      },
+      "reason": {
+        "not_builder": "Hanya pembina pesanan ini boleh memuat naik e-Invoisnya",
+        "ticket_not_confirmed": "Pengitar semula belum mengesahkan tiket timbang; anda boleh memuat naik selepas ia disahkan",
+        "no_permission": "Akaun anda tidak boleh memuat naik e-Invois; minta pentadbir syarikat anda",
+        "no_order": "Penimbangan ini tiada pesanan pembina, jadi e-Invois tidak diperlukan"
+      }
+    },
+    "progress": {
+      "title": "Kemajuan penghantaran & ketibaan pemandu (langsung)",
+      "step": {
+        "DISPATCHED": "Lori dihantar",
+        "DEPARTED": "Pemandu bertolak",
+        "ARRIVED": "Pemandu tiba",
+        "WEIGH_IN": "Timbang masuk (penuh)",
+        "WEIGH_OUT": "Timbang keluar (kosong)",
+        "COMPLETED": "Urus niaga selesai"
+      },
+      "by": {
+        "DISPATCHED": "Dihantar oleh: {name}",
+        "driver": "Pemandu: {name}",
+        "plate": "Lori: {name}",
+        "COMPLETED": "Oleh: {name}"
+      },
+      "storedTare": "Berat kosong tersimpan, tiada timbangan kedua",
+      "noRecord": "Tiada rekod",
+      "notYet": "Belum lagi",
+      "now": "Sekarang",
+      "cancelled": "Pesanan ini telah dibatalkan"
+    },
+    "location": {
+      "title": "Kedudukan langsung",
+      "noGps": "Pemandu belum mula berkongsi lokasi",
+      "updatedAt": "Dikemas kini: {time}",
+      "live": "Dikemas kini sendiri setiap 15 saat",
+      "ended": "Perjalanan telah tamat; ini kedudukan terakhir",
+      "routeToday": "Garisan ialah laluan hari ini",
+      "routeGap": "Tiada kedudukan selama {minutes} min",
+      "map": "Peta kedudukan pemandu",
+      "plate": "Lori: {plate}",
+      "driver": "Pemandu: {name}"
+    },
+    "what": {
+      "progress": "kemajuan penghantaran",
+      "einvoice": "e-Invois"
     }
   }
 }
