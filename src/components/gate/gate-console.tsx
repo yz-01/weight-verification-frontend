@@ -491,10 +491,11 @@ function InboundPanel({
   const [search, setSearch] = useState("");
   const [error, setError] = useState<string | null>(null);
 
+  // JB420 (客户 12-14b 事项 8): 「地磅是否连接…不应影响待称重车辆及订单的显示」 -
+  // the list is read with no weighbridge chosen or installed too.
   const arrivals = useQuery({
     queryKey: ["gate-arrivals", scaleId],
     queryFn: () => getGateArrivals(scaleId),
-    enabled: scaleId !== "",
     refetchInterval: 15000,
   });
 
@@ -539,10 +540,16 @@ function InboundPanel({
         />
       </div>
       {error && <p className="text-sm font-medium text-destructive">{error}</p>}
+      {scaleId === "" && (
+        <p data-gate-no-scale-note="" className="flex items-start gap-2 rounded-lg bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
+          <Info className="mt-0.5 size-4 shrink-0" />
+          {t("jb420.gate.noScaleNote")}
+        </p>
+      )}
 
       {arrivals.isError ? (
         <LoadFailed onRetry={() => void arrivals.refetch()} />
-      ) : arrivals.isLoading && scaleId !== "" ? (
+      ) : arrivals.isLoading ? (
         <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
       ) : rows.length === 0 ? (
         <div className="space-y-3 py-4 text-center">
@@ -570,6 +577,7 @@ function InboundPanel({
               row={row}
               pending={weigh.isPending && weigh.variables === row.dispatch_no}
               disabled={weigh.isPending || scaleId === ""}
+              disabledReason={scaleId === "" ? t("jb420.gate.weighNeedsScale") : undefined}
               onWeigh={() => weigh.mutate(row.dispatch_no)}
             />
           ))}
@@ -583,14 +591,18 @@ function ArrivalRow({
   row,
   pending,
   disabled,
+  disabledReason,
   onWeigh,
 }: {
   row: GateArrival;
   pending: boolean;
   disabled: boolean;
+  /** JB420: why 【这辆车上磅】 cannot be pressed (no weighbridge yet). */
+  disabledReason?: string;
   onWeigh: () => void;
 }) {
   const t = useTranslations();
+  const df = useDateFormat();
   return (
     <li className={cn("flex flex-wrap items-center gap-3 px-3 py-3 sm:px-4", !row.can_weigh && "opacity-70")}>
       <div className="min-w-0 flex-1 space-y-1">
@@ -606,7 +618,17 @@ function ArrivalRow({
             <StatusBadge label={t("jb410.gate.secondPass")} tone="neutral" />
           )}
           {row.queued && <StatusBadge label={t("jb410.gate.selected")} tone="info" />}
+          {row.arrived && (
+            <StatusBadge label={t("jb420.gate.arrived")} tone="positive" />
+          )}
         </div>
+        {row.arrived && row.arrived_at && (
+          <p data-gate-arrived-at="" className="text-sm font-medium text-foreground">
+            {row.site_name
+              ? t("jb420.gate.arrivedAtSite", { time: df.dateTime(row.arrived_at), site: row.site_name })
+              : t("jb420.gate.arrivedAt", { time: df.dateTime(row.arrived_at) })}
+          </p>
+        )}
         <p className="text-sm text-muted-foreground">
           {row.contractor_name}
           {row.project_name ? ` / ${row.project_name}` : ""}
@@ -614,7 +636,7 @@ function ArrivalRow({
         </p>
       </div>
       {row.can_weigh ? (
-        <Button size="lg" disabled={disabled} onClick={onWeigh} className="w-full sm:w-auto">
+        <Button size="lg" disabled={disabled} disabledReason={disabledReason} onClick={onWeigh} className="w-full sm:w-auto">
           {pending ? <Loader2 className="animate-spin" /> : <Truck />}
           {t("jb410.gate.weighThis")}
         </Button>

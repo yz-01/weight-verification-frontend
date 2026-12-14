@@ -28619,5 +28619,14 @@
       "progress": "派車進度",
       "einvoice": "e-Invoice"
     }
+  },
+  "jb420": {
+    "gate": {
+      "noScaleNote": "地磅還沒接好。車到回收場後照樣會列在下面；地磅接好後，重量會自動傳進來。",
+      "weighNeedsScale": "地磅還沒接好，接好後才能上磅。車子會一直留在這個清單裡。",
+      "arrived": "已到回收場，等待稱重",
+      "arrivedAt": "{time} 到達",
+      "arrivedAtSite": "{time} 到達 {site}"
+    }
   }
 }

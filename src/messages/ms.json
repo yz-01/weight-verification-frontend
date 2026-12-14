@@ -28619,5 +28619,14 @@
       "progress": "kemajuan penghantaran",
       "einvoice": "e-Invois"
     }
+  },
+  "jb420": {
+    "gate": {
+      "noScaleNote": "Jambatan timbang belum disambung. Lori yang tiba di tapak tetap disenaraikan di bawah; selepas jambatan timbang disambung, berat akan dihantar sendiri.",
+      "weighNeedsScale": "Jambatan timbang belum disambung, jadi lori belum boleh naik. Lori kekal dalam senarai ini.",
+      "arrived": "Di tapak, menunggu ditimbang",
+      "arrivedAt": "Tiba {time}",
+      "arrivedAtSite": "Tiba di {site}, {time}"
+    }
   }
 }

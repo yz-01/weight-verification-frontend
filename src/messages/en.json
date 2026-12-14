@@ -28619,5 +28619,14 @@
       "progress": "dispatch progress",
       "einvoice": "the e-Invoice"
     }
+  },
+  "jb420": {
+    "gate": {
+      "noScaleNote": "The weighbridge is not connected yet. Lorries that reach the yard are still listed below; once the weighbridge is connected, the weights come in by themselves.",
+      "weighNeedsScale": "The weighbridge is not connected yet, so the lorry cannot drive on. It stays on this list.",
+      "arrived": "At the yard, waiting to be weighed",
+      "arrivedAt": "Arrived {time}",
+      "arrivedAtSite": "Arrived at {site}, {time}"
+    }
   }
 }

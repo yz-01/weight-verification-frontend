@@ -337,8 +337,10 @@ export async function scanDispatch(
 
 /** JB410 地磅门口 【进货】: today's orders to weigh. */
 export function getGateArrivals(scaleId: string): Promise<GateArrival[]> {
+  // JB420: an empty scale id (none installed yet) is left out of the query;
+  // the list does not depend on a weighbridge.
   return api.get<GateArrival[]>("/api/weigh-sessions/gate_arrivals/", {
-    scale: scaleId,
+    scale: scaleId || undefined,
   });
 }
 
