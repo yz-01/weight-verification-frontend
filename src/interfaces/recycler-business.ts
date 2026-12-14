@@ -178,6 +178,10 @@ export interface InventoryMovement {
   occurred_at: string;
   recorded_by_name: string | null;
   operator_name: string | null;
+  /** JB419: 调整前的公司总库存 of an adjustment; null on other rows. */
+  balance_before_kg?: string | null;
+  /** JB419: who signed the adjustment with the sign-off PIN ("" otherwise). */
+  signed_by_name?: string;
 }
 
 export interface InventoryAdjustmentPayload {

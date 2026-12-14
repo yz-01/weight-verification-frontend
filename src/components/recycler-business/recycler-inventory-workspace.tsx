@@ -6,6 +6,7 @@ import {
   Banknote,
   Boxes,
   CheckCircle2,
+  KeyRound,
   Loader2,
   PackageMinus,
   PackagePlus,
@@ -241,6 +242,7 @@ function MovementsPanel({ dateFrom, dateTo }: { dateFrom: string; dateTo: string
   const kg = useKg();
   const t = useTranslations("recyclerBusiness");
   const w = useTranslations("jb410.inventory");
+  const adj = useTranslations("jb419.inventory");
   const df = useDateFormat();
   const { can } = useAuth();
   const list = useListQuery(["kind"]);
@@ -314,6 +316,20 @@ function MovementsPanel({ dateFrom, dateTo }: { dateFrom: string; dateTo: string
         ),
       },
       {
+        // JB419 (客户 12-14b 事项 4): 「必须保留调整前后的库存重量」.
+        accessorKey: "balance_before_kg",
+        meta: { label: adj("balanceBefore") },
+        header: () => <span className="block text-right">{adj("balanceBefore")}</span>,
+        cell: ({ row }) =>
+          row.original.balance_before_kg != null ? (
+            <span className="block text-right tabular-nums text-muted-foreground">
+              {kg(row.original.balance_before_kg)} kg
+            </span>
+          ) : (
+            <span className="block text-right text-muted-foreground">—</span>
+          ),
+      },
+      {
         accessorKey: "company_balance_after_kg",
         meta: { label: w("totalAfter") },
         header: () => <span className="block text-right">{w("totalAfter")}</span>,
@@ -355,8 +371,15 @@ function MovementsPanel({ dateFrom, dateTo }: { dateFrom: string; dateTo: string
         header: () => w("operator"),
         cell: ({ row }) => row.original.operator_name ?? row.original.recorded_by_name ?? "—",
       },
+      {
+        // JB419: 「…操作人员、时间及签核记录」 - who typed the six-digit PIN.
+        accessorKey: "signed_by_name",
+        meta: { label: adj("signedBy") },
+        header: () => adj("signedBy"),
+        cell: ({ row }) => row.original.signed_by_name || "—",
+      },
     ],
-    [df, t, w, mayEdit, kg],
+    [df, t, w, adj, mayEdit, kg],
   );
 
   return (
@@ -555,6 +578,7 @@ function WeightReportPanel() {
 function AdjustmentDialog({ onClose }: { onClose: () => void }) {
   const t = useTranslations("recyclerBusiness");
   const w = useTranslations("jb410.inventory");
+  const adj = useTranslations("jb419.inventory");
   const common = useTranslations("common");
   const queryClient = useQueryClient();
   const [form, setForm] = useState<InventoryAdjustmentPayload>({
@@ -584,6 +608,12 @@ function AdjustmentDialog({ onClose }: { onClose: () => void }) {
           <FieldWrapper label={t("field.reason")} required>
             <Textarea rows={4} value={form.reason} onChange={(event) => setForm({ ...form, reason: event.target.value })} />
           </FieldWrapper>
+          {/* JB419 (客户 12-14b 事项 4): the final confirm asks for the PIN
+              (the shared sign-off dialog opens on 【记录调整】). */}
+          <p data-adjust-pin-note="" className="flex items-start gap-2 rounded-lg bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
+            <KeyRound className="mt-0.5 size-4 shrink-0" />
+            {adj("pinNote")}
+          </p>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}><X />{common("cancel")}</Button>

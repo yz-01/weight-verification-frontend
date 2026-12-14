@@ -22767,7 +22767,8 @@
       "trial_convert": "試用轉正式",
       "trial_change_plan": "更換試用公司的套餐",
       "trial_modules": "更改試用公司的業務模組",
-      "trial_pause": "停用或恢復試用公司"
+      "trial_pause": "停用或恢復試用公司",
+      "inventory_adjust": "調整庫存"
     },
     "firstTitle": "第一次設定簽核密碼",
     "firstBanner": "這是你第一次使用簽核密碼",
@@ -28638,6 +28639,13 @@
       "confirm": "重新生成",
       "noTrip": "這張訂單現在沒有進行中的派車，所以沒有司機連結可以重新生成。",
       "what": "這張訂單的派車"
+    }
+  },
+  "jb419": {
+    "inventory": {
+      "balanceBefore": "調整前庫存",
+      "signedBy": "簽核人",
+      "pinNote": "按【記錄調整】後，要輸入六位數簽核密碼，驗證通過才會調整庫存。原有地磅記錄和庫存流水都不會改動。"
     }
   }
 }

@@ -22767,7 +22767,8 @@
       "trial_convert": "Convert a trial company to paid",
       "trial_change_plan": "Change a trial company's package",
       "trial_modules": "Change a trial company's modules",
-      "trial_pause": "Stop or restore a trial company"
+      "trial_pause": "Stop or restore a trial company",
+      "inventory_adjust": "Adjust the company stock"
     },
     "firstTitle": "Set your sign-off PIN for the first time",
     "firstBanner": "This is your first time using a sign-off PIN",
@@ -28638,6 +28639,13 @@
       "confirm": "Make a new link",
       "noTrip": "This order has no trip running now, so there is no driver link to renew.",
       "what": "this order's trip"
+    }
+  },
+  "jb419": {
+    "inventory": {
+      "balanceBefore": "Stock before",
+      "signedBy": "Signed by",
+      "pinNote": "After you press Record adjustment, enter your six-digit sign-off PIN; the stock changes only once it is verified. Earlier weighbridge records and stock rows are never changed."
     }
   }
 }

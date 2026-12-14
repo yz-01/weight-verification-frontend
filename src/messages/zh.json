@@ -22767,7 +22767,8 @@
       "trial_convert": "试用转正式",
       "trial_change_plan": "更换试用公司的套餐",
       "trial_modules": "更改试用公司的业务模块",
-      "trial_pause": "停用或恢复试用公司"
+      "trial_pause": "停用或恢复试用公司",
+      "inventory_adjust": "调整库存"
     },
     "firstTitle": "第一次设定签核密码",
     "firstBanner": "这是你第一次使用签核密码",
@@ -28638,6 +28639,13 @@
       "confirm": "重新生成",
       "noTrip": "这张订单现在没有进行中的派车，所以没有司机链接可以重新生成。",
       "what": "这张订单的派车"
+    }
+  },
+  "jb419": {
+    "inventory": {
+      "balanceBefore": "调整前库存",
+      "signedBy": "签核人",
+      "pinNote": "按【记录调整】后，要输入六位数签核密码，验证通过才会调整库存。原有地磅记录和库存流水都不会改动。"
     }
   }
 }
