@@ -97,6 +97,9 @@ export interface OperatorStatementLine {
   plate: string;
   operator_name: string;
   cidb_no: string;
+  /** The operator's company (JB417 names it on a 「全部公司」 statement's lines). */
+  company_key?: string;
+  company_name?: string;
   start_at: string | null;
   end_at: string | null;
   hours: string;
@@ -130,6 +133,12 @@ export type OperatorStatementKind = "HOURS" | "WAGES";
 
 /** JB401: in 核对, an internal wages statement's company (apart from 本公司's 工时结算单). */
 export const WAGES_COMPANY_KEY = "wages:self";
+
+/**
+ * JB417 (客户 12-14 事项 2: 「请将手指位置的公司栏开放为「全部公司」」): an internal
+ * wages statement of every company bound to the project through its operators.
+ */
+export const ALL_COMPANIES = "all_companies";
 
 export interface OperatorStatementSummary extends OperatorStatementTotals {
   id: string;

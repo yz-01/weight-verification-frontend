@@ -174,7 +174,7 @@ describe("「雨天记录」 tab (JB192-12)", () => {
     expect(ms.progressPage.tabs.rain).toBe("Rekod hujan");
   });
 
-  it("shows the rule, the period's statistics, a line per day, the PDF buttons and the list", () => {
+  it("shows the rule, the period's statistics, the PDF buttons and the list", () => {
     reader.search = "project=p-1&month=2026-11";
     const html = render(<RainRecordsTab />, (qc) => seedTab(qc));
     const shown = text(html);
@@ -184,8 +184,9 @@ describe("「雨天记录」 tab (JB192-12)", () => {
     expect(html).toMatch(/data-stat="days"[\s\S]*?5 天/);
     expect(html).toMatch(/data-stat="minutes"[\s\S]*?10 小时 12 分/);
     expect(html).toMatch(/data-stat="records"[\s\S]*?9 份/);
-    expect(html).toContain('data-day="2026-11-03"');
-    expect(html).toMatch(/data-day="2026-11-03"[\s\S]*?1 小时 35 分/);
+    // JB416 (客户 12-14 事项 1: 「卡片下方的「每天」统计明细表全部隐藏」): no line per day.
+    expect(html).not.toContain('data-slot="rain-daily"');
+    expect(html).not.toContain("data-day=");
     expect(html).toContain('data-slot="rain-pdf"');
     expect(html).not.toContain('data-slot="rain-pdf-need"');
     // Newest first, as the server sends them: number, start, end, duration, who, project.
@@ -210,11 +211,15 @@ describe("「雨天记录」 tab (JB192-12)", () => {
     reader.search = "project=p-1&month=2026-11";
   });
 
-  it("needs a month, not a range, for the PDF", () => {
+  it("has the PDF buttons for a date range too (JB416)", () => {
+    // 客户 12-14 事项 1: 「月份仅作为搜索及筛选条件，所有数据按照所选日期范围累计统计」,
+    // 「保留原有雨天记录清单、照片、搜索、筛选、预览、打印、导出及人工修改天气功能」.
     reader.search = "project=p-1&date_from=2026-11-03&date_to=2026-11-09";
     const html = render(<RainRecordsTab />);
-    expect(html).toContain(words.pdf.needMonth);
-    expect(html).not.toContain('data-slot="rain-pdf"');
+    expect(html).not.toContain(words.pdf.needMonth);
+    expect(html).toContain('data-slot="rain-pdf"');
+    expect(html).toContain('data-range="2026-11-03:2026-11-09"');
+    expect(html).toContain(words.pdf.rangeLabel);
     reader.search = "project=p-1&month=2026-11";
   });
 

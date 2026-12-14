@@ -76,6 +76,7 @@ import { useDateFormat, type DateFormatter } from "@/lib/dates";
 import { getEquipmentHoursDays } from "@/services/equipment-hours.service";
 import { signOffBeforeEditing } from "@/services/sign-off.service";
 import {
+  ALL_COMPANIES,
   cancelOperatorStatement,
   createOperatorStatement,
   getOperatorArchiveCompanies,
@@ -908,13 +909,17 @@ export function GenerateStatementDialog({
 }) {
   const t = useTranslations("jb356");
   const tWages = useTranslations("jb401");
+  const t417 = useTranslations("jb417");
   const tCommon = useTranslations("common");
   const df = useDateFormat();
   const today = isoDay(new Date());
-  // JB401: 【内部操作人员工资结算】 - 本公司's own operators, the company fixed.
+  // JB401: 【内部操作人员工资结算】. JB417 (客户 12-14 事项 2: 「请将手指位置的公司栏
+  // 开放为「全部公司」，右边的操作人员下拉菜单必须关联当前项目所有已绑定公司的操作
+  // 人员，供用户自行选择。其他结算流程保持不变」): the company is a choice -
+  // 「全部公司」 first, 本公司 (JB401's result) or one bound company.
   const wages = initial.kind === "WAGES";
   const [project, setProject] = useState(initial.project ?? "");
-  const [company, setCompany] = useState(wages ? "self" : (initial.company ?? ""));
+  const [company, setCompany] = useState(wages ? (initial.company ?? ALL_COMPANIES) : (initial.company ?? ""));
   const [operator, setOperator] = useState(initial.operator ?? "");
   const [kind, setKind] = useState<OperatorPeriodKind>(initial.period_kind ?? "MONTH");
   const [day, setDay] = useState(initial.date ?? today);
@@ -972,7 +977,7 @@ export function GenerateStatementDialog({
       <DialogContent data-slot="operator-generate-dialog" className="max-h-[92dvh] overflow-y-auto sm:max-w-6xl">
         <DialogHeader>
           <DialogTitle>{wages ? tWages("title") : t("statement.generate")}</DialogTitle>
-          <DialogDescription>{wages ? tWages("help") : t("statement.generateHelp")}</DialogDescription>
+          <DialogDescription>{wages ? t417("help") : t("statement.generateHelp")}</DialogDescription>
         </DialogHeader>
         <div className="grid gap-3 sm:grid-cols-3">
           <FieldWrapper label={t("filter.project")} required>
@@ -981,19 +986,37 @@ export function GenerateStatementDialog({
               placeholder={t("filter.chooseProject")}
               onValueChange={(next) => {
                 setProject(next);
-                setCompany(wages ? "self" : "");
+                setCompany(wages ? ALL_COMPANIES : "");
                 setOperator("");
               }}
             />
           </FieldWrapper>
           {wages ? (
-            <FieldWrapper label={t("col.company")}>
-              <p className="flex h-11 items-center rounded-md border bg-muted/40 px-3 text-base" data-slot="operator-wages-company">
-                {tWages("company")}
-                {options.data?.companies?.[0]
-                  ? ` ${t("statement.waiting", { count: options.data.companies[0].pending_count })}`
-                  : ""}
-              </p>
+            <FieldWrapper label={t("col.company")} required>
+              <div data-slot="operator-wages-company">
+                <Select
+                  value={company}
+                  onValueChange={(value) => {
+                    setCompany(value);
+                    setOperator("");
+                  }}
+                  disabled={!project}
+                >
+                  <SelectTrigger aria-label={t("col.company")} className="h-11 text-base">
+                    <SelectValue placeholder={t("statement.chooseCompany")}>
+                      {wagesCompanyLabel(t, tWages, company, options.data?.companies ?? [])}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(options.data?.companies ?? []).map((row) => (
+                      <SelectItem key={row.key} value={row.key}>
+                        {wagesCompanyLabel(t, tWages, row.key, options.data?.companies ?? [])}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              {options.isError ? <QueryFailedNote query={options} what={t("col.company")} /> : null}
             </FieldWrapper>
           ) : (
           <FieldWrapper label={t("col.company")} required>
@@ -1095,14 +1118,19 @@ export function GenerateStatementDialog({
               {companyLabel(t, shown.company_key, shown.company_name)} · {shown.operator_name || t("filter.allOperators")} ·{" "}
               {periodText(t, df, shown.period_kind, shown.date_from, shown.date_to)}
             </p>
-            <StatementLines lines={shown.lines} totals={shown} project={shown.project} />
+            <StatementLines
+              lines={shown.lines}
+              totals={shown}
+              project={shown.project}
+              showCompany={shown.company_key === ALL_COMPANIES}
+            />
             {shown.unpriced.count ? (
               // 「未设单价」: a warning, never a refusal (they count 0).
               <p className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-base" data-slot="operator-preview-unpriced">
                 {t("statement.unpriced", { count: shown.unpriced.count, names: shown.unpriced.names.join("、") })}
               </p>
             ) : null}
-            <SkippedNote skipped={shown.skipped} />
+            <SkippedNote skipped={shown.skipped} company={wages ? shown.company_key : undefined} />
             <DaySettledNote settled={shown.day_settled} />
             <p className="text-sm text-muted-foreground">{wages ? tWages("generatePin") : t("statement.generatePin")}</p>
             <div className="flex justify-end">
@@ -1130,9 +1158,25 @@ function monthEnd(month: string): string {
   return isoDay(new Date(year, number, 0));
 }
 
+/**
+ * JB417: a company in the internal wages window - 「全部公司」, 「本公司的操作人员」
+ * (JB401's words) or the company's name - with how many hours still wait.
+ */
+function wagesCompanyLabel(
+  t: (key: string, values?: Record<string, string | number>) => string,
+  tWages: (key: string) => string,
+  key: string,
+  rows: readonly { key: string; name: string; pending_count: number }[],
+): string {
+  const row = rows.find((each) => each.key === key);
+  const name = key === "self" ? tWages("company") : companyLabel(t, key, row?.name ?? "");
+  return row ? `${name} ${t("statement.waiting", { count: row.pending_count })}` : name;
+}
+
 /** What was left out and why (「防止遗漏结算、重复结算」). */
 function SkippedNote({
   skipped,
+  company,
 }: {
   skipped: {
     in_statement: number;
@@ -1146,10 +1190,13 @@ function SkippedNote({
     in_wages_statement?: number;
     in_wages_statement_numbers?: string[];
   };
+  /** JB417: the internal wages statement's company - not 本公司: another word for `not_own`. */
+  company?: string;
 }) {
   const t = useTranslations("jb356");
   const tRented = useTranslations("jb393");
   const tWages = useTranslations("jb401");
+  const t417 = useTranslations("jb417");
   const lines = [
     // JB393: rented machines' hours are the 设备租赁月结单's.
     skipped.rented ? tRented("skippedRented", { count: skipped.rented }) : "",
@@ -1160,7 +1207,11 @@ function SkippedNote({
           numbers: (skipped.in_hours_statement_numbers ?? []).join("、"),
         })
       : "",
-    skipped.not_own ? tWages("skippedNotOwn", { count: skipped.not_own }) : "",
+    skipped.not_own
+      ? company && company !== "self"
+        ? t417("skippedUnknown", { count: skipped.not_own })
+        : tWages("skippedNotOwn", { count: skipped.not_own })
+      : "",
     // JB401 (Lucas 12-12: B): a 工时结算单 of 本公司 leaves out hours paid as internal wages.
     skipped.in_wages_statement
       ? tWages("skippedInWages", {
@@ -1193,10 +1244,13 @@ export function StatementLines({
   lines,
   totals,
   project,
+  showCompany = false,
 }: {
   lines: readonly OperatorStatementLine[];
   totals: { normal_hours_total: string; overtime_hours_total: string; amount_total: string | null; normal_amount: string | null; overtime_amount: string | null };
   project: string;
+  /** JB417: a 「全部公司」 statement names each operator's company. */
+  showCompany?: boolean;
 }) {
   const t = useTranslations("jb356");
   const df = useDateFormat();
@@ -1227,7 +1281,14 @@ export function StatementLines({
                   {[line.equipment_no, line.equipment_name].filter(Boolean).join(" ")}
                 </Link>
               </TableCell>
-              <TableCell>{line.operator_name}</TableCell>
+              <TableCell>
+                {line.operator_name}
+                {showCompany && line.company_key ? (
+                  <span className="block text-sm text-muted-foreground" data-slot="operator-line-company">
+                    {companyLabel(t, line.company_key, line.company_name ?? "")}
+                  </span>
+                ) : null}
+              </TableCell>
               <TableCell className="tabular whitespace-nowrap">{line.start_at ? df.dateTime(line.start_at) : "—"}</TableCell>
               <TableCell className="tabular whitespace-nowrap">{line.end_at ? df.dateTime(line.end_at) : "—"}</TableCell>
               <TableCell className="tabular text-right">{line.normal_hours}</TableCell>
@@ -1389,7 +1450,12 @@ export function OperatorStatementWindow({ id, onClose }: { id: string; onClose: 
                 <h3 className="text-lg font-semibold">{t("statement.linesTitle", { count: data.row_count })}</h3>
                 <p className="text-sm text-muted-foreground">{t("statement.linesHelp")}</p>
               </div>
-              <StatementLines lines={data.lines ?? []} totals={data} project={data.project} />
+              <StatementLines
+                lines={data.lines ?? []}
+                totals={data}
+                project={data.project}
+                showCompany={data.company_key === ALL_COMPANIES}
+              />
               {data.unpriced_count ? (
                 <p className="text-sm font-medium text-warning">{t("totals.unpriced", { count: data.unpriced_count })}</p>
               ) : null}

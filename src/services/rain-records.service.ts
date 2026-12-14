@@ -155,6 +155,17 @@ export const rainReportPdfFile = (project: string, month: string, lang: string) 
   });
 
 /**
+ * JB416 (客户 12-14 事项 1: 「月份仅作为搜索及筛选条件，所有数据按照所选日期范围
+ * 累计统计」): the report of a date range, its totals summed over the range.
+ */
+export const rainRangeReportPdfFile = (project: string, dateFrom: string, dateTo: string, lang: string) =>
+  fetchAsFile("/api/site-progress/rain_report_pdf/", {
+    method: "GET",
+    query: { project, date_from: dateFrom, date_to: dateTo, lang },
+    fallbackFilename: `Rainy-Weather-${dateFrom.replaceAll("-", "")}-${dateTo.replaceAll("-", "")}.pdf`,
+  });
+
+/**
  * 【提交雨天记录】 on the phone, as the offline queue sends it: both photos and
  * their moments and fixes in one form, under the server's names. A fix is
  * sent only whole. Silent: the phone says a refusal in its own words.

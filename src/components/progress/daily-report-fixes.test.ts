@@ -8,10 +8,11 @@ import ms from "@/messages/ms.json";
 import zh from "@/messages/zh.json";
 import zhTW from "@/messages/zh-TW.json";
 
-import { MAX_REPORT_DAYS, addDays } from "./daily-reports";
+import { addDays } from "./daily-reports";
 
 /**
- * 日报告 fix round (H15): a report covers at most 31 days (D5), a record
+ * 日报告 fix round (H15): a report covered at most 31 days (D5, lifted by
+ * JB416 - 客户 12-14 事项 1 「取消日报告最多31天的日期范围限制」), a record
  * deleted after saving stays in it labelled (D4), and the list export's
  * author column says what the PDF says.
  */
@@ -22,12 +23,16 @@ function source() {
   );
 }
 
-describe("a daily report's days (D5)", () => {
-  it("stop 31 days after the first, as the server does", () => {
-    expect(MAX_REPORT_DAYS).toBe(31);
-    expect(addDays("2026-10-01", MAX_REPORT_DAYS - 1)).toBe("2026-10-31");
+describe("a daily report's days (D5, JB416)", () => {
+  it("are free: 「允许自由选择开始及结束日期，包括累计一年或更长时间」", () => {
+    expect(addDays("2026-10-01", 30)).toBe("2026-10-31");
     expect(addDays("2026-02-15", 30)).toBe("2026-03-17");
-    expect(source()).toMatch(/max=\{latest \|\| undefined\}/);
+    const tsx = source();
+    expect(tsx).not.toMatch(/MAX_REPORT_DAYS/);
+    expect(tsx).not.toMatch(/reports\.maxDays/);
+    // The collection and the weather line both read every day chosen.
+    expect(tsx).toMatch(/const lastDay = to && to >= from \? to : from;/);
+    expect(tsx).toMatch(/const weatherLast = to && to >= from \? to : from;/);
   });
 });
 

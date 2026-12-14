@@ -39,6 +39,7 @@ import {
   getOperatorRateHistory,
   getOperatorRateOptions,
   getOperatorRates,
+  ALL_COMPANIES,
   OWN_COMPANY,
   setOperatorRate,
   type OperatorRateRow,
@@ -64,8 +65,9 @@ export function ohMoney(value: string | null | undefined): string {
   return number.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-/** A company as the screens name it: 本公司 for `self`. */
+/** A company as the screens name it: 本公司 for `self`; JB417 「全部公司」 for `all_companies`. */
 export function companyLabel(t: (key: string) => string, key: string, name: string): string {
+  if (key === ALL_COMPANIES) return t("company.all");
   return key === OWN_COMPANY ? t("company.self") : name || "—";
 }
 

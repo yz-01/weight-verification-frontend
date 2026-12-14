@@ -104,4 +104,13 @@ describe("the rain records service (接口 1-6)", () => {
       fallbackFilename: "Rainy-Weather-2026-11.pdf",
     });
   });
+
+  it("fetches a date range's PDF (JB416, 「所有数据按照所选日期范围累计统计」)", () => {
+    service.rainRangeReportPdfFile("p-1", "2026-10-01", "2026-12-14", "zh");
+    expect(fetchAsFile).toHaveBeenCalledWith("/api/site-progress/rain_report_pdf/", {
+      method: "GET",
+      query: { project: "p-1", date_from: "2026-10-01", date_to: "2026-12-14", lang: "zh" },
+      fallbackFilename: "Rainy-Weather-20261001-20261214.pdf",
+    });
+  });
 });
