@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo } from "react";
 
 import { WallControl, WallScreen, type WallSource } from "@/components/dashboard/wall-screen";
+import { WallCostRangeButton, useWallCostRange } from "@/components/dashboard/wall-cost-range";
 import { WallSettingsButton } from "@/components/dashboard/wall-settings";
 import { useAuth } from "@/components/providers/auth-provider";
 import { ApiError } from "@/interfaces/api";
@@ -18,6 +19,7 @@ import {
   getWallScreen,
   getWallWeather,
 } from "@/services/wall-screen.service";
+import { getSiteCostBoard } from "@/services/site-cost-overview.service";
 
 /** The page address of the signed-in wall (its own tab, outside the console). */
 export const WALL_PATH = "/wall";
@@ -44,6 +46,10 @@ export function HeadquartersWall() {
   const { user, can, isLoading } = useAuth();
   const allowed = user?.portal === "MSE_TRACE" && !user.is_field_staff && can("dashboard.view");
   const manages = allowed && can("company_settings.manage");
+  // JB422 (客户 12-14b 事项 7 二 2): 项目现场费用总览 on this wall for a reader
+  // who may read 报表中心 (「保持现有数据查看权限」), with its own cost dates.
+  const seesCosts = allowed && can("report.view");
+  const [costRange, setCostRange] = useWallCostRange();
 
   useEffect(() => {
     if (isLoading) return;
@@ -70,8 +76,22 @@ export function HeadquartersWall() {
   }, [router]);
 
   const source = useMemo<WallSource>(
-    () => ({ queryKey: WALL_KEY, load: getWallScreen, weather: getWallWeather }),
-    [],
+    () => ({
+      queryKey: WALL_KEY,
+      load: getWallScreen,
+      weather: getWallWeather,
+      ...(seesCosts
+        ? {
+            costs: (project: string) =>
+              getSiteCostBoard(
+                { project, date_from: costRange.from || undefined, date_to: costRange.to || undefined },
+                { silent: true },
+              ),
+            costKey: `${costRange.from}~${costRange.to}`,
+          }
+        : {}),
+    }),
+    [seesCosts, costRange.from, costRange.to],
   );
   if (!allowed) return null;
   return (
@@ -79,6 +99,7 @@ export function HeadquartersWall() {
       source={source}
       controls={
         <>
+          {seesCosts && <WallCostRangeButton range={costRange} onChange={setCostRange} />}
           {manages && (
             <WallSettingsButton onSaved={() => void queryClient.invalidateQueries({ queryKey: WALL_KEY })} />
           )}

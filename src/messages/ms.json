@@ -10065,7 +10065,7 @@
       "operator_rate_duplicate_date": "Sudah ada kadar untuk ini pada {date}; satu sehari. Pilih tarikh berkuat kuasa lain untuk mengubahnya.",
       "operator_statement_locked": "Penyata jam operator {statement_no} sudah disemak atau dibatalkan dan tidak boleh diubah.",
       "operator_hours_rented": "Jam ini semuanya pada mesin sewaan ({count} baris). Kos mesin sewaan, termasuk operator, diselesaikan dalam penyata sewaan peralatan, bukan di sini. Penyata jam operator hanya untuk operator mesin milik kontraktor utama sendiri.",
-      "operator_wages_empty": "Tiada gaji operator syarikat sendiri yang tinggal untuk diselesaikan pada tarikh ini: {in_statement} sudah dalam penyata gaji dalaman, {in_hours_statement} sudah diselesaikan dalam penyata jam operator, {not_own} bukan operator syarikat sendiri, {incomplete} tiada masa mula atau tamat, {no_operator} tiada operator.",
+      "operator_wages_empty": "Tiada gaji operator yang tinggal untuk diselesaikan pada tarikh ini: {in_statement} sudah dalam penyata gaji dalaman, {in_hours_statement} sudah diselesaikan dalam penyata jam operator, {not_own} operatornya bukan dari syarikat yang dipilih (atau tidak berdaftar), {incomplete} tiada masa mula atau tamat, {no_operator} tiada operator.",
       "operator_hours_in_wages": "{count} baris dalam tarikh ini sudah diselesaikan dalam penyata gaji dalaman ({numbers}), jadi tidak boleh dimasukkan ke penyata jam operator.",
       "operator_statement_rented": "Penyata jam operator {statement_no} ada {count} baris pada mesin sewaan. Kosnya diselesaikan dalam penyata sewaan peralatan, jadi ia tidak boleh disemak atau diselesaikan. Batalkan penyata ini dan jana semula.",
       "operator_check_other_company": "Penyata jam operator {reference} milik syarikat lain. Satu semakan hanya untuk penyata satu syarikat.",
@@ -21791,7 +21791,7 @@
     "expiredTitle": "Pautan ini tidak berfungsi lagi",
     "expiredBody": "Minta pengitar semula hantar semula.",
     "invalidTitle": "Pautan ini tidak berfungsi lagi",
-    "invalidBody": "Minta pengitar semula hantar semula, atau pastikan seluruh pautan disalin.",
+    "invalidBody": "Pautan ini mungkin telah diganti dengan yang baharu. Minta pautan baharu daripada pengitar semula, atau pastikan seluruh pautan disalin.",
     "otherDeviceTitle": "Pautan sedang digunakan pada telefon lain",
     "otherDeviceBody": "Pautan hanya berfungsi pada telefon pertama yang membukanya. Minta pengitar semula hantar semula.",
     "failedTitle": "Tidak dapat dibuka sekarang",
@@ -22767,7 +22767,8 @@
       "trial_convert": "Tukar syarikat percubaan kepada berbayar",
       "trial_change_plan": "Tukar pakej syarikat percubaan",
       "trial_modules": "Tukar modul syarikat percubaan",
-      "trial_pause": "Hentikan atau pulihkan syarikat percubaan"
+      "trial_pause": "Hentikan atau pulihkan syarikat percubaan",
+      "inventory_adjust": "Laraskan stok syarikat"
     },
     "firstTitle": "Tetapkan PIN pengesahan buat kali pertama",
     "firstBanner": "Ini kali pertama anda menggunakan PIN pengesahan",
@@ -23482,7 +23483,9 @@
     "pdf": {
       "label": "Laporan bulanan",
       "title": "Laporan bulanan Rainy Weather {month}",
-      "needMonth": "Pilih projek dan bulan untuk pratonton, cetak, eksport atau hantar laporan bulan itu."
+      "needMonth": "Pilih projek untuk pratonton, cetak, eksport atau hantar laporan bulan atau tarikh yang dipilih.",
+      "rangeLabel": "Laporan Rainy Weather",
+      "rangeTitle": "Laporan Rainy Weather {from} hingga {to}"
     },
     "record": {
       "start": "Hujan mula",
@@ -27260,7 +27263,8 @@
       "CANCELLED": "Dibatalkan"
     },
     "company": {
-      "self": "Syarikat sendiri"
+      "self": "Syarikat sendiri",
+      "all": "Semua syarikat"
     },
     "filter": {
       "project": "Projek",
@@ -28037,6 +28041,10 @@
     "windowTitle": "Penyata gaji operator dalaman {number}",
     "checkCompany": "Syarikat sendiri (gaji dalaman)"
   },
+  "jb417": {
+    "help": "Selesaikan gaji operator syarikat yang terikat pada projek ini: pilih Semua syarikat, syarikat sendiri atau satu syarikat, dan senarai operator di kanan akan mengikut. Jam pada mesin sendiri dan mesin sewa dikira, sama ada sewa sudah diselesaikan atau belum. Jam yang sudah dalam penyata jam operator atau penyata gaji dalaman tidak akan diselesaikan dua kali.",
+    "skippedUnknown": "{count} yang operatornya tiada syarikat berdaftar (tidak diketahui syarikat mana) tidak dimasukkan kali ini."
+  },
   "jb404": {
     "testRecycler": {
       "help": "Apabila dihidupkan, jambatan timbang pengitar semula ini ialah jambatan timbang ujian: selepas lori didaftarkan di Pintu jambatan timbang, jambatan timbang ujian menghantar berat sendiri kira-kira 10 saat kemudian (mula-mula berat kasar, kemudian berat kosong); tiada sesiapa menaip nombor. Tiket dan penyelesaiannya ditanda Ujian dan tidak masuk bil komisen. MSE tidak terlibat dalam timbangan. Biarkan tutup untuk pengitar semula sebenar.",
@@ -28619,5 +28627,69 @@
       "progress": "kemajuan penghantaran",
       "einvoice": "e-Invois"
     }
+  },
+  "jb420": {
+    "gate": {
+      "noScaleNote": "Jambatan timbang belum disambung. Lori yang tiba di tapak tetap disenaraikan di bawah; selepas jambatan timbang disambung, berat akan dihantar sendiri.",
+      "weighNeedsScale": "Jambatan timbang belum disambung, jadi lori belum boleh naik. Lori kekal dalam senarai ini.",
+      "arrived": "Di tapak, menunggu ditimbang",
+      "arrivedAt": "Tiba {time}",
+      "arrivedAtSite": "Tiba di {site}, {time}"
+    }
+  },
+  "jb421": {
+    "link": {
+      "action": "Pautan dan kod QR pemandu baharu",
+      "title": "Buat pautan dan kod QR pemandu baharu?",
+      "description": "Pautan dan kod QR pemandu baharu dibuat untuk perjalanan pesanan ini.",
+      "warning": "Pautan dan kod QR lama berhenti berfungsi serta-merta; pemandu meneruskan dengan yang baharu. Nombor pesanan, langkah yang telah dibuat pemandu, foto dan rekod GPS kekal.",
+      "confirm": "Buat pautan baharu",
+      "noTrip": "Pesanan ini tiada perjalanan yang sedang berjalan, jadi tiada pautan pemandu untuk diperbaharui.",
+      "what": "perjalanan pesanan ini"
+    }
+  },
+  "jb419": {
+    "inventory": {
+      "balanceBefore": "Stok sebelum",
+      "signedBy": "Ditandatangani oleh",
+      "pinNote": "Selepas anda tekan Rekod pelarasan, masukkan PIN pengesahan enam digit anda; stok hanya berubah selepas ia disahkan. Rekod jambatan timbang dan baris stok yang sedia ada tidak akan diubah."
+    }
+  },
+  "jb422": {
+    "combinedTitle": "Semua pakej: dirancang vs sebenar",
+    "combinedHelp": "Semua fasa pembinaan dalam satu carta: putus-putus = dirancang, penuh = sebenar, satu warna setiap pakej. Halakan ke carta untuk melihat angka setiap pakej pada hari itu.",
+    "tooltipValues": "Dirancang {planned} · Sebenar {actual}",
+    "keyName": "Pakej (fasa pembinaan)",
+    "keyPlanned": "Dirancang",
+    "keyActual": "Sebenar",
+    "keyGap": "Lewat / awal",
+    "tasks": "{count} tugas",
+    "behind": "Lewat {value}",
+    "ahead": "Awal {value}",
+    "onPlan": "Ikut jadual",
+    "barPlanned": "Dirancang",
+    "barActual": "Sebenar",
+    "wholeProject": "Keseluruhan projek",
+    "boardTitle": "Kemajuan mengikut pakej dan kos tapak",
+    "boardHelp": "Dibaca terus daripada jadual dan laporan - tiada apa perlu diisi.",
+    "chooseProject": "Pilih projek",
+    "progressTitle": "Semua pakej: kemajuan dirancang vs sebenar",
+    "progressHelp": "Bar pudar: sepatutnya hari ini · bar penuh: sebenar · garis menunjukkan rancangan.",
+    "progressPlan": "Jadual: {plan}",
+    "progressChooseProject": "Pilih satu projek di atas untuk melihat kemajuan setiap pakej.",
+    "progressNoPlan": "Projek ini belum ada jadual. Tambah satu di bawah Jadual dahulu.",
+    "openSummary": "Buka ringkasan kemajuan projek",
+    "costDates": "{from} hingga {to}",
+    "costDatesDefault": "Dari mula projek hingga hari ini",
+    "costWhole": "Dari mula projek hingga hari ini",
+    "costWholeHint": "Sudah menunjukkan dari mula projek hingga hari ini",
+    "costRangeWrong": "Tarikh mula selepas tarikh tamat. Pilih tarikh mula yang lebih awal.",
+    "openCosts": "Buka gambaran penuh kos tapak",
+    "wallInsight": "Pakej dan kos tapak",
+    "wallProjectsTitle": "Setiap projek: dirancang vs sebenar",
+    "wallNothing": "Belum ada apa-apa untuk ditunjukkan.",
+    "wallCostDates": "Tarikh kos",
+    "wallCostDatesHelp": "Kos tapak pada skrin ini dikira untuk tarikh ini. Biarkan kosong untuk dari mula projek hingga hari ini.",
+    "wallCostApply": "Guna tarikh ini"
   }
 }

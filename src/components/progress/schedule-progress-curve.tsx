@@ -7,6 +7,10 @@
  * Progress）、实际进度曲线（Actual Progress）。采用不同颜色显示，横轴为日期，纵轴为
  * 完成百分比，自动更新及保留历史进度变化，无须重复填写或手动建立图表。」
  *
+ * JB422 (客户 12-14b 事项 7 一 4: 「采用平滑曲线风格，保留真实数据及历史进度记录」):
+ * both lines are smooth (`monotoneX`), through every real point and never
+ * above or below one; every confirmation keeps its dot.
+ *
  * Both lines come from the server (`get_project_progress` → `curve`): the
  * planned one is the schedule's own rule by day (the 对比条's 计划 %), the
  * actual one a step through every 「确认实际进度」 in the 操作记录 - a later
@@ -29,6 +33,7 @@ import {
 import { useReducedMotion } from "@/components/charts/chart-kit";
 import {
   CHART_MARGIN,
+  CURVE,
   GRID_PROPS,
   LINE_CURSOR,
   X_AXIS_PROPS,
@@ -173,7 +178,7 @@ export function ScheduleProgressCurveChart({
             ) : null}
             <Tooltip cursor={LINE_CURSOR} content={<CurveTooltip />} />
             <Line
-              type="linear"
+              type={CURVE}
               dataKey="planned"
               name={t("curvePlanned")}
               stroke={plannedColour}
@@ -186,7 +191,7 @@ export function ScheduleProgressCurveChart({
               isAnimationActive={false}
             />
             <Line
-              type="stepAfter"
+              type={CURVE}
               dataKey="actual"
               name={t("curveActual")}
               stroke={actualColour}

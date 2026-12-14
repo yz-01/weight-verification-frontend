@@ -392,6 +392,10 @@ const SUB_ITEM_KEYS = new Set([
   "consultantAccess.item.progressRecords",
   "consultantAccess.itemShort.progressRecords",
   "projectReference.progressRecords",
+  // 2026-12-14 (事项 7) the client names the dashboard block in his own words:
+  // 「所有 Package 综合施工进度对比图」 and 「一眼看清各工种的施工进度、落后程度及项目现场费用」.
+  "jb422.boardTitle",
+  "jb422.progressTitle",
 ]);
 
 describe("no retired module name is left anywhere (T-367)", () => {

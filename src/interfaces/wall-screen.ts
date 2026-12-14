@@ -13,12 +13,23 @@ export interface WallPoint {
   value: string;
 }
 
+/** JB422: one 施工分类's 计划 / 实际 now (项目进度摘要's own figures). */
+export interface WallPhase {
+  name: string;
+  unclassified: boolean;
+  colour_index: number;
+  planned: string;
+  actual: string;
+}
+
 export interface WallProgress {
   planned: string;
   actual: string;
   start: string | null;
   end: string | null;
   curve: { planned: WallPoint[]; actual: WallPoint[] };
+  /** JB422 (客户 12-14b 事项 7 二 1): 各 Package; missing from an older backend. */
+  phases?: WallPhase[];
 }
 
 export interface WallPhoto {

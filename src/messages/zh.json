@@ -10065,7 +10065,7 @@
       "operator_rate_duplicate_date": "这个单价在 {date} 已经有一条了，同一天只能有一条。要改就换一个生效日期。",
       "operator_statement_locked": "工时结算单 {statement_no} 已经核对过或已作废，不能再改。",
       "operator_hours_rented": "这些工时都是租赁设备的（{count} 笔）。租赁设备的费用（含操作员）在设备租赁月结单里结算，不在这里结算。操作人员工时结算只结算总包自有设备的操作人员。",
-      "operator_wages_empty": "这段日期没有可以结算的本公司操作人员工资：已经在内部工资结算单里的 {in_statement} 笔，已经在工时结算单里结算的 {in_hours_statement} 笔，操作人员不是本公司人员的 {not_own} 笔，缺开工或缺收工的 {incomplete} 笔，没有填操作人员的 {no_operator} 笔。",
+      "operator_wages_empty": "这段日期没有可以结算的操作人员工资：已经在内部工资结算单里的 {in_statement} 笔，已经在工时结算单里结算的 {in_hours_statement} 笔，操作人员不属于所选公司（或没有登记）的 {not_own} 笔，缺开工或缺收工的 {incomplete} 笔，没有填操作人员的 {no_operator} 笔。",
       "operator_hours_in_wages": "这段日期的 {count} 笔工时已经在内部工资结算单里结算（{numbers}），不能再开工时结算单。",
       "operator_statement_rented": "工时结算单 {statement_no} 里有 {count} 笔是租赁设备的工时，费用在设备租赁月结单里结算，不能核对或结算。请把这张单作废，再重新生成。",
       "operator_check_other_company": "工时结算单 {reference} 是另一家公司的。一次核对只能勾同一家公司的结算单。",
@@ -21791,7 +21791,7 @@
     "expiredTitle": "链接已失效",
     "expiredBody": "请联系回收商重新发送。",
     "invalidTitle": "链接已失效",
-    "invalidBody": "请联系回收商重新发送，或确认链接复制完整。",
+    "invalidBody": "这个链接可能已经换新了。请向回收商要新的链接，或确认链接复制完整。",
     "otherDeviceTitle": "链接已在另一部手机上使用",
     "otherDeviceBody": "这个链接只能在第一部打开它的手机上使用。请联系回收商重新发送。",
     "failedTitle": "暂时打不开",
@@ -22767,7 +22767,8 @@
       "trial_convert": "试用转正式",
       "trial_change_plan": "更换试用公司的套餐",
       "trial_modules": "更改试用公司的业务模块",
-      "trial_pause": "停用或恢复试用公司"
+      "trial_pause": "停用或恢复试用公司",
+      "inventory_adjust": "调整库存"
     },
     "firstTitle": "第一次设定签核密码",
     "firstBanner": "这是你第一次使用签核密码",
@@ -23482,7 +23483,9 @@
     "pdf": {
       "label": "月报",
       "title": "Rainy Weather 雨天记录月报 {month}",
-      "needMonth": "选择项目和月份以后，可以预览、打印、导出、发送这个月的月报。"
+      "needMonth": "选择项目以后，可以预览、打印、导出、发送所选月份或日期范围的雨天记录报告。",
+      "rangeLabel": "雨天记录报告",
+      "rangeTitle": "Rainy Weather 雨天记录报告 {from} 至 {to}"
     },
     "record": {
       "start": "开始下雨",
@@ -27260,7 +27263,8 @@
       "CANCELLED": "已作废"
     },
     "company": {
-      "self": "本公司"
+      "self": "本公司",
+      "all": "全部公司"
     },
     "filter": {
       "project": "项目",
@@ -28037,6 +28041,10 @@
     "windowTitle": "内部操作人员工资结算单 {number}",
     "checkCompany": "本公司（内部工资）"
   },
+  "jb417": {
+    "help": "结算当前项目已绑定公司的操作人员工资：公司栏选「全部公司」、本公司或其中一家公司，右边的操作人员会跟着列出。自有设备和租赁设备的工时都算，不管设备租赁是否已经结算。已经在工时结算单或内部工资结算单里的工时，不会再开第二次。",
+    "skippedUnknown": "{count} 笔的操作人员没有登记所属公司（不知道是哪家公司的人），这次不开。"
+  },
   "jb404": {
     "testRecycler": {
       "help": "打开后，这家回收商的地磅是测试地磅：在「地磅门口」登记车子后，测试地磅大约 10 秒后自己送出重量（第一次是毛重，第二次是皮重），没有人输入数字。做出来的地磅单和结算单都标「测试」，不计入佣金账单。MSE 不参与称重。真正的回收商不要打开。",
@@ -28619,5 +28627,69 @@
       "progress": "派车进度",
       "einvoice": "e-Invoice"
     }
+  },
+  "jb420": {
+    "gate": {
+      "noScaleNote": "地磅还没接好。车到回收场后照样会列在下面；地磅接好后，重量会自动传进来。",
+      "weighNeedsScale": "地磅还没接好，接好后才能上磅。车子会一直留在这个清单里。",
+      "arrived": "已到回收场，等待称重",
+      "arrivedAt": "{time} 到达",
+      "arrivedAtSite": "{time} 到达 {site}"
+    }
+  },
+  "jb421": {
+    "link": {
+      "action": "重新生成司机链接及二维码",
+      "title": "重新生成司机链接及二维码？",
+      "description": "会为这张订单的派车生成新的司机链接和二维码。",
+      "warning": "旧链接和旧二维码会马上失效，司机要用新的才能继续。订单编号、司机已做的步骤、照片和定位记录都不变。",
+      "confirm": "重新生成",
+      "noTrip": "这张订单现在没有进行中的派车，所以没有司机链接可以重新生成。",
+      "what": "这张订单的派车"
+    }
+  },
+  "jb419": {
+    "inventory": {
+      "balanceBefore": "调整前库存",
+      "signedBy": "签核人",
+      "pinNote": "按【记录调整】后，要输入六位数签核密码，验证通过才会调整库存。原有地磅记录和库存流水都不会改动。"
+    }
+  },
+  "jb422": {
+    "combinedTitle": "各 Package 综合进度对比",
+    "combinedHelp": "所有施工分类在同一张图：虚线是计划进度，实线是实际进度，每个 Package 一种颜色。把鼠标移到图上，可以看到那一天每个 Package 的进度。",
+    "tooltipValues": "计划 {planned} · 实际 {actual}",
+    "keyName": "Package（施工分类）",
+    "keyPlanned": "计划",
+    "keyActual": "实际",
+    "keyGap": "落后 / 超前",
+    "tasks": "{count} 项任务",
+    "behind": "落后 {value}",
+    "ahead": "超前 {value}",
+    "onPlan": "按计划",
+    "barPlanned": "计划",
+    "barActual": "实际",
+    "wholeProject": "项目总进度",
+    "boardTitle": "各工种施工进度及项目现场费用",
+    "boardHelp": "直接读施工计划和报表中心的资料，自动更新，不用另外填写。",
+    "chooseProject": "选择项目",
+    "progressTitle": "所有 Package 综合施工进度对比",
+    "progressHelp": "浅色条：按计划今天应到 · 实色条：实际进度 · 竖线是计划的位置。",
+    "progressPlan": "施工计划：{plan}",
+    "progressChooseProject": "在上面选一个项目，就会显示它各工种的进度。",
+    "progressNoPlan": "这个项目还没有施工计划。请先到「施工计划」建立。",
+    "openSummary": "打开项目进度摘要",
+    "costDates": "{from} 至 {to}",
+    "costDatesDefault": "项目开始至今",
+    "costWhole": "项目开始至今",
+    "costWholeHint": "现在已经是项目开始至今",
+    "costRangeWrong": "开始日期在结束日期之后，请改早一点的开始日期。",
+    "openCosts": "打开完整的项目现场费用总览",
+    "wallInsight": "各工种进度及现场费用",
+    "wallProjectsTitle": "各项目计划与实际进度对比",
+    "wallNothing": "这里暂时没有资料。",
+    "wallCostDates": "费用日期",
+    "wallCostDatesHelp": "大屏上的现场费用按这段日期计算。两个都不填就是项目开始至今。",
+    "wallCostApply": "用这段日期"
   }
 }

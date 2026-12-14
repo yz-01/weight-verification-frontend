@@ -60,7 +60,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { useListQuery } from "@/hooks/use-list-query";
 import { useRainDuration } from "@/hooks/use-rain-duration";
@@ -75,6 +74,7 @@ import {
   RAIN_MONTH_REMARK_MAX,
   RAIN_RECORDS_KEY,
   RAIN_REMARK_MAX,
+  rainRangeReportPdfFile,
   rainReportPdfFile,
   setRainMonthRemark,
   setRainRemark,
@@ -117,6 +117,9 @@ export function RainRecordsTab() {
   const [today] = useState(() => new Date());
   const period = rainPeriod(list.filters, today);
   const periodParams = periodQuery(period);
+  // A range typed with one day only is that one day, as the server reads it.
+  const rangeFrom = period.from || period.to;
+  const rangeTo = period.to || period.from;
 
   const records = useQuery({
     queryKey: [...RAIN_RECORDS_KEY, "list", list.query, periodParams],
@@ -226,8 +229,10 @@ export function RainRecordsTab() {
       )}
 
       {/* 月报: the month's 「意见 / 备注」 (JB199 B), then 预览 · 打印 · 导出 ·
-          发送 - the house's four file buttons. A month only: a date range
-          has no report, so no remark either. */}
+          发送 - the house's four file buttons. JB416 (客户 12-14 事项 1: 「月份
+          仅作为搜索及筛选条件，所有数据按照所选日期范围累计统计」, 「保留 … 预览、
+          打印、导出」): a date range has its report too, its totals summed over
+          the range; the 「意见 / 备注」 stays the month's, so a range has none. */}
       {project && period.month ? (
         <div className="space-y-2">
           <RainMonthRemarkBox key={`${project}:${period.month}`} project={project} month={period.month} />
@@ -245,6 +250,19 @@ export function RainRecordsTab() {
               }}
             />
           </div>
+        </div>
+      ) : project && rangeFrom ? (
+        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4" data-slot="rain-pdf" data-range={`${rangeFrom}:${rangeTo}`}>
+          <FileActionButtons
+            label={t("pdf.rangeLabel")}
+            source={{
+              load: () => rainRangeReportPdfFile(project, rangeFrom, rangeTo, locale),
+              title: t("pdf.rangeTitle", { from: df.date(rangeFrom), to: df.date(rangeTo) }),
+              subject: t("pdf.rangeTitle", { from: df.date(rangeFrom), to: df.date(rangeTo) }),
+              project,
+              exportedOnServer: true,
+            }}
+          />
         </div>
       ) : (
         <p className="text-xs text-muted-foreground" data-slot="rain-pdf-need">
@@ -416,7 +434,7 @@ export function RainRulesDialog({ rules, onClose }: { rules: RainRules; onClose:
   );
 }
 
-/** The period's statistics for one project, and a line per day with rain. */
+/** The period's statistics for one project: the four cards (JB416: no line per day). */
 export function RainSummaryPanel({
   query: summary,
   period,
@@ -456,45 +474,14 @@ export function RainSummaryPanel({
             ))}
           </dl>
           <p className="text-xs text-muted-foreground">{t("summary.hint")}</p>
+          {/* JB416 (客户 12-14 事项 1: 「雨天记录页面保留上方四张统计卡片：下雨次数、
+              下雨天数、总时长及记录份数。卡片下方的「每天」统计明细表全部隐藏。」):
+              the four cards only - no 「每天」 table under them. */}
           {data.daily.length === 0 ? (
             <p className="text-sm text-muted-foreground" data-slot="rain-no-rain">
               {t("summary.noRain")}
             </p>
-          ) : (
-            <div className="space-y-1" data-slot="rain-daily">
-              <h4 className="text-sm font-semibold">{t("daily.title")}</h4>
-              <div className="overflow-x-auto rounded-lg border">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>{t("daily.date")}</TableHead>
-                      <TableHead>{t("daily.times")}</TableHead>
-                      <TableHead>{t("daily.minutes")}</TableHead>
-                      <TableHead>{t("daily.records")}</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {data.daily.map((day) => (
-                      <TableRow key={day.date} data-day={day.date}>
-                        <TableCell className="tabular">{df.date(day.date)}</TableCell>
-                        {/* A rain that began the evening before and ran past midnight: its minutes
-                            are this day's, but it is not another rain - 「0 次」 read as a mistake. */}
-                        <TableCell className="tabular">
-                          {day.times === 0 && day.minutes > 0
-                            ? t("daily.carried")
-                            : t("summary.timesValue", { count: day.times })}
-                        </TableCell>
-                        <TableCell className="tabular font-semibold">{duration(day.minutes)}</TableCell>
-                        <TableCell className="tabular">
-                          {day.times === 0 && day.minutes > 0 ? "—" : t("summary.recordsValue", { count: day.records })}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            </div>
-          )}
+          ) : null}
         </>
       ) : null}
     </section>

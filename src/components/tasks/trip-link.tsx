@@ -1,7 +1,7 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Copy, MessageCircle, Send } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { CheckCircle2, Copy, Loader2, MessageCircle, QrCode, Send } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { QRCodeCanvas } from "qrcode.react";
 import { useState } from "react";
@@ -14,7 +14,7 @@ import {
   linkRulePayload,
   type LinkRuleValue,
 } from "@/components/tasks/trip-crew";
-import { FieldWrapper } from "@/components/shared/page-primitives";
+import { FieldWrapper, QueryFailedNote } from "@/components/shared/page-primitives";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -27,7 +27,7 @@ import {
 import type { DriverTaskDetail } from "@/interfaces/recycler";
 import { useDateFormat } from "@/lib/dates";
 import { whatsappShareUrl } from "@/lib/driver-link";
-import { sendTaskLink } from "@/services/recycler.service";
+import { getTasks, sendTaskLink } from "@/services/recycler.service";
 
 /**
  * The trip's link, ready to hand to the driver: copy, scan or WhatsApp.
@@ -199,6 +199,102 @@ export function SendTripLinkDialog({
             >
               <Send />
               {task.link ? t("resend") : t("send")}
+            </Button>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/**
+ * JB421 (客户 12-14b 事项 9): 「允许回收商在称重完成前重新生成司机链接及二维码，
+ * 原有链接自动失效，订单编号及已有业务记录保持不变」.
+ *
+ * On the order itself (回收订单 window and the order page): the order's running
+ * trip gets a new link and QR code after one confirmation that says the old
+ * link stops working. The trip, its steps, photos and GPS stay as they are;
+ * the server refuses once the order is weighed or cancelled.
+ */
+export function RegenerateTripLinkButton({
+  dispatchId,
+  size = "sm",
+}: {
+  dispatchId: string;
+  size?: "sm" | "default";
+}) {
+  const t = useTranslations("jb421.link");
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button size={size} variant="outline" onClick={() => setOpen(true)}>
+        <QrCode />
+        {t("action")}
+      </Button>
+      {open && <RegenerateTripLinkDialog dispatchId={dispatchId} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function RegenerateTripLinkDialog({
+  dispatchId,
+  onClose,
+}: {
+  dispatchId: string;
+  onClose: () => void;
+}) {
+  const t = useTranslations("jb421.link");
+  const link = useTranslations("tasks.link");
+  const common = useTranslations("common");
+  const queryClient = useQueryClient();
+  const trip = useQuery({
+    queryKey: ["tasks", "running-for-dispatch", dispatchId],
+    queryFn: () => getTasks({ dispatch: dispatchId, running: "true", page_size: 1 }),
+  });
+  const task = trip.data?.results[0];
+  const make = useMutation({
+    mutationFn: () => sendTaskLink(task!.id, linkRulePayload(DEFAULT_LINK_RULE)),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["tasks"] }),
+  });
+  const issued = make.data;
+
+  return (
+    <Dialog open onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className="max-h-[94dvh] overflow-y-auto sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{issued ? link("readyTitle") : t("title")}</DialogTitle>
+          <DialogDescription>
+            {issued ? link("readyDescription") : t("description")}
+          </DialogDescription>
+        </DialogHeader>
+        {issued?.link_url ? (
+          <TripLinkShare task={issued} linkUrl={issued.link_url} />
+        ) : trip.isLoading ? (
+          <p className="text-sm text-muted-foreground">{common("loading")}</p>
+        ) : trip.isError ? (
+          <QueryFailedNote query={trip} what={t("what")} />
+        ) : !task ? (
+          <p data-no-running-trip="" className="rounded-lg bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
+            {t("noTrip")}
+          </p>
+        ) : (
+          <div className="rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-sm">
+            <p className="font-medium">{t("warning")}</p>
+            <p className="mt-1 text-muted-foreground">
+              {[task.dispatch_no ?? task.task_no, task.driver_name, task.vehicle_plate]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          </div>
+        )}
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            {issued ? common("close") : common("cancel")}
+          </Button>
+          {!issued && task && (
+            <Button disabled={make.isPending} onClick={() => make.mutate()}>
+              {make.isPending ? <Loader2 className="animate-spin" /> : <QrCode />}
+              {t("confirm")}
             </Button>
           )}
         </DialogFooter>

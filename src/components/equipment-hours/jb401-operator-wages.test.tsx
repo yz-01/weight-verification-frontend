@@ -134,7 +134,7 @@ describe("JB401 the button on the existing page, the PIN first", () => {
 });
 
 describe("JB401 the generate window in wages mode", () => {
-  it("本公司's own operators, no company to choose, 按日 / 按月 / 指定日期范围 and 【先看一下】", () => {
+  it("the company to choose (JB417: 「全部公司」 first), 按日 / 按月 / 指定日期范围 and 【先看一下】", () => {
     const html = render(
       <statements.GenerateStatementDialog
         initial={{ project: "p-1", kind: "WAGES" }}
@@ -147,7 +147,9 @@ describe("JB401 the generate window in wages mode", () => {
     expect(words).toContain("内部操作人员工资结算");
     expect(words).toContain("不管设备租赁是否已经结算");
     expect(html).toContain('data-slot="operator-wages-company"');
-    expect(words).toContain("本公司的操作人员");
+    // JB417 (客户 12-14 事项 2: 「请将手指位置的公司栏开放为「全部公司」」): no longer
+    // fixed to 「本公司的操作人员」 - 「全部公司」 is chosen when it opens.
+    expect(words).toContain("全部公司");
     for (const kind of ["DAY", "MONTH", "RANGE"]) expect(html).toContain(`data-slot="operator-period-${kind}"`);
     expect(html).toContain('data-slot="operator-preview-button"');
     // The existing window is unchanged.
@@ -161,7 +163,7 @@ describe("JB401 the generate window in wages mode", () => {
   it("the preview says what was left out: already in a 工时结算单, not our own", () => {
     const page = read(PAGE);
     expect(page).toContain('tWages("skippedInHours", {');
-    expect(page).toContain('skipped.not_own ? tWages("skippedNotOwn", { count: skipped.not_own }) : ""');
+    expect(page).toContain('tWages("skippedNotOwn", { count: skipped.not_own })');
     expect(zh.jb401.skippedInHours).toBe("{count} 笔已经在工时结算单里结算（{numbers}），这次不再开。");
     // Lucas 12-12 B: a 工时结算单 of 本公司 leaves out hours paid as internal wages, naming the OPW.
     expect(page).toContain('tWages("skippedInWages", {');

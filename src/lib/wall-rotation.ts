@@ -21,17 +21,37 @@ export const PHOTO_MS = 5_000;
 export const IDLE_MS = 3_000;
 
 export interface WallSlide {
-  kind: "overview" | "project";
-  /** "overview", or the project's id. */
+  /**
+   * JB422 (客户 12-14b 事项 7 二): `insight` - 各 Package 综合施工进度对比 and
+   * 项目现场费用总览, after the slide it belongs to (the company's after
+   * 公司总览, a project's after the project's).
+   */
+  kind: "overview" | "project" | "insight";
+  /** "overview", the project's id, or "insight:<project id | all>". */
   id: string;
+  /** An insight slide's project; "all" for the company's. */
+  project?: string;
 }
 
 export const OVERVIEW_SLIDE: WallSlide = { kind: "overview", id: "overview" };
 
-export function wallSlides(data: WallScreenData | undefined): WallSlide[] {
+/**
+ * The loop. `costs`: this wall shows 项目现场费用总览 (signed in, with
+ * 报表中心's view right) - then every project, and the company after 公司总览,
+ * has an insight slide; otherwise only a project with 施工分类 figures has one
+ * (its 各 Package bars), and a wall without either plays as before.
+ */
+export function wallSlides(data: WallScreenData | undefined, options: { costs?: boolean } = {}): WallSlide[] {
+  const costs = Boolean(options.costs);
+  const insight = (project: string): WallSlide => ({ kind: "insight", id: `insight:${project}`, project });
+  const projects = data?.projects ?? [];
   return [
     OVERVIEW_SLIDE,
-    ...(data?.projects ?? []).map((project) => ({ kind: "project" as const, id: project.id })),
+    ...(costs && projects.length > 0 ? [insight("all")] : []),
+    ...projects.flatMap((project) => [
+      { kind: "project" as const, id: project.id },
+      ...(costs || (project.progress?.phases ?? []).length > 0 ? [insight(project.id)] : []),
+    ]),
   ];
 }
 

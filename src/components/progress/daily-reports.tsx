@@ -146,9 +146,6 @@ import { RecordSendLog, RecordSendTargetProvider } from "@/components/shared/rec
 
 const PAGE = 20;
 
-/** The longest span one report covers (D5), as the server refuses more. */
-export const MAX_REPORT_DAYS = 31;
-
 /** ``day`` (YYYY-MM-DD) plus ``days``, as YYYY-MM-DD. */
 export function addDays(day: string, days: number): string {
   const [year, month, date] = day.split("-").map(Number);
@@ -1077,9 +1074,11 @@ export function DailyReportDialog({
   // 【按雨天记录重新带入】. Not required.
   const [autoWeather, setAutoWeather] = useState(!report || !report.name.trim());
   const [typedName, setName] = useState<string | null>(null);
-  // The days the line covers: as the collection below, at most MAX_REPORT_DAYS.
-  const weatherCap = from ? addDays(from, MAX_REPORT_DAYS - 1) : "";
-  const weatherLast = to && to >= from ? (weatherCap && to > weatherCap ? weatherCap : to) : from;
+  // The days the line covers: the days chosen, all of them. JB416 (客户 12-14
+  // 事项 1: 「取消日报告最多31天的日期范围限制」, 「目前雨天记录显示下雨5天、
+  // 8次，累计8小时21分钟，日报告却显示「31天都是晴天」」): the line used to
+  // be read for the first 31 days only, so 14/10-14/12 asked 14/10-13/11.
+  const weatherLast = to && to >= from ? to : from;
   const followsDays = autoWeather && typedName === null;
   // query-failure: no line is the answer when it cannot be built; the box stays his to fill (jb400.none)
   const weather = useQuery({
@@ -1109,8 +1108,8 @@ export function DailyReportDialog({
   const [nothingToBring, setNothingToBring] = useState(false);
   const daysChanged = report ? from !== report.report_date || (to || from) !== (report.end_date ?? report.report_date) : false;
   const live = recollect || daysChanged;
-  const latest = from ? addDays(from, MAX_REPORT_DAYS - 1) : "";
-  const lastDay = to && to >= from ? (latest && to > latest ? latest : to) : from;
+  // JB416: no 31-day cap - 「允许自由选择开始及结束日期，包括累计一年或更长时间」.
+  const lastDay = to && to >= from ? to : from;
   const collection = useQuery({
     queryKey: ["daily-reports", "collect", project, from, lastDay],
     queryFn: () => collectDailyReportEntries({ project, date_from: from, date_to: lastDay }),
@@ -1225,11 +1224,8 @@ export function DailyReportDialog({
               type="date"
               value={to}
               min={from}
-              max={latest || undefined}
-              title={t("reports.maxDays", { days: MAX_REPORT_DAYS })}
               onChange={(event) => setTo(event.target.value)}
             />
-            <p className="mt-1 text-xs text-muted-foreground">{t("reports.maxDays", { days: MAX_REPORT_DAYS })}</p>
           </FieldWrapper>
         </div>
         {/* Not required (JB400 「无需强制填写天气资料」). */}

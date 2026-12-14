@@ -101,10 +101,13 @@ export function ScheduleProgressFigures({ plan }: { plan: ScheduleProjectProgres
           </ul>
         )}
       </section>
-      {/* JB289 一 (客户 11-27c): the 计划 / 实际 曲线, below the 对比条, by itself. */}
-      <ScheduleProgressCurveChart curve={plan.curve} />
-      {/* JB412 (客户 12-14 事项 1): 各工种进度曲线, one under the other. */}
-      <PhaseProgressCurves phases={plan.phase_curves} />
+      {/* JB289 一 (客户 11-27c): the 计划 / 实际 曲线, below the 对比条, by itself.
+          JB422 (客户 12-14b 事项 7 一 2/5): beside it on a wide screen, the
+          各 Package 综合对比图 - every 施工分类 on one chart, compact. */}
+      <div className="grid gap-4 xl:grid-cols-2" data-slot="schedule-progress-curves">
+        <ScheduleProgressCurveChart curve={plan.curve} />
+        <PhaseProgressCurves phases={plan.phase_curves} />
+      </div>
     </div>
   );
 }

@@ -251,7 +251,8 @@ describe("the month's 「意见 / 备注」 on the 月报 block (JB199-9, JB199-
     state.search = "project=p-1&date_from=2026-11-01&date_to=2026-11-09";
     const range = render(<RainRecordsTab />, seedTab);
     expect(range).not.toContain('data-slot="rain-month-remark"');
-    expect(range).toContain('data-slot="rain-pdf-need"');
+    // JB416: a range has its report buttons now, still without the month's remark.
+    expect(range).toContain('data-slot="rain-pdf"');
     state.search = "month=2026-11";
     expect(render(<RainRecordsTab />, seedTab)).not.toContain('data-slot="rain-month-remark"');
     state.search = "project=p-1&month=2026-11";

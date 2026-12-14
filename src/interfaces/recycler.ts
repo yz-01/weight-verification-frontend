@@ -572,6 +572,11 @@ export interface GateArrival {
   can_weigh: boolean;
   next_pass: WeighDirection;
   queued: boolean;
+  /** JB420: the driver pressed 到达回收场 - the lorry is at the yard. */
+  arrived?: boolean;
+  arrived_at?: string | null;
+  /** JB420: the yard the lorry arrived at ("" when unknown). */
+  site_name?: string;
 }
 
 /** JB410 地磅门口 【出货】: a buyer's empty lorry waiting to be loaded. */

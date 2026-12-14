@@ -10065,7 +10065,7 @@
       "operator_rate_duplicate_date": "There is already a rate for this on {date}; one a day. Choose another effective date to change it.",
       "operator_statement_locked": "Operator hours statement {statement_no} is checked or cancelled already and cannot be changed.",
       "operator_hours_rented": "These hours are all on rented machines ({count} rows). A rented machine's cost, operator included, is settled on the equipment rental statement, not here. Operator hours statements are only for operators of the main contractor's own machines.",
-      "operator_wages_empty": "There are no wages of the company's own operators left to settle in these dates: {in_statement} already in an internal wages statement, {in_hours_statement} already settled in an operator hours statement, {not_own} whose operator is not the company's own, {incomplete} without a start or finish, {no_operator} without an operator.",
+      "operator_wages_empty": "There are no operator wages left to settle in these dates: {in_statement} already in an internal wages statement, {in_hours_statement} already settled in an operator hours statement, {not_own} whose operator is not of the chosen company (or not registered), {incomplete} without a start or finish, {no_operator} without an operator.",
       "operator_hours_in_wages": "The {count} rows in these dates are already settled in an internal wages statement ({numbers}), so they cannot go on an operator hours statement.",
       "operator_statement_rented": "Operator hours statement {statement_no} has {count} rows on rented machines. Their cost is settled on the equipment rental statement, so it cannot be checked or settled. Cancel this statement and generate it again.",
       "operator_check_other_company": "Operator hours statement {reference} is another company's. One check is one company's statements.",
@@ -21791,7 +21791,7 @@
     "expiredTitle": "This link no longer works",
     "expiredBody": "Ask the recycler to send it again.",
     "invalidTitle": "This link no longer works",
-    "invalidBody": "Ask the recycler to send it again, or check the whole link was copied.",
+    "invalidBody": "This link may have been replaced with a new one. Ask the recycler for the new link, or check the whole link was copied.",
     "otherDeviceTitle": "This link is in use on another phone",
     "otherDeviceBody": "The link works only on the first phone that opened it. Ask the recycler to send it again.",
     "failedTitle": "Cannot open right now",
@@ -22767,7 +22767,8 @@
       "trial_convert": "Convert a trial company to paid",
       "trial_change_plan": "Change a trial company's package",
       "trial_modules": "Change a trial company's modules",
-      "trial_pause": "Stop or restore a trial company"
+      "trial_pause": "Stop or restore a trial company",
+      "inventory_adjust": "Adjust the company stock"
     },
     "firstTitle": "Set your sign-off PIN for the first time",
     "firstBanner": "This is your first time using a sign-off PIN",
@@ -23482,7 +23483,9 @@
     "pdf": {
       "label": "Monthly report",
       "title": "Rainy Weather monthly report {month}",
-      "needMonth": "Choose a project and a month to preview, print, export or send that month's report."
+      "needMonth": "Choose a project to preview, print, export or send the report of the chosen month or dates.",
+      "rangeLabel": "Rainy Weather report",
+      "rangeTitle": "Rainy Weather report {from} to {to}"
     },
     "record": {
       "start": "Rain started",
@@ -27260,7 +27263,8 @@
       "CANCELLED": "Cancelled"
     },
     "company": {
-      "self": "Own company"
+      "self": "Own company",
+      "all": "All companies"
     },
     "filter": {
       "project": "Project",
@@ -28037,6 +28041,10 @@
     "windowTitle": "Internal operator wages statement {number}",
     "checkCompany": "Own company (internal wages)"
   },
+  "jb417": {
+    "help": "Settle the wages of the operators of the companies linked to this project: choose All companies, your own company or one company, and the operators on the right follow. Hours on own and rented machines both count, whether or not the rental is settled. Hours already in an operator hours statement or an internal wages statement are never settled twice.",
+    "skippedUnknown": "{count} whose operator has no company on record (not known to be any company's) are left out this time."
+  },
   "jb404": {
     "testRecycler": {
       "help": "When on, this recycler's weighbridges are test weighbridges: after a lorry is registered at the Weighbridge gate, the test weighbridge sends the weight by itself about 10 seconds later (first the gross, then the tare); nobody types a number. Its tickets and settlements are marked Test and never in the commission bill. MSE takes no part in the weighing. Leave it off for real recyclers.",
@@ -28619,5 +28627,69 @@
       "progress": "dispatch progress",
       "einvoice": "the e-Invoice"
     }
+  },
+  "jb420": {
+    "gate": {
+      "noScaleNote": "The weighbridge is not connected yet. Lorries that reach the yard are still listed below; once the weighbridge is connected, the weights come in by themselves.",
+      "weighNeedsScale": "The weighbridge is not connected yet, so the lorry cannot drive on. It stays on this list.",
+      "arrived": "At the yard, waiting to be weighed",
+      "arrivedAt": "Arrived {time}",
+      "arrivedAtSite": "Arrived at {site}, {time}"
+    }
+  },
+  "jb421": {
+    "link": {
+      "action": "New driver link and QR code",
+      "title": "Make a new driver link and QR code?",
+      "description": "A new driver link and QR code are made for this order's trip.",
+      "warning": "The old link and QR code stop working at once; the driver carries on with the new one. The order number, the steps the driver has done, photos and GPS records stay as they are.",
+      "confirm": "Make a new link",
+      "noTrip": "This order has no trip running now, so there is no driver link to renew.",
+      "what": "this order's trip"
+    }
+  },
+  "jb419": {
+    "inventory": {
+      "balanceBefore": "Stock before",
+      "signedBy": "Signed by",
+      "pinNote": "After you press Record adjustment, enter your six-digit sign-off PIN; the stock changes only once it is verified. Earlier weighbridge records and stock rows are never changed."
+    }
+  },
+  "jb422": {
+    "combinedTitle": "All packages: planned vs actual",
+    "combinedHelp": "Every construction phase on one chart: dashed = planned, solid = actual, one colour per package. Point at the chart to read each package's figures on that day.",
+    "tooltipValues": "Planned {planned} · Actual {actual}",
+    "keyName": "Package (construction phase)",
+    "keyPlanned": "Planned",
+    "keyActual": "Actual",
+    "keyGap": "Behind / ahead",
+    "tasks": "{count} task(s)",
+    "behind": "Behind {value}",
+    "ahead": "Ahead {value}",
+    "onPlan": "On plan",
+    "barPlanned": "Planned",
+    "barActual": "Actual",
+    "wholeProject": "Whole project",
+    "boardTitle": "Progress by package and site costs",
+    "boardHelp": "Read live from the schedule and the reports - nothing to fill in.",
+    "chooseProject": "Choose a project",
+    "progressTitle": "All packages: planned vs actual progress",
+    "progressHelp": "Faint bar: where the plan should be today · solid bar: actual · the mark shows the plan.",
+    "progressPlan": "Schedule: {plan}",
+    "progressChooseProject": "Choose one project above to see each package's progress.",
+    "progressNoPlan": "This project has no schedule yet. Add one under Schedule first.",
+    "openSummary": "Open the project progress summary",
+    "costDates": "{from} to {to}",
+    "costDatesDefault": "From the project start to today",
+    "costWhole": "From project start to today",
+    "costWholeHint": "Already showing from the project start to today",
+    "costRangeWrong": "The start date is after the end date. Choose an earlier start date.",
+    "openCosts": "Open the full site cost overview",
+    "wallInsight": "Packages and site costs",
+    "wallProjectsTitle": "Each project: planned vs actual",
+    "wallNothing": "Nothing to show here yet.",
+    "wallCostDates": "Cost dates",
+    "wallCostDatesHelp": "The site costs on this screen add up these dates. Leave both empty for the project start to today.",
+    "wallCostApply": "Use these dates"
   }
 }
