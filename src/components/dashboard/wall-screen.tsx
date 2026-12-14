@@ -24,6 +24,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useGradientId } from "@/components/charts/chart-kit";
 import { areaUnder, ringSegments } from "@/components/charts/chart-theme";
 import { LocationMap, type LocationMapMarker } from "@/components/shared/location-map";
+import { CostComposition, PhaseCompareBars, type PhaseBarRow } from "@/components/dashboard/progress-cost-board";
+import type { SiteCostOverview } from "@/services/site-cost-overview.service";
 import type {
   WallEsg,
   WallPhoto,
@@ -70,7 +72,10 @@ import { weatherWordKey, type WeatherWord } from "@/lib/weather-words";
  *   the corner says how old it is).
  * - 五 It shows only what the server's wall answer holds - no amount,
  *   supplier, approval or anomaly - and a part whose module is off, or that
- *   head office did not allow, is simply not drawn.
+ *   head office did not allow, is simply not drawn. JB422 (客户 12-14b 事项 7
+ *   二): 项目现场费用总览 joins the signed-in wall of a reader with 报表中心's
+ *   view right (「保持现有数据查看权限」), on its own slide; a wall link,
+ *   which nobody signs in on, still shows no money.
  *
  * `source` is where the data comes from: the signed-in head office
  * (`/wall`) or a wall link (`/screen/<token>`). `controls` are the extra
@@ -82,6 +87,14 @@ export interface WallSource {
   weather: (project: string) => Promise<WallWeather | null>;
   /** What to say when the data cannot be had at all (a link that ended). */
   failure?: (error: unknown) => string | null;
+  /**
+   * JB422 (客户 12-14b 事项 7 二 2): 项目现场费用总览 of a project ("all": the
+   * company's), 报表中心's own figures - only the signed-in wall of a reader
+   * with 报表中心's view right passes it; a wall link never shows money (五).
+   */
+  costs?: (project: string) => Promise<SiteCostOverview>;
+  /** Changes when the cost dates change, so the figures are read again. */
+  costKey?: string;
 }
 
 const WEATHER_ICONS: Record<WeatherWord, LucideIcon> = {
@@ -113,7 +126,8 @@ export function WallScreen({ source, controls }: { source: WallSource; controls?
     staleTime: 60_000,
     retry: 2,
   });
-  const slides = useMemo(() => wallSlides(data.data), [data.data]);
+  const costsOn = Boolean(source.costs);
+  const slides = useMemo(() => wallSlides(data.data, { costs: costsOn }), [data.data, costsOn]);
   const index = useRotation(slides);
   const slide = slides[index] ?? slides[0];
   const idle = useIdle();
@@ -126,7 +140,22 @@ export function WallScreen({ source, controls }: { source: WallSource; controls?
   const final = data.isError ? (source.failure?.(data.error) ?? null) : null;
   const failure = final ?? (data.data ? null : data.isError ? t("loadFailed") : null);
   const shown = final ? undefined : data.data;
-  const project = slide.kind === "project" ? shown?.projects.find((row) => row.id === slide.id) : undefined;
+  const projectId = slide.kind === "project" ? slide.id : slide.kind === "insight" ? slide.project : undefined;
+  const project = projectId ? shown?.projects.find((row) => row.id === projectId) : undefined;
+  // JB422: the insight slide's costs, read while it is on screen and kept
+  // fresh on the wall's own cycle; a failure leaves the costs out.
+  const insightProject = slide.kind === "insight" ? (slide.project ?? "all") : null;
+  // query-failure: costs that cannot be read are left off the slide (the packages stay), as 「天气取不到就不显示」.
+  const costs = useQuery({
+    queryKey: [...source.queryKey, "costs", insightProject, source.costKey ?? ""],
+    queryFn: () => source.costs!(insightProject ?? "all"),
+    enabled: insightProject !== null && Boolean(source.costs),
+    refetchInterval: REFRESH_MS,
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: false,
+    staleTime: 60_000,
+    retry: 1,
+  });
 
   return (
     <div
@@ -154,7 +183,9 @@ export function WallScreen({ source, controls }: { source: WallSource; controls?
               <>
                 <SlideIndicator slides={slides} index={index} data={shown} />
                 <main key={slide.id} className="animate-in fade-in min-h-0 flex-1 duration-700" data-wall-slide={slide.kind}>
-                  {project ? (
+                  {slide.kind === "insight" ? (
+                    <InsightSlide data={shown} project={project} costs={costsOn ? costs.data : undefined} costsLoading={costsOn && costs.isLoading} />
+                  ) : project ? (
                     <ProjectSlide project={project} modules={shown.modules} />
                   ) : (
                     <OverviewSlide data={shown} />
@@ -351,6 +382,7 @@ function WallWeatherReading({ project, source }: { project: string; source: Wall
 
 function SlideIndicator({ slides, index, data }: { slides: WallSlide[]; index: number; data: WallScreenData }) {
   const t = useTranslations("jb291");
+  const insightWord = useTranslations("jb422")("wallInsight");
   return (
     <div className="flex items-center gap-[1rem]" data-wall-indicator aria-label={t("slideOf", { current: index + 1, total: slides.length })}>
       <ol className="flex min-w-0 flex-1 gap-[0.4rem]">
@@ -358,7 +390,13 @@ function SlideIndicator({ slides, index, data }: { slides: WallSlide[]; index: n
           <li
             key={slide.id}
             className="relative h-[0.45rem] min-w-0 flex-1 overflow-hidden rounded-full bg-muted"
-            title={slide.kind === "overview" ? t("overview") : data.projects.find((row) => row.id === slide.id)?.name}
+            title={
+              slide.kind === "overview"
+                ? t("overview")
+                : slide.kind === "insight"
+                  ? `${slide.project === "all" ? t("overview") : (data.projects.find((row) => row.id === slide.project)?.name ?? "")} · ${insightWord}`
+                  : data.projects.find((row) => row.id === slide.id)?.name
+            }
           >
             {position < index && <span className="absolute inset-0 bg-primary/45" />}
             {position === index && (
@@ -492,6 +530,83 @@ export function ProjectSlide({ project, modules }: { project: WallProject; modul
         )}
       </div>
       {project.esg && <EsgBand esg={project.esg} scope="project" />}
+    </div>
+  );
+}
+
+/**
+ * JB422 (客户 12-14b 事项 7 二): 「让老板打开…总部大屏，就能一眼看清各工种的施工进度、
+ * 落后程度及项目现场费用」 - one slide after the company's or a project's: on
+ * the left 所有 Package 综合施工进度对比 (a project: 项目总进度 then each 施工分类;
+ * the company: each project's 计划 / 实际), on the right 项目现场费用总览 with
+ * its share ring - only on a signed-in wall whose reader may read the costs,
+ * and only when 金额查看 shows amounts. Large type, one screen, never scrolled.
+ */
+export function InsightSlide({
+  data,
+  project,
+  costs,
+  costsLoading = false,
+}: {
+  data: WallScreenData;
+  project: WallProject | undefined;
+  costs: SiteCostOverview | undefined;
+  costsLoading?: boolean;
+}) {
+  const w = useTranslations("jb422");
+  const tWall = useTranslations("jb291");
+  const tPhase = useTranslations("jb412");
+  const t259 = useTranslations("jb259");
+  const rows: PhaseBarRow[] = project
+    ? project.progress
+      ? [
+          { key: "whole", name: w("wholeProject"), colourIndex: null, planned: project.progress.planned, actual: project.progress.actual },
+          ...(project.progress.phases ?? []).map((phase, index) => ({
+            key: `${phase.colour_index}-${index}`,
+            name: phase.unclassified ? tPhase("unclassified") : phase.name,
+            colourIndex: phase.colour_index,
+            unclassified: phase.unclassified,
+            planned: phase.planned,
+            actual: phase.actual,
+          })),
+        ]
+      : []
+    : data.overview.progress.slice(0, 8).map((row, index) => ({
+        key: row.id,
+        name: row.name,
+        colourIndex: index,
+        planned: row.planned,
+        actual: row.actual,
+      }));
+  const showCosts = costs !== undefined && costs.total_amount !== null;
+  const showProgress = data.modules.progress && rows.length > 0;
+  return (
+    <div className={cn("grid h-full min-h-0 gap-[1rem]", showProgress && showCosts ? "grid-cols-2" : "grid-cols-1")} data-wall-insight>
+      {showProgress ? (
+        <Panel title={project ? w("progressTitle") : w("wallProjectsTitle")} className="min-h-0" data-wall-panel="phases">
+          <div className="min-h-0 flex-1 overflow-hidden">
+            <PhaseCompareBars rows={rows} size="wall" />
+          </div>
+          {project && (project.progress?.phases ?? []).length === 0 ? (
+            <p className="text-[1.3rem] text-muted-foreground">{tPhase("noPhases")}</p>
+          ) : null}
+        </Panel>
+      ) : null}
+      {showCosts ? (
+        <Panel
+          title={t259("title")}
+          className="min-h-0"
+          data-wall-panel="costs"
+          aside={<span className="text-[1.2rem] tabular-nums text-muted-foreground">{w("costDates", { from: costs.date_from, to: costs.date_to })}</span>}
+        >
+          <CostComposition data={costs} size="wall" />
+        </Panel>
+      ) : null}
+      {!showProgress && !showCosts ? (
+        <div className="flex items-center justify-center">
+          <p className="text-[2rem] text-muted-foreground" role="status">{costsLoading ? tWall("loading") : w("wallNothing")}</p>
+        </div>
+      ) : null}
     </div>
   );
 }

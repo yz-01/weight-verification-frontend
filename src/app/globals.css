@@ -240,6 +240,16 @@
   --viz-4: #059669;
   --viz-5: #7c3aed;
   --viz-6: #db2777;
+  /* JB422 package charts only (各 Package 综合进度): six more colours after
+   * the six above so 12 packages never share one; --viz-pkg-none is the
+   * neutral grey kept for 未归类. Checked with the dataviz validator. */
+  --viz-pkg-7: #854d0e;
+  --viz-pkg-8: #d946ef;
+  --viz-pkg-9: #075985;
+  --viz-pkg-10: #86198f;
+  --viz-pkg-11: #166534;
+  --viz-pkg-12: #9f1239;
+  --viz-pkg-none: #64748b;
   --viz-grid: rgb(15 23 42 / 7%);
   --viz-cursor: rgb(15 23 42 / 4%);
   --viz-tooltip: rgb(255 255 255 / 88%);
@@ -361,6 +371,16 @@
   --viz-4: #10b981;
   --viz-5: #7c3aed;
   --viz-6: #db2777;
+  /* JB422 package charts only (各 Package 综合进度): six more colours after
+   * the six above so 12 packages never share one; --viz-pkg-none is the
+   * neutral grey kept for 未归类. Checked with the dataviz validator. */
+  --viz-pkg-7: #c2410c;
+  --viz-pkg-8: #d946ef;
+  --viz-pkg-9: #38bdf8;
+  --viz-pkg-10: #a78bfa;
+  --viz-pkg-11: #4d7c0f;
+  --viz-pkg-12: #fb7185;
+  --viz-pkg-none: #94a3b8;
   --viz-grid: rgb(148 197 255 / 8%);
   --viz-cursor: rgb(148 197 255 / 6%);
   --viz-tooltip: rgb(12 23 41 / 86%);
@@ -468,6 +488,16 @@
     --viz-4: #10b981;
     --viz-5: #7c3aed;
     --viz-6: #db2777;
+    /* JB422 package charts only (各 Package 综合进度): six more colours after
+     * the six above so 12 packages never share one; --viz-pkg-none is the
+     * neutral grey kept for 未归类. Checked with the dataviz validator. */
+    --viz-pkg-7: #c2410c;
+    --viz-pkg-8: #d946ef;
+    --viz-pkg-9: #38bdf8;
+    --viz-pkg-10: #a78bfa;
+    --viz-pkg-11: #4d7c0f;
+    --viz-pkg-12: #fb7185;
+    --viz-pkg-none: #94a3b8;
     --viz-grid: rgb(148 197 255 / 8%);
     --viz-cursor: rgb(148 197 255 / 6%);
     --viz-tooltip: rgb(12 23 41 / 86%);
@@ -571,6 +601,16 @@
     --viz-4: #059669;
     --viz-5: #7c3aed;
     --viz-6: #db2777;
+    /* JB422 package charts only (各 Package 综合进度): six more colours after
+     * the six above so 12 packages never share one; --viz-pkg-none is the
+     * neutral grey kept for 未归类. Checked with the dataviz validator. */
+    --viz-pkg-7: #854d0e;
+    --viz-pkg-8: #d946ef;
+    --viz-pkg-9: #075985;
+    --viz-pkg-10: #86198f;
+    --viz-pkg-11: #166534;
+    --viz-pkg-12: #9f1239;
+    --viz-pkg-none: #64748b;
     --viz-grid: rgb(15 23 42 / 7%);
     --viz-cursor: rgb(15 23 42 / 4%);
     --viz-tooltip: rgb(255 255 255 / 88%);
