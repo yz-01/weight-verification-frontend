@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Copy, Link2Off, Loader2, LogIn, RefreshCw, Smartphone, Truck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
@@ -47,19 +47,33 @@ export function DriverTaskLink({ token: rawToken }: { token: string }) {
     [],
   );
 
-  const source = useMemo<DriverTaskSource>(
-    () => ({
-      queryKey: ["driver-task-link", token],
-      invalidateKey: ["driver-task-link", token],
+  const queryClient = useQueryClient();
+  const source = useMemo<DriverTaskSource>(() => {
+    const queryKey = ["driver-task-link", token] as const;
+    // JB421 (客户 12-14b 事项 9): 「原有链接自动失效」 - a step or photo sent on a
+    // link the office has just replaced turns the page into the plain
+    // 「链接已失效」 screen at once, not at the next 15-second look.
+    const whenGone = <T,>(work: Promise<T>): Promise<T> =>
+      work.catch((error: unknown) => {
+        if (
+          error instanceof ApiError &&
+          driverLinkOutcome(error.code) !== "failed"
+        ) {
+          void queryClient.invalidateQueries({ queryKey });
+        }
+        throw error;
+      });
+    return {
+      queryKey,
+      invalidateKey: queryKey,
       enabled: Boolean(token && device && confirmed),
       load: () => getLinkedTask(token, device),
-      advance: (input) => advanceLinkedTask(token, device, input),
+      advance: (input) => whenGone(advanceLinkedTask(token, device, input)),
       addPhoto: (file, kind, position) =>
-        addLinkedTaskPhoto(token, device, file, kind, position),
+        whenGone(addLinkedTaskPhoto(token, device, file, kind, position)),
       recordPosition: (sample) => recordLinkedTaskPosition(token, device, sample),
-    }),
-    [confirmed, device, token],
-  );
+    };
+  }, [confirmed, device, token, queryClient]);
 
   // The same query the trip screen reads, so a link that closes while the
   // page is open (the load was just weighed) turns into the closed screen on

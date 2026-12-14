@@ -21791,7 +21791,7 @@
     "expiredTitle": "This link no longer works",
     "expiredBody": "Ask the recycler to send it again.",
     "invalidTitle": "This link no longer works",
-    "invalidBody": "Ask the recycler to send it again, or check the whole link was copied.",
+    "invalidBody": "This link may have been replaced with a new one. Ask the recycler for the new link, or check the whole link was copied.",
     "otherDeviceTitle": "This link is in use on another phone",
     "otherDeviceBody": "The link works only on the first phone that opened it. Ask the recycler to send it again.",
     "failedTitle": "Cannot open right now",
@@ -28627,6 +28627,17 @@
       "arrived": "At the yard, waiting to be weighed",
       "arrivedAt": "Arrived {time}",
       "arrivedAtSite": "Arrived at {site}, {time}"
+    }
+  },
+  "jb421": {
+    "link": {
+      "action": "New driver link and QR code",
+      "title": "Make a new driver link and QR code?",
+      "description": "A new driver link and QR code are made for this order's trip.",
+      "warning": "The old link and QR code stop working at once; the driver carries on with the new one. The order number, the steps the driver has done, photos and GPS records stay as they are.",
+      "confirm": "Make a new link",
+      "noTrip": "This order has no trip running now, so there is no driver link to renew.",
+      "what": "this order's trip"
     }
   }
 }

@@ -21791,7 +21791,7 @@
     "expiredTitle": "Pautan ini tidak berfungsi lagi",
     "expiredBody": "Minta pengitar semula hantar semula.",
     "invalidTitle": "Pautan ini tidak berfungsi lagi",
-    "invalidBody": "Minta pengitar semula hantar semula, atau pastikan seluruh pautan disalin.",
+    "invalidBody": "Pautan ini mungkin telah diganti dengan yang baharu. Minta pautan baharu daripada pengitar semula, atau pastikan seluruh pautan disalin.",
     "otherDeviceTitle": "Pautan sedang digunakan pada telefon lain",
     "otherDeviceBody": "Pautan hanya berfungsi pada telefon pertama yang membukanya. Minta pengitar semula hantar semula.",
     "failedTitle": "Tidak dapat dibuka sekarang",
@@ -28627,6 +28627,17 @@
       "arrived": "Di tapak, menunggu ditimbang",
       "arrivedAt": "Tiba {time}",
       "arrivedAtSite": "Tiba di {site}, {time}"
+    }
+  },
+  "jb421": {
+    "link": {
+      "action": "Pautan dan kod QR pemandu baharu",
+      "title": "Buat pautan dan kod QR pemandu baharu?",
+      "description": "Pautan dan kod QR pemandu baharu dibuat untuk perjalanan pesanan ini.",
+      "warning": "Pautan dan kod QR lama berhenti berfungsi serta-merta; pemandu meneruskan dengan yang baharu. Nombor pesanan, langkah yang telah dibuat pemandu, foto dan rekod GPS kekal.",
+      "confirm": "Buat pautan baharu",
+      "noTrip": "Pesanan ini tiada perjalanan yang sedang berjalan, jadi tiada pautan pemandu untuk diperbaharui.",
+      "what": "perjalanan pesanan ini"
     }
   }
 }
