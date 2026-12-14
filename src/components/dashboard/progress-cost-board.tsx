@@ -56,6 +56,8 @@ export interface PhaseBarRow {
   name: string;
   /** The package's colour slot; `null` for the 项目总进度 row (neutral). */
   colourIndex: number | null;
+  /** 未归类: drawn in the neutral grey, never a package colour (JB422). */
+  unclassified?: boolean;
   planned: string;
   actual: string;
 }
@@ -77,6 +79,7 @@ export function phaseBarRows(
       key: phase.phase_id ?? "unclassified",
       name: phase.unclassified ? words.unclassified : phase.name,
       colourIndex: phase.colour_index,
+      unclassified: phase.unclassified,
       planned: phase.planned_progress,
       actual: phase.actual_progress,
     })),
@@ -99,7 +102,7 @@ export function PhaseCompareBars({ rows, size = "office" }: { rows: PhaseBarRow[
   return (
     <ul className={cn(wall ? "space-y-[0.9rem]" : "space-y-3")} data-slot="phase-compare-bars">
       {rows.map((row) => {
-        const colour = row.colourIndex === null ? "var(--foreground)" : phaseColour(row.colourIndex);
+        const colour = row.colourIndex === null ? "var(--foreground)" : phaseColour(row.colourIndex, row.unclassified);
         const gap = phaseGap({ planned_progress: row.planned, actual_progress: row.actual });
         return (
           <li key={row.key} data-slot="phase-compare-row" data-behind={gap > 0 ? "true" : "false"}>

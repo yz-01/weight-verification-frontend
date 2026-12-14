@@ -51,10 +51,26 @@ import { cn } from "@/lib/utils";
  * One colour per 施工分类, in order: the chart kit's six series colours (JB415,
  * checked for colour-blind readers in light and dark). The PDF report prints
  * the light ones in the same order (`report_pdf.PHASE_COLOURS`).
+ *
+ * JB422 (客户: 「每个 Package 使用不同颜色」): after the kit's six come six more
+ * package-only colours (`--viz-pkg-7..12` in globals.css, light and dark), so
+ * up to 12 packages never share a colour. 未归类 is always the neutral grey
+ * `--viz-pkg-none`, outside the sequence, so it never collides with a package.
  */
-export const PHASE_COLOURS: readonly string[] = SERIES;
+export const PHASE_COLOURS: readonly string[] = [
+  ...SERIES,
+  "var(--viz-pkg-7)",
+  "var(--viz-pkg-8)",
+  "var(--viz-pkg-9)",
+  "var(--viz-pkg-10)",
+  "var(--viz-pkg-11)",
+  "var(--viz-pkg-12)",
+];
 
-export function phaseColour(index: number): string {
+export const UNCLASSIFIED_COLOUR = "var(--viz-pkg-none)";
+
+export function phaseColour(index: number, unclassified = false): string {
+  if (unclassified) return UNCLASSIFIED_COLOUR;
   const safe = Number.isFinite(index) && index >= 0 ? Math.floor(index) : 0;
   return PHASE_COLOURS[safe % PHASE_COLOURS.length];
 }
@@ -189,7 +205,7 @@ function CombinedChart({ phases }: { phases: SchedulePhaseCurve[] }) {
             content={<CombinedTooltip phases={phases} unclassified={tPhase("unclassified")} />}
           />
           {phases.flatMap((phase, index) => {
-            const colour = phaseColour(phase.colour_index);
+            const colour = phaseColour(phase.colour_index, phase.unclassified);
             const name = phaseName(phase, tPhase("unclassified"));
             return [
               <Line
@@ -251,7 +267,7 @@ function CombinedTooltip({
           const actual = valueOn(phase.curve?.actual, label);
           return (
             <li key={phase.phase_id ?? "unclassified"} className="flex items-center gap-2">
-              <span aria-hidden className="h-0.5 w-3 shrink-0 rounded-full" style={{ background: phaseColour(phase.colour_index) }} />
+              <span aria-hidden className="h-0.5 w-3 shrink-0 rounded-full" style={{ background: phaseColour(phase.colour_index, phase.unclassified) }} />
               <span className="min-w-0 flex-1 truncate text-muted-foreground">{phaseName(phase, unclassified)}</span>
               <span className="ml-3 font-semibold text-foreground">
                 {w("tooltipValues", { planned: percent(planned), actual: percent(actual) })}
@@ -281,7 +297,7 @@ export function PhaseKey({ phases, className }: { phases: SchedulePhaseCurve[]; 
         </TableHeader>
         <TableBody className="tabular-nums">
           {phases.map((phase) => {
-            const colour = phaseColour(phase.colour_index);
+            const colour = phaseColour(phase.colour_index, phase.unclassified);
             const gap = phaseGap(phase);
             return (
               <TableRow key={phase.phase_id ?? "unclassified"} data-slot="phase-key-row">

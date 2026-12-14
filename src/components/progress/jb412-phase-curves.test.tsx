@@ -123,6 +123,8 @@ describe("JB412 各工种进度曲线 on 项目进度摘要", () => {
     expect(html).toContain(`border-color:${PHASE_COLOURS[0]}`);
     expect(html).toContain(`background-color:${PHASE_COLOURS[1]}`);
     expect(new Set(PHASE_COLOURS).size).toBe(PHASE_COLOURS.length);
+    // JB422 客户: 「每个 Package 使用不同颜色」 - 12 colours before any repeats.
+    expect(PHASE_COLOURS.length).toBe(12);
     expect(phaseColour(PHASE_COLOURS.length)).toBe(PHASE_COLOURS[0]);
     // The theme's chart colours, light and dark (the PDF prints the light ones).
     expect(PHASE_COLOURS[0]).toBe("var(--viz-1)");

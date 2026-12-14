@@ -44,7 +44,7 @@ vi.mock("@/components/site-operations/project-picker", () => ({
 }));
 
 const { renderDetail } = await import("@/components/shared/record-detail-test-kit");
-const { PhaseProgressCurves, combinedRows, valueOn, phaseGap } = await import(
+const { PhaseProgressCurves, combinedRows, valueOn, phaseGap, phaseColour, PHASE_COLOURS, UNCLASSIFIED_COLOUR } = await import(
   "@/components/progress/phase-progress-curves"
 );
 const { PhaseCompareBars, CostComposition, ProgressCostBoard, phaseBarRows } = await import(
@@ -127,6 +127,39 @@ describe("一 项目进度摘要: one combined chart", () => {
     expect(src("components/progress/schedule-progress-curve.tsx")).not.toMatch(/type="(linear|stepAfter)"/);
     expect(src("components/progress/phase-progress-curves.tsx")).toContain("type={CURVE}");
     expect(src("components/progress/schedule-progress-dashboard.tsx")).toContain('className="grid gap-4 xl:grid-cols-2"');
+  });
+});
+
+describe("每个 Package 使用不同颜色 (客户 12-14b 事项 7)", () => {
+  const twelve = Array.from({ length: 12 }, (_, index) => phase(index, { phase_id: `p${index}`, name: `Package ${index + 1}` }));
+
+  it("gives 12 packages 12 different colours, the kit's six first in order", () => {
+    const colours = twelve.map((row) => phaseColour(row.colour_index, row.unclassified));
+    expect(new Set(colours).size).toBe(12);
+    expect(colours.slice(0, 6)).toEqual(["var(--viz-1)", "var(--viz-2)", "var(--viz-3)", "var(--viz-4)", "var(--viz-5)", "var(--viz-6)"]);
+    expect(colours).not.toContain(UNCLASSIFIED_COLOUR);
+    const html = renderDetail(<PhaseProgressCurves phases={twelve} />);
+    for (const colour of PHASE_COLOURS) expect(html).toContain(`background-color:${colour}`);
+  });
+
+  it("keeps 未归类 last in the neutral grey, never a package colour, on the chart and the dashboard bars", () => {
+    const withNone = [...twelve, phase(12, { phase_id: null, name: "", unclassified: true })];
+    expect(phaseColour(12, true)).toBe(UNCLASSIFIED_COLOUR);
+    expect(phaseColour(0, true)).toBe(UNCLASSIFIED_COLOUR);
+    expect(renderDetail(<PhaseProgressCurves phases={withNone} />)).toContain(`background-color:${UNCLASSIFIED_COLOUR}`);
+    const rows = phaseBarRows(
+      { summary: { planned_progress: "50.00", actual_progress: "45.00" }, phase_curves: withNone },
+      { whole: w.wholeProject, unclassified: zh.jb412.unclassified },
+    );
+    expect(rows.at(-1)?.unclassified).toBe(true);
+    expect(renderDetail(<PhaseCompareBars rows={rows} />)).toContain(`background:${UNCLASSIFIED_COLOUR}`);
+  });
+
+  it("defines the six extra colours and the grey in every light and dark theme block", () => {
+    const css = src("app/globals.css");
+    for (const name of ["--viz-pkg-7", "--viz-pkg-8", "--viz-pkg-9", "--viz-pkg-10", "--viz-pkg-11", "--viz-pkg-12", "--viz-pkg-none"]) {
+      expect(css.split(`${name}:`).length - 1).toBe(4);
+    }
   });
 });
 

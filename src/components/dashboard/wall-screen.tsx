@@ -565,6 +565,7 @@ export function InsightSlide({
             key: `${phase.colour_index}-${index}`,
             name: phase.unclassified ? tPhase("unclassified") : phase.name,
             colourIndex: phase.colour_index,
+            unclassified: phase.unclassified,
             planned: phase.planned,
             actual: phase.actual,
           })),
