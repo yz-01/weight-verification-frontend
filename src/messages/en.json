@@ -21791,7 +21791,7 @@
     "expiredTitle": "This link no longer works",
     "expiredBody": "Ask the recycler to send it again.",
     "invalidTitle": "This link no longer works",
-    "invalidBody": "Ask the recycler to send it again, or check the whole link was copied.",
+    "invalidBody": "This link may have been replaced with a new one. Ask the recycler for the new link, or check the whole link was copied.",
     "otherDeviceTitle": "This link is in use on another phone",
     "otherDeviceBody": "The link works only on the first phone that opened it. Ask the recycler to send it again.",
     "failedTitle": "Cannot open right now",
@@ -22767,7 +22767,8 @@
       "trial_convert": "Convert a trial company to paid",
       "trial_change_plan": "Change a trial company's package",
       "trial_modules": "Change a trial company's modules",
-      "trial_pause": "Stop or restore a trial company"
+      "trial_pause": "Stop or restore a trial company",
+      "inventory_adjust": "Adjust the company stock"
     },
     "firstTitle": "Set your sign-off PIN for the first time",
     "firstBanner": "This is your first time using a sign-off PIN",
@@ -28625,6 +28626,33 @@
     "what": {
       "progress": "dispatch progress",
       "einvoice": "the e-Invoice"
+    }
+  },
+  "jb420": {
+    "gate": {
+      "noScaleNote": "The weighbridge is not connected yet. Lorries that reach the yard are still listed below; once the weighbridge is connected, the weights come in by themselves.",
+      "weighNeedsScale": "The weighbridge is not connected yet, so the lorry cannot drive on. It stays on this list.",
+      "arrived": "At the yard, waiting to be weighed",
+      "arrivedAt": "Arrived {time}",
+      "arrivedAtSite": "Arrived at {site}, {time}"
+    }
+  },
+  "jb421": {
+    "link": {
+      "action": "New driver link and QR code",
+      "title": "Make a new driver link and QR code?",
+      "description": "A new driver link and QR code are made for this order's trip.",
+      "warning": "The old link and QR code stop working at once; the driver carries on with the new one. The order number, the steps the driver has done, photos and GPS records stay as they are.",
+      "confirm": "Make a new link",
+      "noTrip": "This order has no trip running now, so there is no driver link to renew.",
+      "what": "this order's trip"
+    }
+  },
+  "jb419": {
+    "inventory": {
+      "balanceBefore": "Stock before",
+      "signedBy": "Signed by",
+      "pinNote": "After you press Record adjustment, enter your six-digit sign-off PIN; the stock changes only once it is verified. Earlier weighbridge records and stock rows are never changed."
     }
   }
 }

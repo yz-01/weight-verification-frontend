@@ -18,6 +18,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { DISPATCH_STATE_TONE } from "@/components/dispatches/dispatches";
 import { useAuth } from "@/components/providers/auth-provider";
 import { AssignTripPanel } from "@/components/tasks/assign-trip";
+import { RegenerateTripLinkButton } from "@/components/tasks/trip-link";
 import { DataTable, SortableHeader } from "@/components/shared/data-table";
 import { KpiCard } from "@/components/shared/kpi-card";
 import {
@@ -498,7 +499,7 @@ function OrderAssignmentDialog({
   onDone: () => void;
 }) {
   const t = useTranslations();
-  const { user } = useAuth();
+  const { user, can } = useAuth();
   const df = useDateFormat();
   const ownerId = user?.id ?? "";
   const [reference, setReference] = useState("");
@@ -710,6 +711,13 @@ function OrderAssignmentDialog({
                   <p className="mt-1 text-muted-foreground">
                     {[load.driver_name, load.vehicle_plate].filter(Boolean).join(" · ")}
                   </p>
+                  {/* JB421 (客户 12-14b 事项 9): a new driver link and QR code
+                      before the weighing; the old link stops working. */}
+                  {can("task.assign") && (
+                    <div className="mt-3">
+                      <RegenerateTripLinkButton dispatchId={load.id} />
+                    </div>
+                  )}
                 </div>
               ) : noTimeYet ? (
                 <AssignTripPanel

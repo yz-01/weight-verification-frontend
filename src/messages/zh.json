@@ -21791,7 +21791,7 @@
     "expiredTitle": "链接已失效",
     "expiredBody": "请联系回收商重新发送。",
     "invalidTitle": "链接已失效",
-    "invalidBody": "请联系回收商重新发送，或确认链接复制完整。",
+    "invalidBody": "这个链接可能已经换新了。请向回收商要新的链接，或确认链接复制完整。",
     "otherDeviceTitle": "链接已在另一部手机上使用",
     "otherDeviceBody": "这个链接只能在第一部打开它的手机上使用。请联系回收商重新发送。",
     "failedTitle": "暂时打不开",
@@ -22767,7 +22767,8 @@
       "trial_convert": "试用转正式",
       "trial_change_plan": "更换试用公司的套餐",
       "trial_modules": "更改试用公司的业务模块",
-      "trial_pause": "停用或恢复试用公司"
+      "trial_pause": "停用或恢复试用公司",
+      "inventory_adjust": "调整库存"
     },
     "firstTitle": "第一次设定签核密码",
     "firstBanner": "这是你第一次使用签核密码",
@@ -28625,6 +28626,33 @@
     "what": {
       "progress": "派车进度",
       "einvoice": "e-Invoice"
+    }
+  },
+  "jb420": {
+    "gate": {
+      "noScaleNote": "地磅还没接好。车到回收场后照样会列在下面；地磅接好后，重量会自动传进来。",
+      "weighNeedsScale": "地磅还没接好，接好后才能上磅。车子会一直留在这个清单里。",
+      "arrived": "已到回收场，等待称重",
+      "arrivedAt": "{time} 到达",
+      "arrivedAtSite": "{time} 到达 {site}"
+    }
+  },
+  "jb421": {
+    "link": {
+      "action": "重新生成司机链接及二维码",
+      "title": "重新生成司机链接及二维码？",
+      "description": "会为这张订单的派车生成新的司机链接和二维码。",
+      "warning": "旧链接和旧二维码会马上失效，司机要用新的才能继续。订单编号、司机已做的步骤、照片和定位记录都不变。",
+      "confirm": "重新生成",
+      "noTrip": "这张订单现在没有进行中的派车，所以没有司机链接可以重新生成。",
+      "what": "这张订单的派车"
+    }
+  },
+  "jb419": {
+    "inventory": {
+      "balanceBefore": "调整前库存",
+      "signedBy": "签核人",
+      "pinNote": "按【记录调整】后，要输入六位数签核密码，验证通过才会调整库存。原有地磅记录和库存流水都不会改动。"
     }
   }
 }

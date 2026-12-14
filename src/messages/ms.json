@@ -21791,7 +21791,7 @@
     "expiredTitle": "Pautan ini tidak berfungsi lagi",
     "expiredBody": "Minta pengitar semula hantar semula.",
     "invalidTitle": "Pautan ini tidak berfungsi lagi",
-    "invalidBody": "Minta pengitar semula hantar semula, atau pastikan seluruh pautan disalin.",
+    "invalidBody": "Pautan ini mungkin telah diganti dengan yang baharu. Minta pautan baharu daripada pengitar semula, atau pastikan seluruh pautan disalin.",
     "otherDeviceTitle": "Pautan sedang digunakan pada telefon lain",
     "otherDeviceBody": "Pautan hanya berfungsi pada telefon pertama yang membukanya. Minta pengitar semula hantar semula.",
     "failedTitle": "Tidak dapat dibuka sekarang",
@@ -22767,7 +22767,8 @@
       "trial_convert": "Tukar syarikat percubaan kepada berbayar",
       "trial_change_plan": "Tukar pakej syarikat percubaan",
       "trial_modules": "Tukar modul syarikat percubaan",
-      "trial_pause": "Hentikan atau pulihkan syarikat percubaan"
+      "trial_pause": "Hentikan atau pulihkan syarikat percubaan",
+      "inventory_adjust": "Laraskan stok syarikat"
     },
     "firstTitle": "Tetapkan PIN pengesahan buat kali pertama",
     "firstBanner": "Ini kali pertama anda menggunakan PIN pengesahan",
@@ -28625,6 +28626,33 @@
     "what": {
       "progress": "kemajuan penghantaran",
       "einvoice": "e-Invois"
+    }
+  },
+  "jb420": {
+    "gate": {
+      "noScaleNote": "Jambatan timbang belum disambung. Lori yang tiba di tapak tetap disenaraikan di bawah; selepas jambatan timbang disambung, berat akan dihantar sendiri.",
+      "weighNeedsScale": "Jambatan timbang belum disambung, jadi lori belum boleh naik. Lori kekal dalam senarai ini.",
+      "arrived": "Di tapak, menunggu ditimbang",
+      "arrivedAt": "Tiba {time}",
+      "arrivedAtSite": "Tiba di {site}, {time}"
+    }
+  },
+  "jb421": {
+    "link": {
+      "action": "Pautan dan kod QR pemandu baharu",
+      "title": "Buat pautan dan kod QR pemandu baharu?",
+      "description": "Pautan dan kod QR pemandu baharu dibuat untuk perjalanan pesanan ini.",
+      "warning": "Pautan dan kod QR lama berhenti berfungsi serta-merta; pemandu meneruskan dengan yang baharu. Nombor pesanan, langkah yang telah dibuat pemandu, foto dan rekod GPS kekal.",
+      "confirm": "Buat pautan baharu",
+      "noTrip": "Pesanan ini tiada perjalanan yang sedang berjalan, jadi tiada pautan pemandu untuk diperbaharui.",
+      "what": "perjalanan pesanan ini"
+    }
+  },
+  "jb419": {
+    "inventory": {
+      "balanceBefore": "Stok sebelum",
+      "signedBy": "Ditandatangani oleh",
+      "pinNote": "Selepas anda tekan Rekod pelarasan, masukkan PIN pengesahan enam digit anda; stok hanya berubah selepas ia disahkan. Rekod jambatan timbang dan baris stok yang sedia ada tidak akan diubah."
     }
   }
 }

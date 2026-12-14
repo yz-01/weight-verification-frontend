@@ -13,6 +13,7 @@ import { PhotoLink } from "@/components/shared/photo-link";
 import { useAuth } from "@/components/providers/auth-provider";
 import { PhotoFileInput } from "@/components/shared/photo-file-input";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { RegenerateTripLinkButton } from "@/components/tasks/trip-link";
 import {
   FormSkeleton,
   LoadErrorCard,
@@ -280,6 +281,14 @@ export function ViewDispatch({
     !data.driver_sent;
   // JB346c 「无须结算，结束订单」: a collected / weighed load with no
   // settlement that never will be settled (the server checks the rest).
+  // JB421 (客户 12-14b 事项 9): 「允许回收商在称重完成前重新生成司机链接及二维码」
+  // - while a trip is running and the order is not weighed yet.
+  const canRegenerateLink =
+    isRecycler &&
+    can("task.assign") &&
+    (data.state === "ACCEPTED" || data.state === "RELEASED" || data.state === "COLLECTED") &&
+    !execution.weighing?.net_weight_kg &&
+    (data.tasks ?? []).some((task) => !["COMPLETED", "CANCELLED", "FAILED"].includes(task.state));
   const canCloseUnsettled =
     isRecycler &&
     can("settlement.create") &&
@@ -395,8 +404,9 @@ export function ViewDispatch({
           ) : null
         }
         actions={
-          canRelease || canCancel || canArrange || canCloseUnsettled ? (
+          canRelease || canCancel || canArrange || canCloseUnsettled || canRegenerateLink ? (
             <div className="flex flex-wrap items-center gap-2">
+              {canRegenerateLink && <RegenerateTripLinkButton dispatchId={data.id} />}
               {canCloseUnsettled && (
                 <Button size="sm" variant="outline" onClick={() => setClosingUnsettled(true)}>
                   <CircleSlash />
