@@ -5,7 +5,7 @@ import { LayoutDashboard } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { GateCard } from "@/components/dashboard/gate-card";
 import { useAuth } from "@/components/providers/auth-provider";
@@ -23,6 +23,8 @@ import {
   type WorkTab,
 } from "@/components/dashboard/headquarters-work";
 import { WallButton } from "@/components/dashboard/headquarters-wall";
+import { ProgressCostBoard } from "@/components/dashboard/progress-cost-board";
+import { useCurrentProject } from "@/components/providers/current-project-provider";
 import {
   HeadquartersByState,
   HeadquartersHero,
@@ -87,6 +89,11 @@ export function HeadquartersDashboard() {
   const photoWall = user?.features?.includes("photo_wall") ?? false;
   // JB250: 门岗记录 / 材料进场 not open for the company - their cards are not drawn.
   const modulesOff = new Set(user?.modules_off ?? []);
+  // JB422 (客户 12-14b 事项 7 二): the board's own project - the top bar's
+  // when one is chosen, else every project (costs); 「支持按项目切换」.
+  const topBar = useCurrentProject();
+  const [boardProject, setBoardProject] = useState<string | null>(null);
+  const shownBoardProject = boardProject ?? (topBar.active && topBar.projectId ? topBar.projectId : "all");
 
   return (
     <div className="space-y-4">
@@ -120,6 +127,8 @@ export function HeadquartersDashboard() {
               </Link>
             </div>
           </section>
+          {/* JB422: 各 Package 综合施工进度对比 + 项目现场费用总览, at a glance. */}
+          <ProgressCostBoard project={shownBoardProject} onProjectChange={setBoardProject} />
           <div data-dashboard-overview>
             <HeadquartersSiteActivity
               data={data}

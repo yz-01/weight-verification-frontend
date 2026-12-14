@@ -103,3 +103,26 @@ export function siteCostReportHref(
   if (source === "progress_claim" || source === "sundry_claims") params.set("settled", "1");
   return `${base}?${params.toString()}`;
 }
+
+/**
+ * JB422 (客户 12-14b 事项 7 二): the same overview for the 仪表盘 and the
+ * 总部大屏's cost block - no monthly trend (`months=0`), and with no 开始日期
+ * it reads from the project's start (`since=start`, 「项目开始至今」). `silent`:
+ * the wall keeps its last picture without a toast.
+ */
+export function getSiteCostBoard(
+  query: { project?: string; date_from?: string; date_to?: string },
+  options: { silent?: boolean } = {},
+): Promise<SiteCostOverview> {
+  return api.get<SiteCostOverview>(
+    "/api/site-cost-overview/get_overview/",
+    {
+      since: "start",
+      months: "0",
+      ...(query.date_from ? { date_from: query.date_from } : {}),
+      ...(query.date_to ? { date_to: query.date_to } : {}),
+      ...(query.project && query.project !== "all" ? { project: query.project } : {}),
+    },
+    options.silent ? { silent: true } : undefined,
+  );
+}

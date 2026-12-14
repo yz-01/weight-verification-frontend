@@ -99,7 +99,10 @@ function plan(overrides: Partial<ScheduleProjectProgressPlan> = {}): SchedulePro
 }
 
 describe("JB412 各工种进度曲线 on 项目进度摘要", () => {
-  it("keeps the 总曲线 and puts one curve per 施工分类 under it, in order, 未归类 last", () => {
+  // JB422 (客户 12-14b 事项 7 一 2: 「所有 Package（施工分类）的计划及实际进度曲线必须
+  // 合并在同一张图内，不要分别显示」): the per-施工分类 charts became ONE chart with
+  // a key - one key row per 施工分类, in order, 未归类 last.
+  it("keeps the 总曲线 and puts every 施工分类 on one chart beside it, in order, 未归类 last", () => {
     const html = render(<ScheduleProgressFigures plan={plan()} />);
     const whole = html.indexOf('data-slot="schedule-progress-curve"');
     const block = html.indexOf('data-slot="phase-progress-curves"');
@@ -108,9 +111,11 @@ describe("JB412 各工种进度曲线 on 项目进度摘要", () => {
     const names = ["结构工程", "装修工程", "机电工程", w.unclassified].map((name) => html.indexOf(name, block));
     expect(names.every((at) => at > -1)).toBe(true);
     expect([...names].sort((a, b) => a - b)).toEqual(names);
-    expect((html.match(/data-slot="phase-progress-curve"/g) ?? []).length).toBe(4);
-    expect(html).toContain(w.sectionTitle);
-    expect(html).toContain("2 项任务 · 计划 50% · 实际 40%");
+    expect(html).not.toContain('data-slot="phase-progress-curve"');
+    expect((html.match(/data-slot="phase-combined-chart"/g) ?? []).length).toBe(1);
+    expect((html.match(/data-slot="phase-key-row"/g) ?? []).length).toBe(4);
+    expect(html).toContain(zh.jb422.combinedTitle);
+    expect(html).toContain("2 项任务");
   });
 
   it("gives each 施工分类 its own colour, dashed planned and solid actual in it", () => {

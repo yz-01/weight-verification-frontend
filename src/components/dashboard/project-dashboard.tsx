@@ -7,6 +7,7 @@ import { useEffect } from "react";
 
 import { CompanyBanner } from "@/components/dashboard/company-banner";
 import { ContractorDashboard } from "@/components/dashboard/contractor-dashboard";
+import { ProgressCostBoard } from "@/components/dashboard/progress-cost-board";
 import { ProjectReference } from "@/components/dashboard/project-reference";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useCurrentProject } from "@/components/providers/current-project-provider";
@@ -68,6 +69,8 @@ export function ProjectDashboard() {
       />
       {/* 项目仪表板 as the client's picture (J34-5); everything it had before below. */}
       <ProjectReference project={project} />
+      {/* JB422 (客户 12-14b 事项 7 二): this project's 各 Package and site costs. */}
+      {project ? <ProgressCostBoard project={project} /> : null}
       <ContractorDashboard project={project} onProjectChange={choose} />
     </div>
   );
