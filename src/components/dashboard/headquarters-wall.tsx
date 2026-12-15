@@ -10,6 +10,7 @@ import { WallControl, WallScreen, type WallSource } from "@/components/dashboard
 import { WallCostRangeButton, useWallCostRange } from "@/components/dashboard/wall-cost-range";
 import { WallSettingsButton } from "@/components/dashboard/wall-settings";
 import { useAuth } from "@/components/providers/auth-provider";
+import { useSeesAmounts } from "@/hooks/use-sees-amounts";
 import { ApiError } from "@/interfaces/api";
 import { getSessionPortal } from "@/lib/auth-token";
 import { portalLoginPath, redirectWithFallback } from "@/lib/portal";
@@ -49,6 +50,11 @@ export function HeadquartersWall() {
   // JB422 (客户 12-14b 事项 7 二 2): 项目现场费用总览 on this wall for a reader
   // who may read 报表中心 (「保持现有数据查看权限」), with its own cost dates.
   const seesCosts = allowed && can("report.view");
+  // JB425 (客户 12-15 事项 4: 「确保仪表盘及总部大屏的费用金额按照授权范围显示」):
+  // 「金额查看」 off - the server blanks every amount, so the wall leaves the
+  // cost part and its 【费用日期】 out rather than turn to empty cost pages.
+  const seesAmounts = useSeesAmounts();
+  const showsCosts = seesCosts && seesAmounts;
   const [costRange, setCostRange] = useWallCostRange();
 
   useEffect(() => {
@@ -80,7 +86,7 @@ export function HeadquartersWall() {
       queryKey: WALL_KEY,
       load: getWallScreen,
       weather: getWallWeather,
-      ...(seesCosts
+      ...(showsCosts
         ? {
             costs: (project: string) =>
               getSiteCostBoard(
@@ -91,7 +97,7 @@ export function HeadquartersWall() {
           }
         : {}),
     }),
-    [seesCosts, costRange.from, costRange.to],
+    [showsCosts, costRange.from, costRange.to],
   );
   if (!allowed) return null;
   return (
@@ -99,7 +105,7 @@ export function HeadquartersWall() {
       source={source}
       controls={
         <>
-          {seesCosts && <WallCostRangeButton range={costRange} onChange={setCostRange} />}
+          {showsCosts && <WallCostRangeButton range={costRange} onChange={setCostRange} />}
           {manages && (
             <WallSettingsButton onSaved={() => void queryClient.invalidateQueries({ queryKey: WALL_KEY })} />
           )}
