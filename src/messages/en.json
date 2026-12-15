@@ -28733,6 +28733,7 @@
       "orderTotal": "Order total net weight ({count} lorries)",
       "orderTotalPartial": "Order total net weight ({confirmed} of {count} lorries confirmed)",
       "tripsUnfinished": "{trips} not weighed or ticket not confirmed yet. Issue the settlement once every lorry is confirmed.",
+      "closeHeld": "{trips} not weighed or ticket not confirmed yet. The order can be closed once every lorry is confirmed.",
       "orderFinal": "Order final settlement weight ({count} lorries together)",
       "orderFinalHint": "All lorries' actual net weights added up − deductions counted, worked out by the system"
     },

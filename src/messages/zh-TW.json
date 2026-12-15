@@ -28733,6 +28733,7 @@
       "orderTotal": "整張訂單合計淨重（{count} 車）",
       "orderTotalPartial": "整張訂單合計淨重（{count} 車中 {confirmed} 車已確認）",
       "tripsUnfinished": "{trips} 還沒過磅或地磅單沒確認。全部車次確認後才能開結算單。",
+      "closeHeld": "{trips} 還沒過磅或地磅單沒確認。全部車次確認後才能結束訂單。",
       "orderFinal": "整張訂單最終結算重量（{count} 車合計）",
       "orderFinalHint": "全部車次的實際淨重相加 − 計入的扣雜，系統自動計算"
     },

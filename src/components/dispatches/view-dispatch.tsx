@@ -315,7 +315,7 @@ export function ViewDispatch({
     : [];
   const closeUnsettledBlocked =
     unfinishedLorries.length > 0
-      ? t("jb426.ticket.tripsUnfinished", {
+      ? t("jb426.ticket.closeHeld", {
           trips: unfinishedLorries.map((no) => t("jb426.tripNo", { no })).join(t("jb426.listSeparator")),
         })
       : undefined;
@@ -443,6 +443,12 @@ export function ViewDispatch({
                   <CircleSlash />
                   {t("jb346c.noSettlement.action")}
                 </Button>
+              )}
+              {/* JB426: the reason in words beside the grey button, not only on hover. */}
+              {canCloseUnsettled && closeUnsettledBlocked && (
+                <span className="text-xs text-muted-foreground" data-testid="close-unsettled-held">
+                  {closeUnsettledBlocked}
+                </span>
               )}
               {/* The record panel's buttons, not pills (JB166, Lucas 11-11:
                   「这些按钮不consistent」). */}

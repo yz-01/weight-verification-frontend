@@ -96,6 +96,13 @@ describe("同一订单多车多趟 (事项 5)", () => {
     expect(zh.driverTaskLink.closedLorryBody).not.toContain("已经称重或已取消");
   });
 
+  it("re-check: 无须结算 held says why on screen, in words about closing the order", () => {
+    expect(order).toContain('t("jb426.ticket.closeHeld"');
+    expect(order).toContain('data-testid="close-unsettled-held"');
+    expect(zh.jb426.ticket.closeHeld).toContain("才能结束订单");
+    expect(zh.jb426.ticket.closeHeld).not.toContain("结算单");
+  });
+
   it("walk fix 3: every lorry's position under the order's map", () => {
     expect(progress).toContain("location.lorries");
     expect(progress).toContain('lorry("location.updatedAt"');

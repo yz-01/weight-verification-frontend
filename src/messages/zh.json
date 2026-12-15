@@ -28733,6 +28733,7 @@
       "orderTotal": "整张订单合计净重（{count} 车）",
       "orderTotalPartial": "整张订单合计净重（{count} 车中 {confirmed} 车已确认）",
       "tripsUnfinished": "{trips} 还没过磅或地磅单没确认。全部车次确认后才能开结算单。",
+      "closeHeld": "{trips} 还没过磅或地磅单没确认。全部车次确认后才能结束订单。",
       "orderFinal": "整张订单最终结算重量（{count} 车合计）",
       "orderFinalHint": "全部车次的实际净重相加 − 计入的扣杂，系统自动计算"
     },

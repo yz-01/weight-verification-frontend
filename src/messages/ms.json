@@ -28733,6 +28733,7 @@
       "orderTotal": "Jumlah berat bersih pesanan ({count} lori)",
       "orderTotalPartial": "Jumlah berat bersih pesanan ({confirmed} daripada {count} lori disahkan)",
       "tripsUnfinished": "{trips} belum ditimbang atau tiket belum disahkan. Keluarkan penyelesaian selepas semua lori disahkan.",
+      "closeHeld": "{trips} belum ditimbang atau tiket belum disahkan. Pesanan boleh ditutup selepas semua lori disahkan.",
       "orderFinal": "Berat penyelesaian akhir pesanan ({count} lori bersama)",
       "orderFinalHint": "Berat bersih sebenar semua lori dijumlahkan − potongan yang dikira, dikira oleh sistem"
     },
