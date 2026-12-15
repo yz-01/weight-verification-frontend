@@ -28674,7 +28674,7 @@
     "boardHelp": "直接读施工计划和报表中心的资料，自动更新，不用另外填写。",
     "chooseProject": "选择项目",
     "progressTitle": "所有 Package 综合施工进度对比",
-    "progressHelp": "浅色条：按计划今天应到 · 实色条：实际进度 · 竖线是计划的位置。",
+    "progressHelp": "浅色柱：按计划今天应到 · 实色柱：实际进度 · 柱上的虚线是计划的位置。",
     "progressPlan": "施工计划：{plan}",
     "progressChooseProject": "在上面选一个项目，就会显示它各工种的进度。",
     "progressNoPlan": "这个项目还没有施工计划。请先到「施工计划」建立。",
@@ -28691,5 +28691,11 @@
     "wallCostDates": "费用日期",
     "wallCostDatesHelp": "大屏上的现场费用按这段日期计算。两个都不填就是项目开始至今。",
     "wallCostApply": "用这段日期"
+  },
+  "jb424": {
+    "curveHelp": "和「项目进度摘要」里的是同一张图，数据自动同步更新：虚线是计划进度，实线是实际进度，每个 Package 一种颜色。把鼠标移到图上，可以看到那一天每个 Package 的进度。",
+    "curveChooseProject": "在上面选一个项目，这里就会显示它各 Package 的进度曲线。",
+    "legendPlanned": "计划进度（虚线）",
+    "legendActual": "实际进度（实线）"
   }
 }
