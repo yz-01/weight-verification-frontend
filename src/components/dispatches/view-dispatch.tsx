@@ -14,6 +14,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { PhotoFileInput } from "@/components/shared/photo-file-input";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { RegenerateTripLinkButton } from "@/components/tasks/trip-link";
+import { OrderTrips } from "@/components/tasks/order-trips";
 import {
   FormSkeleton,
   LoadErrorCard,
@@ -288,7 +289,10 @@ export function ViewDispatch({
     can("task.assign") &&
     (data.state === "ACCEPTED" || data.state === "RELEASED" || data.state === "COLLECTED") &&
     !execution.weighing?.net_weight_kg &&
-    (data.tasks ?? []).some((task) => !["COMPLETED", "CANCELLED", "FAILED"].includes(task.state));
+    (data.tasks ?? []).some((task) => !["COMPLETED", "CANCELLED", "FAILED"].includes(task.state)) &&
+    // JB426: with several lorries each one's link is made on its own line
+    // under 车次, so the order-wide button would not know which lorry.
+    (data.tasks ?? []).filter((task) => !["CANCELLED", "FAILED"].includes(task.state)).length <= 1;
   const canCloseUnsettled =
     isRecycler &&
     can("settlement.create") &&
@@ -548,6 +552,16 @@ export function ViewDispatch({
                   ) : null}
                 </div>
               </ShellPanel>
+            )}
+            {/* JB426 (客户 12-15 事项 5): 第1车、第2车… with their own tickets,
+                the order's total, and 【加派一车】 for the yard. */}
+            {(execution.tasks ?? []).length > 0 && (
+              <OrderTrips
+                order={data}
+                tasks={execution.tasks ?? []}
+                weighing={execution.weighing}
+                isRecycler={isRecycler}
+              />
             )}
             {execution?.weighing && (
               <ShellPanel title={t("dispatches.section.weighing")}>

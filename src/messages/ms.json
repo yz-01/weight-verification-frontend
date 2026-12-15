@@ -10153,7 +10153,9 @@
       "inventory_amount_not_allowed": "Pelarasan stok tiada amaun.",
       "einvoice_not_builder": "Hanya pembina pesanan ini boleh memuat naik e-Invoisnya.",
       "einvoice_ticket_not_confirmed": "Pengitar semula belum mengesahkan tiket timbang ini, jadi e-Invois belum boleh dimuat naik.",
-      "einvoice_no_order": "Penimbangan ini tiada pesanan pembina, jadi tiada e-Invois."
+      "einvoice_no_order": "Penimbangan ini tiada pesanan pembina, jadi tiada e-Invois.",
+      "dispatch_trip_not_chosen": "Pesanan {dispatch_no} ada beberapa lori. Dalam senarai pintu jambatan timbang, tekan [Timbang lori ini] pada lori (Lori 1, 2 ...) yang sedang naik.",
+      "settlement_trips_unfinished": "Lori {trips} bagi pesanan {dispatch_no} belum ditimbang atau tiket timbangnya belum disahkan. Sahkan tiket timbang setiap lori dahulu, kemudian keluarkan penyelesaian atau tutup pesanan."
     },
     "backToDashboard": "Kembali ke papan pemuka",
     "field": {
@@ -28394,7 +28396,8 @@
       "settlement_archived": "Sudah diarkibkan; tidak boleh diubah lagi.",
       "settlement_issued": "Penyelesaian sudah dikeluarkan.",
       "settlement_not_issued": "Keluarkan penyelesaian dahulu.",
-      "deductions_open": "Masih ada potongan menunggu jawapan kontraktor."
+      "deductions_open": "Masih ada potongan menunggu jawapan kontraktor.",
+      "trips_unfinished": "Ada lori pesanan ini yang belum ditimbang atau tiketnya belum disahkan. Keluarkan penyelesaian selepas semua lori disahkan."
     },
     "list": {
       "party": "Kontraktor / projek",
@@ -28695,5 +28698,28 @@
     "curveChooseProject": "Pilih satu projek di atas untuk melihat lengkung kemajuan setiap pakej di sini.",
     "legendPlanned": "Dirancang (putus-putus)",
     "legendActual": "Sebenar (penuh)"
+  },
+  "jb426": {
+    "tripNo": "Lori {no}",
+    "trips": {
+      "title": "Lori",
+      "hint": "Satu pesanan boleh menggunakan beberapa lori dan beberapa perjalanan; nombor pesanan kekal sama. Setiap lori ada nombor plat, pemandu, pautan pemandu, rekod perjalanan dan tiket timbang sendiri.",
+      "noNumber": "Tiada nombor",
+      "driver": "Pemandu",
+      "ticket": "Tiket timbang",
+      "net": "Bersih",
+      "notWeighed": "Belum ditimbang",
+      "waitingConfirm": "menunggu pengesahan",
+      "empty": "Belum ada lori dihantar untuk pesanan ini.",
+      "total": "{count} disahkan - jumlah berat bersih",
+      "totalHint": "Hanya lori dengan tiket timbang yang disahkan dikira. Penyelesaian menggunakan jumlah semua lori.",
+      "add": "Tambah satu lori",
+      "addTitle": "Tambah satu lori untuk pesanan {order}",
+      "addDescription": "Tidak perlu pesanan baharu dan nombor pesanan kekal sama. Isi pemandu dan nombor plat lori ini; ia dinomborkan sendiri (Lori 1, Lori 2, Lori 3 ...). Lori yang perjalanan sebelumnya belum selesai tidak boleh dihantar lagi - pilih lori lain."
+    },
+    "ticket": {
+      "trip": "Lori",
+      "orderTotal": "Jumlah berat bersih pesanan ({count} lori)"
+    }
   }
 }
