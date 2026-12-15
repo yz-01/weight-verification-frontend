@@ -8637,7 +8637,11 @@
       "LOADING": "装车",
       "OTHER": "其他",
       "PLATE": "车牌",
-      "VEHICLE": "车辆"
+      "VEHICLE": "车辆",
+      "ARRIVAL": "到场",
+      "LOADED": "装好货",
+      "GATEPASS": "出门证",
+      "ISSUE": "问题"
     },
     "release": {
       "byName": "放行人",
@@ -21798,7 +21802,8 @@
     "otherDeviceTitle": "链接已在另一部手机上使用",
     "otherDeviceBody": "这个链接只能在第一部打开它的手机上使用。请联系回收商重新发送。",
     "failedTitle": "暂时打不开",
-    "failedBody": "请检查网络后重试。"
+    "failedBody": "请检查网络后重试。",
+    "closedLorryBody": "你这一车的任务已经结束（未完成或已取消），不用再操作。订单的其他车照常进行。"
   },
   "technical": {
     "title": "技术管理",
@@ -28720,13 +28725,16 @@
       "add": "加派一车",
       "addTitle": "订单 {order} 加派一车",
       "addDescription": "不用重新开订单，订单编号不变。填这一车的司机和车牌，系统自动编号（第1车、第2车、第3车……）。同一辆车上一趟还没完成不能再派，换一辆车就可以。",
-      "weighTitle": "各车地磅单"
+      "weighTitle": "各车地磅单",
+      "weighedWaiting": "已过磅，等确认地磅单"
     },
     "ticket": {
       "trip": "车次",
       "orderTotal": "整张订单合计净重（{count} 车）",
       "orderTotalPartial": "整张订单合计净重（{count} 车中 {confirmed} 车已确认）",
-      "tripsUnfinished": "{trips} 还没过磅或地磅单没确认。全部车次确认后才能开结算单。"
+      "tripsUnfinished": "{trips} 还没过磅或地磅单没确认。全部车次确认后才能开结算单。",
+      "orderFinal": "整张订单最终结算重量（{count} 车合计）",
+      "orderFinalHint": "全部车次的实际净重相加 − 计入的扣杂，系统自动计算"
     },
     "listSeparator": "、",
     "location": {

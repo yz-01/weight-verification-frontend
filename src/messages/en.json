@@ -8637,7 +8637,11 @@
       "LOADING": "Loading",
       "OTHER": "Other",
       "PLATE": "Number plate",
-      "VEHICLE": "Vehicle"
+      "VEHICLE": "Vehicle",
+      "ARRIVAL": "On arrival",
+      "LOADED": "Loaded",
+      "GATEPASS": "Gate pass",
+      "ISSUE": "Problem"
     },
     "release": {
       "byName": "Released by",
@@ -21798,7 +21802,8 @@
     "otherDeviceTitle": "This link is in use on another phone",
     "otherDeviceBody": "The link works only on the first phone that opened it. Ask the recycler to send it again.",
     "failedTitle": "Cannot open right now",
-    "failedBody": "Check your connection and try again."
+    "failedBody": "Check your connection and try again.",
+    "closedLorryBody": "Your lorry's trip has ended (not completed or cancelled). Nothing more to do. The order's other lorries carry on."
   },
   "technical": {
     "title": "Technical management",
@@ -28720,13 +28725,16 @@
       "add": "Add a lorry",
       "addTitle": "Add a lorry to order {order}",
       "addDescription": "No new order is needed and the order number stays the same. Enter this lorry's driver and plate; it is numbered by itself (Lorry 1, Lorry 2, Lorry 3 ...). A lorry whose last trip is not finished cannot be sent again - choose another lorry.",
-      "weighTitle": "Each lorry's weigh ticket"
+      "weighTitle": "Each lorry's weigh ticket",
+      "weighedWaiting": "Weighed, ticket waiting for confirmation"
     },
     "ticket": {
       "trip": "Lorry",
       "orderTotal": "Order total net weight ({count} lorries)",
       "orderTotalPartial": "Order total net weight ({confirmed} of {count} lorries confirmed)",
-      "tripsUnfinished": "{trips} not weighed or ticket not confirmed yet. Issue the settlement once every lorry is confirmed."
+      "tripsUnfinished": "{trips} not weighed or ticket not confirmed yet. Issue the settlement once every lorry is confirmed.",
+      "orderFinal": "Order final settlement weight ({count} lorries together)",
+      "orderFinalHint": "All lorries' actual net weights added up − deductions counted, worked out by the system"
     },
     "listSeparator": ", ",
     "location": {

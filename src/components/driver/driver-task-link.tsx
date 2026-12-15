@@ -125,7 +125,10 @@ export function DriverTaskLink({ token: rawToken }: { token: string }) {
   const outcome = trip.error
     ? driverLinkOutcome(trip.error instanceof ApiError ? trip.error.code : "")
     : null;
-  if (outcome && outcome !== "failed") return <Ended outcome={outcome} />;
+  // JB426 re-walk: this lorry stopped while the order's other lorries go on.
+  const lorryStopped =
+    outcome === "closed" && trip.error instanceof ApiError && trip.error.values?.lorry_stopped === "yes";
+  if (outcome && outcome !== "failed") return <Ended outcome={outcome} lorryStopped={lorryStopped} />;
   if (!trip.data && outcome === "failed") {
     return (
       <Centered>
@@ -178,14 +181,22 @@ export function DriverTaskLink({ token: rawToken }: { token: string }) {
   );
 }
 
-function Ended({ outcome }: { outcome: "closed" | "expired" | "otherDevice" | "invalid" }) {
+function Ended({
+  outcome,
+  lorryStopped = false,
+}: {
+  outcome: "closed" | "expired" | "otherDevice" | "invalid";
+  lorryStopped?: boolean;
+}) {
   const t = useTranslations("driverTaskLink");
   const Icon = outcome === "otherDevice" ? Smartphone : Link2Off;
   return (
     <Centered>
       <Icon className="size-12 text-muted-foreground" />
       <h1 className="text-center text-xl font-bold leading-tight">{t(`${outcome}Title`)}</h1>
-      <p className="max-w-sm text-center text-sm text-muted-foreground">{t(`${outcome}Body`)}</p>
+      <p className="max-w-sm text-center text-sm text-muted-foreground">
+        {lorryStopped ? t("closedLorryBody") : t(`${outcome}Body`)}
+      </p>
     </Centered>
   );
 }

@@ -8637,7 +8637,11 @@
       "LOADING": "裝車",
       "OTHER": "其他",
       "PLATE": "車牌",
-      "VEHICLE": "車輛"
+      "VEHICLE": "車輛",
+      "ARRIVAL": "到場",
+      "LOADED": "裝好貨",
+      "GATEPASS": "出門證",
+      "ISSUE": "問題"
     },
     "release": {
       "byName": "放行人",
@@ -21798,7 +21802,8 @@
     "otherDeviceTitle": "連結已在另一部手機上使用",
     "otherDeviceBody": "這個連結只能在第一部打開它的手機上使用。請聯絡回收商重新發送。",
     "failedTitle": "暫時打不開",
-    "failedBody": "請檢查網路後重試。"
+    "failedBody": "請檢查網路後重試。",
+    "closedLorryBody": "你這一車的任務已經結束（未完成或已取消），不用再操作。訂單的其他車照常進行。"
   },
   "technical": {
     "title": "技術管理",
@@ -28720,13 +28725,16 @@
       "add": "加派一車",
       "addTitle": "訂單 {order} 加派一車",
       "addDescription": "不用重新開訂單，訂單編號不變。填這一車的司機和車牌，系統自動編號（第1車、第2車、第3車……）。同一輛車上一趟還沒完成不能再派，換一輛車就可以。",
-      "weighTitle": "各車地磅單"
+      "weighTitle": "各車地磅單",
+      "weighedWaiting": "已過磅，等確認地磅單"
     },
     "ticket": {
       "trip": "車次",
       "orderTotal": "整張訂單合計淨重（{count} 車）",
       "orderTotalPartial": "整張訂單合計淨重（{count} 車中 {confirmed} 車已確認）",
-      "tripsUnfinished": "{trips} 還沒過磅或地磅單沒確認。全部車次確認後才能開結算單。"
+      "tripsUnfinished": "{trips} 還沒過磅或地磅單沒確認。全部車次確認後才能開結算單。",
+      "orderFinal": "整張訂單最終結算重量（{count} 車合計）",
+      "orderFinalHint": "全部車次的實際淨重相加 − 計入的扣雜，系統自動計算"
     },
     "listSeparator": "、",
     "location": {

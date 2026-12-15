@@ -268,11 +268,18 @@ function TicketBody({ ticket, goBack }: { ticket: WeighTicket; goBack: () => voi
           {platformLoad && <DeductionsSection ticket={ticket} onChanged={refresh} />}
           {platformLoad && (
             <section className="px-6 py-4" data-jb409-final>
-              <h3 className="panel-title mb-1.5">{t("jb409.section.final")}</h3>
+              {/* JB426 re-walk: on an order with several lorries this is the whole order's weight, not this lorry's. */}
+              <h3 className="panel-title mb-1.5">
+                {ticket.order_lorries
+                  ? t("jb426.ticket.orderFinal", { count: ticket.order_lorries.trip_count })
+                  : t("jb409.section.final")}
+              </h3>
               <p className="tabular text-2xl font-semibold">
                 {kgText(ticket.settled_weight_kg, formatter) ?? "—"}
               </p>
-              <p className="text-xs text-muted-foreground">{t("jb409.ticket.finalHint")}</p>
+              <p className="text-xs text-muted-foreground">
+                {ticket.order_lorries ? t("jb426.ticket.orderFinalHint") : t("jb409.ticket.finalHint")}
+              </p>
             </section>
           )}
           <section className="px-6 py-4" data-jb409-confirm>

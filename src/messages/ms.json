@@ -8637,7 +8637,11 @@
       "LOADING": "Memuat",
       "OTHER": "Lain-lain",
       "PLATE": "Nombor plat",
-      "VEHICLE": "Kenderaan"
+      "VEHICLE": "Kenderaan",
+      "ARRIVAL": "Semasa tiba",
+      "LOADED": "Sudah dimuat",
+      "GATEPASS": "Pas keluar",
+      "ISSUE": "Masalah"
     },
     "release": {
       "byName": "Dilepaskan oleh",
@@ -21798,7 +21802,8 @@
     "otherDeviceTitle": "Pautan sedang digunakan pada telefon lain",
     "otherDeviceBody": "Pautan hanya berfungsi pada telefon pertama yang membukanya. Minta pengitar semula hantar semula.",
     "failedTitle": "Tidak dapat dibuka sekarang",
-    "failedBody": "Semak sambungan anda dan cuba lagi."
+    "failedBody": "Semak sambungan anda dan cuba lagi.",
+    "closedLorryBody": "Perjalanan lori anda telah tamat (tidak selesai atau dibatalkan). Tiada apa-apa lagi perlu dibuat. Lori lain pesanan ini diteruskan."
   },
   "technical": {
     "title": "Pengurusan teknikal",
@@ -28720,13 +28725,16 @@
       "add": "Tambah satu lori",
       "addTitle": "Tambah satu lori untuk pesanan {order}",
       "addDescription": "Tidak perlu pesanan baharu dan nombor pesanan kekal sama. Isi pemandu dan nombor plat lori ini; ia dinomborkan sendiri (Lori 1, Lori 2, Lori 3 ...). Lori yang perjalanan sebelumnya belum selesai tidak boleh dihantar lagi - pilih lori lain.",
-      "weighTitle": "Tiket timbang setiap lori"
+      "weighTitle": "Tiket timbang setiap lori",
+      "weighedWaiting": "Sudah ditimbang, tiket menunggu pengesahan"
     },
     "ticket": {
       "trip": "Lori",
       "orderTotal": "Jumlah berat bersih pesanan ({count} lori)",
       "orderTotalPartial": "Jumlah berat bersih pesanan ({confirmed} daripada {count} lori disahkan)",
-      "tripsUnfinished": "{trips} belum ditimbang atau tiket belum disahkan. Keluarkan penyelesaian selepas semua lori disahkan."
+      "tripsUnfinished": "{trips} belum ditimbang atau tiket belum disahkan. Keluarkan penyelesaian selepas semua lori disahkan.",
+      "orderFinal": "Berat penyelesaian akhir pesanan ({count} lori bersama)",
+      "orderFinalHint": "Berat bersih sebenar semua lori dijumlahkan − potongan yang dikira, dikira oleh sistem"
     },
     "listSeparator": ", ",
     "location": {

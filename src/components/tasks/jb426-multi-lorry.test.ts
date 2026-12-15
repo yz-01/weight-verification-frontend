@@ -27,6 +27,7 @@ const tripLink = read("src/components/tasks/trip-link.tsx");
 const ticket = read("src/components/weighing/weigh-ticket.tsx");
 const driverLink = read("src/components/driver/driver-task-link.tsx");
 const progress = read("src/components/dispatches/order-progress.tsx");
+const driverLinkPage = driverLink;
 
 describe("同一订单多车多趟 (事项 5)", () => {
   it("lists 第1车、第2车… on the order with plate, driver, state and each lorry's own ticket", () => {
@@ -81,6 +82,18 @@ describe("同一订单多车多趟 (事项 5)", () => {
       expect(locale.contractorOps.event.TRIP_CANCELLED).toBeTruthy();
     }
     expect(zh.contractorOps.event.TRIP_CANCELLED).not.toContain("订单已取消");
+  });
+
+  it("re-walk: order-wide final weight, lorry state from its ticket, 无须结算 held, words wrap", () => {
+    expect(ticket).toContain('t("jb426.ticket.orderFinal"');
+    expect(zh.jb426.ticket.orderFinal).toContain("整张订单最终结算重量");
+    expect(trips).toContain('t("trips.weighedWaiting")');
+    expect(order).toContain("disabledReason={closeUnsettledBlocked}");
+    expect(order).toContain("photoKindWord(photo.kind)");
+    expect(zh.dispatches.photoKind.GATEPASS).toBe("出门证");
+    expect(progress).not.toContain('className="truncate text-xs text-muted-foreground" title={who}');
+    expect(driverLinkPage).toContain('t("closedLorryBody")');
+    expect(zh.driverTaskLink.closedLorryBody).not.toContain("已经称重或已取消");
   });
 
   it("walk fix 3: every lorry's position under the order's map", () => {

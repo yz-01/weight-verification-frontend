@@ -267,6 +267,9 @@ export function ViewDispatch({
   };
   // JB426 (客户 12-15 事项 5): more than one lorry was ever sent on this order.
   const severalLorries = (execution.tasks ?? []).filter((task) => task.trip_no).length > 1;
+  // 执行照片: the driver's photo kind in the reader's words (「GATEPASS」 read raw).
+  const photoKindWord = (kind: string) =>
+    t.has(`dispatches.photoKind.${kind}`) ? t(`dispatches.photoKind.${kind}`) : kind;
   const canRelease =
     !isRecycler && can("dispatch.update") && data.state === "DRAFT";
   const canCancel =
@@ -300,6 +303,22 @@ export function ViewDispatch({
     can("settlement.create") &&
     (data.state === "COLLECTED" || data.state === "WEIGHED") &&
     !execution.settlement?.id;
+  // JB426 re-walk: lorries of a multi-lorry order still without a confirmed
+  // ticket - 无须结算 is refused by the server until they have one.
+  const countedLorries = (execution.tasks ?? []).filter((task) => !["CANCELLED", "FAILED"].includes(task.state));
+  const unfinishedLorries = countedLorries.length > 1
+    ? countedLorries
+        .filter((task) => task.weighing?.ticket_status !== "CONFIRMED")
+        .map((task) => task.trip_no)
+        .filter((no): no is number => typeof no === "number")
+        .sort((a, b) => a - b)
+    : [];
+  const closeUnsettledBlocked =
+    unfinishedLorries.length > 0
+      ? t("jb426.ticket.tripsUnfinished", {
+          trips: unfinishedLorries.map((no) => t("jb426.tripNo", { no })).join(t("jb426.listSeparator")),
+        })
+      : undefined;
 
   return (
     <RecordDetailFrame
@@ -414,7 +433,13 @@ export function ViewDispatch({
             <div className="flex flex-wrap items-center gap-2">
               {canRegenerateLink && <RegenerateTripLinkButton dispatchId={data.id} />}
               {canCloseUnsettled && (
-                <Button size="sm" variant="outline" onClick={() => setClosingUnsettled(true)}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={Boolean(closeUnsettledBlocked)}
+                  disabledReason={closeUnsettledBlocked}
+                  onClick={() => setClosingUnsettled(true)}
+                >
                   <CircleSlash />
                   {t("jb346c.noSettlement.action")}
                 </Button>
@@ -508,10 +533,18 @@ export function ViewDispatch({
                             : []),
                         ]}
                       />
-                      {(execution.tasks ?? []).map((task) =>
+                      {(execution.tasks ?? [])
+                        // JB426 re-walk: with several lorries only the lorries still on the order, each named 第N车.
+                        .filter((task) => !severalLorries || !["CANCELLED", "FAILED"].includes(task.state))
+                        .map((task) =>
                         task.latest_position ? (
                           <div key={`${task.id}-position`} className="min-w-0">
-                            <p className="text-xs text-muted-foreground">{t("dispatches.field.location")}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {severalLorries && task.trip_no
+                                ? `${t("jb426.tripNo", { no: task.trip_no })} · `
+                                : ""}
+                              {t("dispatches.field.location")}
+                            </p>
                             <a
                               href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${task.latest_position.latitude},${task.latest_position.longitude}`)}`}
                               target="_blank"
@@ -538,13 +571,13 @@ export function ViewDispatch({
                                 key={photo.id}
                                 href={photo.watermarked || photo.image}
                                 image
-                                label={photo.caption || photo.kind}
-                                photos={all.map((one) => ({ id: one.id, url: one.watermarked || one.image, label: one.caption || one.kind }))}
+                                label={photo.caption || photoKindWord(photo.kind)}
+                                photos={all.map((one) => ({ id: one.id, url: one.watermarked || one.image, label: one.caption || photoKindWord(one.kind) }))}
                                 index={index}
                                 className="overflow-hidden rounded-md border bg-muted/20"
                               >
-                                <Image src={photo.watermarked || photo.image} alt={photo.caption || photo.kind} width={360} height={270} unoptimized className="aspect-[4/3] w-full object-cover object-bottom" />
-                                <p className="truncate px-2 py-1 text-xs">{photo.caption || photo.kind}</p>
+                                <Image src={photo.watermarked || photo.image} alt={photo.caption || photoKindWord(photo.kind)} width={360} height={270} unoptimized className="aspect-[4/3] w-full object-cover object-bottom" />
+                                <p className="truncate px-2 py-1 text-xs">{photo.caption || photoKindWord(photo.kind)}</p>
                               </PhotoLink>
                             ))}
                           </div>

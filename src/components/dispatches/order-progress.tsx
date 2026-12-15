@@ -143,7 +143,8 @@ export function OrderStepBar({ steps }: { steps: OrderStep[] }) {
                       ? t("progress.now")
                       : t("progress.notYet")}
               </p>
-              {who ? <p className="truncate text-xs text-muted-foreground" title={who}>{who}</p> : null}
+              {/* JB426 re-walk: the lorry and driver words wrap, never cut off. */}
+              {who ? <p className="break-words text-xs text-muted-foreground">{who}</p> : null}
               {step.stored_tare ? <p className="text-xs text-muted-foreground">{t("progress.storedTare")}</p> : null}
             </div>
             {index < steps.length - 1 ? (

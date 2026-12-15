@@ -37,6 +37,21 @@ export function lorryKg(
   return `${formatter.number(Number(value), { maximumFractionDigits: 0 })} kg`;
 }
 
+/**
+ * Where one lorry is (JB426 re-walk): its own ticket decides once it is on the
+ * weighbridge - weighed and waiting for the ticket, or done - so the card never
+ * says 「已到回收场，等待称重」 of a lorry already weighed.
+ */
+function lorryStateWord(
+  task: WasteCollectionTask,
+  t: ReturnType<typeof useTranslations>,
+  root: ReturnType<typeof useTranslations>,
+): string {
+  if (task.weighing?.ticket_status === "CONFIRMED") return root("tasks.state.COMPLETED");
+  if (task.weighing && task.state === "DELIVERED") return t("trips.weighedWaiting");
+  return root(`tasks.state.${task.state}`);
+}
+
 /** Trips that are over: no link to make again, no lorry still to come. */
 const FINISHED = ["COMPLETED", "CANCELLED", "FAILED"];
 
@@ -104,8 +119,12 @@ export function OrderTrips({
                     </span>
                     <span className="tabular font-medium">{task.vehicle_plate}</span>
                     <StatusBadge
-                      label={root(`tasks.state.${task.state}`)}
-                      tone={TASK_STATE_TONE[task.state as TaskState] ?? "neutral"}
+                      label={lorryStateWord(task, t, root)}
+                      tone={
+                        ticket?.ticket_status === "CONFIRMED"
+                          ? TASK_STATE_TONE.COMPLETED
+                          : TASK_STATE_TONE[task.state as TaskState] ?? "neutral"
+                      }
                     />
                   </div>
                   <p className="text-sm text-muted-foreground">
