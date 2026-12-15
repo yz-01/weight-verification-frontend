@@ -378,7 +378,7 @@ export function SitePhotosTab() {
 
       {canWrite && (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed bg-muted/20 p-3 text-sm">
-          {/* JB352: the report collects these days, all ticked; the writer unticks what should not go in. */}
+          {/* JB423: the report takes in everything of its days - no ticking (客户 12-15 事项 1). */}
           <span className="text-muted-foreground">{t352("photosHint")}</span>
           <Button className="ml-auto" onClick={() => setWriting(true)}>
             <PenLine />
