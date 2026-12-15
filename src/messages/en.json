@@ -28691,5 +28691,8 @@
     "wallCostDates": "Cost dates",
     "wallCostDatesHelp": "The site costs on this screen add up these dates. Leave both empty for the project start to today.",
     "wallCostApply": "Use these dates"
+  },
+  "jb425": {
+    "amountsWhere": "\"See amounts\" is not ticked on a role; it is each person's own switch: Users → User management → [Edit] on the person → \"Access\" → \"Project back office\" → \"See amounts\", switch it off and press [Save]. That person then sees no amounts on the dashboard, the head-office wall screen or the reports (shown as \"—\")."
   }
 }

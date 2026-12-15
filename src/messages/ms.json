@@ -28691,5 +28691,8 @@
     "wallCostDates": "Tarikh kos",
     "wallCostDatesHelp": "Kos tapak pada skrin ini dikira untuk tarikh ini. Biarkan kosong untuk dari mula projek hingga hari ini.",
     "wallCostApply": "Guna tarikh ini"
+  },
+  "jb425": {
+    "amountsWhere": "\"Lihat jumlah wang\" tidak ditanda pada peranan; ia suis setiap orang: Pengguna → Pengurusan pengguna → [Sunting] pada orang itu → \"Akses\" → \"Pejabat projek\" → \"Lihat jumlah wang\", matikan dan tekan [Simpan]. Orang itu tidak lagi melihat jumlah wang pada papan pemuka, skrin besar ibu pejabat atau laporan (ditunjukkan \"—\")."
   }
 }
