@@ -21218,8 +21218,8 @@
     },
     "subtitle": {
       "phases": "Kategori pembinaan dan wajaran setiap projek. Telefon memilih satu bagi setiap foto kemajuan; kemajuan keseluruhan dikira ikut wajaran.",
-      "photos": "Foto kemajuan dari tapak, ikut tarikh dan kategori pembinaan. Tanda foto untuk menulis laporan harian.",
-      "reports": "Satu laporan sehari; buka untuk teks penuh dan foto yang dipilih.",
+      "photos": "Foto kemajuan yang diambil di tapak, dicari mengikut tarikh dan kategori kerja; \"Tulis laporan harian\" memasukkan setiap foto bagi tarikh yang dipilih.",
+      "reports": "Laporan harian; buka satu untuk membacanya penuh dengan setiap rekod dan foto di dalamnya.",
       "schedule": "Jadual pembinaan projek dan kemajuan sebenar.",
       "summary": "Ringkasan yang disusun sendiri oleh pengurus projek: teks, foto, kad nombor, carta.",
       "rain": "Rekod hujan dari 「Rainy Weather」 telefon: dua gambar setiap kali hujan, mula, tamat dan tempoh; jumlah bulanan, PDF bulanan, dan tanda untuk dipakej."
@@ -26479,16 +26479,8 @@
     "signerAction": "Ditandatangani"
   },
   "jb352": {
-    "help": "Pilih tarikh (hari ini secara lalai): setiap rekod kemajuan dan foto projek ini pada hari-hari itu dimasukkan, setiap satu dengan catatannya, semuanya dipilih. Nyahpilih yang tidak perlu. Simpan untuk membekukannya.",
-    "photosHint": "\"Tulis laporan harian\" memasukkan setiap rekod kemajuan dan foto bagi tarikh yang dipilih (hari ini secara lalai), semuanya dipilih; nyahpilih yang tidak perlu.",
-    "choiceHint": "Rekod dan foto yang dipilih masuk ke dalam laporan harian - pratonton, PDF, cetakan dan pakej sama; yang tidak dipilih tidak dipaparkan.",
-    "chosenCounts": "{records} rekod · {photos} foto dipilih (daripada {allRecords} · {allPhotos})",
-    "selectAll": "Pilih semua",
-    "selectNone": "Kosongkan semua",
-    "recordTick": "Pilih rekod ini",
-    "recordOut": "Tidak dalam laporan harian",
-    "groupPhotos": "Foto: {chosen} daripada {total} dipilih",
-    "deletedLocked": "Telah dipadam: setelah dinyahpilih, ia tidak boleh dipilih semula.",
+    "help": "Pilih hari pertama dan terakhir (hari ini secara lalai): setiap rekod kemajuan, catatan dan foto projek ini pada hari-hari itu dimasukkan sendiri - tiada apa perlu ditanda. Tukar tarikh dan ia dikemas kini. Simpan untuk membekukannya.",
+    "photosHint": "\"Tulis laporan harian\" memasukkan setiap rekod kemajuan, catatan dan foto bagi tarikh yang dipilih (hari ini secara lalai) - tiada apa perlu ditanda.",
     "titleWithProject": "Laporan harian · {project}",
     "weatherPastDay": "Hari pertama bukan hari ini, jadi cuaca hari itu tidak dapat dibaca. Sila isi sendiri.",
     "reference": "Laporan harian {days}"
@@ -27978,9 +27970,12 @@
     }
   },
   "jb400": {
-    "hint": "Diisi daripada rekod hujan projek ini; hari ini ialah cuaca semasa. Anda boleh mengubahnya.",
-    "none": "Tiada apa untuk diisi bagi hari-hari ini. Taip sendiri, atau biarkan kosong.",
+    "hint": "Diisi daripada rekod hujan projek ini, dijumlahkan dari hujan pertama hingga hari ini, dengan cuaca semasa hari ini. Anda boleh mengubahnya.",
+    "none": "Tiada apa untuk diisi. Taip sendiri, atau biarkan kosong.",
     "refill": "Isi semula daripada rekod hujan"
+  },
+  "jb423": {
+    "autoHint": "Setiap rekod, catatan dan foto dari hari pertama hingga terakhir dimasukkan ke laporan sendiri - tiada apa perlu ditanda. Tukar tarikh dan ia dikemas kini."
   },
   "jb402": {
     "button": "Batal sedia diselesaikan",

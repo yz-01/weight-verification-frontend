@@ -21218,8 +21218,8 @@
     },
     "subtitle": {
       "phases": "Each project's own construction categories and weights. The phone picks one with every progress photo; overall progress is weighted by them.",
-      "photos": "Progress photos from site, by date and construction category. Tick photos to write a daily report from them.",
-      "reports": "One report per day; open it for the full text and the photos chosen for it.",
+      "photos": "Progress photos taken on site, found by date and work category; \"Write daily report\" takes in every photo of the chosen days.",
+      "reports": "Daily reports; open one to read it in full with every record and photo it holds.",
       "schedule": "The project's construction schedule and actual progress.",
       "summary": "A summary the project manager arranges himself: text, photos, number cards, charts.",
       "rain": "Rain records from the phone's 「Rainy Weather」: two photos per rain, start, end and duration; monthly totals, the monthly PDF, and ticking into packages."
@@ -26479,16 +26479,8 @@
     "signerAction": "Signed"
   },
   "jb352": {
-    "help": "Choose the days (today by default): every progress record and photo of this project on those days is taken in, each with its note, all selected. Unselect what should not go in. Saving freezes it.",
-    "photosHint": "\"Write daily report\" takes in every progress record and photo of the chosen days (today by default), all selected; unselect what should not go in.",
-    "choiceHint": "Selected records and photos go into the daily report - its preview, PDF, print and packages alike; unselected ones do not appear.",
-    "chosenCounts": "{records} records · {photos} photos selected (of {allRecords} · {allPhotos})",
-    "selectAll": "Select all",
-    "selectNone": "Select none",
-    "recordTick": "Select this record",
-    "recordOut": "Not in the daily report",
-    "groupPhotos": "Photos: {chosen} of {total} selected",
-    "deletedLocked": "Deleted: once unselected, it cannot be selected again.",
+    "help": "Choose the first and last day (today by default): every progress record, note and photo of this project on those days goes into the report by itself - nothing to tick. Change the days and it updates. Saving freezes it.",
+    "photosHint": "\"Write daily report\" takes in every progress record, note and photo of the chosen days (today by default) - nothing to tick.",
     "titleWithProject": "Daily report · {project}",
     "weatherPastDay": "The first day is not today, so that day's weather cannot be read. Please fill it in.",
     "reference": "Daily report {days}"
@@ -27978,9 +27970,12 @@
     }
   },
   "jb400": {
-    "hint": "Filled in from this project's rain records; today is the live weather. You can change it.",
-    "none": "Nothing to fill in for these days. Type it yourself, or leave it empty.",
+    "hint": "Filled in from this project's rain records, added up from the first rain to today, with today's live weather. You can change it.",
+    "none": "Nothing to fill in. Type it yourself, or leave it empty.",
     "refill": "Fill in again from the rain records"
+  },
+  "jb423": {
+    "autoHint": "Every record, note and photo from the first to the last day goes into the report by itself - nothing to tick. Change the days and it updates."
   },
   "jb402": {
     "button": "Cancel ready-to-settle",
