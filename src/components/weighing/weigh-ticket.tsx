@@ -136,8 +136,19 @@ function kgText(value: string | null | undefined, formatter: ReturnType<typeof u
 }
 
 /** A button the server would refuse: greyed, with the reason (jb409.reason.*). */
-function reasonOf(action: WeighTicketAction | undefined, t: ReturnType<typeof useTranslations>) {
+function reasonOf(
+  action: WeighTicketAction | undefined,
+  t: ReturnType<typeof useTranslations>,
+  ticket?: WeighTicket,
+) {
   if (!action || action.allowed || !action.reason) return undefined;
+  const trips = ticket?.order_lorries?.unfinished_trips ?? [];
+  if (action.reason === "trips_unfinished" && trips.length > 0) {
+    // JB426 walk fix: which lorry still holds the settlement back - 「第2车 还没过磅…」.
+    return t("jb426.ticket.tripsUnfinished", {
+      trips: trips.map((no) => t("jb426.tripNo", { no })).join(t("jb426.listSeparator")),
+    });
+  }
   return t(`jb409.reason.${action.reason}`);
 }
 
@@ -336,6 +347,7 @@ function TicketBody({ ticket, goBack }: { ticket: WeighTicket; goBack: () => voi
 /** 回收商公司名称 · 地磅单编号 · 订单编号 · 建筑商及项目名称 · 车牌号码 · 废料种类. */
 export function TicketFacts({ ticket }: { ticket: WeighTicket }) {
   const t = useTranslations();
+  const formatter = useFormatter();
   const outbound = ticket.purpose === "OUTBOUND";
   const order = ticket.order;
   return (
@@ -361,12 +373,17 @@ export function TicketFacts({ ticket }: { ticket: WeighTicket }) {
             ) : null}
             {ticket.order_lorries ? (
               <ReadField
-                label={t("jb426.ticket.orderTotal", { count: ticket.order_lorries.trip_count })}
-                value={
-                  ticket.order_lorries.order_net_weight_kg
-                    ? `${ticket.order_lorries.order_net_weight_kg} kg`
-                    : null
+                label={
+                  // JB426 walk fix: 「2 车」 only when both lorries' tickets are in the total.
+                  (ticket.order_lorries.confirmed_count ?? ticket.order_lorries.trip_count) <
+                  ticket.order_lorries.trip_count
+                    ? t("jb426.ticket.orderTotalPartial", {
+                        count: ticket.order_lorries.trip_count,
+                        confirmed: ticket.order_lorries.confirmed_count ?? 0,
+                      })
+                    : t("jb426.ticket.orderTotal", { count: ticket.order_lorries.trip_count })
                 }
+                value={kgText(ticket.order_lorries.order_net_weight_kg, formatter)}
               />
             ) : null}
             <ReadField label={t("jb409.ticket.contractor")} value={order.contractor_name} />
@@ -802,7 +819,7 @@ export function SettlementSection({ ticket, onChanged }: { ticket: WeighTicket; 
                 <Button
                   requires={[[unitPrice, t("jb409.settlement.unitPrice")]]}
                   disabled={!settle.allowed || issue.isPending}
-                  disabledReason={reasonOf(settle, t)}
+                  disabledReason={reasonOf(settle, t, ticket)}
                   onClick={() => issue.mutate()}
                 >
                   <FileCheck2 className="h-4 w-4" />
@@ -813,7 +830,7 @@ export function SettlementSection({ ticket, onChanged }: { ticket: WeighTicket; 
             <p className="text-xs text-muted-foreground">{t("jb409.settlement.amountHint")}</p>
             <QueryFailedNote query={quote} what={t("settlements.what.quote")} />
             {!settle.allowed && settle.reason && settle.reason !== "no_permission" && (
-              <p className="text-sm text-warning" data-jb409-settle-reason>{t(`jb409.reason.${settle.reason}`)}</p>
+              <p className="text-sm text-warning" data-jb409-settle-reason>{reasonOf(settle, t, ticket)}</p>
             )}
           </div>
         ) : (

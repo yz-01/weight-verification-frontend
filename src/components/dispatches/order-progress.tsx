@@ -71,7 +71,21 @@ export function OrderProgressView({ progress }: { progress: OrderProgress }) {
   );
 }
 
-function whoText(step: OrderStep, t: ReturnType<typeof useTranslations>) {
+function whoText(
+  step: OrderStep,
+  t: ReturnType<typeof useTranslations>,
+  lorry?: ReturnType<typeof useTranslations>,
+) {
+  const text = whoWords(step, t);
+  // JB426 walk fix (「每一车独立关联车牌、司机…」): which 第N车 on an order with several.
+  if (step.trip_no && lorry) {
+    const no = lorry("tripNo", { no: step.trip_no });
+    return text ? `${no} · ${text}` : no;
+  }
+  return text;
+}
+
+function whoWords(step: OrderStep, t: ReturnType<typeof useTranslations>) {
   if (!step.by) return null;
   switch (step.key) {
     case "DISPATCHED":
@@ -89,13 +103,14 @@ function whoText(step: OrderStep, t: ReturnType<typeof useTranslations>) {
 
 export function OrderStepBar({ steps }: { steps: OrderStep[] }) {
   const t = useTranslations("jb414");
+  const lorry = useTranslations("jb426");
   const df = useDateFormat();
   return (
     <ol className="flex flex-col gap-2 md:flex-row md:items-stretch md:gap-1" data-jb414-steps>
       {steps.map((step, index) => {
         const done = step.status === "done";
         const current = step.status === "current";
-        const who = whoText(step, t);
+        const who = whoText(step, t, lorry);
         return (
           <li key={step.key} className="flex min-w-0 flex-1 items-stretch gap-1">
             <div
@@ -143,7 +158,12 @@ export function OrderStepBar({ steps }: { steps: OrderStep[] }) {
 
 export function OrderLocationCard({ location }: { location: OrderLocation }) {
   const t = useTranslations("jb414");
+  const lorry = useTranslations("jb426");
   const df = useDateFormat();
+  // JB426 walk fix: every lorry of an order with several on the map, not one.
+  const others = (location.lorries ?? []).filter(
+    (row) => row.task_id !== location.task_id && row.latest,
+  );
   const latest = location.latest;
   const latitude = latest ? Number(latest.latitude) : NaN;
   const longitude = latest ? Number(latest.longitude) : NaN;
@@ -158,7 +178,11 @@ export function OrderLocationCard({ location }: { location: OrderLocation }) {
           {t("location.title")}
         </p>
         <p className="text-xs text-muted-foreground">
-          {[plate ? t("location.plate", { plate }) : "", location.driver_name ? t("location.driver", { name: location.driver_name }) : ""]
+          {[
+            location.trip_no ? lorry("tripNo", { no: location.trip_no }) : "",
+            plate ? t("location.plate", { plate }) : "",
+            location.driver_name ? t("location.driver", { name: location.driver_name }) : "",
+          ]
             .filter(Boolean)
             .join(" · ")}
         </p>
@@ -175,6 +199,16 @@ export function OrderLocationCard({ location }: { location: OrderLocation }) {
                 detail: location.driver_name,
                 icon: "truck",
               },
+              ...others.map((row) => ({
+                id: `lorry-${row.task_id}`,
+                latitude: Number(row.latest!.latitude),
+                longitude: Number(row.latest!.longitude),
+                label: [row.trip_no ? lorry("tripNo", { no: row.trip_no }) : "", row.vehicle_plate]
+                  .filter(Boolean)
+                  .join(" "),
+                detail: row.driver_name,
+                icon: "truck" as const,
+              })),
             ]}
             paths={
               location.route.length > 1
@@ -207,6 +241,27 @@ export function OrderLocationCard({ location }: { location: OrderLocation }) {
           {t("location.noGps")}
         </p>
       )}
+      {(location.lorries ?? []).length > 1 ? (
+        <div className="mt-3 border-t pt-2" data-lorry-positions="">
+          <p className="mb-1 text-xs font-medium text-muted-foreground">{lorry("location.title")}</p>
+          <ul className="space-y-1 text-xs">
+            {(location.lorries ?? []).map((row) => (
+              <li key={row.task_id} className="flex flex-wrap gap-x-2">
+                <span className="font-semibold">
+                  {row.trip_no ? lorry("tripNo", { no: row.trip_no }) : lorry("trips.noNumber")}
+                </span>
+                <span className="tabular">{row.vehicle_plate}</span>
+                <span>{row.driver_name}</span>
+                <span className="text-muted-foreground">
+                  {row.latest
+                    ? lorry("location.updatedAt", { time: df.dateTime(row.latest.occurred_at) })
+                    : lorry("location.noGps")}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </div>
   );
 }

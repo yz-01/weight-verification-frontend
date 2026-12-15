@@ -14,7 +14,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { PhotoFileInput } from "@/components/shared/photo-file-input";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { RegenerateTripLinkButton } from "@/components/tasks/trip-link";
-import { OrderTrips } from "@/components/tasks/order-trips";
+import { OrderTicketList, OrderTrips } from "@/components/tasks/order-trips";
 import {
   FormSkeleton,
   LoadErrorCard,
@@ -265,6 +265,8 @@ export function ViewDispatch({
     weighing: data.weighing,
     settlement: data.settlement,
   };
+  // JB426 (客户 12-15 事项 5): more than one lorry was ever sent on this order.
+  const severalLorries = (execution.tasks ?? []).filter((task) => task.trip_no).length > 1;
   const canRelease =
     !isRecycler && can("dispatch.update") && data.state === "DRAFT";
   const canCancel =
@@ -565,18 +567,25 @@ export function ViewDispatch({
             )}
             {execution?.weighing && (
               <ShellPanel title={t("dispatches.section.weighing")}>
-                <PanelFacts
-                  facts={[
-                    // JB346c: the load's weighing opens from here, and back (weighing → 出场单).
-                    { label: t("dispatches.field.weighingNo"), value: <TraceLink href={`/weighing/${execution.weighing.session_id}`}>{execution.weighing.session_no}</TraceLink> },
-                    { label: t("dispatches.field.firstWeight"), value: execution.weighing.first_weight_kg ? `${execution.weighing.first_weight_kg} kg` : null },
-                    { label: t("dispatches.field.secondWeight"), value: execution.weighing.second_weight_kg ? `${execution.weighing.second_weight_kg} kg` : null },
-                    { label: t("dispatches.field.netWeight"), value: execution.weighing.net_weight_kg ? `${execution.weighing.net_weight_kg} kg` : null },
-                  ]}
-                />
-                {/* JB409: the official ticket prints once the recycler confirmed it. */}
-                {execution.weighing.ticket_status === "CONFIRMED" && (
-                  <div className="mt-3"><PrintTicketButton sessionId={execution.weighing.session_id} sessionNo={execution.weighing.session_no} /></div>
+                {/* JB426 walk fix (「每一车独立关联…地磅单」): with several lorries each lorry's ticket is listed. */}
+                {(execution.weighing.trip_count ?? 0) > 1 ? (
+                  <OrderTicketList tasks={execution.tasks ?? []} weighing={execution.weighing} />
+                ) : (
+                  <>
+                    <PanelFacts
+                      facts={[
+                        // JB346c: the load's weighing opens from here, and back (weighing → 出场单).
+                        { label: t("dispatches.field.weighingNo"), value: <TraceLink href={`/weighing/${execution.weighing.session_id}`}>{execution.weighing.session_no}</TraceLink> },
+                        { label: t("dispatches.field.firstWeight"), value: execution.weighing.first_weight_kg ? `${execution.weighing.first_weight_kg} kg` : null },
+                        { label: t("dispatches.field.secondWeight"), value: execution.weighing.second_weight_kg ? `${execution.weighing.second_weight_kg} kg` : null },
+                        { label: t("dispatches.field.netWeight"), value: execution.weighing.net_weight_kg ? `${execution.weighing.net_weight_kg} kg` : null },
+                      ]}
+                    />
+                    {/* JB409: the official ticket prints once the recycler confirmed it. */}
+                    {execution.weighing.ticket_status === "CONFIRMED" && (
+                      <div className="mt-3"><PrintTicketButton sessionId={execution.weighing.session_id} sessionNo={execution.weighing.session_no} /></div>
+                    )}
+                  </>
                 )}
               </ShellPanel>
             )}
@@ -635,6 +644,10 @@ export function ViewDispatch({
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium">
                         {/* W1-04: the words live under contractorOps.event. */}
+                        {/* JB426 walk fix: on an order with several lorries an event of one lorry says which 第N车. */}
+                        {severalLorries && typeof event.payload?.trip_no === "number"
+                          ? `${t("jb426.tripNo", { no: event.payload.trip_no })} · `
+                          : ""}
                         {dispatchEventWords(t, event.event_type, event.event_label)}
                       </p>
                       <p className="mt-0.5 text-xs text-muted-foreground">

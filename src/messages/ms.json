@@ -7121,7 +7121,8 @@
       "SETTLEMENT_LOCKED": "Penyelesaian dikunci",
       "WEIGHING_CONFIRMED": "Timbangan disahkan",
       "WEIGHING_STARTED": "Timbangan bermula",
-      "WEIGHING_VOIDED": "Timbangan dibatalkan"
+      "WEIGHING_VOIDED": "Timbangan dibatalkan",
+      "TRIP_CANCELLED": "Lori dibatalkan, pesanan diteruskan"
     },
     "evidenceProgress": "{current} foto telah diambil. Semua {required} foto wajib pertama mesti lengkap; foto tambahan boleh ditambah.",
     "field": {
@@ -9529,8 +9530,8 @@
       "submission_not_found": "Rekod ini bukan hantaran anda.",
       "supplier_not_found": "Pembekal itu tidak dijumpai.",
       "task_already_running": "Satu perjalanan sudah berjalan untuk muatan itu.",
-      "driver_on_trip": "Pemandu ini masih dalam perjalanan {task_no}. Selesaikan atau batalkan perjalanan itu dahulu, atau pilih pemandu lain.",
-      "vehicle_on_trip": "Lori ini masih dalam perjalanan {task_no}. Selesaikan atau batalkan perjalanan itu dahulu, atau pilih lori lain.",
+      "driver_on_trip": "Pemandu ini masih dalam perjalanan {trip_no_given, select, yes {Lori {trip_no} pesanan {dispatch_no} ({task_no})} other {{task_no}}}. Selesaikan atau batalkan perjalanan itu dahulu, atau pilih pemandu lain.",
+      "vehicle_on_trip": "Lori ini masih dalam perjalanan {trip_no_given, select, yes {Lori {trip_no} pesanan {dispatch_no} ({task_no})} other {{task_no}}}. Selesaikan atau batalkan perjalanan itu dahulu, atau pilih lori lain.",
       "dispatch_already_weighed": "Pesanan {dispatch_no} sudah ditimbang dua kali (bermuatan dan kosong). Ia tidak perlu naik jambatan timbang lagi - sahkan tiket timbangnya di Rekod timbangan.",
       "recycler_device_setup_hidden": "MSE menyediakan peranti dan sambungan sistem anda, jadi ia tidak dipaparkan di pejabat belakang pengitar semula. Hubungi MSE jika ada yang perlu diubah.",
       "task_already_started": "Perjalanan ini telah bermula dan tidak boleh ditugaskan semula.",
@@ -28718,11 +28719,20 @@
       "totalHint": "Hanya lori dengan tiket timbang yang disahkan dikira. Penyelesaian menggunakan jumlah semua lori.",
       "add": "Tambah satu lori",
       "addTitle": "Tambah satu lori untuk pesanan {order}",
-      "addDescription": "Tidak perlu pesanan baharu dan nombor pesanan kekal sama. Isi pemandu dan nombor plat lori ini; ia dinomborkan sendiri (Lori 1, Lori 2, Lori 3 ...). Lori yang perjalanan sebelumnya belum selesai tidak boleh dihantar lagi - pilih lori lain."
+      "addDescription": "Tidak perlu pesanan baharu dan nombor pesanan kekal sama. Isi pemandu dan nombor plat lori ini; ia dinomborkan sendiri (Lori 1, Lori 2, Lori 3 ...). Lori yang perjalanan sebelumnya belum selesai tidak boleh dihantar lagi - pilih lori lain.",
+      "weighTitle": "Tiket timbang setiap lori"
     },
     "ticket": {
       "trip": "Lori",
-      "orderTotal": "Jumlah berat bersih pesanan ({count} lori)"
+      "orderTotal": "Jumlah berat bersih pesanan ({count} lori)",
+      "orderTotalPartial": "Jumlah berat bersih pesanan ({confirmed} daripada {count} lori disahkan)",
+      "tripsUnfinished": "{trips} belum ditimbang atau tiket belum disahkan. Keluarkan penyelesaian selepas semua lori disahkan."
+    },
+    "listSeparator": ", ",
+    "location": {
+      "title": "Kedudukan setiap lori",
+      "noGps": "Belum ada kedudukan",
+      "updatedAt": "Dikemas kini {time}"
     }
   }
 }

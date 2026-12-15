@@ -7121,7 +7121,8 @@
       "SETTLEMENT_LOCKED": "Settlement locked",
       "WEIGHING_CONFIRMED": "Weighing confirmed",
       "WEIGHING_STARTED": "Weighing started",
-      "WEIGHING_VOIDED": "Weighing voided"
+      "WEIGHING_VOIDED": "Weighing voided",
+      "TRIP_CANCELLED": "Lorry cancelled, the order carries on"
     },
     "evidenceProgress": "Completed {current} photo(s). The first {required} required photos must all be taken; more photos may be added.",
     "field": {
@@ -9529,8 +9530,8 @@
       "submission_not_found": "That submission is not one of yours.",
       "supplier_not_found": "That supplier could not be found.",
       "task_already_running": "A trip is already running for that load.",
-      "driver_on_trip": "This driver is still on trip {task_no}. Finish or cancel that trip first, or choose another driver.",
-      "vehicle_on_trip": "This lorry is still on trip {task_no}. Finish or cancel that trip first, or choose another lorry.",
+      "driver_on_trip": "This driver is still on trip {trip_no_given, select, yes {Lorry {trip_no} of order {dispatch_no} ({task_no})} other {{task_no}}}. Finish or cancel that trip first, or choose another driver.",
+      "vehicle_on_trip": "This lorry is still on trip {trip_no_given, select, yes {Lorry {trip_no} of order {dispatch_no} ({task_no})} other {{task_no}}}. Finish or cancel that trip first, or choose another lorry.",
       "dispatch_already_weighed": "Order {dispatch_no} has already been weighed both ways (loaded and empty). It does not go on the weighbridge again - confirm its weigh ticket under Weighing records.",
       "recycler_device_setup_hidden": "MSE sets up your devices and system connections, so they are not shown in the recycler back office. Contact MSE if something needs to change.",
       "task_already_started": "This trip has already started and can no longer be reassigned.",
@@ -28718,11 +28719,20 @@
       "totalHint": "Only lorries with a confirmed weigh ticket are counted. The settlement uses the total of all lorries.",
       "add": "Add a lorry",
       "addTitle": "Add a lorry to order {order}",
-      "addDescription": "No new order is needed and the order number stays the same. Enter this lorry's driver and plate; it is numbered by itself (Lorry 1, Lorry 2, Lorry 3 ...). A lorry whose last trip is not finished cannot be sent again - choose another lorry."
+      "addDescription": "No new order is needed and the order number stays the same. Enter this lorry's driver and plate; it is numbered by itself (Lorry 1, Lorry 2, Lorry 3 ...). A lorry whose last trip is not finished cannot be sent again - choose another lorry.",
+      "weighTitle": "Each lorry's weigh ticket"
     },
     "ticket": {
       "trip": "Lorry",
-      "orderTotal": "Order total net weight ({count} lorries)"
+      "orderTotal": "Order total net weight ({count} lorries)",
+      "orderTotalPartial": "Order total net weight ({confirmed} of {count} lorries confirmed)",
+      "tripsUnfinished": "{trips} not weighed or ticket not confirmed yet. Issue the settlement once every lorry is confirmed."
+    },
+    "listSeparator": ", ",
+    "location": {
+      "title": "Each lorry's position",
+      "noGps": "No position yet",
+      "updatedAt": "Updated {time}"
     }
   }
 }

@@ -26,6 +26,7 @@ const gate = read("src/components/gate/gate-console.tsx");
 const tripLink = read("src/components/tasks/trip-link.tsx");
 const ticket = read("src/components/weighing/weigh-ticket.tsx");
 const driverLink = read("src/components/driver/driver-task-link.tsx");
+const progress = read("src/components/dispatches/order-progress.tsx");
 
 describe("同一订单多车多趟 (事项 5)", () => {
   it("lists 第1车、第2车… on the order with plate, driver, state and each lorry's own ticket", () => {
@@ -55,6 +56,36 @@ describe("同一订单多车多趟 (事项 5)", () => {
   it("shows the order's total of all lorries", () => {
     expect(trips).toContain("weighing?.total_net_weight_kg");
     expect(ticket).toContain("ticket.order_lorries.order_net_weight_kg");
+  });
+
+  // Walk fix round (lead's browser walk 12-15).
+  it("walk fix 4: whole kilograms with separators, and 「2 车」 only when both are confirmed", () => {
+    expect(trips).toContain("maximumFractionDigits: 0");
+    expect(trips).not.toContain("{ticket.net_weight_kg} kg");
+    expect(ticket).toContain('t("jb426.ticket.orderTotalPartial"');
+    expect(ticket).toContain("kgText(ticket.order_lorries.order_net_weight_kg, formatter)");
+    expect(zh.jb426.ticket.orderTotalPartial).toBe("整张订单合计净重（{count} 车中 {confirmed} 车已确认）");
+  });
+
+  it("walk fix 5: names the lorry - settle refusal, result panel, timeline, 称重结果, 派车进度", () => {
+    expect(ticket).toContain('t("jb426.ticket.tripsUnfinished"');
+    expect(tripLink).toContain('lorry("tripNo", { no: task.trip_no })');
+    expect(order).toContain("event.payload?.trip_no");
+    expect(order).toContain("<OrderTicketList");
+    expect(progress).toContain('lorry("tripNo", { no: step.trip_no })');
+    expect(zh.errors.api.vehicle_on_trip).toContain("订单 {dispatch_no} 第{trip_no}车");
+  });
+
+  it("walk fix 2: one lorry cancelled reads as that lorry, not the order", () => {
+    for (const locale of [en, ms, zhTW, zh]) {
+      expect(locale.contractorOps.event.TRIP_CANCELLED).toBeTruthy();
+    }
+    expect(zh.contractorOps.event.TRIP_CANCELLED).not.toContain("订单已取消");
+  });
+
+  it("walk fix 3: every lorry's position under the order's map", () => {
+    expect(progress).toContain("location.lorries");
+    expect(progress).toContain('lorry("location.updatedAt"');
   });
 
   it("names the lorry at the weighbridge gate and sends which one drives on", () => {

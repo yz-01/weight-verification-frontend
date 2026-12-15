@@ -7121,7 +7121,8 @@
       "SETTLEMENT_LOCKED": "结算已锁定",
       "WEIGHING_CONFIRMED": "称重已确认",
       "WEIGHING_STARTED": "已开始称重",
-      "WEIGHING_VOIDED": "称重已作废"
+      "WEIGHING_VOIDED": "称重已作废",
+      "TRIP_CANCELLED": "已取消派车（这一车），订单照常进行"
     },
     "evidenceProgress": "已拍摄 {current} 张。前 {required} 张必拍照片缺一不可，也可以继续新增其他照片。",
     "field": {
@@ -9529,8 +9530,8 @@
       "submission_not_found": "这条记录不是你提交的。",
       "supplier_not_found": "找不到这家供应商。",
       "task_already_running": "这车货已经有一趟任务在跑了。",
-      "driver_on_trip": "这位司机还在跑 {task_no} 这一趟。你先把那一趟完成或取消，再派车，或者换一位司机。",
-      "vehicle_on_trip": "这辆车还在跑 {task_no} 这一趟。你先把那一趟完成或取消，再派车，或者换一辆车。",
+      "driver_on_trip": "这位司机还在跑 {trip_no_given, select, yes {订单 {dispatch_no} 第{trip_no}车（{task_no}）} other {{task_no}}} 这一趟。你先把那一趟完成或取消，再派车，或者换一位司机。",
+      "vehicle_on_trip": "这辆车还在跑 {trip_no_given, select, yes {订单 {dispatch_no} 第{trip_no}车（{task_no}）} other {{task_no}}} 这一趟。你先把那一趟完成或取消，再派车，或者换一辆车。",
       "dispatch_already_weighed": "订单 {dispatch_no} 已经称好两次（重车和空车），不用再上磅。你到【称重记录】确认它的地磅单就可以。",
       "recycler_device_setup_hidden": "设备和系统连接由 MSE 帮你设定，回收商后台不显示这些资料。需要改的话，请联系 MSE。",
       "task_already_started": "这趟任务已经开始，无法再改派。",
@@ -28718,11 +28719,20 @@
       "totalHint": "只算已确认地磅单的车次。结算单按全部车次的合计重量开。",
       "add": "加派一车",
       "addTitle": "订单 {order} 加派一车",
-      "addDescription": "不用重新开订单，订单编号不变。填这一车的司机和车牌，系统自动编号（第1车、第2车、第3车……）。同一辆车上一趟还没完成不能再派，换一辆车就可以。"
+      "addDescription": "不用重新开订单，订单编号不变。填这一车的司机和车牌，系统自动编号（第1车、第2车、第3车……）。同一辆车上一趟还没完成不能再派，换一辆车就可以。",
+      "weighTitle": "各车地磅单"
     },
     "ticket": {
       "trip": "车次",
-      "orderTotal": "整张订单合计净重（{count} 车）"
+      "orderTotal": "整张订单合计净重（{count} 车）",
+      "orderTotalPartial": "整张订单合计净重（{count} 车中 {confirmed} 车已确认）",
+      "tripsUnfinished": "{trips} 还没过磅或地磅单没确认。全部车次确认后才能开结算单。"
+    },
+    "listSeparator": "、",
+    "location": {
+      "title": "各车位置",
+      "noGps": "还没有位置",
+      "updatedAt": "更新于 {time}"
     }
   }
 }

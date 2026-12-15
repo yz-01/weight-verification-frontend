@@ -7121,7 +7121,8 @@
       "SETTLEMENT_LOCKED": "結算已鎖定",
       "WEIGHING_CONFIRMED": "稱重已確認",
       "WEIGHING_STARTED": "已開始稱重",
-      "WEIGHING_VOIDED": "稱重已作廢"
+      "WEIGHING_VOIDED": "稱重已作廢",
+      "TRIP_CANCELLED": "已取消派車（這一車），訂單照常進行"
     },
     "evidenceProgress": "已拍攝 {current} 張。前 {required} 張必拍照片缺一不可，也可以繼續新增其他照片。",
     "field": {
@@ -9529,8 +9530,8 @@
       "submission_not_found": "這條記錄不是你提交的。",
       "supplier_not_found": "找不到這家供應商。",
       "task_already_running": "這車貨已經有一趟任務在跑了。",
-      "driver_on_trip": "這位司機還在跑 {task_no} 這一趟。你先把那一趟完成或取消，再派車，或者換一位司機。",
-      "vehicle_on_trip": "這輛車還在跑 {task_no} 這一趟。你先把那一趟完成或取消，再派車，或者換一輛車。",
+      "driver_on_trip": "這位司機還在跑 {trip_no_given, select, yes {訂單 {dispatch_no} 第{trip_no}車（{task_no}）} other {{task_no}}} 這一趟。你先把那一趟完成或取消，再派車，或者換一位司機。",
+      "vehicle_on_trip": "這輛車還在跑 {trip_no_given, select, yes {訂單 {dispatch_no} 第{trip_no}車（{task_no}）} other {{task_no}}} 這一趟。你先把那一趟完成或取消，再派車，或者換一輛車。",
       "dispatch_already_weighed": "訂單 {dispatch_no} 已經稱好兩次（重車和空車），不用再上磅。你到【稱重記錄】確認它的地磅單就可以。",
       "recycler_device_setup_hidden": "設備和系統連接由 MSE 幫你設定，回收商後台不顯示這些資料。需要改的話，請聯繫 MSE。",
       "task_already_started": "這趟任務已經開始，無法再改派。",
@@ -28718,11 +28719,20 @@
       "totalHint": "只算已確認地磅單的車次。結算單按全部車次的合計重量開。",
       "add": "加派一車",
       "addTitle": "訂單 {order} 加派一車",
-      "addDescription": "不用重新開訂單，訂單編號不變。填這一車的司機和車牌，系統自動編號（第1車、第2車、第3車……）。同一輛車上一趟還沒完成不能再派，換一輛車就可以。"
+      "addDescription": "不用重新開訂單，訂單編號不變。填這一車的司機和車牌，系統自動編號（第1車、第2車、第3車……）。同一輛車上一趟還沒完成不能再派，換一輛車就可以。",
+      "weighTitle": "各車地磅單"
     },
     "ticket": {
       "trip": "車次",
-      "orderTotal": "整張訂單合計淨重（{count} 車）"
+      "orderTotal": "整張訂單合計淨重（{count} 車）",
+      "orderTotalPartial": "整張訂單合計淨重（{count} 車中 {confirmed} 車已確認）",
+      "tripsUnfinished": "{trips} 還沒過磅或地磅單沒確認。全部車次確認後才能開結算單。"
+    },
+    "listSeparator": "、",
+    "location": {
+      "title": "各車位置",
+      "noGps": "還沒有位置",
+      "updatedAt": "更新於 {time}"
     }
   }
 }

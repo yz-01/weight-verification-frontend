@@ -40,10 +40,11 @@ export function TripLinkShare({
   task,
   linkUrl,
 }: {
-  task: Pick<DriverTaskDetail, "dispatch_no" | "task_no" | "driver_name" | "driver_phone" | "link">;
+  task: Pick<DriverTaskDetail, "dispatch_no" | "task_no" | "driver_name" | "driver_phone" | "link" | "trip_no">;
   linkUrl: string;
 }) {
   const t = useTranslations("tasks.link");
+  const lorry = useTranslations("jb426");
   const df = useDateFormat();
   const [copied, setCopied] = useState(false);
   const order = task.dispatch_no ?? task.task_no;
@@ -60,7 +61,11 @@ export function TripLinkShare({
       <div className="min-w-0 space-y-4">
         <div className="rounded-lg border bg-muted/30 px-3 py-2">
           <p className="text-xs text-muted-foreground">{t("order")}</p>
-          <p className="tabular text-lg font-semibold">{order}</p>
+          <p className="tabular text-lg font-semibold">
+            {order}
+            {/* JB426 (客户 12-15 事项 5 「系统自动按照第1车、第2车、第3车依次编号」). */}
+            {task.trip_no ? <span data-trip-no=""> · {lorry("tripNo", { no: task.trip_no })}</span> : null}
+          </p>
           <p className="text-sm text-muted-foreground">
             {[task.driver_name, task.driver_phone].filter(Boolean).join(" · ")}
           </p>
