@@ -28674,7 +28674,7 @@
     "boardHelp": "Read live from the schedule and the reports - nothing to fill in.",
     "chooseProject": "Choose a project",
     "progressTitle": "All packages: planned vs actual progress",
-    "progressHelp": "Faint bar: where the plan should be today · solid bar: actual · the mark shows the plan.",
+    "progressHelp": "Faint column: where the plan should be today · solid column: actual · the dashed top marks the plan.",
     "progressPlan": "Schedule: {plan}",
     "progressChooseProject": "Choose one project above to see each package's progress.",
     "progressNoPlan": "This project has no schedule yet. Add one under Schedule first.",
@@ -28694,5 +28694,11 @@
   },
   "jb425": {
     "amountsWhere": "\"See amounts\" is not ticked on a role; it is each person's own switch: Users → User management → [Edit] on the person → \"Access\" → \"Project back office\" → \"See amounts\", switch it off and press [Save]. That person then sees no amounts on the dashboard, the head-office wall screen or the reports (shown as \"—\")."
+  },
+  "jb424": {
+    "curveHelp": "The same chart as in the progress summary, updated automatically: dashed lines are planned progress, solid lines actual progress, one colour per package. Point at the chart to see every package on that day.",
+    "curveChooseProject": "Choose one project above to see each package's progress curves here.",
+    "legendPlanned": "Planned (dashed)",
+    "legendActual": "Actual (solid)"
   }
 }

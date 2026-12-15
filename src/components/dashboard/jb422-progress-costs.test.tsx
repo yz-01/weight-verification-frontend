@@ -164,7 +164,9 @@ describe("每个 Package 使用不同颜色 (客户 12-14b 事项 7)", () => {
 });
 
 describe("二 仪表盘", () => {
-  it("draws 项目总进度 then each package as paired bars, 落后 marked", () => {
+  // JB424 (客户 12-15 事项 3: 「左上方将现有横向进度条调整为竖向柱状图」): the 仪表盘 now
+  // draws these rows as columns (jb424-dashboard-columns.test.tsx); the bars stay on the 总部大屏.
+  it("draws 项目总进度 then each package as paired bars (总部大屏), 落后 marked", () => {
     const rows = phaseBarRows(
       { summary: { planned_progress: "50.00", actual_progress: "45.00" }, phase_curves: [phase(0), phase(1, { unclassified: true, phase_id: null, name: "" })] },
       { whole: w.wholeProject, unclassified: zh.jb412.unclassified },

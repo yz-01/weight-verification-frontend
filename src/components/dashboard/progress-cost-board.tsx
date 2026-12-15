@@ -22,16 +22,22 @@
  * (`schedule.view`) and the module; the costs need 报表中心's (`report.view`)
  * and are never a consultant's; 金额查看 off blanks every amount ("—").
  * Both refresh every minute and when the page comes back.
+ *
+ * JB424 (客户 12-15 事项 2 + 事项 3, 图1; 事项 3 came later and wins where they
+ * differ): on the left the packages stand as columns (`PhaseCompareColumns`)
+ * and under them sits 项目进度摘要's own 各 Package 综合进度对比 chart; the
+ * right side (项目现场费用总览) is as it was. Left and right share one height.
+ * Nothing new is worked out: same answers, same rights.
  */
 
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, Coins, Layers } from "lucide-react";
+import { ChevronRight, Coins, Layers, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { ringSegments } from "@/components/charts/chart-theme";
-import { percent, phaseColour, phaseGap } from "@/components/progress/phase-progress-curves";
+import { CombinedChart, percent, phaseColour, phaseGap } from "@/components/progress/phase-progress-curves";
 import { useAuth } from "@/components/providers/auth-provider";
 import { SOURCE_COLOR, rm, share } from "@/components/reports/site-cost-overview";
 import { QueryFailedNote } from "@/components/shared/page-primitives";
@@ -39,7 +45,7 @@ import { ProjectPicker } from "@/components/site-operations/project-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { ScheduleProjectProgressPlan } from "@/interfaces/schedule-planning";
+import type { SchedulePhaseCurve, ScheduleProjectProgressPlan } from "@/interfaces/schedule-planning";
 import { cn } from "@/lib/utils";
 import { getProjectScheduleProgress } from "@/services/schedule-planning.service";
 import {
@@ -86,9 +92,13 @@ export function phaseBarRows(
   ];
 }
 
-function width(value: string) {
+function clampPercent(value: string) {
   const number = Number(value);
-  return `${Math.max(0, Math.min(Number.isFinite(number) ? number : 0, 100))}%`;
+  return Math.max(0, Math.min(Number.isFinite(number) ? number : 0, 100));
+}
+
+function width(value: string) {
+  return `${clampPercent(value)}%`;
 }
 
 /**
@@ -140,6 +150,127 @@ export function PhaseCompareBars({ rows, size = "office" }: { rows: PhaseBarRow[
         );
       })}
     </ul>
+  );
+}
+
+const COLUMN_TICKS = [0, 20, 40, 60, 80, 100] as const;
+
+/**
+ * JB424 (客户 12-15 事项 3: 「左上方将现有横向进度条调整为竖向柱状图，保留项目总进度及各
+ * Package 的计划、实际和落后百分比」; 事项 2 图1): the same rows as
+ * `PhaseCompareBars`, standing up. One column per row on a 0-100% scale:
+ * 计划 is the faint wide column behind with a dashed top where the plan
+ * should be today, 实际 the solid column in front with its % above; under
+ * each, the name, 计划 x% and 落后 / 超前 / 按计划 as on the bars. Many
+ * packages scroll sideways instead of squeezing. The office board only: the
+ * 总部大屏 keeps `PhaseCompareBars`.
+ */
+export function PhaseCompareColumns({ rows }: { rows: PhaseBarRow[] }) {
+  const w = useTranslations("jb422");
+  return (
+    <div className="flex gap-1.5" data-slot="phase-compare-columns">
+      <div aria-hidden className="relative mt-6 h-48 w-9 shrink-0 text-2xs tabular-nums text-muted-foreground">
+        {COLUMN_TICKS.map((tick) => (
+          <span key={tick} className="absolute right-0 translate-y-1/2 leading-none" style={{ bottom: `${tick}%` }}>
+            {tick}%
+          </span>
+        ))}
+      </div>
+      <div className="min-w-0 flex-1 overflow-x-auto pb-1">
+        <ul
+          className="grid pt-6"
+          style={{ gridTemplateColumns: `repeat(${rows.length}, minmax(0, 1fr))`, minWidth: `${rows.length * 4.75}rem` }}
+        >
+          {rows.map((row) => {
+            const colour = row.colourIndex === null ? "var(--foreground)" : phaseColour(row.colourIndex, row.unclassified);
+            const gap = phaseGap({ planned_progress: row.planned, actual_progress: row.actual });
+            const top = Math.max(clampPercent(row.planned), clampPercent(row.actual));
+            return (
+              <li key={row.key} className="min-w-0" data-slot="phase-compare-column" data-behind={gap > 0 ? "true" : "false"}>
+                <div className="relative h-48" aria-hidden>
+                  {COLUMN_TICKS.map((tick) => (
+                    <span
+                      key={tick}
+                      className={cn("absolute inset-x-0 border-t", tick === 0 ? "border-border" : "border-[var(--viz-grid)]")}
+                      style={{ bottom: `${tick}%` }}
+                    />
+                  ))}
+                  {/* 计划: faint and wide, behind; its dashed top is where the plan should be today. */}
+                  <div
+                    className="absolute bottom-0 left-[14%] right-[14%] rounded-t-md border-t-2 border-dashed"
+                    style={{ height: width(row.planned), borderColor: colour, background: `color-mix(in oklab, ${colour} 22%, transparent)` }}
+                    data-slot="phase-column-planned"
+                  />
+                  {/* 实际: solid, in front. */}
+                  <div
+                    className="absolute bottom-0 left-[28%] right-[28%] rounded-t-md"
+                    style={{ height: width(row.actual), background: colour }}
+                    data-slot="phase-column-actual"
+                  />
+                  <span
+                    className="absolute inset-x-0 mb-1 text-center text-sm font-semibold tabular-nums"
+                    style={{ bottom: `${top}%` }}
+                  >
+                    {percent(row.actual)}
+                  </span>
+                </div>
+                <div className="mt-2 space-y-1 px-1 text-center">
+                  <p
+                    className={cn("line-clamp-2 break-words text-xs", row.colourIndex === null ? "font-semibold" : "font-medium")}
+                    title={row.name}
+                  >
+                    {row.colourIndex !== null ? (
+                      <span aria-hidden className="mr-1 inline-block size-2 rounded-sm align-middle" style={{ background: colour }} />
+                    ) : null}
+                    {row.name}
+                  </p>
+                  <p className="text-2xs tabular-nums text-muted-foreground">
+                    {w("barPlanned")} {percent(row.planned)}
+                    <span className="sr-only"> · {w("barActual")} {percent(row.actual)}</span>
+                  </p>
+                  <span
+                    className={cn(
+                      "inline-block rounded-full px-2 py-0.5 text-2xs font-semibold tabular-nums",
+                      gap > 0 ? "bg-tone-rose/15 text-tone-rose-fg" : gap < 0 ? "bg-tone-green/15 text-tone-green-fg" : "text-muted-foreground",
+                    )}
+                    data-slot="phase-gap"
+                  >
+                    {gap > 0 ? w("behind", { value: percent(gap) }) : gap < 0 ? w("ahead", { value: percent(-gap) }) : w("onPlan")}
+                  </span>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * JB424 (客户 12-15 事项 3 第 3 点): the key under the dashboard's copy of the
+ * 项目进度摘要 chart - dashed = 计划进度, solid = 实际进度, and each package's
+ * colour by name (the chart's own colours).
+ */
+export function PhaseCurveLegend({ phases, unclassified }: { phases: SchedulePhaseCurve[]; unclassified: string }) {
+  const w = useTranslations("jb424");
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground" data-slot="phase-curve-legend">
+      <span className="inline-flex items-center gap-1.5">
+        <span aria-hidden className="inline-block h-0 w-5 border-t-2 border-dashed border-muted-foreground" />
+        {w("legendPlanned")}
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span aria-hidden className="inline-block h-0.5 w-5 rounded bg-muted-foreground" />
+        {w("legendActual")}
+      </span>
+      {phases.map((phase) => (
+        <span key={phase.phase_id ?? "unclassified"} className="inline-flex items-center gap-1.5" data-slot="phase-curve-legend-item">
+          <span aria-hidden className="inline-block size-2.5 rounded-sm" style={{ background: phaseColour(phase.colour_index, phase.unclassified) }} />
+          <span className="text-foreground">{phase.unclassified ? unclassified : phase.name}</span>
+        </span>
+      ))}
+    </div>
   );
 }
 
@@ -290,6 +421,7 @@ export function ProgressCostBoard({
   onProjectChange?: (project: string) => void;
 }) {
   const w = useTranslations("jb422");
+  const w424 = useTranslations("jb424");
   const t259 = useTranslations("jb259");
   const t412 = useTranslations("jb412");
   const { user, can } = useAuth();
@@ -330,6 +462,36 @@ export function ProgressCostBoard({
     return `/reports/site-cost-overview?${params.toString()}`;
   })();
 
+  // JB424 (客户 12-15 事项 3 第 3 点): under the columns, 项目进度摘要's own
+  // 【各 Package 综合进度对比曲线图】 - the same component on the same answer
+  // (`phase_curves` of the plan shown above), so it refreshes with the board.
+  // 「全部项目」 has no one schedule: it says to choose a project, as the
+  // columns do. A plan with no 施工分类 yet: the columns' note says so and no
+  // empty chart is drawn.
+  const shownPhases = shown?.phase_curves ?? [];
+  const curveCard =
+    !one || (shown && shownPhases.length > 0) ? (
+      <div className="flex min-w-0 flex-1 flex-col rounded-xl border bg-card p-3 sm:p-4" data-slot="board-progress-curves">
+        <div className="mb-2 flex items-start gap-2">
+          <TrendingUp className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+          <div className="min-w-0">
+            <h3 className="text-sm font-medium">{w("combinedTitle")}</h3>
+            <p className="text-xs text-muted-foreground">{w424("curveHelp")}</p>
+          </div>
+        </div>
+        {!one ? (
+          <p className="text-sm text-muted-foreground" data-slot="board-curves-choose">{w424("curveChooseProject")}</p>
+        ) : (
+          <>
+            <div className="relative min-h-60 flex-1">
+              <CombinedChart phases={shownPhases} className="absolute inset-0" />
+            </div>
+            <PhaseCurveLegend phases={shownPhases} unclassified={t412("unclassified")} />
+          </>
+        )}
+      </div>
+    ) : null;
+
   return (
     <section className="surface-panel space-y-4 rounded-2xl p-4 sm:p-5" aria-label={w("boardTitle")} data-slot="progress-cost-board">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -350,38 +512,47 @@ export function ProgressCostBoard({
           </div>
         ) : null}
       </div>
-      <div className={cn("grid gap-4", showProgress && showCosts && "lg:grid-cols-2")}>
+      {/*
+        JB424 (客户 12-15 事项 3 第 5 点: 「左右卡片上下边框对齐，间距统一」): the grid
+        stretches both sides to one height on a wide screen; on the left the last
+        card takes up the slack, so the top and bottom edges line up. Narrow
+        screens stack them.
+      */}
+      <div className={cn("grid gap-4", showProgress && showCosts && "lg:grid-cols-2")} data-slot="board-grid">
         {showProgress ? (
-          <div className="min-w-0 rounded-xl border bg-card p-3 sm:p-4" data-slot="board-progress">
-            <div className="mb-3 flex items-start gap-2">
-              <Layers className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-              <div className="min-w-0">
-                <h3 className="text-sm font-medium">{w("progressTitle")}</h3>
-                <p className="text-xs text-muted-foreground">
-                  {shown && plans.length > 1 ? w("progressPlan", { plan: shown.plan_name }) : w("progressHelp")}
-                </p>
+          <div className="flex min-w-0 flex-col gap-4" data-slot="board-left">
+            <div className={cn("min-w-0 rounded-xl border bg-card p-3 sm:p-4", !curveCard && "flex-1")} data-slot="board-progress">
+              <div className="mb-3 flex items-start gap-2">
+                <Layers className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+                <div className="min-w-0">
+                  <h3 className="text-sm font-medium">{w("progressTitle")}</h3>
+                  <p className="text-xs text-muted-foreground">
+                    {shown && plans.length > 1 ? w("progressPlan", { plan: shown.plan_name }) : w("progressHelp")}
+                  </p>
+                </div>
               </div>
+              {!one ? (
+                <p className="text-sm text-muted-foreground" data-slot="board-progress-choose">{w("progressChooseProject")}</p>
+              ) : progress.isLoading ? (
+                <Skeleton className="h-56 w-full" />
+              ) : progress.isError ? (
+                <QueryFailedNote query={progress} what={w("progressTitle")} />
+              ) : !shown ? (
+                <p className="text-sm text-muted-foreground" data-slot="board-progress-none">{w("progressNoPlan")}</p>
+              ) : (
+                <>
+                  <PhaseCompareColumns rows={phaseBarRows(shown, words)} />
+                  {(shown.phase_curves ?? []).length === 0 ? (
+                    <p className="mt-3 text-xs text-muted-foreground" data-slot="board-progress-no-phases">{t412("noPhases")}</p>
+                  ) : null}
+                  <Link href="/progress?tab=summary" className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+                    {w("openSummary")}
+                    <ChevronRight className="size-3.5" aria-hidden />
+                  </Link>
+                </>
+              )}
             </div>
-            {!one ? (
-              <p className="text-sm text-muted-foreground" data-slot="board-progress-choose">{w("progressChooseProject")}</p>
-            ) : progress.isLoading ? (
-              <Skeleton className="h-32 w-full" />
-            ) : progress.isError ? (
-              <QueryFailedNote query={progress} what={w("progressTitle")} />
-            ) : !shown ? (
-              <p className="text-sm text-muted-foreground" data-slot="board-progress-none">{w("progressNoPlan")}</p>
-            ) : (
-              <>
-                <PhaseCompareBars rows={phaseBarRows(shown, words)} />
-                {(shown.phase_curves ?? []).length === 0 ? (
-                  <p className="mt-3 text-xs text-muted-foreground" data-slot="board-progress-no-phases">{t412("noPhases")}</p>
-                ) : null}
-                <Link href="/progress?tab=summary" className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
-                  {w("openSummary")}
-                  <ChevronRight className="size-3.5" aria-hidden />
-                </Link>
-              </>
-            )}
+            {curveCard}
           </div>
         ) : null}
         {showCosts ? (
