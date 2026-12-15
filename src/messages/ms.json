@@ -28697,7 +28697,10 @@
     "curveHelp": "Carta yang sama seperti dalam ringkasan kemajuan, dikemas kini secara automatik: garis putus-putus ialah kemajuan dirancang, garis penuh kemajuan sebenar, satu warna bagi setiap pakej. Halakan ke carta untuk melihat setiap pakej pada hari itu.",
     "curveChooseProject": "Pilih satu projek di atas untuk melihat lengkung kemajuan setiap pakej di sini.",
     "legendPlanned": "Dirancang (putus-putus)",
-    "legendActual": "Sebenar (penuh)"
+    "legendActual": "Sebenar (penuh)",
+    "columnsPlanned": "Lajur lebar pudar dan garis putus-putus: kemajuan yang sepatutnya hari ini mengikut pelan",
+    "columnsActual": "Lajur padu dan nombor di atas: kemajuan sebenar",
+    "columnsGap": "Beza antara keduanya ialah peratus lewat atau mendahului"
   },
   "jb426": {
     "tripNo": "Lori {no}",

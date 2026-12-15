@@ -168,81 +168,106 @@ const COLUMN_TICKS = [0, 20, 40, 60, 80, 100] as const;
 export function PhaseCompareColumns({ rows }: { rows: PhaseBarRow[] }) {
   const w = useTranslations("jb422");
   return (
-    <div className="flex gap-1.5" data-slot="phase-compare-columns">
-      <div aria-hidden className="relative mt-6 h-48 w-9 shrink-0 text-2xs tabular-nums text-muted-foreground">
-        {COLUMN_TICKS.map((tick) => (
-          <span key={tick} className="absolute right-0 translate-y-1/2 leading-none" style={{ bottom: `${tick}%` }}>
-            {tick}%
-          </span>
-        ))}
-      </div>
-      <div className="min-w-0 flex-1 overflow-x-auto pb-1">
-        <ul
-          className="grid pt-6"
-          style={{ gridTemplateColumns: `repeat(${rows.length}, minmax(0, 1fr))`, minWidth: `${rows.length * 4.75}rem` }}
-        >
-          {rows.map((row) => {
-            const colour = row.colourIndex === null ? "var(--foreground)" : phaseColour(row.colourIndex, row.unclassified);
-            const gap = phaseGap({ planned_progress: row.planned, actual_progress: row.actual });
-            const top = Math.max(clampPercent(row.planned), clampPercent(row.actual));
-            return (
-              <li key={row.key} className="min-w-0" data-slot="phase-compare-column" data-behind={gap > 0 ? "true" : "false"}>
-                <div className="relative h-48" aria-hidden>
-                  {COLUMN_TICKS.map((tick) => (
-                    <span
-                      key={tick}
-                      className={cn("absolute inset-x-0 border-t", tick === 0 ? "border-border" : "border-[var(--viz-grid)]")}
-                      style={{ bottom: `${tick}%` }}
+    <div>
+      <div className="flex gap-1.5" data-slot="phase-compare-columns">
+        <div aria-hidden className="relative mt-6 h-48 w-9 shrink-0 text-2xs tabular-nums text-muted-foreground">
+          {COLUMN_TICKS.map((tick) => (
+            <span key={tick} className="absolute right-0 translate-y-1/2 leading-none" style={{ bottom: `${tick}%` }}>
+              {tick}%
+            </span>
+          ))}
+        </div>
+        <div className="min-w-0 flex-1 overflow-x-auto pb-1">
+          <ul
+            className="grid pt-6"
+            style={{ gridTemplateColumns: `repeat(${rows.length}, minmax(0, 1fr))`, minWidth: `${rows.length * 4.75}rem` }}
+          >
+            {rows.map((row) => {
+              const colour = row.colourIndex === null ? "var(--foreground)" : phaseColour(row.colourIndex, row.unclassified);
+              const gap = phaseGap({ planned_progress: row.planned, actual_progress: row.actual });
+              const top = Math.max(clampPercent(row.planned), clampPercent(row.actual));
+              return (
+                <li key={row.key} className="min-w-0" data-slot="phase-compare-column" data-behind={gap > 0 ? "true" : "false"}>
+                  <div className="relative h-48" aria-hidden>
+                    {COLUMN_TICKS.map((tick) => (
+                      <span
+                        key={tick}
+                        className={cn("absolute inset-x-0 border-t", tick === 0 ? "border-border" : "border-[var(--viz-grid)]")}
+                        style={{ bottom: `${tick}%` }}
+                      />
+                    ))}
+                    {/* 计划: faint and wide, behind; its dashed top is where the plan should be today. */}
+                    <div
+                      className="absolute bottom-0 left-[14%] right-[14%] rounded-t-md border-t-2 border-dashed"
+                      style={{ height: width(row.planned), borderColor: colour, background: `color-mix(in oklab, ${colour} 22%, transparent)` }}
+                      data-slot="phase-column-planned"
                     />
-                  ))}
-                  {/* 计划: faint and wide, behind; its dashed top is where the plan should be today. */}
-                  <div
-                    className="absolute bottom-0 left-[14%] right-[14%] rounded-t-md border-t-2 border-dashed"
-                    style={{ height: width(row.planned), borderColor: colour, background: `color-mix(in oklab, ${colour} 22%, transparent)` }}
-                    data-slot="phase-column-planned"
-                  />
-                  {/* 实际: solid, in front. */}
-                  <div
-                    className="absolute bottom-0 left-[28%] right-[28%] rounded-t-md"
-                    style={{ height: width(row.actual), background: colour }}
-                    data-slot="phase-column-actual"
-                  />
-                  <span
-                    className="absolute inset-x-0 mb-1 text-center text-sm font-semibold tabular-nums"
-                    style={{ bottom: `${top}%` }}
-                  >
-                    {percent(row.actual)}
-                  </span>
-                </div>
-                <div className="mt-2 space-y-1 px-1 text-center">
-                  <p
-                    className={cn("line-clamp-2 break-words text-xs", row.colourIndex === null ? "font-semibold" : "font-medium")}
-                    title={row.name}
-                  >
-                    {row.colourIndex !== null ? (
-                      <span aria-hidden className="mr-1 inline-block size-2 rounded-sm align-middle" style={{ background: colour }} />
-                    ) : null}
-                    {row.name}
-                  </p>
-                  <p className="text-2xs tabular-nums text-muted-foreground">
-                    {w("barPlanned")} {percent(row.planned)}
-                    <span className="sr-only"> · {w("barActual")} {percent(row.actual)}</span>
-                  </p>
-                  <span
-                    className={cn(
-                      "inline-block rounded-full px-2 py-0.5 text-2xs font-semibold tabular-nums",
-                      gap > 0 ? "bg-tone-rose/15 text-tone-rose-fg" : gap < 0 ? "bg-tone-green/15 text-tone-green-fg" : "text-muted-foreground",
-                    )}
-                    data-slot="phase-gap"
-                  >
-                    {gap > 0 ? w("behind", { value: percent(gap) }) : gap < 0 ? w("ahead", { value: percent(-gap) }) : w("onPlan")}
-                  </span>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                    {/* 实际: solid, in front. */}
+                    <div
+                      className="absolute bottom-0 left-[28%] right-[28%] rounded-t-md"
+                      style={{ height: width(row.actual), background: colour }}
+                      data-slot="phase-column-actual"
+                    />
+                    <span
+                      className="absolute inset-x-0 mb-1 text-center text-sm font-semibold tabular-nums"
+                      style={{ bottom: `${top}%` }}
+                    >
+                      {percent(row.actual)}
+                    </span>
+                  </div>
+                  <div className="mt-2 space-y-1 px-1 text-center">
+                    <p
+                      className={cn("line-clamp-2 break-words text-xs", row.colourIndex === null ? "font-semibold" : "font-medium")}
+                      title={row.name}
+                    >
+                      {row.colourIndex !== null ? (
+                        <span aria-hidden className="mr-1 inline-block size-2 rounded-sm align-middle" style={{ background: colour }} />
+                      ) : null}
+                      {row.name}
+                    </p>
+                    <p className="text-2xs tabular-nums text-muted-foreground">
+                      {w("barPlanned")} {percent(row.planned)}
+                      <span className="sr-only"> · {w("barActual")} {percent(row.actual)}</span>
+                    </p>
+                    <span
+                      className={cn(
+                        "inline-block rounded-full px-2 py-0.5 text-2xs font-semibold tabular-nums",
+                        gap > 0 ? "bg-tone-rose/15 text-tone-rose-fg" : gap < 0 ? "bg-tone-green/15 text-tone-green-fg" : "text-muted-foreground",
+                      )}
+                      data-slot="phase-gap"
+                    >
+                      {gap > 0 ? w("behind", { value: percent(gap) }) : gap < 0 ? w("ahead", { value: percent(-gap) }) : w("onPlan")}
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
+      <ColumnsLegend />
+    </div>
+  );
+}
+
+/**
+ * Lucas 12-15 (asked what the column's two layers mean): a key that is always
+ * shown under the columns - the faint wide column with the dashed top is 计划,
+ * the solid one 实际, the space between them 落后 / 超前.
+ */
+function ColumnsLegend() {
+  const w = useTranslations("jb424");
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground" data-slot="phase-columns-legend">
+      <span className="inline-flex items-center gap-1.5">
+        <span aria-hidden className="inline-block h-3.5 w-4 rounded-t-sm border-t-2 border-dashed border-muted-foreground bg-muted-foreground/25" />
+        {w("columnsPlanned")}
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span aria-hidden className="inline-block h-3.5 w-2.5 rounded-t-sm bg-muted-foreground" />
+        {w("columnsActual")}
+      </span>
+      <span>{w("columnsGap")}</span>
     </div>
   );
 }

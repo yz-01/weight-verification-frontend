@@ -127,6 +127,16 @@ describe("事项 3 第 2 点: 竖向柱状图 - 项目总进度 first, then each
     expect(html).toContain("120%");
     expect(html).toContain(zh.jb412.unclassified);
   });
+
+  it("always shows a key under the columns: faint + dashed = 计划, solid = 实际, the space between = 落后 / 超前 (Lucas 12-15)", () => {
+    const rows = phaseBarRows(plan(three), { whole: w.wholeProject, unclassified: zh.jb412.unclassified });
+    const html = renderDetail(<PhaseCompareColumns rows={rows} />);
+    expect(html).toContain('data-slot="phase-columns-legend"');
+    expect(html.indexOf('data-slot="phase-compare-columns"')).toBeLessThan(html.indexOf('data-slot="phase-columns-legend"'));
+    expect(html).toContain(zh.jb424.columnsPlanned);
+    expect(html).toContain(zh.jb424.columnsActual);
+    expect(html).toContain(zh.jb424.columnsGap);
+  });
 });
 
 describe("事项 3 第 3 点: 左下方 the 项目进度摘要 chart itself", () => {

@@ -28697,7 +28697,10 @@
     "curveHelp": "和「項目進度摘要」裡的是同一張圖，數據自動同步更新：虛線是計劃進度，實線是實際進度，每個 Package 一種顏色。把滑鼠移到圖上，可以看到那一天每個 Package 的進度。",
     "curveChooseProject": "在上面選一個項目，這裡就會顯示它各 Package 的進度曲線。",
     "legendPlanned": "計劃進度（虛線）",
-    "legendActual": "實際進度（實線）"
+    "legendActual": "實際進度（實線）",
+    "columnsPlanned": "淺色寬柱和虛線：按計劃今天應到的進度",
+    "columnsActual": "實色柱和頂上的數字：實際進度",
+    "columnsGap": "兩者相差就是落後或超前的百分比"
   },
   "jb426": {
     "tripNo": "第{no}車",

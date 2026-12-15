@@ -28697,7 +28697,10 @@
     "curveHelp": "The same chart as in the progress summary, updated automatically: dashed lines are planned progress, solid lines actual progress, one colour per package. Point at the chart to see every package on that day.",
     "curveChooseProject": "Choose one project above to see each package's progress curves here.",
     "legendPlanned": "Planned (dashed)",
-    "legendActual": "Actual (solid)"
+    "legendActual": "Actual (solid)",
+    "columnsPlanned": "Faint wide column and dashed line: where the plan says it should be today",
+    "columnsActual": "Solid column and the number on top: actual progress",
+    "columnsGap": "The difference between them is how far behind or ahead"
   },
   "jb426": {
     "tripNo": "Lorry {no}",
