@@ -10153,7 +10153,9 @@
       "inventory_amount_not_allowed": "庫存調整沒有金額。",
       "einvoice_not_builder": "只有這張訂單的建築商可以上傳 e-Invoice。",
       "einvoice_ticket_not_confirmed": "回收商還沒確認這張地磅單，暫時不能上傳 e-Invoice。",
-      "einvoice_no_order": "這次稱重沒有建築商訂單，不需要 e-Invoice。"
+      "einvoice_no_order": "這次稱重沒有建築商訂單，不需要 e-Invoice。",
+      "dispatch_trip_not_chosen": "訂單 {dispatch_no} 有幾輛車。請在地磅門口的列表裡，點要上磅的那一車（第幾車）旁邊的【這輛車上磅】。",
+      "settlement_trips_unfinished": "訂單 {dispatch_no} 的第{trips}車還沒過磅或地磅單還沒確認。每一車的地磅單都確認後，才能開結算單或結束訂單。"
     },
     "backToDashboard": "返回儀表板",
     "field": {
@@ -28399,7 +28401,8 @@
       "settlement_archived": "已經歸檔，不能再改。",
       "settlement_issued": "結算單已經出了。",
       "settlement_not_issued": "先出結算單。",
-      "deductions_open": "還有扣雜在等建築商回應。"
+      "deductions_open": "還有扣雜在等建築商回應。",
+      "trips_unfinished": "這張訂單還有車沒過磅或地磅單沒確認。全部車次確認後才能開結算單。"
     },
     "list": {
       "party": "建築商 / 項目",
@@ -28691,5 +28694,28 @@
     "wallCostDates": "費用日期",
     "wallCostDatesHelp": "大屏上的現場費用按這段日期計算。兩個都不填就是項目開始至今。",
     "wallCostApply": "用這段日期"
+  },
+  "jb426": {
+    "tripNo": "第{no}車",
+    "trips": {
+      "title": "車次",
+      "hint": "同一個訂單可以安排多輛車、多趟運輸，訂單編號不變。每一車有自己的車牌、司機、司機連結、運輸記錄和地磅單。",
+      "noNumber": "未編號",
+      "driver": "司機",
+      "ticket": "地磅單",
+      "net": "淨重",
+      "notWeighed": "還沒稱重",
+      "waitingConfirm": "等確認",
+      "empty": "這張訂單還沒有派車。",
+      "total": "{count} 車已確認，合計淨重",
+      "totalHint": "只算已確認地磅單的車次。結算單按全部車次的合計重量開。",
+      "add": "加派一車",
+      "addTitle": "訂單 {order} 加派一車",
+      "addDescription": "不用重新開訂單，訂單編號不變。填這一車的司機和車牌，系統自動編號（第1車、第2車、第3車……）。同一輛車上一趟還沒完成不能再派，換一輛車就可以。"
+    },
+    "ticket": {
+      "trip": "車次",
+      "orderTotal": "整張訂單合計淨重（{count} 車）"
+    }
   }
 }

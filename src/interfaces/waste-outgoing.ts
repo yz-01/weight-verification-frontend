@@ -218,6 +218,21 @@ export interface WasteWeighing {
   is_test?: boolean;
   /** The 地磅单 status: printed and shown to the builder only once CONFIRMED (JB409). */
   ticket_status?: string;
+  /** JB426 (客户 12-15 事项 5): lorries sent on the order (not cancelled / failed). */
+  trip_count?: number;
+  /** JB426: how many lorries' confirmed tickets the total adds up. */
+  weighed_trip_count?: number;
+  /** JB426: 「所有车次的重量…自动汇总至原有订单编号」 - every lorry's confirmed ticket added up. */
+  total_net_weight_kg?: string | null;
+}
+
+/** JB426: one lorry's own weigh ticket on the order. */
+export interface WasteTripTicket {
+  session_id: string;
+  session_no: string;
+  net_weight_kg: string | null;
+  ticket_status: string;
+  weighed_at: string | null;
 }
 
 export interface WasteTaskPhoto {
@@ -246,6 +261,10 @@ export interface WasteDriverPosition {
 export interface WasteCollectionTask {
   id: string;
   task_no: string;
+  /** JB426: 第N车 on the order. */
+  trip_no?: number | null;
+  /** JB426: this lorry's own weigh ticket (not voided), if weighed. */
+  weighing?: WasteTripTicket | null;
   state: string;
   driver_name: string;
   vehicle_plate: string;

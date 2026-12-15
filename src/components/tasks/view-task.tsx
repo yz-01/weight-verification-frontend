@@ -243,7 +243,12 @@ export function ViewTask({
           // Load
           {
             label: t("tasks.field.dispatch"),
-            value: data.dispatch_no ?? t("tasks.noDispatch"),
+            // JB426 (客户 12-15 事项 5): the order and which lorry (第N车).
+            value: data.dispatch_no
+              ? data.trip_no
+                ? `${data.dispatch_no} · ${t("jb426.tripNo", { no: data.trip_no })}`
+                : data.dispatch_no
+              : t("tasks.noDispatch"),
           },
           { label: t("tasks.field.contractor"), value: data.contractor_name },
           { label: t("tasks.field.project"), value: data.project_name },

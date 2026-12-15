@@ -355,6 +355,20 @@ export function TicketFacts({ ticket }: { ticket: WeighTicket }) {
               label={t("jb409.ticket.orderNo")}
               value={<TraceLink href={`/dispatches/${order.id}`}>{order.dispatch_no}</TraceLink>}
             />
+            {/* JB426 (客户 12-15 事项 5): which lorry, and the order's total. */}
+            {ticket.trip_no ? (
+              <ReadField label={t("jb426.ticket.trip")} value={t("jb426.tripNo", { no: ticket.trip_no })} />
+            ) : null}
+            {ticket.order_lorries ? (
+              <ReadField
+                label={t("jb426.ticket.orderTotal", { count: ticket.order_lorries.trip_count })}
+                value={
+                  ticket.order_lorries.order_net_weight_kg
+                    ? `${ticket.order_lorries.order_net_weight_kg} kg`
+                    : null
+                }
+              />
+            ) : null}
             <ReadField label={t("jb409.ticket.contractor")} value={order.contractor_name} />
             <ReadField label={t("jb409.ticket.project")} value={order.project_name} />
           </>

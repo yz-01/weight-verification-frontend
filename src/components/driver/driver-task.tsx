@@ -405,6 +405,10 @@ export function DriverTask({
               {data.task_no}
             </span>
           )}
+          {/* JB426 (客户 12-15 事项 5): which lorry of the order this is. */}
+          {data.dispatch_no !== null && data.trip_no ? (
+            <StatusBadge label={t("jb426.tripNo", { no: data.trip_no })} tone="info" />
+          ) : null}
         </div>
 
         {/* The dispatch number is what the driver quotes at the gate, so it

@@ -35,6 +35,7 @@ import { getOrCreateFieldDeviceId } from "@/services/field-access.service";
 export function DriverTaskLink({ token: rawToken }: { token: string }) {
   const t = useTranslations("driverTaskLink");
   const common = useTranslations("common");
+  const lorry = useTranslations("jb426");
   const token = driverLinkToken(rawToken);
   const chatApp = typeof window === "undefined" ? null : inAppBrowserName();
   // A chat app's own browser keeps its own storage, so the link would stay
@@ -155,6 +156,10 @@ export function DriverTaskLink({ token: rawToken }: { token: string }) {
             <p className="text-xs text-muted-foreground">{t("order")}</p>
             <p className="tabular truncate text-base font-semibold text-foreground">
               {trip.data.dispatch_no ?? trip.data.task_no}
+              {/* JB426 (客户 12-15 事项 5): 第N车 of the order. */}
+              {trip.data.dispatch_no && trip.data.trip_no
+                ? ` · ${lorry("tripNo", { no: trip.data.trip_no })}`
+                : ""}
             </p>
           </div>
           {/* No offline sign here (JB207-5, Lucas 11-16 audit): it says

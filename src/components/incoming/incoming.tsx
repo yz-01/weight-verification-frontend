@@ -19,6 +19,7 @@ import { DISPATCH_STATE_TONE } from "@/components/dispatches/dispatches";
 import { useAuth } from "@/components/providers/auth-provider";
 import { AssignTripPanel } from "@/components/tasks/assign-trip";
 import { RegenerateTripLinkButton } from "@/components/tasks/trip-link";
+import { AddLorryButton } from "@/components/tasks/order-trips";
 import { DataTable, SortableHeader } from "@/components/shared/data-table";
 import { KpiCard } from "@/components/shared/kpi-card";
 import {
@@ -714,8 +715,11 @@ function OrderAssignmentDialog({
                   {/* JB421 (客户 12-14b 事项 9): a new driver link and QR code
                       before the weighing; the old link stops working. */}
                   {can("task.assign") && (
-                    <div className="mt-3">
+                    <div className="mt-3 flex flex-wrap gap-2">
                       <RegenerateTripLinkButton dispatchId={load.id} />
+                      {/* JB426 (客户 12-15 事项 5 「同一个订单编号允许安排多辆车
+                          及多趟运输，无需重新创建订单」): 第2车 on this order. */}
+                      <AddLorryButton order={load} />
                     </div>
                   )}
                 </div>

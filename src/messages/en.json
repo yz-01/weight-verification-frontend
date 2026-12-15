@@ -10153,7 +10153,9 @@
       "inventory_amount_not_allowed": "A stock adjustment has no amount.",
       "einvoice_not_builder": "Only the builder of this order can upload its e-Invoice.",
       "einvoice_ticket_not_confirmed": "The recycler has not confirmed this weighing ticket yet, so the e-Invoice cannot be uploaded.",
-      "einvoice_no_order": "This weighing has no builder order, so it has no e-Invoice."
+      "einvoice_no_order": "This weighing has no builder order, so it has no e-Invoice.",
+      "dispatch_trip_not_chosen": "Order {dispatch_no} has several lorries. In the weighbridge gate list, press [Weigh this lorry] on the lorry (Lorry 1, 2 ...) that is driving on.",
+      "settlement_trips_unfinished": "Lorry {trips} of order {dispatch_no} has not been weighed or its weigh ticket is not confirmed yet. Confirm every lorry's weigh ticket first, then issue the settlement or close the order."
     },
     "backToDashboard": "Back to dashboard",
     "field": {
@@ -28399,7 +28401,8 @@
       "settlement_archived": "Already archived; it can no longer change.",
       "settlement_issued": "The settlement has been issued.",
       "settlement_not_issued": "Issue the settlement first.",
-      "deductions_open": "A deduction is still waiting for the contractor's answer."
+      "deductions_open": "A deduction is still waiting for the contractor's answer.",
+      "trips_unfinished": "A lorry of this order is not weighed or its ticket is not confirmed yet. Issue the settlement once every lorry is confirmed."
     },
     "list": {
       "party": "Contractor / project",
@@ -28691,5 +28694,28 @@
     "wallCostDates": "Cost dates",
     "wallCostDatesHelp": "The site costs on this screen add up these dates. Leave both empty for the project start to today.",
     "wallCostApply": "Use these dates"
+  },
+  "jb426": {
+    "tripNo": "Lorry {no}",
+    "trips": {
+      "title": "Lorries",
+      "hint": "One order can take several lorries and several trips; the order number stays the same. Each lorry has its own plate, driver, driver link, trip record and weigh ticket.",
+      "noNumber": "No number",
+      "driver": "Driver",
+      "ticket": "Weigh ticket",
+      "net": "Net",
+      "notWeighed": "Not weighed yet",
+      "waitingConfirm": "waiting to be confirmed",
+      "empty": "No lorry has been sent for this order yet.",
+      "total": "{count} confirmed - total net weight",
+      "totalHint": "Only lorries with a confirmed weigh ticket are counted. The settlement uses the total of all lorries.",
+      "add": "Add a lorry",
+      "addTitle": "Add a lorry to order {order}",
+      "addDescription": "No new order is needed and the order number stays the same. Enter this lorry's driver and plate; it is numbered by itself (Lorry 1, Lorry 2, Lorry 3 ...). A lorry whose last trip is not finished cannot be sent again - choose another lorry."
+    },
+    "ticket": {
+      "trip": "Lorry",
+      "orderTotal": "Order total net weight ({count} lorries)"
+    }
   }
 }

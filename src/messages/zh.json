@@ -10153,7 +10153,9 @@
       "inventory_amount_not_allowed": "库存调整没有金额。",
       "einvoice_not_builder": "只有这张订单的建筑商可以上传 e-Invoice。",
       "einvoice_ticket_not_confirmed": "回收商还没确认这张地磅单，暂时不能上传 e-Invoice。",
-      "einvoice_no_order": "这次称重没有建筑商订单，不需要 e-Invoice。"
+      "einvoice_no_order": "这次称重没有建筑商订单，不需要 e-Invoice。",
+      "dispatch_trip_not_chosen": "订单 {dispatch_no} 有几辆车。请在地磅门口的列表里，点要上磅的那一车（第几车）旁边的【这辆车上磅】。",
+      "settlement_trips_unfinished": "订单 {dispatch_no} 的第{trips}车还没过磅或地磅单还没确认。每一车的地磅单都确认后，才能开结算单或结束订单。"
     },
     "backToDashboard": "返回仪表板",
     "field": {
@@ -28399,7 +28401,8 @@
       "settlement_archived": "已经归档，不能再改。",
       "settlement_issued": "结算单已经出了。",
       "settlement_not_issued": "先出结算单。",
-      "deductions_open": "还有扣杂在等建筑商回应。"
+      "deductions_open": "还有扣杂在等建筑商回应。",
+      "trips_unfinished": "这张订单还有车没过磅或地磅单没确认。全部车次确认后才能开结算单。"
     },
     "list": {
       "party": "建筑商 / 项目",
@@ -28691,5 +28694,28 @@
     "wallCostDates": "费用日期",
     "wallCostDatesHelp": "大屏上的现场费用按这段日期计算。两个都不填就是项目开始至今。",
     "wallCostApply": "用这段日期"
+  },
+  "jb426": {
+    "tripNo": "第{no}车",
+    "trips": {
+      "title": "车次",
+      "hint": "同一个订单可以安排多辆车、多趟运输，订单编号不变。每一车有自己的车牌、司机、司机链接、运输记录和地磅单。",
+      "noNumber": "未编号",
+      "driver": "司机",
+      "ticket": "地磅单",
+      "net": "净重",
+      "notWeighed": "还没称重",
+      "waitingConfirm": "等确认",
+      "empty": "这张订单还没有派车。",
+      "total": "{count} 车已确认，合计净重",
+      "totalHint": "只算已确认地磅单的车次。结算单按全部车次的合计重量开。",
+      "add": "加派一车",
+      "addTitle": "订单 {order} 加派一车",
+      "addDescription": "不用重新开订单，订单编号不变。填这一车的司机和车牌，系统自动编号（第1车、第2车、第3车……）。同一辆车上一趟还没完成不能再派，换一辆车就可以。"
+    },
+    "ticket": {
+      "trip": "车次",
+      "orderTotal": "整张订单合计净重（{count} 车）"
+    }
   }
 }

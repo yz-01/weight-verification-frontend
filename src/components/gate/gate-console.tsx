@@ -501,8 +501,12 @@ function InboundPanel({
 
   const weigh = useMutation({
     // 【这辆车上磅】: the signed-in person is 扫码人 by itself (server).
-    mutationFn: (dispatchNo: string) =>
-      scanDispatch({ scale: scaleId, dispatch_no: dispatchNo }),
+    // JB426 (客户 12-15 事项 5): a row of an order with several lorries is one
+    // lorry (第N车), and the press says which one drives on.
+    mutationFn: ({ dispatchNo, task }: { dispatchNo: string; task?: string }) =>
+      task
+        ? scanDispatch({ scale: scaleId, dispatch_no: dispatchNo, task })
+        : scanDispatch({ scale: scaleId, dispatch_no: dispatchNo }),
     onSuccess: () => {
       setSearch("");
       setError(null);
@@ -562,7 +566,7 @@ function InboundPanel({
               size="lg"
               disabledReason={scaleId === "" ? t("gate.noScales") : undefined}
               disabled={weigh.isPending || scaleId === ""}
-              onClick={() => weigh.mutate(search.trim())}
+              onClick={() => weigh.mutate({ dispatchNo: search.trim() })}
             >
               {weigh.isPending ? <Loader2 className="animate-spin" /> : <Truck />}
               {t("jb410.gate.weighTyped", { no: search.trim() })}
@@ -573,12 +577,16 @@ function InboundPanel({
         <ul className="divide-y rounded-lg border" data-gate-arrivals="">
           {rows.map((row) => (
             <ArrivalRow
-              key={row.id}
+              key={`${row.id}:${row.task_id ?? ""}`}
               row={row}
-              pending={weigh.isPending && weigh.variables === row.dispatch_no}
+              pending={
+                weigh.isPending &&
+                weigh.variables?.dispatchNo === row.dispatch_no &&
+                weigh.variables?.task === row.task_id
+              }
               disabled={weigh.isPending || scaleId === ""}
               disabledReason={scaleId === "" ? t("jb420.gate.weighNeedsScale") : undefined}
-              onWeigh={() => weigh.mutate(row.dispatch_no)}
+              onWeigh={() => weigh.mutate({ dispatchNo: row.dispatch_no, task: row.task_id })}
             />
           ))}
         </ul>
@@ -611,6 +619,9 @@ function ArrivalRow({
             {row.vehicle_plate || t("common.emptyValue")}
           </span>
           <span className="tabular text-sm text-muted-foreground">{row.dispatch_no}</span>
+          {row.task_id && row.trip_no ? (
+            <StatusBadge label={t("jb426.tripNo", { no: row.trip_no })} tone="info" />
+          ) : null}
           {row.waste_type && (
             <TypeBadge label={t(`dispatches.wasteType.${row.waste_type}`)} />
           )}

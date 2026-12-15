@@ -255,6 +255,8 @@ export interface DriverTask {
   is_running: boolean;
   dispatch: string | null;
   dispatch_no: string | null;
+  /** JB426 (客户 12-15 事项 5): 第N车 on its order; null without an order. */
+  trip_no?: number | null;
   waste_type: string | null;
   site: string;
   site_name: string;
@@ -577,6 +579,9 @@ export interface GateArrival {
   arrived_at?: string | null;
   /** JB420: the yard the lorry arrived at ("" when unknown). */
   site_name?: string;
+  /** JB426: on an order with several lorries, the row is one lorry (第N车). */
+  task_id?: string;
+  trip_no?: number | null;
 }
 
 /** JB410 地磅门口 【出货】: a buyer's empty lorry waiting to be loaded. */
@@ -601,6 +606,8 @@ export interface ScanDispatchPayload {
   vehicle_plate?: string;
   scanned_by_name?: string;
   expires_in_minutes?: number;
+  /** JB426: which lorry (第N车) of a multi-lorry order drives on. */
+  task?: string;
 }
 
 export type DeductionKind =
