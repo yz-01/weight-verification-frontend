@@ -166,7 +166,12 @@ export function PhaseProgressCurves({ phases }: { phases: SchedulePhaseCurve[] |
   );
 }
 
-function CombinedChart({ phases }: { phases: SchedulePhaseCurve[] }) {
+/**
+ * The combined chart alone. JB424 (客户 12-15 事项 3: 「左下方直接关联「项目进度摘要」中的
+ * 【各 Package 综合进度对比曲线图】，采用原有颜色、虚线计划进度及实线实际进度」): the
+ * 仪表盘 draws this same chart; `className` only sets its box (default: as here).
+ */
+export function CombinedChart({ phases, className }: { phases: SchedulePhaseCurve[]; className?: string }) {
   const t = useTranslations("jb289");
   const tPhase = useTranslations("jb412");
   const still = useReducedMotion();
@@ -177,7 +182,7 @@ function CombinedChart({ phases }: { phases: SchedulePhaseCurve[] }) {
   const todayDay = phases.find((phase) => phase.curve?.today)?.curve.today;
   const today = todayDay ? dayValue(todayDay) : null;
   return (
-    <div className="h-64 w-full sm:h-72" data-slot="phase-combined-chart">
+    <div className={className ?? "h-64 w-full sm:h-72"} data-slot="phase-combined-chart">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={rows} margin={CHART_MARGIN}>
           <CartesianGrid {...GRID_PROPS} />

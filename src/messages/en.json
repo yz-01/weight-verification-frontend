@@ -7121,7 +7121,8 @@
       "SETTLEMENT_LOCKED": "Settlement locked",
       "WEIGHING_CONFIRMED": "Weighing confirmed",
       "WEIGHING_STARTED": "Weighing started",
-      "WEIGHING_VOIDED": "Weighing voided"
+      "WEIGHING_VOIDED": "Weighing voided",
+      "TRIP_CANCELLED": "Lorry cancelled, the order carries on"
     },
     "evidenceProgress": "Completed {current} photo(s). The first {required} required photos must all be taken; more photos may be added.",
     "field": {
@@ -8636,7 +8637,11 @@
       "LOADING": "Loading",
       "OTHER": "Other",
       "PLATE": "Number plate",
-      "VEHICLE": "Vehicle"
+      "VEHICLE": "Vehicle",
+      "ARRIVAL": "On arrival",
+      "LOADED": "Loaded",
+      "GATEPASS": "Gate pass",
+      "ISSUE": "Problem"
     },
     "release": {
       "byName": "Released by",
@@ -9529,8 +9534,8 @@
       "submission_not_found": "That submission is not one of yours.",
       "supplier_not_found": "That supplier could not be found.",
       "task_already_running": "A trip is already running for that load.",
-      "driver_on_trip": "This driver is still on trip {task_no}. Finish or cancel that trip first, or choose another driver.",
-      "vehicle_on_trip": "This lorry is still on trip {task_no}. Finish or cancel that trip first, or choose another lorry.",
+      "driver_on_trip": "This driver is still on trip {trip_no_given, select, yes {Lorry {trip_no} of order {dispatch_no} ({task_no})} other {{task_no}}}. Finish or cancel that trip first, or choose another driver.",
+      "vehicle_on_trip": "This lorry is still on trip {trip_no_given, select, yes {Lorry {trip_no} of order {dispatch_no} ({task_no})} other {{task_no}}}. Finish or cancel that trip first, or choose another lorry.",
       "dispatch_already_weighed": "Order {dispatch_no} has already been weighed both ways (loaded and empty). It does not go on the weighbridge again - confirm its weigh ticket under Weighing records.",
       "recycler_device_setup_hidden": "MSE sets up your devices and system connections, so they are not shown in the recycler back office. Contact MSE if something needs to change.",
       "task_already_started": "This trip has already started and can no longer be reassigned.",
@@ -10153,7 +10158,9 @@
       "inventory_amount_not_allowed": "A stock adjustment has no amount.",
       "einvoice_not_builder": "Only the builder of this order can upload its e-Invoice.",
       "einvoice_ticket_not_confirmed": "The recycler has not confirmed this weighing ticket yet, so the e-Invoice cannot be uploaded.",
-      "einvoice_no_order": "This weighing has no builder order, so it has no e-Invoice."
+      "einvoice_no_order": "This weighing has no builder order, so it has no e-Invoice.",
+      "dispatch_trip_not_chosen": "Order {dispatch_no} has several lorries. In the weighbridge gate list, press [Weigh this lorry] on the lorry (Lorry 1, 2 ...) that is driving on.",
+      "settlement_trips_unfinished": "Lorry {trips} of order {dispatch_no} has not been weighed or its weigh ticket is not confirmed yet. Confirm every lorry's weigh ticket first, then issue the settlement or close the order."
     },
     "backToDashboard": "Back to dashboard",
     "field": {
@@ -21218,8 +21225,8 @@
     },
     "subtitle": {
       "phases": "Each project's own construction categories and weights. The phone picks one with every progress photo; overall progress is weighted by them.",
-      "photos": "Progress photos from site, by date and construction category. Tick photos to write a daily report from them.",
-      "reports": "One report per day; open it for the full text and the photos chosen for it.",
+      "photos": "Progress photos taken on site, found by date and work category; \"Write daily report\" takes in every photo of the chosen days.",
+      "reports": "Daily reports; open one to read it in full with every record and photo it holds.",
       "schedule": "The project's construction schedule and actual progress.",
       "summary": "A summary the project manager arranges himself: text, photos, number cards, charts.",
       "rain": "Rain records from the phone's 「Rainy Weather」: two photos per rain, start, end and duration; monthly totals, the monthly PDF, and ticking into packages."
@@ -21795,7 +21802,8 @@
     "otherDeviceTitle": "This link is in use on another phone",
     "otherDeviceBody": "The link works only on the first phone that opened it. Ask the recycler to send it again.",
     "failedTitle": "Cannot open right now",
-    "failedBody": "Check your connection and try again."
+    "failedBody": "Check your connection and try again.",
+    "closedLorryBody": "Your lorry's trip has ended (not completed or cancelled). Nothing more to do. The order's other lorries carry on."
   },
   "technical": {
     "title": "Technical management",
@@ -26479,16 +26487,8 @@
     "signerAction": "Signed"
   },
   "jb352": {
-    "help": "Choose the days (today by default): every progress record and photo of this project on those days is taken in, each with its note, all selected. Unselect what should not go in. Saving freezes it.",
-    "photosHint": "\"Write daily report\" takes in every progress record and photo of the chosen days (today by default), all selected; unselect what should not go in.",
-    "choiceHint": "Selected records and photos go into the daily report - its preview, PDF, print and packages alike; unselected ones do not appear.",
-    "chosenCounts": "{records} records · {photos} photos selected (of {allRecords} · {allPhotos})",
-    "selectAll": "Select all",
-    "selectNone": "Select none",
-    "recordTick": "Select this record",
-    "recordOut": "Not in the daily report",
-    "groupPhotos": "Photos: {chosen} of {total} selected",
-    "deletedLocked": "Deleted: once unselected, it cannot be selected again.",
+    "help": "Choose the first and last day (today by default): every progress record, note and photo of this project on those days goes into the report by itself - nothing to tick. Change the days and it updates. Saving freezes it.",
+    "photosHint": "\"Write daily report\" takes in every progress record, note and photo of the chosen days (today by default) - nothing to tick.",
     "titleWithProject": "Daily report · {project}",
     "weatherPastDay": "The first day is not today, so that day's weather cannot be read. Please fill it in.",
     "reference": "Daily report {days}"
@@ -27978,9 +27978,12 @@
     }
   },
   "jb400": {
-    "hint": "Filled in from this project's rain records; today is the live weather. You can change it.",
-    "none": "Nothing to fill in for these days. Type it yourself, or leave it empty.",
+    "hint": "Filled in from this project's rain records, added up from the first rain to today, with today's live weather. You can change it.",
+    "none": "Nothing to fill in. Type it yourself, or leave it empty.",
     "refill": "Fill in again from the rain records"
+  },
+  "jb423": {
+    "autoHint": "Every record, note and photo from the first to the last day goes into the report by itself - nothing to tick. Change the days and it updates."
   },
   "jb402": {
     "button": "Cancel ready-to-settle",
@@ -28399,7 +28402,8 @@
       "settlement_archived": "Already archived; it can no longer change.",
       "settlement_issued": "The settlement has been issued.",
       "settlement_not_issued": "Issue the settlement first.",
-      "deductions_open": "A deduction is still waiting for the contractor's answer."
+      "deductions_open": "A deduction is still waiting for the contractor's answer.",
+      "trips_unfinished": "A lorry of this order is not weighed or its ticket is not confirmed yet. Issue the settlement once every lorry is confirmed."
     },
     "list": {
       "party": "Contractor / project",
@@ -28674,7 +28678,7 @@
     "boardHelp": "Read live from the schedule and the reports - nothing to fill in.",
     "chooseProject": "Choose a project",
     "progressTitle": "All packages: planned vs actual progress",
-    "progressHelp": "Faint bar: where the plan should be today · solid bar: actual · the mark shows the plan.",
+    "progressHelp": "Faint column: where the plan should be today · solid column: actual · the dashed top marks the plan.",
     "progressPlan": "Schedule: {plan}",
     "progressChooseProject": "Choose one project above to see each package's progress.",
     "progressNoPlan": "This project has no schedule yet. Add one under Schedule first.",
@@ -28691,5 +28695,53 @@
     "wallCostDates": "Cost dates",
     "wallCostDatesHelp": "The site costs on this screen add up these dates. Leave both empty for the project start to today.",
     "wallCostApply": "Use these dates"
+  },
+  "jb425": {
+    "amountsWhere": "\"See amounts\" is not ticked on a role; it is each person's own switch: Users → User management → [Edit] on the person → \"Access\" → \"Project back office\" → \"See amounts\", switch it off and press [Save]. That person then sees no amounts on the dashboard, the head-office wall screen or the reports (shown as \"—\")."
+  },
+  "jb424": {
+    "curveHelp": "The same chart as in the progress summary, updated automatically: dashed lines are planned progress, solid lines actual progress, one colour per package. Point at the chart to see every package on that day.",
+    "curveChooseProject": "Choose one project above to see each package's progress curves here.",
+    "legendPlanned": "Planned (dashed)",
+    "legendActual": "Actual (solid)",
+    "columnsPlanned": "Faint wide column and dashed line: where the plan says it should be today",
+    "columnsActual": "Solid column and the number on top: actual progress",
+    "columnsGap": "The difference between them is how far behind or ahead"
+  },
+  "jb426": {
+    "tripNo": "Lorry {no}",
+    "trips": {
+      "title": "Lorries",
+      "hint": "One order can take several lorries and several trips; the order number stays the same. Each lorry has its own plate, driver, driver link, trip record and weigh ticket.",
+      "noNumber": "No number",
+      "driver": "Driver",
+      "ticket": "Weigh ticket",
+      "net": "Net",
+      "notWeighed": "Not weighed yet",
+      "waitingConfirm": "waiting to be confirmed",
+      "empty": "No lorry has been sent for this order yet.",
+      "total": "{count} confirmed - total net weight",
+      "totalHint": "Only lorries with a confirmed weigh ticket are counted. The settlement uses the total of all lorries.",
+      "add": "Add a lorry",
+      "addTitle": "Add a lorry to order {order}",
+      "addDescription": "No new order is needed and the order number stays the same. Enter this lorry's driver and plate; it is numbered by itself (Lorry 1, Lorry 2, Lorry 3 ...). A lorry whose last trip is not finished cannot be sent again - choose another lorry.",
+      "weighTitle": "Each lorry's weigh ticket",
+      "weighedWaiting": "Weighed, ticket waiting for confirmation"
+    },
+    "ticket": {
+      "trip": "Lorry",
+      "orderTotal": "Order total net weight ({count} lorries)",
+      "orderTotalPartial": "Order total net weight ({confirmed} of {count} lorries confirmed)",
+      "tripsUnfinished": "{trips} not weighed or ticket not confirmed yet. Issue the settlement once every lorry is confirmed.",
+      "closeHeld": "{trips} not weighed or ticket not confirmed yet. The order can be closed once every lorry is confirmed.",
+      "orderFinal": "Order final settlement weight ({count} lorries together)",
+      "orderFinalHint": "All lorries' actual net weights added up − deductions counted, worked out by the system"
+    },
+    "listSeparator": ", ",
+    "location": {
+      "title": "Each lorry's position",
+      "noGps": "No position yet",
+      "updatedAt": "Updated {time}"
+    }
   }
 }

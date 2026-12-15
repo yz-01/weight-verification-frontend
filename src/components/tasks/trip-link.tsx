@@ -40,10 +40,11 @@ export function TripLinkShare({
   task,
   linkUrl,
 }: {
-  task: Pick<DriverTaskDetail, "dispatch_no" | "task_no" | "driver_name" | "driver_phone" | "link">;
+  task: Pick<DriverTaskDetail, "dispatch_no" | "task_no" | "driver_name" | "driver_phone" | "link" | "trip_no">;
   linkUrl: string;
 }) {
   const t = useTranslations("tasks.link");
+  const lorry = useTranslations("jb426");
   const df = useDateFormat();
   const [copied, setCopied] = useState(false);
   const order = task.dispatch_no ?? task.task_no;
@@ -60,7 +61,11 @@ export function TripLinkShare({
       <div className="min-w-0 space-y-4">
         <div className="rounded-lg border bg-muted/30 px-3 py-2">
           <p className="text-xs text-muted-foreground">{t("order")}</p>
-          <p className="tabular text-lg font-semibold">{order}</p>
+          <p className="tabular text-lg font-semibold">
+            {order}
+            {/* JB426 (客户 12-15 事项 5 「系统自动按照第1车、第2车、第3车依次编号」). */}
+            {task.trip_no ? <span data-trip-no=""> · {lorry("tripNo", { no: task.trip_no })}</span> : null}
+          </p>
           <p className="text-sm text-muted-foreground">
             {[task.driver_name, task.driver_phone].filter(Boolean).join(" · ")}
           </p>
@@ -218,9 +223,15 @@ export function SendTripLinkDialog({
  */
 export function RegenerateTripLinkButton({
   dispatchId,
+  taskId,
   size = "sm",
 }: {
   dispatchId: string;
+  /**
+   * JB426 (客户 12-15 事项 5 「每一车独立关联…司机链接」): on an order with
+   * several lorries, the lorry (第N车) whose link is made again.
+   */
+  taskId?: string;
   size?: "sm" | "default";
 }) {
   const t = useTranslations("jb421.link");
@@ -231,27 +242,37 @@ export function RegenerateTripLinkButton({
         <QrCode />
         {t("action")}
       </Button>
-      {open && <RegenerateTripLinkDialog dispatchId={dispatchId} onClose={() => setOpen(false)} />}
+      {open && (
+        <RegenerateTripLinkDialog dispatchId={dispatchId} taskId={taskId} onClose={() => setOpen(false)} />
+      )}
     </>
   );
 }
 
 function RegenerateTripLinkDialog({
   dispatchId,
+  taskId,
   onClose,
 }: {
   dispatchId: string;
+  taskId?: string;
   onClose: () => void;
 }) {
   const t = useTranslations("jb421.link");
   const link = useTranslations("tasks.link");
   const common = useTranslations("common");
   const queryClient = useQueryClient();
+  const lorry = useTranslations("jb426");
   const trip = useQuery({
-    queryKey: ["tasks", "running-for-dispatch", dispatchId],
-    queryFn: () => getTasks({ dispatch: dispatchId, running: "true", page_size: 1 }),
+    queryKey: ["tasks", "running-for-dispatch", dispatchId, taskId ?? ""],
+    queryFn: () =>
+      taskId
+        ? getTasks({ dispatch: dispatchId, running: "true", page_size: 50 })
+        : getTasks({ dispatch: dispatchId, running: "true", page_size: 1 }),
   });
-  const task = trip.data?.results[0];
+  const task = taskId
+    ? trip.data?.results.find((row) => row.id === taskId)
+    : trip.data?.results[0];
   const make = useMutation({
     mutationFn: () => sendTaskLink(task!.id, linkRulePayload(DEFAULT_LINK_RULE)),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["tasks"] }),
@@ -281,7 +302,12 @@ function RegenerateTripLinkDialog({
           <div className="rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-sm">
             <p className="font-medium">{t("warning")}</p>
             <p className="mt-1 text-muted-foreground">
-              {[task.dispatch_no ?? task.task_no, task.driver_name, task.vehicle_plate]
+              {[
+                task.dispatch_no ?? task.task_no,
+                taskId && task.trip_no ? lorry("tripNo", { no: task.trip_no }) : null,
+                task.driver_name,
+                task.vehicle_plate,
+              ]
                 .filter(Boolean)
                 .join(" · ")}
             </p>

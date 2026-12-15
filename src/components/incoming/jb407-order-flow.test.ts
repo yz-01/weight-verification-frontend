@@ -104,7 +104,11 @@ describe("JB407 order window", () => {
     }
     expect(zh.errors.api.driver_on_trip).toContain("你");
     expect(zh.errors.api.driver_on_trip).not.toContain("您");
-    expect(zh.errors.api.driver_on_trip.replace("{task_no}", "")).not.toMatch(/[A-Za-z]{3,}/);
+    // JB426 walk fix (「仅拦截同一辆车尚未完成当前任务时的重复派车」): the sentence
+    // also names 第N车 of which order, through ICU placeholders; those names
+    // (lower case) are not words the reader sees.
+    expect(zh.errors.api.driver_on_trip.replace(/[a-z_]+/g, "")).not.toMatch(/[A-Za-z]{3,}/);
+    expect(zh.errors.api.vehicle_on_trip).toContain("第{trip_no}车");
   });
 
   it("7: the 「已接受，不需要再接受」 line is gone", () => {

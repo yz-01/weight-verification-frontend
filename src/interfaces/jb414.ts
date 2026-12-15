@@ -47,6 +47,19 @@ export interface OrderStep {
   by: string;
   /** 出磅 by the lorry's stored empty weight (固定皮重). */
   stored_tare?: boolean;
+  /** JB426: on an order with several lorries, which 第N车 the step is of. */
+  trip_no?: number;
+}
+
+/** JB426: one lorry of a multi-lorry order with its latest GPS point. */
+export interface OrderLorryPosition {
+  task_id: string;
+  trip_no: number | null;
+  driver_name: string;
+  vehicle_plate: string;
+  task_state: string;
+  in_transit: boolean;
+  latest: OrderLocationPoint | null;
 }
 
 export interface OrderLocationPoint {
@@ -65,6 +78,10 @@ export interface OrderLocation {
   latest: (OrderLocationPoint & { accuracy_m: string | null; uploaded_at: string }) | null;
   /** Today's samples of the trip, oldest first. */
   route: OrderLocationPoint[];
+  /** JB426: 第N车 of the lorry the map follows (several lorries only). */
+  trip_no?: number | null;
+  /** JB426: every lorry of an order with several, each with its latest point. */
+  lorries?: OrderLorryPosition[];
 }
 
 export interface OrderProgress {

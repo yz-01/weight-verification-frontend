@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { CheckCheck, Square, SquareCheck } from "lucide-react";
+import { CheckCheck, Info, Square, SquareCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
@@ -158,6 +158,14 @@ export function PermissionMatrix({
 
   return (
     <div className="space-y-4">
+      {/* JB425 (客户 12-15 事项 4: 「请明确告知「金额查看」权限的具体设置位置及操作步骤」):
+          金额查看 is each person's own switch, not a role tick - say where it is. */}
+      {projectDefaultOn && (
+        <p className="flex items-start gap-2 rounded-lg border border-info/25 bg-info/8 px-3 py-2 text-sm text-foreground" data-amounts-where>
+          <Info className="mt-0.5 size-4 shrink-0 text-info" aria-hidden />
+          <span>{t("jb425.amountsWhere")}</span>
+        </p>
+      )}
       {!readOnly && !plain && (
         <div className="space-y-2" data-permission-pages>
           <div className="inline-flex rounded-lg border p-1" role="tablist" aria-label={t("roles.pages.label")}>

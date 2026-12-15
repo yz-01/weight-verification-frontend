@@ -14,6 +14,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { PhotoFileInput } from "@/components/shared/photo-file-input";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { RegenerateTripLinkButton } from "@/components/tasks/trip-link";
+import { OrderTicketList, OrderTrips } from "@/components/tasks/order-trips";
 import {
   FormSkeleton,
   LoadErrorCard,
@@ -264,6 +265,11 @@ export function ViewDispatch({
     weighing: data.weighing,
     settlement: data.settlement,
   };
+  // JB426 (客户 12-15 事项 5): more than one lorry was ever sent on this order.
+  const severalLorries = (execution.tasks ?? []).filter((task) => task.trip_no).length > 1;
+  // 执行照片: the driver's photo kind in the reader's words (「GATEPASS」 read raw).
+  const photoKindWord = (kind: string) =>
+    t.has(`dispatches.photoKind.${kind}`) ? t(`dispatches.photoKind.${kind}`) : kind;
   const canRelease =
     !isRecycler && can("dispatch.update") && data.state === "DRAFT";
   const canCancel =
@@ -288,12 +294,31 @@ export function ViewDispatch({
     can("task.assign") &&
     (data.state === "ACCEPTED" || data.state === "RELEASED" || data.state === "COLLECTED") &&
     !execution.weighing?.net_weight_kg &&
-    (data.tasks ?? []).some((task) => !["COMPLETED", "CANCELLED", "FAILED"].includes(task.state));
+    (data.tasks ?? []).some((task) => !["COMPLETED", "CANCELLED", "FAILED"].includes(task.state)) &&
+    // JB426: with several lorries each one's link is made on its own line
+    // under 车次, so the order-wide button would not know which lorry.
+    (data.tasks ?? []).filter((task) => !["CANCELLED", "FAILED"].includes(task.state)).length <= 1;
   const canCloseUnsettled =
     isRecycler &&
     can("settlement.create") &&
     (data.state === "COLLECTED" || data.state === "WEIGHED") &&
     !execution.settlement?.id;
+  // JB426 re-walk: lorries of a multi-lorry order still without a confirmed
+  // ticket - 无须结算 is refused by the server until they have one.
+  const countedLorries = (execution.tasks ?? []).filter((task) => !["CANCELLED", "FAILED"].includes(task.state));
+  const unfinishedLorries = countedLorries.length > 1
+    ? countedLorries
+        .filter((task) => task.weighing?.ticket_status !== "CONFIRMED")
+        .map((task) => task.trip_no)
+        .filter((no): no is number => typeof no === "number")
+        .sort((a, b) => a - b)
+    : [];
+  const closeUnsettledBlocked =
+    unfinishedLorries.length > 0
+      ? t("jb426.ticket.closeHeld", {
+          trips: unfinishedLorries.map((no) => t("jb426.tripNo", { no })).join(t("jb426.listSeparator")),
+        })
+      : undefined;
 
   return (
     <RecordDetailFrame
@@ -408,10 +433,22 @@ export function ViewDispatch({
             <div className="flex flex-wrap items-center gap-2">
               {canRegenerateLink && <RegenerateTripLinkButton dispatchId={data.id} />}
               {canCloseUnsettled && (
-                <Button size="sm" variant="outline" onClick={() => setClosingUnsettled(true)}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={Boolean(closeUnsettledBlocked)}
+                  disabledReason={closeUnsettledBlocked}
+                  onClick={() => setClosingUnsettled(true)}
+                >
                   <CircleSlash />
                   {t("jb346c.noSettlement.action")}
                 </Button>
+              )}
+              {/* JB426: the reason in words beside the grey button, not only on hover. */}
+              {canCloseUnsettled && closeUnsettledBlocked && (
+                <span className="text-xs text-muted-foreground" data-testid="close-unsettled-held">
+                  {closeUnsettledBlocked}
+                </span>
               )}
               {/* The record panel's buttons, not pills (JB166, Lucas 11-11:
                   「这些按钮不consistent」). */}
@@ -502,10 +539,18 @@ export function ViewDispatch({
                             : []),
                         ]}
                       />
-                      {(execution.tasks ?? []).map((task) =>
+                      {(execution.tasks ?? [])
+                        // JB426 re-walk: with several lorries only the lorries still on the order, each named 第N车.
+                        .filter((task) => !severalLorries || !["CANCELLED", "FAILED"].includes(task.state))
+                        .map((task) =>
                         task.latest_position ? (
                           <div key={`${task.id}-position`} className="min-w-0">
-                            <p className="text-xs text-muted-foreground">{t("dispatches.field.location")}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {severalLorries && task.trip_no
+                                ? `${t("jb426.tripNo", { no: task.trip_no })} · `
+                                : ""}
+                              {t("dispatches.field.location")}
+                            </p>
                             <a
                               href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${task.latest_position.latitude},${task.latest_position.longitude}`)}`}
                               target="_blank"
@@ -532,13 +577,13 @@ export function ViewDispatch({
                                 key={photo.id}
                                 href={photo.watermarked || photo.image}
                                 image
-                                label={photo.caption || photo.kind}
-                                photos={all.map((one) => ({ id: one.id, url: one.watermarked || one.image, label: one.caption || one.kind }))}
+                                label={photo.caption || photoKindWord(photo.kind)}
+                                photos={all.map((one) => ({ id: one.id, url: one.watermarked || one.image, label: one.caption || photoKindWord(one.kind) }))}
                                 index={index}
                                 className="overflow-hidden rounded-md border bg-muted/20"
                               >
-                                <Image src={photo.watermarked || photo.image} alt={photo.caption || photo.kind} width={360} height={270} unoptimized className="aspect-[4/3] w-full object-cover object-bottom" />
-                                <p className="truncate px-2 py-1 text-xs">{photo.caption || photo.kind}</p>
+                                <Image src={photo.watermarked || photo.image} alt={photo.caption || photoKindWord(photo.kind)} width={360} height={270} unoptimized className="aspect-[4/3] w-full object-cover object-bottom" />
+                                <p className="truncate px-2 py-1 text-xs">{photo.caption || photoKindWord(photo.kind)}</p>
                               </PhotoLink>
                             ))}
                           </div>
@@ -549,20 +594,37 @@ export function ViewDispatch({
                 </div>
               </ShellPanel>
             )}
+            {/* JB426 (客户 12-15 事项 5): 第1车、第2车… with their own tickets,
+                the order's total, and 【加派一车】 for the yard. */}
+            {(execution.tasks ?? []).length > 0 && (
+              <OrderTrips
+                order={data}
+                tasks={execution.tasks ?? []}
+                weighing={execution.weighing}
+                isRecycler={isRecycler}
+              />
+            )}
             {execution?.weighing && (
               <ShellPanel title={t("dispatches.section.weighing")}>
-                <PanelFacts
-                  facts={[
-                    // JB346c: the load's weighing opens from here, and back (weighing → 出场单).
-                    { label: t("dispatches.field.weighingNo"), value: <TraceLink href={`/weighing/${execution.weighing.session_id}`}>{execution.weighing.session_no}</TraceLink> },
-                    { label: t("dispatches.field.firstWeight"), value: execution.weighing.first_weight_kg ? `${execution.weighing.first_weight_kg} kg` : null },
-                    { label: t("dispatches.field.secondWeight"), value: execution.weighing.second_weight_kg ? `${execution.weighing.second_weight_kg} kg` : null },
-                    { label: t("dispatches.field.netWeight"), value: execution.weighing.net_weight_kg ? `${execution.weighing.net_weight_kg} kg` : null },
-                  ]}
-                />
-                {/* JB409: the official ticket prints once the recycler confirmed it. */}
-                {execution.weighing.ticket_status === "CONFIRMED" && (
-                  <div className="mt-3"><PrintTicketButton sessionId={execution.weighing.session_id} sessionNo={execution.weighing.session_no} /></div>
+                {/* JB426 walk fix (「每一车独立关联…地磅单」): with several lorries each lorry's ticket is listed. */}
+                {(execution.weighing.trip_count ?? 0) > 1 ? (
+                  <OrderTicketList tasks={execution.tasks ?? []} weighing={execution.weighing} />
+                ) : (
+                  <>
+                    <PanelFacts
+                      facts={[
+                        // JB346c: the load's weighing opens from here, and back (weighing → 出场单).
+                        { label: t("dispatches.field.weighingNo"), value: <TraceLink href={`/weighing/${execution.weighing.session_id}`}>{execution.weighing.session_no}</TraceLink> },
+                        { label: t("dispatches.field.firstWeight"), value: execution.weighing.first_weight_kg ? `${execution.weighing.first_weight_kg} kg` : null },
+                        { label: t("dispatches.field.secondWeight"), value: execution.weighing.second_weight_kg ? `${execution.weighing.second_weight_kg} kg` : null },
+                        { label: t("dispatches.field.netWeight"), value: execution.weighing.net_weight_kg ? `${execution.weighing.net_weight_kg} kg` : null },
+                      ]}
+                    />
+                    {/* JB409: the official ticket prints once the recycler confirmed it. */}
+                    {execution.weighing.ticket_status === "CONFIRMED" && (
+                      <div className="mt-3"><PrintTicketButton sessionId={execution.weighing.session_id} sessionNo={execution.weighing.session_no} /></div>
+                    )}
+                  </>
                 )}
               </ShellPanel>
             )}
@@ -621,6 +683,10 @@ export function ViewDispatch({
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium">
                         {/* W1-04: the words live under contractorOps.event. */}
+                        {/* JB426 walk fix: on an order with several lorries an event of one lorry says which 第N车. */}
+                        {severalLorries && typeof event.payload?.trip_no === "number"
+                          ? `${t("jb426.tripNo", { no: event.payload.trip_no })} · `
+                          : ""}
                         {dispatchEventWords(t, event.event_type, event.event_label)}
                       </p>
                       <p className="mt-0.5 text-xs text-muted-foreground">

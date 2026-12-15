@@ -7121,7 +7121,8 @@
       "SETTLEMENT_LOCKED": "Penyelesaian dikunci",
       "WEIGHING_CONFIRMED": "Timbangan disahkan",
       "WEIGHING_STARTED": "Timbangan bermula",
-      "WEIGHING_VOIDED": "Timbangan dibatalkan"
+      "WEIGHING_VOIDED": "Timbangan dibatalkan",
+      "TRIP_CANCELLED": "Lori dibatalkan, pesanan diteruskan"
     },
     "evidenceProgress": "{current} foto telah diambil. Semua {required} foto wajib pertama mesti lengkap; foto tambahan boleh ditambah.",
     "field": {
@@ -8636,7 +8637,11 @@
       "LOADING": "Memuat",
       "OTHER": "Lain-lain",
       "PLATE": "Nombor plat",
-      "VEHICLE": "Kenderaan"
+      "VEHICLE": "Kenderaan",
+      "ARRIVAL": "Semasa tiba",
+      "LOADED": "Sudah dimuat",
+      "GATEPASS": "Pas keluar",
+      "ISSUE": "Masalah"
     },
     "release": {
       "byName": "Dilepaskan oleh",
@@ -9529,8 +9534,8 @@
       "submission_not_found": "Rekod ini bukan hantaran anda.",
       "supplier_not_found": "Pembekal itu tidak dijumpai.",
       "task_already_running": "Satu perjalanan sudah berjalan untuk muatan itu.",
-      "driver_on_trip": "Pemandu ini masih dalam perjalanan {task_no}. Selesaikan atau batalkan perjalanan itu dahulu, atau pilih pemandu lain.",
-      "vehicle_on_trip": "Lori ini masih dalam perjalanan {task_no}. Selesaikan atau batalkan perjalanan itu dahulu, atau pilih lori lain.",
+      "driver_on_trip": "Pemandu ini masih dalam perjalanan {trip_no_given, select, yes {Lori {trip_no} pesanan {dispatch_no} ({task_no})} other {{task_no}}}. Selesaikan atau batalkan perjalanan itu dahulu, atau pilih pemandu lain.",
+      "vehicle_on_trip": "Lori ini masih dalam perjalanan {trip_no_given, select, yes {Lori {trip_no} pesanan {dispatch_no} ({task_no})} other {{task_no}}}. Selesaikan atau batalkan perjalanan itu dahulu, atau pilih lori lain.",
       "dispatch_already_weighed": "Pesanan {dispatch_no} sudah ditimbang dua kali (bermuatan dan kosong). Ia tidak perlu naik jambatan timbang lagi - sahkan tiket timbangnya di Rekod timbangan.",
       "recycler_device_setup_hidden": "MSE menyediakan peranti dan sambungan sistem anda, jadi ia tidak dipaparkan di pejabat belakang pengitar semula. Hubungi MSE jika ada yang perlu diubah.",
       "task_already_started": "Perjalanan ini telah bermula dan tidak boleh ditugaskan semula.",
@@ -10153,7 +10158,9 @@
       "inventory_amount_not_allowed": "Pelarasan stok tiada amaun.",
       "einvoice_not_builder": "Hanya pembina pesanan ini boleh memuat naik e-Invoisnya.",
       "einvoice_ticket_not_confirmed": "Pengitar semula belum mengesahkan tiket timbang ini, jadi e-Invois belum boleh dimuat naik.",
-      "einvoice_no_order": "Penimbangan ini tiada pesanan pembina, jadi tiada e-Invois."
+      "einvoice_no_order": "Penimbangan ini tiada pesanan pembina, jadi tiada e-Invois.",
+      "dispatch_trip_not_chosen": "Pesanan {dispatch_no} ada beberapa lori. Dalam senarai pintu jambatan timbang, tekan [Timbang lori ini] pada lori (Lori 1, 2 ...) yang sedang naik.",
+      "settlement_trips_unfinished": "Lori {trips} bagi pesanan {dispatch_no} belum ditimbang atau tiket timbangnya belum disahkan. Sahkan tiket timbang setiap lori dahulu, kemudian keluarkan penyelesaian atau tutup pesanan."
     },
     "backToDashboard": "Kembali ke papan pemuka",
     "field": {
@@ -21218,8 +21225,8 @@
     },
     "subtitle": {
       "phases": "Kategori pembinaan dan wajaran setiap projek. Telefon memilih satu bagi setiap foto kemajuan; kemajuan keseluruhan dikira ikut wajaran.",
-      "photos": "Foto kemajuan dari tapak, ikut tarikh dan kategori pembinaan. Tanda foto untuk menulis laporan harian.",
-      "reports": "Satu laporan sehari; buka untuk teks penuh dan foto yang dipilih.",
+      "photos": "Foto kemajuan yang diambil di tapak, dicari mengikut tarikh dan kategori kerja; \"Tulis laporan harian\" memasukkan setiap foto bagi tarikh yang dipilih.",
+      "reports": "Laporan harian; buka satu untuk membacanya penuh dengan setiap rekod dan foto di dalamnya.",
       "schedule": "Jadual pembinaan projek dan kemajuan sebenar.",
       "summary": "Ringkasan yang disusun sendiri oleh pengurus projek: teks, foto, kad nombor, carta.",
       "rain": "Rekod hujan dari 「Rainy Weather」 telefon: dua gambar setiap kali hujan, mula, tamat dan tempoh; jumlah bulanan, PDF bulanan, dan tanda untuk dipakej."
@@ -21795,7 +21802,8 @@
     "otherDeviceTitle": "Pautan sedang digunakan pada telefon lain",
     "otherDeviceBody": "Pautan hanya berfungsi pada telefon pertama yang membukanya. Minta pengitar semula hantar semula.",
     "failedTitle": "Tidak dapat dibuka sekarang",
-    "failedBody": "Semak sambungan anda dan cuba lagi."
+    "failedBody": "Semak sambungan anda dan cuba lagi.",
+    "closedLorryBody": "Perjalanan lori anda telah tamat (tidak selesai atau dibatalkan). Tiada apa-apa lagi perlu dibuat. Lori lain pesanan ini diteruskan."
   },
   "technical": {
     "title": "Pengurusan teknikal",
@@ -26479,16 +26487,8 @@
     "signerAction": "Ditandatangani"
   },
   "jb352": {
-    "help": "Pilih tarikh (hari ini secara lalai): setiap rekod kemajuan dan foto projek ini pada hari-hari itu dimasukkan, setiap satu dengan catatannya, semuanya dipilih. Nyahpilih yang tidak perlu. Simpan untuk membekukannya.",
-    "photosHint": "\"Tulis laporan harian\" memasukkan setiap rekod kemajuan dan foto bagi tarikh yang dipilih (hari ini secara lalai), semuanya dipilih; nyahpilih yang tidak perlu.",
-    "choiceHint": "Rekod dan foto yang dipilih masuk ke dalam laporan harian - pratonton, PDF, cetakan dan pakej sama; yang tidak dipilih tidak dipaparkan.",
-    "chosenCounts": "{records} rekod · {photos} foto dipilih (daripada {allRecords} · {allPhotos})",
-    "selectAll": "Pilih semua",
-    "selectNone": "Kosongkan semua",
-    "recordTick": "Pilih rekod ini",
-    "recordOut": "Tidak dalam laporan harian",
-    "groupPhotos": "Foto: {chosen} daripada {total} dipilih",
-    "deletedLocked": "Telah dipadam: setelah dinyahpilih, ia tidak boleh dipilih semula.",
+    "help": "Pilih hari pertama dan terakhir (hari ini secara lalai): setiap rekod kemajuan, catatan dan foto projek ini pada hari-hari itu dimasukkan sendiri - tiada apa perlu ditanda. Tukar tarikh dan ia dikemas kini. Simpan untuk membekukannya.",
+    "photosHint": "\"Tulis laporan harian\" memasukkan setiap rekod kemajuan, catatan dan foto bagi tarikh yang dipilih (hari ini secara lalai) - tiada apa perlu ditanda.",
     "titleWithProject": "Laporan harian · {project}",
     "weatherPastDay": "Hari pertama bukan hari ini, jadi cuaca hari itu tidak dapat dibaca. Sila isi sendiri.",
     "reference": "Laporan harian {days}"
@@ -27978,9 +27978,12 @@
     }
   },
   "jb400": {
-    "hint": "Diisi daripada rekod hujan projek ini; hari ini ialah cuaca semasa. Anda boleh mengubahnya.",
-    "none": "Tiada apa untuk diisi bagi hari-hari ini. Taip sendiri, atau biarkan kosong.",
+    "hint": "Diisi daripada rekod hujan projek ini, dijumlahkan dari hujan pertama hingga hari ini, dengan cuaca semasa hari ini. Anda boleh mengubahnya.",
+    "none": "Tiada apa untuk diisi. Taip sendiri, atau biarkan kosong.",
     "refill": "Isi semula daripada rekod hujan"
+  },
+  "jb423": {
+    "autoHint": "Setiap rekod, catatan dan foto dari hari pertama hingga terakhir dimasukkan ke laporan sendiri - tiada apa perlu ditanda. Tukar tarikh dan ia dikemas kini."
   },
   "jb402": {
     "button": "Batal sedia diselesaikan",
@@ -28399,7 +28402,8 @@
       "settlement_archived": "Sudah diarkibkan; tidak boleh diubah lagi.",
       "settlement_issued": "Penyelesaian sudah dikeluarkan.",
       "settlement_not_issued": "Keluarkan penyelesaian dahulu.",
-      "deductions_open": "Masih ada potongan menunggu jawapan kontraktor."
+      "deductions_open": "Masih ada potongan menunggu jawapan kontraktor.",
+      "trips_unfinished": "Ada lori pesanan ini yang belum ditimbang atau tiketnya belum disahkan. Keluarkan penyelesaian selepas semua lori disahkan."
     },
     "list": {
       "party": "Kontraktor / projek",
@@ -28674,7 +28678,7 @@
     "boardHelp": "Dibaca terus daripada jadual dan laporan - tiada apa perlu diisi.",
     "chooseProject": "Pilih projek",
     "progressTitle": "Semua pakej: kemajuan dirancang vs sebenar",
-    "progressHelp": "Bar pudar: sepatutnya hari ini · bar penuh: sebenar · garis menunjukkan rancangan.",
+    "progressHelp": "Lajur pudar: sepatutnya hari ini · lajur penuh: sebenar · garis putus-putus di atas menunjukkan rancangan.",
     "progressPlan": "Jadual: {plan}",
     "progressChooseProject": "Pilih satu projek di atas untuk melihat kemajuan setiap pakej.",
     "progressNoPlan": "Projek ini belum ada jadual. Tambah satu di bawah Jadual dahulu.",
@@ -28691,5 +28695,53 @@
     "wallCostDates": "Tarikh kos",
     "wallCostDatesHelp": "Kos tapak pada skrin ini dikira untuk tarikh ini. Biarkan kosong untuk dari mula projek hingga hari ini.",
     "wallCostApply": "Guna tarikh ini"
+  },
+  "jb425": {
+    "amountsWhere": "\"Lihat jumlah wang\" tidak ditanda pada peranan; ia suis setiap orang: Pengguna → Pengurusan pengguna → [Sunting] pada orang itu → \"Akses\" → \"Pejabat projek\" → \"Lihat jumlah wang\", matikan dan tekan [Simpan]. Orang itu tidak lagi melihat jumlah wang pada papan pemuka, skrin besar ibu pejabat atau laporan (ditunjukkan \"—\")."
+  },
+  "jb424": {
+    "curveHelp": "Carta yang sama seperti dalam ringkasan kemajuan, dikemas kini secara automatik: garis putus-putus ialah kemajuan dirancang, garis penuh kemajuan sebenar, satu warna bagi setiap pakej. Halakan ke carta untuk melihat setiap pakej pada hari itu.",
+    "curveChooseProject": "Pilih satu projek di atas untuk melihat lengkung kemajuan setiap pakej di sini.",
+    "legendPlanned": "Dirancang (putus-putus)",
+    "legendActual": "Sebenar (penuh)",
+    "columnsPlanned": "Lajur lebar pudar dan garis putus-putus: kemajuan yang sepatutnya hari ini mengikut pelan",
+    "columnsActual": "Lajur padu dan nombor di atas: kemajuan sebenar",
+    "columnsGap": "Beza antara keduanya ialah peratus lewat atau mendahului"
+  },
+  "jb426": {
+    "tripNo": "Lori {no}",
+    "trips": {
+      "title": "Lori",
+      "hint": "Satu pesanan boleh menggunakan beberapa lori dan beberapa perjalanan; nombor pesanan kekal sama. Setiap lori ada nombor plat, pemandu, pautan pemandu, rekod perjalanan dan tiket timbang sendiri.",
+      "noNumber": "Tiada nombor",
+      "driver": "Pemandu",
+      "ticket": "Tiket timbang",
+      "net": "Bersih",
+      "notWeighed": "Belum ditimbang",
+      "waitingConfirm": "menunggu pengesahan",
+      "empty": "Belum ada lori dihantar untuk pesanan ini.",
+      "total": "{count} disahkan - jumlah berat bersih",
+      "totalHint": "Hanya lori dengan tiket timbang yang disahkan dikira. Penyelesaian menggunakan jumlah semua lori.",
+      "add": "Tambah satu lori",
+      "addTitle": "Tambah satu lori untuk pesanan {order}",
+      "addDescription": "Tidak perlu pesanan baharu dan nombor pesanan kekal sama. Isi pemandu dan nombor plat lori ini; ia dinomborkan sendiri (Lori 1, Lori 2, Lori 3 ...). Lori yang perjalanan sebelumnya belum selesai tidak boleh dihantar lagi - pilih lori lain.",
+      "weighTitle": "Tiket timbang setiap lori",
+      "weighedWaiting": "Sudah ditimbang, tiket menunggu pengesahan"
+    },
+    "ticket": {
+      "trip": "Lori",
+      "orderTotal": "Jumlah berat bersih pesanan ({count} lori)",
+      "orderTotalPartial": "Jumlah berat bersih pesanan ({confirmed} daripada {count} lori disahkan)",
+      "tripsUnfinished": "{trips} belum ditimbang atau tiket belum disahkan. Keluarkan penyelesaian selepas semua lori disahkan.",
+      "closeHeld": "{trips} belum ditimbang atau tiket belum disahkan. Pesanan boleh ditutup selepas semua lori disahkan.",
+      "orderFinal": "Berat penyelesaian akhir pesanan ({count} lori bersama)",
+      "orderFinalHint": "Berat bersih sebenar semua lori dijumlahkan − potongan yang dikira, dikira oleh sistem"
+    },
+    "listSeparator": ", ",
+    "location": {
+      "title": "Kedudukan setiap lori",
+      "noGps": "Belum ada kedudukan",
+      "updatedAt": "Dikemas kini {time}"
+    }
   }
 }

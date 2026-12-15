@@ -67,12 +67,16 @@ describe("field errors reaching the form", () => {
 
   // Walk 12-12b (JB407): the trip conflict now has its own code and the
   // trip number, so the 派车 window words it in the reader's language.
+  // JB426 (客户 12-15 事项 5): the server also sends which 第N车 of which order
+  // (`haulage.views._crew_busy_refusal` always sends both keys; a trip with no
+  // order sends dispatch_no "" and trip_no null, and the sentence names the
+  // trip number alone).
   it("words a driver on another trip from the catalogue, with the trip number", async () => {
     respondWith({
       success: false,
       message: "That driver is already on trip TK-YD-01-000004.",
       code: "driver_on_trip",
-      values: { task_no: "TK-YD-01-000004" },
+      values: { task_no: "TK-YD-01-000004", dispatch_no: "", trip_no: null },
       errors: { driver: [{ code: "driver_on_trip", message: "That driver is already on trip TK-YD-01-000004 (loaded)." }] },
     });
     let failure: ApiError | undefined;
@@ -81,7 +85,28 @@ describe("field errors reaching the form", () => {
     } catch (error) {
       failure = error as ApiError;
     }
-    const worded = en.errors.api.driver_on_trip.replace("{task_no}", "TK-YD-01-000004");
+    const worded =
+      "This driver is still on trip TK-YD-01-000004. Finish or cancel that trip first, or choose another driver.";
+    expect(failure?.message).toBe(worded);
+    expect(failure?.errors.driver).toBe(worded);
+  });
+
+  it("names 第N车 of the order when the driver's trip belongs to one (JB426)", async () => {
+    respondWith({
+      success: false,
+      message: "That driver is already on trip TK-YD-01-000004.",
+      code: "driver_on_trip",
+      values: { task_no: "TK-YD-01-000004", dispatch_no: "DS-P-0001", trip_no: 2 },
+      errors: { driver: [{ code: "driver_on_trip", message: "That driver is already on trip TK-YD-01-000004 (loaded)." }] },
+    });
+    let failure: ApiError | undefined;
+    try {
+      await api.post("/api/tasks/create_task/", {}, { silent: true });
+    } catch (error) {
+      failure = error as ApiError;
+    }
+    const worded =
+      "This driver is still on trip Lorry 2 of order DS-P-0001 (TK-YD-01-000004). Finish or cancel that trip first, or choose another driver.";
     expect(failure?.message).toBe(worded);
     expect(failure?.errors.driver).toBe(worded);
   });

@@ -74,7 +74,8 @@ describe("「保留人工修改功能」: what was typed or saved is never overw
 
 describe("the words", () => {
   it("are in all four languages, plain, with 你 not 您", () => {
-    expect(zh.jb400.hint).toBe("按这个项目的雨天记录自动带出，今天是实时天气，可以自己改。");
+    // JB423 (客户 12-15 事项 1 「雨天统计从该项目首次雨天记录的日期开始持续累计」).
+    expect(zh.jb400.hint).toBe("按这个项目的雨天记录，从第一次下雨那天累计到今天，再加上今天的实时天气，可以自己改。");
     expect(zh.jb400.refill).toBe("按雨天记录重新带入");
     for (const messages of [zh, zhTW, en, ms]) {
       expect(Object.keys(messages.jb400).sort()).toEqual(["hint", "none", "refill"]);

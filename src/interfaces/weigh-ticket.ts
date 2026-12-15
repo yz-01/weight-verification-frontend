@@ -148,7 +148,9 @@ export type WeighTicketReason =
   | "settlement_archived"
   | "settlement_issued"
   | "settlement_not_issued"
-  | "deductions_open";
+  | "deductions_open"
+  // JB426: a lorry of a multi-lorry order has no confirmed ticket yet.
+  | "trips_unfinished";
 
 export interface WeighTicketAction {
   allowed: boolean;
@@ -186,6 +188,16 @@ export interface WeighTicket extends WeighTicketRow {
   actions: Record<WeighTicketActionKey, WeighTicketAction>;
   /** JB413: 操作日志, oldest first. */
   operation_log?: OperationLogEntry[];
+  /** JB426 (客户 12-15 事项 5): 第N车 this ticket weighed. */
+  trip_no?: number | null;
+  /** JB426: the order's lorries, when it has more than one. */
+  order_lorries?: {
+    trip_count: number;
+    /** JB426 walk fix: lorries whose confirmed ticket the total adds up. */
+    confirmed_count?: number;
+    order_net_weight_kg: string | null;
+    unfinished_trips: number[];
+  } | null;
 }
 
 export type WeighTicketResponse = WeighTicket | WeighTicketWaiting;

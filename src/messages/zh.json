@@ -7121,7 +7121,8 @@
       "SETTLEMENT_LOCKED": "结算已锁定",
       "WEIGHING_CONFIRMED": "称重已确认",
       "WEIGHING_STARTED": "已开始称重",
-      "WEIGHING_VOIDED": "称重已作废"
+      "WEIGHING_VOIDED": "称重已作废",
+      "TRIP_CANCELLED": "已取消派车（这一车），订单照常进行"
     },
     "evidenceProgress": "已拍摄 {current} 张。前 {required} 张必拍照片缺一不可，也可以继续新增其他照片。",
     "field": {
@@ -8636,7 +8637,11 @@
       "LOADING": "装车",
       "OTHER": "其他",
       "PLATE": "车牌",
-      "VEHICLE": "车辆"
+      "VEHICLE": "车辆",
+      "ARRIVAL": "到场",
+      "LOADED": "装好货",
+      "GATEPASS": "出门证",
+      "ISSUE": "问题"
     },
     "release": {
       "byName": "放行人",
@@ -9529,8 +9534,8 @@
       "submission_not_found": "这条记录不是你提交的。",
       "supplier_not_found": "找不到这家供应商。",
       "task_already_running": "这车货已经有一趟任务在跑了。",
-      "driver_on_trip": "这位司机还在跑 {task_no} 这一趟。你先把那一趟完成或取消，再派车，或者换一位司机。",
-      "vehicle_on_trip": "这辆车还在跑 {task_no} 这一趟。你先把那一趟完成或取消，再派车，或者换一辆车。",
+      "driver_on_trip": "这位司机还在跑 {trip_no_given, select, yes {订单 {dispatch_no} 第{trip_no}车（{task_no}）} other {{task_no}}} 这一趟。你先把那一趟完成或取消，再派车，或者换一位司机。",
+      "vehicle_on_trip": "这辆车还在跑 {trip_no_given, select, yes {订单 {dispatch_no} 第{trip_no}车（{task_no}）} other {{task_no}}} 这一趟。你先把那一趟完成或取消，再派车，或者换一辆车。",
       "dispatch_already_weighed": "订单 {dispatch_no} 已经称好两次（重车和空车），不用再上磅。你到【称重记录】确认它的地磅单就可以。",
       "recycler_device_setup_hidden": "设备和系统连接由 MSE 帮你设定，回收商后台不显示这些资料。需要改的话，请联系 MSE。",
       "task_already_started": "这趟任务已经开始，无法再改派。",
@@ -10153,7 +10158,9 @@
       "inventory_amount_not_allowed": "库存调整没有金额。",
       "einvoice_not_builder": "只有这张订单的建筑商可以上传 e-Invoice。",
       "einvoice_ticket_not_confirmed": "回收商还没确认这张地磅单，暂时不能上传 e-Invoice。",
-      "einvoice_no_order": "这次称重没有建筑商订单，不需要 e-Invoice。"
+      "einvoice_no_order": "这次称重没有建筑商订单，不需要 e-Invoice。",
+      "dispatch_trip_not_chosen": "订单 {dispatch_no} 有几辆车。请在地磅门口的列表里，点要上磅的那一车（第几车）旁边的【这辆车上磅】。",
+      "settlement_trips_unfinished": "订单 {dispatch_no} 的第{trips}车还没过磅或地磅单还没确认。每一车的地磅单都确认后，才能开结算单或结束订单。"
     },
     "backToDashboard": "返回仪表板",
     "field": {
@@ -21218,8 +21225,8 @@
     },
     "subtitle": {
       "phases": "每个项目自己的施工分类和权重。手机报进度时选施工分类，整体进度按权重计算。",
-      "photos": "现场拍的进度照片，按日期和施工分类找；勾选照片就能填写日报告。",
-      "reports": "每天的日报告，点开看全文和当时勾选的照片。",
+      "photos": "现场拍的进度照片，按日期和施工分类找；按「填写日报告」会自动收进所选日期的全部照片。",
+      "reports": "每天的日报告，点开看全文和收进的全部记录及照片。",
       "schedule": "项目的施工计划和实际进度。",
       "summary": "项目经理自己排版的项目进度摘要：文字、照片、数字卡、图表。",
       "rain": "手机「Rainy Weather」拍的雨天记录：每次下雨的两张照片、开始、结束、时长；按月统计、月报 PDF、勾选打包。"
@@ -21795,7 +21802,8 @@
     "otherDeviceTitle": "链接已在另一部手机上使用",
     "otherDeviceBody": "这个链接只能在第一部打开它的手机上使用。请联系回收商重新发送。",
     "failedTitle": "暂时打不开",
-    "failedBody": "请检查网络后重试。"
+    "failedBody": "请检查网络后重试。",
+    "closedLorryBody": "你这一车的任务已经结束（未完成或已取消），不用再操作。订单的其他车照常进行。"
   },
   "technical": {
     "title": "技术管理",
@@ -26479,16 +26487,8 @@
     "signerAction": "电子签名"
   },
   "jb352": {
-    "help": "选好日期（默认今天），这几天这个项目的全部进度记录和照片会自动收进来，每条带它的备注，默认全部勾选，不要的取消勾选。保存时定格。",
-    "photosHint": "「填写日报告」会收进所选日期（默认今天）的全部进度记录和照片，默认全部勾选，不要的可以取消勾选。",
-    "choiceHint": "勾选的记录和照片会放进日报告（预览、PDF 导出、打印和资料包都一样）；取消勾选的不会出现。",
-    "chosenCounts": "已勾选 {records} 条记录 · {photos} 张照片（共 {allRecords} 条 · {allPhotos} 张）",
-    "selectAll": "全选",
-    "selectNone": "全不选",
-    "recordTick": "勾选这条记录",
-    "recordOut": "不放进日报告",
-    "groupPhotos": "照片：已勾选 {chosen} / {total} 张",
-    "deletedLocked": "已删除，取消勾选后不能再勾选。",
+    "help": "选好开始和结束日期（默认今天），这几天这个项目的全部进度记录、备注和照片会自动放进日报告，不用勾选；改了日期会自动更新。保存时定格。",
+    "photosHint": "「填写日报告」会自动放进所选日期（默认今天）的全部进度记录、备注和照片，不用勾选。",
     "titleWithProject": "日报告 · {project}",
     "weatherPastDay": "开始日期不是今天，取不到那天的天气，请自己填写。",
     "reference": "日报告 {days}"
@@ -27978,9 +27978,12 @@
     }
   },
   "jb400": {
-    "hint": "按这个项目的雨天记录自动带出，今天是实时天气，可以自己改。",
-    "none": "这几天没有可带入的天气，可以自己填，也可以不填。",
+    "hint": "按这个项目的雨天记录，从第一次下雨那天累计到今天，再加上今天的实时天气，可以自己改。",
+    "none": "没有可带入的天气，可以自己填，也可以不填。",
     "refill": "按雨天记录重新带入"
+  },
+  "jb423": {
+    "autoHint": "开始和结束日期内的全部记录、备注和照片都会自动放进日报告，不用勾选；改了日期会自动更新。"
   },
   "jb402": {
     "button": "取消准备结算",
@@ -28399,7 +28402,8 @@
       "settlement_archived": "已经归档，不能再改。",
       "settlement_issued": "结算单已经出了。",
       "settlement_not_issued": "先出结算单。",
-      "deductions_open": "还有扣杂在等建筑商回应。"
+      "deductions_open": "还有扣杂在等建筑商回应。",
+      "trips_unfinished": "这张订单还有车没过磅或地磅单没确认。全部车次确认后才能开结算单。"
     },
     "list": {
       "party": "建筑商 / 项目",
@@ -28674,7 +28678,7 @@
     "boardHelp": "直接读施工计划和报表中心的资料，自动更新，不用另外填写。",
     "chooseProject": "选择项目",
     "progressTitle": "所有 Package 综合施工进度对比",
-    "progressHelp": "浅色条：按计划今天应到 · 实色条：实际进度 · 竖线是计划的位置。",
+    "progressHelp": "浅色柱：按计划今天应到 · 实色柱：实际进度 · 柱上的虚线是计划的位置。",
     "progressPlan": "施工计划：{plan}",
     "progressChooseProject": "在上面选一个项目，就会显示它各工种的进度。",
     "progressNoPlan": "这个项目还没有施工计划。请先到「施工计划」建立。",
@@ -28691,5 +28695,53 @@
     "wallCostDates": "费用日期",
     "wallCostDatesHelp": "大屏上的现场费用按这段日期计算。两个都不填就是项目开始至今。",
     "wallCostApply": "用这段日期"
+  },
+  "jb425": {
+    "amountsWhere": "「金额查看」不在角色里勾选，是每个人单独的开关：用户 → 用户管理 → 点这个人的【编辑】→「权限」→「项目后台」→「金额查看」，关掉后按【保存】。关掉的人在仪表板、总部大屏和报表里都看不到金额（显示「—」）。"
+  },
+  "jb424": {
+    "curveHelp": "和「项目进度摘要」里的是同一张图，数据自动同步更新：虚线是计划进度，实线是实际进度，每个 Package 一种颜色。把鼠标移到图上，可以看到那一天每个 Package 的进度。",
+    "curveChooseProject": "在上面选一个项目，这里就会显示它各 Package 的进度曲线。",
+    "legendPlanned": "计划进度（虚线）",
+    "legendActual": "实际进度（实线）",
+    "columnsPlanned": "浅色宽柱和虚线：按计划今天应到的进度",
+    "columnsActual": "实色柱和顶上的数字：实际进度",
+    "columnsGap": "两者相差就是落后或超前的百分比"
+  },
+  "jb426": {
+    "tripNo": "第{no}车",
+    "trips": {
+      "title": "车次",
+      "hint": "同一个订单可以安排多辆车、多趟运输，订单编号不变。每一车有自己的车牌、司机、司机链接、运输记录和地磅单。",
+      "noNumber": "未编号",
+      "driver": "司机",
+      "ticket": "地磅单",
+      "net": "净重",
+      "notWeighed": "还没称重",
+      "waitingConfirm": "等确认",
+      "empty": "这张订单还没有派车。",
+      "total": "{count} 车已确认，合计净重",
+      "totalHint": "只算已确认地磅单的车次。结算单按全部车次的合计重量开。",
+      "add": "加派一车",
+      "addTitle": "订单 {order} 加派一车",
+      "addDescription": "不用重新开订单，订单编号不变。填这一车的司机和车牌，系统自动编号（第1车、第2车、第3车……）。同一辆车上一趟还没完成不能再派，换一辆车就可以。",
+      "weighTitle": "各车地磅单",
+      "weighedWaiting": "已过磅，等确认地磅单"
+    },
+    "ticket": {
+      "trip": "车次",
+      "orderTotal": "整张订单合计净重（{count} 车）",
+      "orderTotalPartial": "整张订单合计净重（{count} 车中 {confirmed} 车已确认）",
+      "tripsUnfinished": "{trips} 还没过磅或地磅单没确认。全部车次确认后才能开结算单。",
+      "closeHeld": "{trips} 还没过磅或地磅单没确认。全部车次确认后才能结束订单。",
+      "orderFinal": "整张订单最终结算重量（{count} 车合计）",
+      "orderFinalHint": "全部车次的实际净重相加 − 计入的扣杂，系统自动计算"
+    },
+    "listSeparator": "、",
+    "location": {
+      "title": "各车位置",
+      "noGps": "还没有位置",
+      "updatedAt": "更新于 {time}"
+    }
   }
 }

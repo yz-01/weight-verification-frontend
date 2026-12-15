@@ -13,6 +13,13 @@
  * the ticks away. Now everything collected starts ticked - saved untouched, the
  * report H15 made - and the writer unticks what should not go in.
  *
+ * JB423 (客户 12-15 事项 1) takes the ticks away again: 「用户只需选择日报告的开始
+ * 及结束日期，系统自动关联该日期范围内的全部施工记录、备注及照片。取消逐条记录及
+ * 照片的人工勾选、全选及全不选操作。用户调整日期范围后，系统自动更新关联的记录、
+ * 备注及照片。」 The tests of the tick boxes (and of `lib/daily-report-choice`,
+ * removed) are replaced by tests that the form has none; the title and
+ * weather-once tests are as before.
+ *
  * Rendered to static markup (no DOM): the form's list of records and photos
  * with their boxes, and the lines under an opened report's title. The dialogs
  * themselves are portals and are not drawn here; their wiring is read in the
@@ -27,23 +34,6 @@ import { describe, expect, it, vi } from "vitest";
 
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { DailyReportEntry, ProgressPhoto } from "@/interfaces/progress-reports";
-import {
-  NOTHING_UNTICKED,
-  chosenCounts,
-  chosenEntries,
-  chosenIds,
-  photoLocked,
-  photoTicked,
-  recordLocked,
-  recordTicked,
-  tickAll,
-  tickGroup,
-  togglePhoto,
-  toggleRecord,
-  untickAll,
-  untickGroup,
-  untickedFrom,
-} from "@/lib/daily-report-choice";
 import en from "@/messages/en.json";
 import ms from "@/messages/ms.json";
 import zhTW from "@/messages/zh-TW.json";
@@ -116,116 +106,23 @@ function render(node: React.ReactNode, messages: Record<string, unknown> = zh) {
   );
 }
 
-describe("「日报告目前无法勾选照片及相关现场记录」: every record and photo has its box", () => {
-  it("everything starts ticked: saved untouched it is the whole collection, as before", () => {
-    expect(chosenIds(NOTHING_UNTICKED, DAYS)).toEqual({
-      chosen_record_ids: ["A", "B"],
-      chosen_photo_ids: ["a1", "a2", "b1"],
-    });
-    expect(chosenCounts(NOTHING_UNTICKED, DAYS)).toEqual({ records: 2, photos: 3, allRecords: 2, allPhotos: 3 });
-  });
-
-  it("a record unticked takes its photos out; ticked again they come back as they were", () => {
-    const noA2 = togglePhoto(NOTHING_UNTICKED, A, A.photos[1]);
-    const out = toggleRecord(noA2, A);
-    expect(recordTicked(out, A)).toBe(false);
-    expect(photoTicked(out, A, A.photos[0])).toBe(false);
-    expect(chosenIds(out, DAYS)).toEqual({ chosen_record_ids: ["B"], chosen_photo_ids: ["b1"] });
-    const back = toggleRecord(out, A);
-    expect(chosenIds(back, DAYS)).toEqual({ chosen_record_ids: ["A", "B"], chosen_photo_ids: ["a1", "b1"] });
-  });
-
-  it("a photo ticked under an unticked record brings that record back with that photo only", () => {
-    const out = toggleRecord(NOTHING_UNTICKED, A);
-    const one = togglePhoto(out, A, A.photos[1]);
-    expect(chosenIds(one, DAYS)).toEqual({ chosen_record_ids: ["A", "B"], chosen_photo_ids: ["a2", "b1"] });
-  });
-
-  it("a ticked record whose photos are all unticked stays, with its note", () => {
-    const notes = untickGroup(NOTHING_UNTICKED, A);
-    const noteOnly = toggleRecord(notes, A);
-    expect(chosenIds(noteOnly, DAYS)).toEqual({ chosen_record_ids: ["A", "B"], chosen_photo_ids: ["b1"] });
-    expect(chosenEntries(noteOnly, DAYS)[0]).toMatchObject({ id: "A", description: "A note", photos: [] });
-  });
-
-  it("【全选】【全不选】 of one record, and of everything", () => {
-    const none = untickAll(NOTHING_UNTICKED, DAYS);
-    expect(chosenIds(none, DAYS)).toEqual({ chosen_record_ids: [], chosen_photo_ids: [] });
-    const onlyB = tickGroup(none, B);
-    expect(chosenIds(onlyB, DAYS)).toEqual({ chosen_record_ids: ["B"], chosen_photo_ids: ["b1"] });
-    expect(chosenIds(untickGroup(onlyB, B), DAYS)).toEqual({ chosen_record_ids: [], chosen_photo_ids: [] });
-    expect(chosenIds(tickAll(none, DAYS), DAYS)).toEqual(chosenIds(NOTHING_UNTICKED, DAYS));
-  });
-});
-
-describe("「请检查并恢复原有的资料勾选功能」: a saved report, 重新整理, deleted records", () => {
-  it("a saved report opens with its own ticks", () => {
-    const candidates = [
-      entry("A", [photo("a1", { chosen: true }), photo("a2", { chosen: false })], { chosen: true }),
-      entry("B", [photo("b1", { chosen: false })], { chosen: false }),
-    ];
-    const saved = untickedFrom(candidates);
-    expect(chosenIds(saved, candidates)).toEqual({ chosen_record_ids: ["A"], chosen_photo_ids: ["a1"] });
-    // B was left out whole: ticked again, it comes back with its photo.
-    expect(chosenIds(toggleRecord(saved, candidates[1]), candidates)).toEqual({
-      chosen_record_ids: ["A", "B"],
-      chosen_photo_ids: ["a1", "b1"],
-    });
-  });
-
-  it("重新整理: what is new comes in ticked, what was unticked stays unticked", () => {
-    const unticked = toggleRecord(togglePhoto(NOTHING_UNTICKED, A, A.photos[1]), B);
-    // The days read again: a new photo on A, a new record C.
-    const live = [entry("A", [photo("a1"), photo("a2"), photo("a3")]), B, entry("C", [photo("c1")])];
-    expect(chosenIds(unticked, live)).toEqual({
-      chosen_record_ids: ["A", "C"],
-      chosen_photo_ids: ["a1", "a3", "c1"],
-    });
-  });
-
-  it("deleted since it was saved (D4): may stay ticked or be unticked, never ticked again", () => {
-    const gone = entry("D", [photo("d1", { is_deleted: true })], { is_deleted: true });
-    const days = [A, gone];
-    expect(chosenIds(NOTHING_UNTICKED, days).chosen_record_ids).toEqual(["A", "D"]);
-    const out = toggleRecord(NOTHING_UNTICKED, gone);
-    expect(recordLocked(out, gone)).toBe(true);
-    expect(toggleRecord(out, gone)).toBe(out);
-    expect(tickGroup(out, gone)).toBe(out);
-    expect(togglePhoto(out, gone, gone.photos[0])).toBe(out);
-    const photoOut = togglePhoto(NOTHING_UNTICKED, gone, gone.photos[0]);
-    expect(photoLocked(photoOut, gone, gone.photos[0])).toBe(true);
-    expect(chosenIds(tickAll(photoOut, days), days).chosen_photo_ids).toEqual(["a1", "a2"]);
-  });
-});
-
-describe("the form's list, rendered", () => {
-  it("each record and each photo has a box; a record left out says so", () => {
-    const unticked = togglePhoto(toggleRecord(NOTHING_UNTICKED, B), A, A.photos[1]);
-    const html = render(<EntryList entries={DAYS} choice={{ unticked, onChange: () => undefined }} />);
+describe("JB423 「取消逐条记录及照片的人工勾选、全选及全不选操作」: no boxes", () => {
+  it("the form's list shows every record with its note and photos, without a box", () => {
+    const html = render(<EntryList entries={DAYS} />);
     const words = text(html);
-    // The record's own box (A ticked, B not), its words, and B's 「不放进日报告」.
-    expect(html.match(/data-slot="report-choice-record"/g)).toHaveLength(2);
-    expect(html).toContain('aria-label="勾选这条记录"');
-    expect(html.match(/role="checkbox"/g)?.length).toBe(5);
-    expect(words).toContain("不放进日报告");
-    expect(html).toContain('data-chosen="false"');
-    expect(html).toContain("border-dashed");
-    // Each record's 【全选】【全不选】 and how many of its photos are ticked.
-    expect(html.match(/data-slot="report-choice-group-all"/g)).toHaveLength(2);
-    expect(html.match(/data-slot="report-choice-group-none"/g)).toHaveLength(2);
-    expect(words).toContain("照片：已勾选 1 / 2 张");
-    expect(words).toContain("照片：已勾选 0 / 1 张");
-    // The photo boxes: a1 ticked, a2 and b1 not.
-    expect(html).toContain('aria-label="不选这张"');
-    expect(html.match(/aria-label="选这张"/g)).toHaveLength(2);
+    expect(html).not.toContain('role="checkbox"');
+    expect(html).not.toContain("report-choice");
+    expect(html).not.toContain("data-chosen");
+    expect(words).not.toContain("全选");
+    expect(words).not.toContain("全不选");
+    expect(words).toContain("A note");
+    expect(words).toContain("B note");
+    // Every photo, none dimmed or 「不选这张」.
+    expect(html.match(/files\.test\/(a1|a2|b1)\.jpg/g)?.length ?? 0).toBeGreaterThanOrEqual(3);
+    expect(html).not.toContain('aria-label="选这张"');
+    expect(html).not.toContain('aria-label="不选这张"');
     // JB346: the record still opens from its entry.
     expect(words).toContain("PG-PRJ-0004-A");
-  });
-
-  it("an opened report shows its records without boxes", () => {
-    const html = render(<EntryList entries={DAYS} />);
-    expect(html).not.toContain('role="checkbox"');
-    expect(html).not.toContain("report-choice-group");
   });
 });
 
@@ -256,12 +153,17 @@ describe("「避免日期及天气资料重复显示」: the date and the weathe
 describe("the wiring, read in the source", () => {
   const form = read("src/components/progress/daily-reports.tsx");
 
-  it("the form reads a saved report's candidates and sends the ticked ids", () => {
+  it("the form reads a saved report's collection and sends no ticks (JB423)", () => {
     expect(form).toContain("queryFn: () => getDailyReportForForm(report!.id),");
-    expect(form).toContain("...(ticksReady ? chosenIds(unticked, entries) : {}),");
-    expect(form).toContain('<EntryList entries={entries} choice={{ unticked, onChange: setUnticked }} />');
-    expect(form).toContain("onClick={() => setUnticked(tickAll(unticked, entries))}");
-    expect(form).toContain("onClick={() => setUnticked(untickAll(unticked, entries))}");
+    expect(form).not.toContain("chosenIds");
+    expect(form).not.toContain("chosen_record_ids");
+    expect(form).not.toContain("daily-report-choice");
+    expect(form).not.toContain("<Checkbox");
+    expect(form).toContain("<EntryList entries={entries} />");
+    expect(form).toContain('{t("reports.content")} · {t("reports.counts", counts)}');
+    expect(form).toContain('{t423("autoHint")}');
+    // 「重新整理」 stays.
+    expect(form).toContain('{t("reports.recollect")}');
     expect(form).toContain('<DialogDescription>{t352("help")}</DialogDescription>');
     expect(read("src/services/progress-reports.service.ts")).toContain(
       'api.get<DailyReport>(`/api/daily-reports/${id}/get_report/`, { candidates: "1" });',
@@ -309,10 +211,14 @@ describe("the words, in four languages", () => {
       expect(Object.keys(messages.jb352).sort()).toEqual(keys);
       for (const value of Object.values(messages.jb352)) expect(value).toBeTruthy();
       expect(messages.errors.api.daily_report_choice_invalid).toBeTruthy();
+      // JB423: the form's words no longer ask to tick or untick.
+      expect(messages.jb423.autoHint).toBeTruthy();
     }
     for (const messages of [zh, zhTW]) expect(JSON.stringify(messages.jb352)).not.toContain("您");
-    expect(zh.jb352.help).toContain("默认全部勾选");
-    expect(zh.errors.api.daily_report_choice_invalid).toContain("重新整理");
+    expect(zh.jb352.help).toContain("不用勾选");
+    expect(zh.jb352.help).not.toContain("取消勾选");
+    expect(zh.jb352.photosHint).not.toContain("取消勾选");
+    expect(zh.jb423.autoHint).toContain("改了日期会自动更新");
   });
 
   it("the package's field is 日报天气, the client's own word (11-13)", () => {

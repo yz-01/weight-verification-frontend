@@ -107,7 +107,11 @@ export function Tasks() {
         cell: ({ row }) =>
           row.original.dispatch_no ? (
             <div className="min-w-0">
-              <p className="tabular truncate">{row.original.dispatch_no}</p>
+              <p className="tabular truncate">
+                {row.original.dispatch_no}
+                {/* JB426 (客户 12-15 事项 5): 第N车 of that order. */}
+                {row.original.trip_no ? ` · ${t("jb426.tripNo", { no: row.original.trip_no })}` : ""}
+              </p>
               {row.original.waste_type && (
                 <p className="truncate text-xs text-muted-foreground">
                   {t(`dispatches.wasteType.${row.original.waste_type}`)}
