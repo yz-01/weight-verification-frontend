@@ -4266,6 +4266,7 @@
       "title": "Sign in",
       "userSuspended": "This account is not active. Contact your administrator."
     },
+    "pilotNotice": "This system is currently in its customer trial phase (Pilot Programme). Some functions are still being improved and refined.",
     "portalNavigation": "MSE portals",
     "reset": {
       "confirmPassword": "Confirm password",

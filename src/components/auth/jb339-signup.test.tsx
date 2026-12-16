@@ -120,8 +120,8 @@ describe("the sign-up page", () => {
 
   it("links to a plain terms page", () => {
     const html = render(<SignupTerms />);
-    // JB357: the client's own name for it, 「使用条款及隐私声明」.
-    expect(html).toContain("使用条款及隐私声明");
+    // 客户 12-17 事项 11: his newest name for it, 「使用条款」「个人资料保护声明（Privacy Notice）」 (was 使用条款及隐私声明, JB357).
+    expect(html).toContain("使用条款及个人资料保护声明");
     expect((html.match(/<li>/g) ?? []).length).toBe(TERMS_POINTS.length);
   });
 });

@@ -4266,6 +4266,7 @@
       "title": "登录",
       "userSuspended": "此账号已停用，请联系管理员。"
     },
+    "pilotNotice": "本系统目前处于客户试用阶段（Pilot Programme），部分功能仍在持续优化与完善。",
     "portalNavigation": "MSE 登录入口",
     "reset": {
       "confirmPassword": "确认密码",
@@ -27836,13 +27837,13 @@
       "note": "更换后，旧邮箱会收到一封通知。"
     },
     "terms": {
-      "title": "使用条款及隐私声明",
+      "title": "使用条款及个人资料保护声明",
       "subtitle": "MSE Trace",
       "version": "版本：{version}",
       "language": "语言",
       "back": "返回注册",
       "termsTitle": "使用条款",
-      "privacyTitle": "隐私声明",
+      "privacyTitle": "个人资料保护声明",
       "points": {
         "use": "MSE Trace 用来记录和管理你公司工地的资料（材料、设备、人员、文件等）。请只填写真实的资料。",
         "account": "每个人用自己的邮箱和密码登录，不要把密码给别人。你公司的管理员负责邀请和管理公司里的账号。",
