@@ -28747,5 +28747,8 @@
     "replaces": "Cuaca laporan ini dahulu ialah: \"{line}\". Menyimpan menggantikannya dengan baris yang dibuat oleh sistem; perkataan lama kekal dalam sejarah perubahan. Tulis dalam laporan di bawah jika masih perlu.",
     "loading": "Sedang diisi…",
     "none": "Tidak dapat dibaca buat masa ini. Sistem mengisinya apabila anda menyimpan."
+  },
+  "jb429": {
+    "rainPhase": "Untuk rekod hujan sahaja: tiada wajaran, dan tidak dikira dalam mana-mana peratusan kemajuan."
   }
 }

@@ -28747,5 +28747,8 @@
     "replaces": "This report's weather was: \"{line}\". Saving replaces it with the line made by the system; the old words stay in the change history. Write them in the report below if you still need them.",
     "loading": "Being filled in…",
     "none": "It cannot be read right now. The system fills it in when you save."
+  },
+  "jb429": {
+    "rainPhase": "For rain records only: no weight, and not in any progress percentage."
   }
 }
