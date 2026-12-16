@@ -49,6 +49,7 @@ export function FormShell({
   after,
   footerError,
   submitDisabledReason,
+  hideSubmit = false,
 }: {
   backHref: string;
   backLabel: string;
@@ -76,6 +77,8 @@ export function FormShell({
    * 「编辑用户」) - the button is greyed and says this before the click.
    */
   submitDisabledReason?: string;
+  /** JB432: the page has its own button per row (各车结算), so no shared one. */
+  hideSubmit?: boolean;
 }) {
   const t = useTranslations();
   const surface = useFormSurface();
@@ -126,20 +129,22 @@ export function FormShell({
             <X className="h-4 w-4" />
             {t("common.cancel")}
           </Button>
-          <Button
-            type="submit"
-            form="mse-form"
-            disabled={isSubmitting || Boolean(submitDisabledReason)}
-            disabledReason={submitDisabledReason}
-            showReason={Boolean(submitDisabledReason)}
-          >
-            {isSubmitting ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <SubmitIcon className="h-4 w-4" />
-            )}
-            {submitLabel}
-          </Button>
+          {!hideSubmit && (
+            <Button
+              type="submit"
+              form="mse-form"
+              disabled={isSubmitting || Boolean(submitDisabledReason)}
+              disabledReason={submitDisabledReason}
+              showReason={Boolean(submitDisabledReason)}
+            >
+              {isSubmitting ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <SubmitIcon className="h-4 w-4" />
+              )}
+              {submitLabel}
+            </Button>
+          )}
           <FormFooterError message={footerError} />
         </DialogFooter>
       </>
@@ -192,20 +197,22 @@ export function FormShell({
             {t("common.cancel")}
           </Link>
         </Button>
-        <Button
-          type="submit"
-          form="mse-form"
-          disabled={isSubmitting || Boolean(submitDisabledReason)}
-          disabledReason={submitDisabledReason}
-          showReason={Boolean(submitDisabledReason)}
-        >
-          {isSubmitting ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <SubmitIcon className="h-4 w-4" />
-          )}
-          {submitLabel}
-        </Button>
+        {!hideSubmit && (
+          <Button
+            type="submit"
+            form="mse-form"
+            disabled={isSubmitting || Boolean(submitDisabledReason)}
+            disabledReason={submitDisabledReason}
+            showReason={Boolean(submitDisabledReason)}
+          >
+            {isSubmitting ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <SubmitIcon className="h-4 w-4" />
+            )}
+            {submitLabel}
+          </Button>
+        )}
         <FormFooterError message={footerError} />
       </div>
     </div>

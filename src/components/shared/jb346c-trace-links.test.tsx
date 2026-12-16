@@ -27,7 +27,8 @@ describe("JB346c recycler chain trace links", () => {
   it("the load page opens its weighing and its settlement", () => {
     const source = read("dispatches/view-dispatch.tsx");
     expect(source).toContain("href={`/weighing/${execution.weighing.session_id}`}");
-    expect(source).toContain("href={`/settlements/${execution.settlement.id}`}");
+    // JB432 (客户 12-17 事项 9): each lorry's own 结算单.
+    expect(source).toContain("href={`/settlements/${settlement.id}`}");
   });
 
   it("the settlement opens its load and its weighing", () => {

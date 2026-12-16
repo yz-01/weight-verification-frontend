@@ -8,7 +8,6 @@ import {
   PackageMinus,
   PackagePlus,
   Plus,
-  Search,
   Truck,
   TriangleAlert,
   X,
@@ -64,9 +63,9 @@ import {
   getGateBuyers,
   getOutboundWaiting,
   manualRelease,
+  queueByPlate,
   queueOutbound,
   queueOutboundLoaded,
-  scanDispatch,
 } from "@/services/recycler.service";
 import { getScales } from "@/services/weighing.service";
 
@@ -191,10 +190,11 @@ function ReleasePanel({
  *
  * 「我们的业务是根据建筑商发出的订单编号，关联对应车辆进行称重…并不是大型钢铁厂
  * 或冶炼厂」. The weighbridge starts recording by itself the moment a lorry
- * drives on (so nobody can choose the moment), which is why the lorry is
- * chosen first - but simply: 【进货】 lists the orders on their way, one big
- * 【这辆车上磅】 per row; 【出货】 is a buyer's lorry, weighed empty first and
- * loaded second (Lucas 12-12 新增出货过磅). No queue words, no 扫码人 to type.
+ * drives on. JB431 (客户 12-17 事项 5 / 8): 「已安装ANPR：系统自动识别车牌号码。
+ * 未安装ANPR：操作员只需人工输入车牌号码。…不需要人工选择订单、车次、称重次数」 -
+ * 【进货】 is one plate box and 【上磅】; the lorries below are only for reading.
+ * 【出货】 is a buyer's lorry, weighed empty first and loaded second (Lucas
+ * 12-12 新增出货过磅).
  */
 export function GateConsole() {
   const t = useTranslations();
@@ -347,11 +347,20 @@ export function GateConsole() {
               {waiting.purpose !== "OUTBOUND" && waiting.waste_type ? (
                 <TypeBadge label={t(`dispatches.wasteType.${waiting.waste_type}`)} />
               ) : null}
-              <StatusBadge
-                label={t(`gate.direction.${waiting.direction}`)}
-                tone={waiting.direction === "GROSS" ? "info" : "neutral"}
-              />
+              {waiting.purpose === "OUTBOUND" && (
+                <StatusBadge
+                  label={t(`gate.direction.${waiting.direction}`)}
+                  tone={waiting.direction === "GROSS" ? "info" : "neutral"}
+                />
+              )}
             </div>
+            {/* JB431 (客户 12-17 事项 8): what the plate was matched to - the
+                same line whether a camera read it or somebody typed it. */}
+            {waiting.purpose !== "OUTBOUND" && (
+              <p data-gate-matched="" className="text-lg font-semibold text-foreground">
+                {t("jb431.gate.matched")}：{matchedText(t, waiting)}
+              </p>
+            )}
 
             {waiting.test_weighbridge_seconds ? (
               <p
@@ -480,6 +489,22 @@ export function bannerText(t: Translate, binding: GateBinding): string {
   return t("jb410.gate.bannerInbound", { plate, no: binding.dispatch_no ?? "" });
 }
 
+/** 「第2车 · 第一次过磅（重车，记毛重）」 - what the system matched the plate to. */
+export function matchedText(t: Translate, binding: GateBinding): string {
+  return [
+    binding.dispatch_no ?? "",
+    binding.trip_no ? t("jb426.tripNo", { no: binding.trip_no }) : "",
+    t(`jb431.gate.pass.${binding.direction}`),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/**
+ * 【进货】 (JB431, 客户 12-17 事项 5 / 8): type the plate, press 【上磅】. The
+ * order, 第几车 and 第一次 / 第二次 are the system's to decide, as they are when
+ * a camera reads the plate.
+ */
 function InboundPanel({
   scaleId,
   onQueued,
@@ -488,7 +513,7 @@ function InboundPanel({
   onQueued: () => void;
 }) {
   const t = useTranslations();
-  const [search, setSearch] = useState("");
+  const [plate, setPlate] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   // JB420 (客户 12-14b 事项 8): 「地磅是否连接…不应影响待称重车辆及订单的显示」 -
@@ -500,15 +525,9 @@ function InboundPanel({
   });
 
   const weigh = useMutation({
-    // 【这辆车上磅】: the signed-in person is 扫码人 by itself (server).
-    // JB426 (客户 12-15 事项 5): a row of an order with several lorries is one
-    // lorry (第N车), and the press says which one drives on.
-    mutationFn: ({ dispatchNo, task }: { dispatchNo: string; task?: string }) =>
-      task
-        ? scanDispatch({ scale: scaleId, dispatch_no: dispatchNo, task })
-        : scanDispatch({ scale: scaleId, dispatch_no: dispatchNo }),
+    mutationFn: () => queueByPlate({ scale: scaleId, vehicle_plate: plate.trim().toUpperCase() }),
     onSuccess: () => {
-      setSearch("");
+      setPlate("");
       setError(null);
       onQueued();
     },
@@ -521,143 +540,148 @@ function InboundPanel({
     },
   });
 
-  const needle = search.trim().replace(/\s/g, "").toUpperCase();
-  const rows = (arrivals.data ?? []).filter(
-    (row) =>
-      needle === "" ||
-      row.dispatch_no.toUpperCase().includes(needle) ||
-      row.vehicle_plate.replace(/\s/g, "").toUpperCase().includes(needle),
-  );
+  const rows = arrivals.data ?? [];
 
   return (
-    <div className="surface-panel space-y-3 rounded-xl p-4 sm:p-6">
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder={t("jb410.gate.search")}
-          aria-label={t("jb410.gate.search")}
-          // A scanner types fast into whichever field has focus.
-          autoFocus
-          className="h-11 pl-9 tabular"
-        />
-      </div>
-      {error && <p className="text-sm font-medium text-destructive">{error}</p>}
-      {scaleId === "" && (
-        <p data-gate-no-scale-note="" className="flex items-start gap-2 rounded-lg bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
-          <Info className="mt-0.5 size-4 shrink-0" />
-          {t("jb420.gate.noScaleNote")}
-        </p>
-      )}
-
-      {arrivals.isError ? (
-        <LoadFailed onRetry={() => void arrivals.refetch()} />
-      ) : arrivals.isLoading ? (
-        <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
-      ) : rows.length === 0 ? (
-        <div className="space-y-3 py-4 text-center">
-          <p className="text-sm text-muted-foreground">
-            {needle === "" ? t("jb410.gate.noArrivals") : t("jb410.gate.notInList")}
-          </p>
-          {needle !== "" && (
-            // A lorry that is not in the list: the order number typed.
-            <Button
-              size="lg"
-              disabledReason={scaleId === "" ? t("gate.noScales") : undefined}
-              disabled={weigh.isPending || scaleId === ""}
-              onClick={() => weigh.mutate({ dispatchNo: search.trim() })}
-            >
-              {weigh.isPending ? <Loader2 className="animate-spin" /> : <Truck />}
-              {t("jb410.gate.weighTyped", { no: search.trim() })}
-            </Button>
-          )}
+    <div className="space-y-4">
+      <form
+        data-gate-plate-form=""
+        className="surface-panel space-y-3 rounded-xl p-4 sm:p-6"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (plate.trim() !== "" && scaleId !== "" && !weigh.isPending) weigh.mutate();
+        }}
+      >
+        <p className="text-sm text-muted-foreground">{t("jb431.gate.how")}</p>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="min-w-0 flex-1 sm:max-w-md">
+            <FieldWrapper label={t("jb431.gate.plate")} required>
+              <Input
+                value={plate}
+                onChange={(event) => {
+                  setPlate(event.target.value);
+                  setError(null);
+                }}
+                placeholder={t("jb431.gate.platePlaceholder")}
+                aria-label={t("jb431.gate.plate")}
+                autoComplete="off"
+                autoFocus
+                className="h-14 text-2xl font-semibold uppercase tabular placeholder:font-normal placeholder:normal-case"
+              />
+            </FieldWrapper>
+          </div>
+          <Button
+            type="submit"
+            size="lg"
+            className="h-14 w-full px-8 text-lg sm:w-auto"
+            requires={[[plate.trim(), t("jb431.gate.plate")]]}
+            disabledReason={scaleId === "" ? t("jb420.gate.weighNeedsScale") : undefined}
+            disabled={weigh.isPending || scaleId === ""}
+          >
+            {weigh.isPending ? <Loader2 className="animate-spin" /> : <Truck />}
+            {t("jb431.gate.weigh")}
+          </Button>
         </div>
-      ) : (
-        <ul className="divide-y rounded-lg border" data-gate-arrivals="">
-          {rows.map((row) => (
-            <ArrivalRow
-              key={`${row.id}:${row.task_id ?? ""}`}
-              row={row}
-              pending={
-                weigh.isPending &&
-                weigh.variables?.dispatchNo === row.dispatch_no &&
-                weigh.variables?.task === row.task_id
-              }
-              disabled={weigh.isPending || scaleId === ""}
-              disabledReason={scaleId === "" ? t("jb420.gate.weighNeedsScale") : undefined}
-              onWeigh={() => weigh.mutate({ dispatchNo: row.dispatch_no, task: row.task_id })}
-            />
-          ))}
-        </ul>
-      )}
+        {error && (
+          <p role="alert" className="text-base font-medium text-destructive">
+            {error}
+          </p>
+        )}
+        {scaleId === "" && (
+          <p data-gate-no-scale-note="" className="flex items-start gap-2 rounded-lg bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
+            <Info className="mt-0.5 size-4 shrink-0" />
+            {t("jb420.gate.noScaleNote")}
+          </p>
+        )}
+      </form>
+
+      <section className="surface-panel space-y-3 rounded-xl p-4 sm:p-6">
+        <div className="space-y-1">
+          <h3 className="panel-title">{t("jb431.gate.boardTitle")}</h3>
+          <p className="text-sm text-muted-foreground">{t("jb431.gate.boardHint")}</p>
+        </div>
+        {arrivals.isError ? (
+          <LoadFailed onRetry={() => void arrivals.refetch()} />
+        ) : arrivals.isLoading ? (
+          <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
+        ) : rows.length === 0 ? (
+          <p className="py-4 text-center text-sm text-muted-foreground">
+            {t("jb410.gate.noArrivals")}
+          </p>
+        ) : (
+          <ul className="divide-y rounded-lg border" data-gate-arrivals="">
+            {rows.map((row) => (
+              <ArrivalRow key={`${row.id}:${row.task_id ?? ""}`} row={row} />
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }
 
-function ArrivalRow({
-  row,
-  pending,
-  disabled,
-  disabledReason,
-  onWeigh,
-}: {
-  row: GateArrival;
-  pending: boolean;
-  disabled: boolean;
-  /** JB420: why 【这辆车上磅】 cannot be pressed (no weighbridge yet). */
-  disabledReason?: string;
-  onWeigh: () => void;
-}) {
+/** One lorry on its way or between its two weighings. For reading only. */
+export function ArrivalRow({ row }: { row: GateArrival }) {
   const t = useTranslations();
   const df = useDateFormat();
+  const format = useFormatter();
+  const grossDone = Boolean(row.gross_weight_kg) || row.next_pass === "TARE";
+  const state = grossDone
+    ? row.gross_weight_kg && row.gross_weighed_at
+      ? t("jb431.gate.grossRecorded", {
+          weight: format.number(Number(row.gross_weight_kg), { maximumFractionDigits: 0 }),
+          time: sameDay(df, row.gross_weighed_at) ? df.time(row.gross_weighed_at) : df.dateTime(row.gross_weighed_at),
+        })
+      : t("jb431.gate.waitSecond")
+    : row.can_weigh
+      ? t("jb431.gate.waitFirst")
+      : t("jb410.gate.notLoaded");
   return (
-    <li className={cn("flex flex-wrap items-center gap-3 px-3 py-3 sm:px-4", !row.can_weigh && "opacity-70")}>
-      <div className="min-w-0 flex-1 space-y-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="tabular text-lg font-semibold text-foreground">
-            {row.vehicle_plate || t("common.emptyValue")}
-          </span>
-          <span className="tabular text-sm text-muted-foreground">{row.dispatch_no}</span>
-          {row.task_id && row.trip_no ? (
-            <StatusBadge label={t("jb426.tripNo", { no: row.trip_no })} tone="info" />
-          ) : null}
-          {row.waste_type && (
-            <TypeBadge label={t(`dispatches.wasteType.${row.waste_type}`)} />
-          )}
-          {row.can_weigh && row.next_pass === "TARE" && (
-            <StatusBadge label={t("jb410.gate.secondPass")} tone="neutral" />
-          )}
-          {row.queued && <StatusBadge label={t("jb410.gate.selected")} tone="info" />}
-          {row.arrived && (
-            <StatusBadge label={t("jb420.gate.arrived")} tone="positive" />
-          )}
-        </div>
-        {row.arrived && row.arrived_at && (
-          <p data-gate-arrived-at="" className="text-sm font-medium text-foreground">
-            {row.site_name
-              ? t("jb420.gate.arrivedAtSite", { time: df.dateTime(row.arrived_at), site: row.site_name })
-              : t("jb420.gate.arrivedAt", { time: df.dateTime(row.arrived_at) })}
-          </p>
+    <li className="space-y-1 px-3 py-3 sm:px-4" data-gate-arrival={row.vehicle_plate}>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="tabular text-lg font-semibold text-foreground">
+          {row.vehicle_plate || t("common.emptyValue")}
+        </span>
+        <span className="tabular text-sm text-muted-foreground">{row.dispatch_no}</span>
+        {row.task_id && row.trip_no ? (
+          <StatusBadge label={t("jb426.tripNo", { no: row.trip_no })} tone="info" />
+        ) : null}
+        {row.waste_type && (
+          <TypeBadge label={t(`dispatches.wasteType.${row.waste_type}`)} />
         )}
-        <p className="text-sm text-muted-foreground">
-          {row.contractor_name}
-          {row.project_name ? ` / ${row.project_name}` : ""}
-          {row.driver_name ? ` · ${t("jb410.gate.driver")}: ${row.driver_name}` : ""}
-        </p>
+        {row.queued && <StatusBadge label={t("jb431.gate.queued")} tone="info" />}
+        {row.arrived && !grossDone && (
+          <StatusBadge label={t("jb420.gate.arrived")} tone="positive" />
+        )}
       </div>
-      {row.can_weigh ? (
-        <Button size="lg" disabled={disabled} disabledReason={disabledReason} onClick={onWeigh} className="w-full sm:w-auto">
-          {pending ? <Loader2 className="animate-spin" /> : <Truck />}
-          {t("jb410.gate.weighThis")}
-        </Button>
-      ) : (
-        <p className="w-full text-sm font-medium text-warning sm:w-auto">
-          {t("jb410.gate.notLoaded")}
+      <p
+        data-gate-state=""
+        className={cn(
+          "text-base font-medium",
+          grossDone ? "text-success" : row.can_weigh ? "text-foreground" : "text-warning",
+        )}
+      >
+        {state}
+      </p>
+      {row.arrived && row.arrived_at && !grossDone && (
+        <p data-gate-arrived-at="" className="text-sm text-muted-foreground">
+          {row.site_name
+            ? t("jb420.gate.arrivedAtSite", { time: df.dateTime(row.arrived_at), site: row.site_name })
+            : t("jb420.gate.arrivedAt", { time: df.dateTime(row.arrived_at) })}
         </p>
       )}
+      <p className="text-sm text-muted-foreground">
+        {row.contractor_name}
+        {row.project_name ? ` / ${row.project_name}` : ""}
+        {row.driver_name ? ` · ${t("jb410.gate.driver")}: ${row.driver_name}` : ""}
+      </p>
     </li>
   );
+}
+
+/** Weighed today: the clock is enough (「11:25」); another day says its date. */
+function sameDay(df: ReturnType<typeof useDateFormat>, value: string): boolean {
+  return df.date(value) === df.date(new Date());
 }
 
 function OutboundPanel({

@@ -220,10 +220,6 @@ export interface WasteWeighing {
   ticket_status?: string;
   /** JB426 (客户 12-15 事项 5): lorries sent on the order (not cancelled / failed). */
   trip_count?: number;
-  /** JB426: how many lorries' confirmed tickets the total adds up. */
-  weighed_trip_count?: number;
-  /** JB426: 「所有车次的重量…自动汇总至原有订单编号」 - every lorry's confirmed ticket added up. */
-  total_net_weight_kg?: string | null;
 }
 
 /** JB426: one lorry's own weigh ticket on the order. */
@@ -291,6 +287,10 @@ export interface WasteSettlementSummary {
   outstanding: string | null;
   /** JB404: 多付 - paid above the total. */
   overpaid_amount?: string | null;
+  /** JB432: the lorry it settles, on an order with several (第N车). */
+  task?: string | null;
+  trip_no?: number | null;
+  vehicle_plate?: string | null;
   deductions: Array<{
     id: string;
     kind: string;
@@ -324,6 +324,8 @@ export interface WasteTracking {
   weighing: WasteWeighing | null;
   tasks?: WasteCollectionTask[];
   settlement?: WasteSettlementSummary | null;
+  /** JB432: one per lorry on an order with several. */
+  settlements?: WasteSettlementSummary[];
   /**
    * Present only before an order exists. Carries the reason there is nothing to
    * track, rather than showing an empty timeline that would read as "nothing has

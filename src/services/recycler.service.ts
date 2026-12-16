@@ -26,7 +26,6 @@ import type {
   GateBinding,
   OutboundWaiting,
   RecyclerSettings,
-  ScanDispatchPayload,
   Settlement,
   SettlementQuote,
   TransactionReport,
@@ -323,15 +322,20 @@ export async function addTaskPhoto(
   return photo;
 }
 
-/** Queue a load at a weighbridge, before the vehicle drives on. */
-export async function scanDispatch(
-  payload: ScanDispatchPayload,
-): Promise<GateBinding> {
+/**
+ * JB431 地磅门口 【上磅】 (客户 12-17 事项 8): only the plate. The server finds
+ * the order, the lorry and whether it is the first or the second weighing -
+ * the same matcher a plate camera goes through.
+ */
+export async function queueByPlate(payload: {
+  scale: string;
+  vehicle_plate: string;
+}): Promise<GateBinding> {
   const binding = await api.post<GateBinding>(
-    "/api/weigh-sessions/scan_dispatch/",
+    "/api/weigh-sessions/queue_by_plate/",
     payload,
   );
-  toastSuccess("gate.toast.scanned");
+  toastSuccess("jb431.gate.toast", { plate: binding.expected_plate || payload.vehicle_plate });
   return binding;
 }
 
@@ -524,15 +528,20 @@ export function exportTransactions(request: ExportRequest): Promise<void> {
 export function getSettlementQuote(
   dispatchId: string,
   unitPrice?: string,
+  /** JB432: which lorry, on an order with several (each is settled alone). */
+  task?: string,
 ): Promise<SettlementQuote> {
   return api.get<SettlementQuote>("/api/settlements/get_quote/", {
     dispatch: dispatchId,
+    ...(task ? { task } : {}),
     ...(unitPrice ? { unit_price: unitPrice } : {}),
   });
 }
 
 export async function issueSettlement(payload: {
   dispatch: string;
+  /** JB432: the lorry it settles; required on an order with several. */
+  task?: string;
   unit_price: string;
   notes?: string;
 }): Promise<Settlement> {

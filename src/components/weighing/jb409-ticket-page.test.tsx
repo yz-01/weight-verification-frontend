@@ -275,10 +275,10 @@ describe("事项 6.5 the builder sees the same ticket once it is confirmed", () 
     expect(view).toContain("return <WeighSessionTechnical id={id} />;");
   });
 
-  it("before confirmation the builder reads that it waits, with no PDF", () => {
+  it("before the ticket is made the builder reads that it waits, with no PDF", () => {
     const page = read("src/components/weighing/weigh-ticket.tsx");
     expect(page).toMatch(/if \(data\.waiting_for_recycler\) \{[\s\S]{0,600}jb409\.ticket\.waitingTitle/);
-    expect(zh.jb409.ticket.waitingTitle).toBe("回收商还没确认地磅单");
+    expect(zh.jb409.ticket.waitingTitle).toBe("地磅单还没出来"); // 客户 12-17 事项 6: nobody confirms it any more
     // The print / PDF buttons are the server's `print` action: CONFIRMED only.
     expect(page).toContain("ticket.actions.print.allowed ? (");
   });
@@ -367,7 +367,10 @@ describe("Lucas 12-12 (B): MSE Admin sets each yard's weighing rules", () => {
     expect(words.title).toBe("回收场称重规则");
     expect(words.help.twoPass).toBe("两次过磅：重车、空车各称一次。");
     expect(words.help.storedTare).toBe("固定皮重：空车只称一次，以后用这个数。");
-    expect(words.help.requiresDispatch).toBe("必须先登记订单：上磅前要先点订单，没点的称重作废。");
+    expect(words.help.requiresDispatch).toBe(
+      // 客户 12-17 事项 8: matched by the plate, not clicked.
+      "必须先登记订单：上磅前车牌要先对上订单，没对上的称重作废。",
+    );
     expect(words.help.window).toBe("配对时间：两次过磅要在几小时内完成。");
     for (const messages of [zh, zhTW, en, ms]) {
       expect((messages as unknown as { audit: { operation: Record<string, string> } }).audit.operation.site_weighing_rules_updated).toBeTruthy();

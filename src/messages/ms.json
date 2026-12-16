@@ -4184,7 +4184,9 @@
       "inventory_amount_set": "Amaun lejar stok diisi",
       "inventory_amount_from_settlement": "Amaun masuk diisi dari penyelesaian",
       "weight_report_exported": "Laporan berat dieksport",
-      "site_weighing_rules_updated": "Ubah peraturan timbangan tapak"
+      "site_weighing_rules_updated": "Ubah peraturan timbangan tapak",
+      "auto_confirm_weigh_ticket": "Tiket timbang disahkan secara automatik",
+      "queue_by_plate": "Lori didaftarkan mengikut plat"
     },
     "objectType": {
       "SignOffAssistant": "PIN pembantu",
@@ -7122,7 +7124,8 @@
       "WEIGHING_CONFIRMED": "Timbangan disahkan",
       "WEIGHING_STARTED": "Timbangan bermula",
       "WEIGHING_VOIDED": "Timbangan dibatalkan",
-      "TRIP_CANCELLED": "Lori dibatalkan, pesanan diteruskan"
+      "TRIP_CANCELLED": "Lori dibatalkan, pesanan diteruskan",
+      "SETTLEMENT_ISSUED": "Penyelesaian dikeluarkan"
     },
     "evidenceProgress": "{current} foto telah diambil. Semua {required} foto wajib pertama mesti lengkap; foto tambahan boleh ditambah.",
     "field": {
@@ -9536,7 +9539,7 @@
       "task_already_running": "Satu perjalanan sudah berjalan untuk muatan itu.",
       "driver_on_trip": "Pemandu ini masih dalam perjalanan {trip_no_given, select, yes {Lori {trip_no} pesanan {dispatch_no} ({task_no})} other {{task_no}}}. Selesaikan atau batalkan perjalanan itu dahulu, atau pilih pemandu lain.",
       "vehicle_on_trip": "Lori ini masih dalam perjalanan {trip_no_given, select, yes {Lori {trip_no} pesanan {dispatch_no} ({task_no})} other {{task_no}}}. Selesaikan atau batalkan perjalanan itu dahulu, atau pilih lori lain.",
-      "dispatch_already_weighed": "Pesanan {dispatch_no} sudah ditimbang dua kali (bermuatan dan kosong). Ia tidak perlu naik jambatan timbang lagi - sahkan tiket timbangnya di Rekod timbangan.",
+      "dispatch_already_weighed": "Pesanan {dispatch_no} sudah ditimbang dua kali (bermuatan dan kosong). Ia tidak perlu naik jambatan timbang lagi - tiket timbangnya ada di Rekod timbangan.",
       "recycler_device_setup_hidden": "MSE menyediakan peranti dan sambungan sistem anda, jadi ia tidak dipaparkan di pejabat belakang pengitar semula. Hubungi MSE jika ada yang perlu diubah.",
       "task_already_started": "Perjalanan ini telah bermula dan tidak boleh ditugaskan semula.",
       "task_gatepass_required": "Ambil foto pas keluar yang diberi tapak sebelum menandakan perjalanan sebagai telah dimuatkan. Foto pemuatan sudah ada.",
@@ -9801,7 +9804,7 @@
       "consultant_required_attachments_missing": "Masih ada {count} lampiran wajib yang belum dimuat naik. Isi setiap kotak wajib di bawah Lampiran, kemudian teruskan.",
       "consultant_workflow_no_steps": "Aliran kelulusan ini belum ada langkah, jadi ia tidak boleh dihantar. Tambah satu langkah di Aliran Kelulusan Perunding, atau pilih aliran lain pada permohonan.",
       "consultant_stamp_required": "Langkah ini memerlukan cop perunding anda dan anda belum memuat naik cop. Muat naik di Tandatangan dan PIN pengesahan dahulu, kemudian kembali untuk membuat keputusan.",
-      "dispatch_not_loaded": "Pemandu belum menekan [Sudah dimuatkan] di telefon. Minta pemandu tekan [Sudah dimuatkan] dahulu, kemudian imbas semula.",
+      "dispatch_not_loaded": "Pemandu belum menekan [Sudah dimuatkan] di telefon. Minta pemandu tekan [Sudah dimuatkan] dahulu, kemudian taip plat semula.",
       "recycler_standard_plan": "Pengitar semula ini menggunakan pelan Standard dan tidak boleh menerima pesanan kontraktor. Sila pilih pengitar semula pelan Rakan kongsi.",
       "standard_plan_no_partnership": "Syarikat anda menggunakan pelan Standard yang tidak boleh menerima pesanan kontraktor, jadi tidak boleh memohon kerjasama. Untuk menerima pesanan kontraktor, hubungi MSE untuk bertukar ke pelan Rakan kongsi.",
       "invalid_state_transition": "Tiket tidak boleh terus bertukar daripada status sekarang kepada status itu. Pilih status yang ada dalam senarai, contohnya 「Dalam proses」 dahulu.",
@@ -10126,7 +10129,7 @@
       "test_weighing_scale_off": "Jambatan timbang ini dimatikan.",
       "test_weighing_scale_busy": "Satu timbangan masih terbuka di jambatan timbang ini. Cuba sebentar lagi.",
       "test_weighing_protocol_unsupported": "Timbangan ujian tidak boleh menggunakan protokol jambatan timbang ini.",
-      "test_weighing_no_waiting_order": "Tiada pesanan menunggu di jambatan timbang ini. Minta pengitar semula mendaftarkannya di pintu dahulu.",
+      "test_weighing_no_waiting_order": "Tiada pesanan menunggu di jambatan timbang ini. Minta pengitar semula menaip plat di pintu dahulu.",
       "test_weighing_weight_invalid": "Berat tidak betul. Taip berat yang munasabah dalam kg.",
       "test_recycler_not_recycler": "Hanya pengitar semula boleh ditanda Pengitar semula ujian.",
       "test_hq_auto_approve_not_contractor": "Hanya kontraktor boleh menghidupkan \"Akaun ujian: kelulusan ibu pejabat diluluskan secara automatik\".",
@@ -10151,16 +10154,26 @@
       "invoice_period_not_finished": "30 hari semasa pengitar semula ini belum tamat (tamat pada {date}); bil komisen dikeluarkan pada hari berikutnya.",
       "outbound_tare_not_waiting": "Lori kosong ini tidak lagi menunggu dimuat (sudah ditimbang, dibatalkan atau menunggu terlalu lama). Tekan [Timbang kosong] sekali lagi.",
       "outbound_ticket_required": "Pilih tiket timbang keluar untuk muatan ini. Berat diambil daripadanya; tiada perlu ditaip.",
-      "outbound_ticket_invalid": "Ini bukan tiket timbang keluar yang disahkan. Sahkan dahulu di Rekod timbang.",
+      "outbound_ticket_invalid": "Ini bukan tiket timbang keluar rasmi. Ia dibuat sendiri selepas lori ditimbang dua kali; pilih selepas itu.",
       "outbound_ticket_used": "Tiket timbang ini sudah digunakan dalam rekod keluar {shipment_no}.",
       "inventory_insufficient": "Stok syarikat hanya {available_kg} kg, tidak cukup untuk {requested_kg} kg.",
       "recycler_business_invalid": "Ini tidak boleh dibuat sekarang. Muat semula dan cuba lagi.",
       "inventory_amount_not_allowed": "Pelarasan stok tiada amaun.",
       "einvoice_not_builder": "Hanya pembina pesanan ini boleh memuat naik e-Invoisnya.",
-      "einvoice_ticket_not_confirmed": "Pengitar semula belum mengesahkan tiket timbang ini, jadi e-Invois belum boleh dimuat naik.",
+      "einvoice_ticket_not_confirmed": "Tiket timbang ini belum siap, jadi e-Invois belum boleh dimuat naik.",
       "einvoice_no_order": "Penimbangan ini tiada pesanan pembina, jadi tiada e-Invois.",
-      "dispatch_trip_not_chosen": "Pesanan {dispatch_no} ada beberapa lori. Dalam senarai pintu jambatan timbang, tekan [Timbang lori ini] pada lori (Lori 1, 2 ...) yang sedang naik.",
-      "settlement_trips_unfinished": "Lori {trips} bagi pesanan {dispatch_no} belum ditimbang atau tiket timbangnya belum disahkan. Sahkan tiket timbang setiap lori dahulu, kemudian keluarkan penyelesaian atau tutup pesanan."
+      "dispatch_trip_not_chosen": "Pesanan {dispatch_no} ada beberapa lori. Pilih lori yang mana (Lori 1, 2 ...) dahulu.",
+      "settlement_trips_unfinished": "Lori {trips} bagi pesanan {dispatch_no} belum ada tiket timbang. Pesanan boleh ditutup selepas setiap lori ditimbang.",
+      "plate_no_waiting_order": "Tiada pesanan menunggu ditimbang untuk {vehicle_plate}. Semak plat, atau hantar lori ini dahulu.",
+      "plate_matches_several_orders": "Plat {vehicle_plate} sepadan dengan beberapa pesanan serentak dan sistem tidak akan meneka. Batalkan atau selesaikan perjalanan lebihan dahulu, kemudian timbang.",
+      "plate_on_weighbridge_now": "{vehicle_plate} sedang ditimbang sekarang - tidak perlu tekan lagi. Tunggu sehingga ia turun.",
+      "weigh_ticket_not_voidable": "Tiket {session_no} masih ditimbang atau sudah dibatalkan, jadi ia tidak boleh dibatalkan atau ditimbang semula.",
+      "weigh_ticket_settled": "Tiket {session_no} sudah ada penyelesaian (atau pesanannya sudah ditutup), jadi ia tidak boleh dibatalkan atau ditimbang semula.",
+      "weigh_ticket_on_outbound": "Tiket {session_no} digunakan dalam rekod keluar {shipment_no}, jadi ia tidak boleh dibatalkan atau ditimbang semula.",
+      "weigh_ticket_on_intake": "Tiket {session_no} digunakan dalam penerimaan persendirian {intake_no}, jadi ia tidak boleh dibatalkan atau ditimbang semula.",
+      "weigh_ticket_has_einvoice": "Pembina sudah memuat naik e-Invois pada tiket {session_no}, jadi ia tidak boleh dibatalkan atau ditimbang semula.",
+      "weigh_ticket_stock_used": "Barang tiket {session_no} sudah keluar daripada stok (tinggal {available_kg} kg sahaja), jadi ia tidak boleh dibatalkan atau ditimbang semula.",
+      "settlement_covers_order": "Pesanan {dispatch_no} sudah ada penyelesaian {settlement_no} yang merangkumi semua lori, jadi satu lori tidak boleh diselesaikan berasingan."
     },
     "backToDashboard": "Kembali ke papan pemuka",
     "field": {
@@ -14559,8 +14572,8 @@
     "weighing_records": {
       "what": "Meja jambatan timbang: setiap penimbangan dengan lengkung penuhnya, jambatan itu sendiri, potongan, dan status setiap penyelesaian.",
       "who": "Pemegang weighing.view; mengendalikan jambatan memerlukan weighing.operate; membuat potongan memerlukan deduction.create.",
-      "need": "Melepaskan di meja memerlukan jambatan dan nombor pesanan keluar; mengesahkan memerlukan masa pelepasan. Potongan memerlukan fotonya, dan jawapan kontraktor memerlukan respons mereka.",
-      "then": "Mengesahkan tiket menjadikan pesanan itu ditimbang. Potongan adalah pilihan: tanpa apa-apa untuk ditolak, penyelesaian berjalan pada berat bersih penuh. Anda masih boleh membuatnya selepas menimbang.",
+      "need": "Timbangan hanya perlukan plat: kamera membacanya, atau anda menaipnya jika tiada kamera. Potongan memerlukan fotonya, dan jawapan kontraktor memerlukan respons mereka.",
+      "then": "Selepas timbangan kedua, sistem mengira berat bersih, membuat tiket dan menjadikan pesanan itu ditimbang - tiada sesiapa perlu mengesahkannya. Potongan adalah pilihan: tanpa apa-apa untuk ditolak, penyelesaian berjalan pada berat bersih penuh. Anda masih boleh membuatnya selepas menimbang.",
       "trouble": "Jambatan menunjukkan luar talian: semak panel gateway jambatan itu, yang membawa pendawaian DTU dan rujukan parameter."
     },
     "yards": {
@@ -15953,7 +15966,7 @@
       "startHelp": "Imbas QR pelanggan yang sah, pilih tapak dan bahan, kemudian lengkapkan dengan timbangan dua kali yang sah.",
       "startTitle": "Mulakan penerimaan pelanggan persendirian",
       "tab": "Penerimaan persendirian",
-      "confirmedOnly": "Hanya tiket yang disahkan disenaraikan. Untuk tiket yang belum disahkan, bukanya di Rekod penimbangan, tekan Sahkan tiket, kemudian kembali."
+      "confirmedOnly": "Hanya tiket rasmi disenaraikan; sistem membuatnya selepas timbangan kedua. Tiket yang menunjukkan \"Menunggu pengesahan operator\" di Rekod penimbangan perlu dibuka dan disahkan dahulu."
     },
     "inventory": {
       "adjustHelp": "Setiap perubahan merekod siapa, bila dan sebab secara kekal.",
@@ -16101,7 +16114,7 @@
     },
     "business": {
       "anpr": "ANPR",
-      "anprHelp": "Hidup: plat yang sepadan dengan pesanan dibenarkan naik ke jambatan timbang. Mati: tiada plat membenarkan lori naik; imbas QR atau masukkan secara manual seperti biasa.",
+      "anprHelp": "Hidup: plat yang sepadan dengan pesanan dibenarkan naik ke jambatan timbang. Mati: tiada plat membenarkan lori naik; taip plat di Pintu jambatan timbang.",
       "cctv": "AI CCTV",
       "cctvHelp": "Hidup: tiket jambatan timbang menerima foto dan klip CCTV. Mati: ditolak dan tidak disimpan.",
       "deduction": "Pengesahan potongan dua pihak melebihi (kg)",
@@ -19882,7 +19895,7 @@
       "reweighDescription": "Tiket semasa kekal dalam sejarah sebagai dibatalkan. Timbangan kasar baharu akan beratur untuk pesanan ini.",
       "reweighTitle": "Minta timbang semula?",
       "title": "Sahkan tiket timbang ini?",
-      "voidDescription": "Bacaan asal kekal dalam rekod audit dan tidak boleh disunting.",
+      "voidDescription": "Stok dan status pesanan yang ditambah oleh tiket ini akan dikembalikan oleh sistem. Bacaan asal kekal dalam rekod audit dan tidak boleh disunting.",
       "voidTitle": "Batalkan tiket timbang ini?"
     },
     "count": "{count, plural, =0 {Tiada penimbangan} other {# penimbangan}}",
@@ -27750,7 +27763,7 @@
     },
     "testWeighing": {
       "title": "Timbangan ujian",
-      "help": "Sebelum jambatan timbang disambung, jalani seluruh aliran di sini: pengitar semula mendaftar pesanan di pintu jambatan timbang, anda pilih pengitar semula dan jambatan timbang, taip berat dan tekan Mula timbangan ujian. Sistem mengendalikannya seperti bacaan sebenar; tiket dan penyelesaian ditanda Ujian dan tidak masuk bil komisen. Hanya untuk syarikat bertanda Pengitar semula ujian.",
+      "help": "Sebelum jambatan timbang disambung, jalani seluruh aliran di sini: pengitar semula menaip plat di pintu jambatan timbang, anda pilih pengitar semula dan jambatan timbang, taip berat dan tekan Mula timbangan ujian. Sistem mengendalikannya seperti bacaan sebenar; tiket dan penyelesaian ditanda Ujian dan tidak masuk bil komisen. Hanya untuk syarikat bertanda Pengitar semula ujian.",
       "recycler": "Pengitar semula",
       "scale": "Jambatan timbang",
       "choose": "Pilih",
@@ -27760,7 +27773,7 @@
       "waiting": "Menunggu di pintu: {order} (plat {plate}), kali ini menimbang {pass}.",
       "passGross": "berat kasar",
       "passTare": "berat tara",
-      "noWaiting": "Tiada pesanan menunggu di jambatan timbang ini. Minta pengitar semula mendaftarkannya di pintu jambatan timbang dahulu.",
+      "noWaiting": "Tiada pesanan menunggu di jambatan timbang ini. Minta pengitar semula menaip plat di pintu jambatan timbang dahulu.",
       "noTestRecycler": "Belum ada pengitar semula ujian. Buka halaman syarikat pengitar semula itu di Syarikat dan hidupkan Pengitar semula ujian dahulu.",
       "chooseScale": "Pilih jambatan timbang dahulu.",
       "scaleOff": "Jambatan timbang ini dimatikan.",
@@ -28050,7 +28063,7 @@
   },
   "jb404": {
     "testRecycler": {
-      "help": "Apabila dihidupkan, jambatan timbang pengitar semula ini ialah jambatan timbang ujian: selepas lori didaftarkan di Pintu jambatan timbang, jambatan timbang ujian menghantar berat sendiri kira-kira 10 saat kemudian (mula-mula berat kasar, kemudian berat kosong); tiada sesiapa menaip nombor. Tiket dan penyelesaiannya ditanda Ujian dan tidak masuk bil komisen. MSE tidak terlibat dalam timbangan. Biarkan tutup untuk pengitar semula sebenar.",
+      "help": "Apabila dihidupkan, jambatan timbang pengitar semula ini ialah jambatan timbang ujian: selepas plat ditaip di Pintu jambatan timbang, jambatan timbang ujian menghantar berat sendiri kira-kira 10 saat kemudian (mula-mula berat kasar, kemudian berat kosong); tiada sesiapa menaip nombor. Tiket dan penyelesaiannya ditanda Ujian dan tidak masuk bil komisen. MSE tidak terlibat dalam timbangan. Biarkan tutup untuk pengitar semula sebenar.",
       "switch": "Pengitar semula ujian (jambatan timbang ujian menghantar berat sendiri)"
     },
     "gate": {
@@ -28195,26 +28208,21 @@
   },
   "jb410": {
     "gate": {
-      "subtitle": "Jambatan timbang mula menimbang sebaik lori naik, jadi pilih lori dahulu.",
-      "why": "Tiada siapa menekan mula: jambatan timbang menimbang sendiri sebaik lori berada di atasnya. Jadi pilih lori di sini sebelum ia naik. Berat kasar dan tara diasingkan secara automatik.",
+      "subtitle": "Apabila plat sepadan, lori boleh naik dan ditimbang secara automatik.",
+      "why": "Tiada siapa menekan mula: jambatan timbang menimbang sendiri sebaik lori berada di atasnya. Berat kasar dan tara diasingkan secara automatik.",
       "tabInbound": "Masuk",
       "tabOutbound": "Keluar",
-      "bannerNone": "Belum ada lori dipilih. Sebelum lori naik, pilih di bawah.",
+      "bannerNone": "Tiada lori yang akan naik sekarang.",
       "bannerInbound": "{plate}, sila naik ke jambatan timbang (pesanan {no})",
       "bannerOutboundEmpty": "{plate}, sila naik dalam keadaan kosong (pembeli {buyer})",
       "bannerOutboundLoaded": "{plate}, sila naik selepas dimuat (pembeli {buyer})",
       "thisLorry": "Lori ini",
-      "expired": "Terlalu lama menunggu, tidak sah lagi. Pilih lori sekali lagi.",
+      "expired": "Terlalu lama menunggu, tidak sah lagi. Daftarkan lori sekali lagi.",
       "cancelTitle": "Batalkan lori ini?",
-      "cancelDescription": "Lori seterusnya di jambatan timbang tidak akan dikira sebagai lori ini. Guna jika pemandu berpatah balik atau lori salah dipilih.",
+      "cancelDescription": "Lori seterusnya di jambatan timbang tidak akan dikira sebagai lori ini. Guna jika pemandu berpatah balik atau plat salah ditaip.",
       "cancelConfirm": "Batalkan lori ini",
-      "search": "Taip nombor pesanan atau plat",
-      "noArrivals": "Tiada pesanan dalam perjalanan sekarang. Jika lori tiada dalam senarai, taip nombor pesanannya di atas.",
-      "notInList": "Tiada dalam senarai. Jika nombor pesanan ini betul, tekan butang di bawah.",
-      "weighThis": "Timbang lori ini",
-      "weighTyped": "Timbang pesanan {no}",
+      "noArrivals": "Tiada lori yang akan datang ditimbang sekarang.",
       "notLoaded": "Pemandu belum menekan [Sudah dimuat]; boleh ditimbang selepas itu",
-      "secondPass": "Sudah dipunggah, timbang kosong",
       "selected": "Sudah dipilih, menunggu jambatan timbang",
       "driver": "Pemandu",
       "outboundHelp": "Pembeli mengambil barang: timbang lori kosong dahulu, kemudian selepas dimuat; berat bersih dikira sendiri.",
@@ -28296,7 +28304,7 @@
       "amount": "Amaun keluar",
       "amountLabel": "Amaun keluar (RM)",
       "formHelp": "Pilih tiket timbang keluar untuk muatan ini; berat diambil daripadanya, tiada perlu ditaip. Draf tidak menyentuh stok sehingga [Sahkan keluar].",
-      "noTickets": "Tiada tiket timbang keluar untuk dipilih. Timbang lori di Pintu › Keluar dahulu dan sahkan tiketnya.",
+      "noTickets": "Tiada tiket timbang keluar untuk dipilih. Timbang lori dua kali di Pintu › Keluar dahulu; tiketnya dibuat sendiri.",
       "weightHelp": "Berat bersih dari jambatan timbang; tidak boleh diubah.",
       "buyerHelp": "Jika kosong, pembeli yang dipilih di pintu digunakan.",
       "materials": "Bahan (pilihan)"
@@ -28336,8 +28344,8 @@
       "confirmedBy": "Disahkan oleh",
       "confirmedAt": "Masa disahkan",
       "notConfirmed": "Belum disahkan",
-      "waitingTitle": "Pengitar semula belum mengesahkan tiket ini",
-      "waiting": "Selepas disahkan, anda akan melihat tiket penuh di sini dan boleh pratonton, eksport PDF dan cetak.",
+      "waitingTitle": "Tiket belum siap",
+      "waiting": "Sistem membuat tiket selepas timbangan kedua. Anda akan melihat tiket penuh di sini dan boleh pratonton, eksport PDF dan cetak.",
       "evidenceHint": "Lengkung berat dan semakan gangguan. Biasanya tidak perlu."
     },
     "section": {
@@ -28396,14 +28404,19 @@
     "reason": {
       "no_permission": "Anda tiada kebenaran untuk ini.",
       "ticket_not_pending": "Tiket ini tidak menunggu pengesahan.",
-      "ticket_not_confirmed": "Sahkan tiket dahulu.",
+      "ticket_not_confirmed": "Belum ada tiket rasmi. Sistem membuatnya selepas timbangan kedua.",
       "no_order": "Tiket ini tiada pesanan platform.",
       "order_cancelled": "Pesanan ini telah dibatalkan.",
       "settlement_archived": "Sudah diarkibkan; tidak boleh diubah lagi.",
       "settlement_issued": "Penyelesaian sudah dikeluarkan.",
       "settlement_not_issued": "Keluarkan penyelesaian dahulu.",
       "deductions_open": "Masih ada potongan menunggu jawapan kontraktor.",
-      "trips_unfinished": "Ada lori pesanan ini yang belum ditimbang atau tiketnya belum disahkan. Keluarkan penyelesaian selepas semua lori disahkan."
+      "trips_unfinished": "Keluarkan penyelesaian setiap lori pesanan ini dahulu.",
+      "ticket_not_voidable": "Masih ditimbang, atau sudah dibatalkan.",
+      "outbound_recorded": "Tiket ini sudah digunakan dalam rekod keluar dan tidak boleh diubah.",
+      "intake_recorded": "Tiket ini sudah digunakan dalam penerimaan pelanggan persendirian dan tidak boleh diubah.",
+      "einvoice_uploaded": "Pembina sudah memuat naik e-Invois, jadi ia tidak boleh diubah.",
+      "stock_used": "Muatan ini sudah keluar daripada stok, jadi ia tidak boleh diubah."
     },
     "list": {
       "party": "Kontraktor / projek",
@@ -28418,7 +28431,7 @@
       "help": {
         "twoPass": "Dua timbangan: lori bermuatan dan lori kosong masing-masing ditimbang sekali.",
         "storedTare": "Tara tetap: lori kosong ditimbang sekali dan angka itu digunakan selepas ini.",
-        "requiresDispatch": "Pesanan dahulu: pilih pesanan sebelum lori naik; timbangan tanpa pesanan terbatal.",
+        "requiresDispatch": "Pesanan dahulu: plat mesti sepadan dengan pesanan sebelum lori naik; timbangan tanpa pesanan terbatal.",
         "window": "Masa padanan: dalam berapa jam dua timbangan mesti selesai."
       },
       "mode": {
@@ -28559,7 +28572,7 @@
       "missing": "Dokumen belum lengkap",
       "ticket": {
         "title": "Tiket timbang",
-        "waiting": "Dijana selepas pengitar semula mengesahkannya",
+        "waiting": "Dijana secara automatik selepas timbangan kedua",
         "ready": "Disahkan"
       },
       "proof": {
@@ -28588,7 +28601,7 @@
       },
       "reason": {
         "not_builder": "Hanya pembina pesanan ini boleh memuat naik e-Invoisnya",
-        "ticket_not_confirmed": "Pengitar semula belum mengesahkan tiket timbang; anda boleh memuat naik selepas ia disahkan",
+        "ticket_not_confirmed": "Tiket timbang belum siap; anda boleh memuat naik selepas timbangan kedua",
         "no_permission": "Akaun anda tidak boleh memuat naik e-Invois; minta pentadbir syarikat anda",
         "no_order": "Penimbangan ini tiada pesanan pembina, jadi e-Invois tidak diperlukan"
       }
@@ -28712,36 +28725,68 @@
     "tripNo": "Lori {no}",
     "trips": {
       "title": "Lori",
-      "hint": "Satu pesanan boleh menggunakan beberapa lori dan beberapa perjalanan; nombor pesanan kekal sama. Setiap lori ada nombor plat, pemandu, pautan pemandu, rekod perjalanan dan tiket timbang sendiri.",
+      "hint": "Satu pesanan boleh menggunakan beberapa lori dan beberapa perjalanan; nombor pesanan kekal sama. Setiap lori ada nombor plat, pemandu, pautan pemandu, rekod perjalanan, tiket timbang dan penyelesaian sendiri.",
       "noNumber": "Tiada nombor",
       "driver": "Pemandu",
       "ticket": "Tiket timbang",
       "net": "Bersih",
       "notWeighed": "Belum ditimbang",
-      "waitingConfirm": "menunggu pengesahan",
+      "waitingConfirm": "perlu disemak",
       "empty": "Belum ada lori dihantar untuk pesanan ini.",
-      "total": "{count} disahkan - jumlah berat bersih",
-      "totalHint": "Hanya lori dengan tiket timbang yang disahkan dikira. Penyelesaian menggunakan jumlah semua lori.",
       "add": "Tambah satu lori",
       "addTitle": "Tambah satu lori untuk pesanan {order}",
       "addDescription": "Tidak perlu pesanan baharu dan nombor pesanan kekal sama. Isi pemandu dan nombor plat lori ini; ia dinomborkan sendiri (Lori 1, Lori 2, Lori 3 ...). Lori yang perjalanan sebelumnya belum selesai tidak boleh dihantar lagi - pilih lori lain.",
       "weighTitle": "Tiket timbang setiap lori",
-      "weighedWaiting": "Sudah ditimbang, tiket menunggu pengesahan"
+      "weighedWaiting": "Berat kasar direkodkan, menunggu timbangan kedua"
     },
     "ticket": {
       "trip": "Lori",
-      "orderTotal": "Jumlah berat bersih pesanan ({count} lori)",
-      "orderTotalPartial": "Jumlah berat bersih pesanan ({confirmed} daripada {count} lori disahkan)",
-      "tripsUnfinished": "{trips} belum ditimbang atau tiket belum disahkan. Keluarkan penyelesaian selepas semua lori disahkan.",
-      "closeHeld": "{trips} belum ditimbang atau tiket belum disahkan. Pesanan boleh ditutup selepas semua lori disahkan.",
-      "orderFinal": "Berat penyelesaian akhir pesanan ({count} lori bersama)",
-      "orderFinalHint": "Berat bersih sebenar semua lori dijumlahkan − potongan yang dikira, dikira oleh sistem"
+      "closeHeld": "{trips} belum ada tiket timbang. Pesanan boleh ditutup selepas setiap lori ditimbang."
     },
     "listSeparator": ", ",
     "location": {
       "title": "Kedudukan setiap lori",
       "noGps": "Belum ada kedudukan",
       "updatedAt": "Dikemas kini {time}"
+    }
+  },
+  "jb431": {
+    "gate": {
+      "plate": "Nombor plat",
+      "platePlaceholder": "cth. WXX 1234",
+      "weigh": "Timbang",
+      "how": "Dengan pengecaman plat, kamera membaca plat sendiri - tiada apa perlu ditekan. Tanpanya, taip plat dan tekan [Timbang]. Sistem mencari pesanan, lori dan timbangan yang keberapa.",
+      "matched": "Dipadankan oleh sistem",
+      "pass": {
+        "GROSS": "Timbangan pertama (bermuatan, berat kasar)",
+        "TARE": "Timbangan kedua (kosong, tara)"
+      },
+      "toast": "{plate} boleh naik ke jambatan timbang",
+      "boardTitle": "Lori menunggu ditimbang",
+      "boardHint": "Untuk dilihat sahaja - tiada apa perlu dipilih. Selepas timbangan kedua, tiket dibuat sendiri dan lori keluar daripada senarai ini.",
+      "waitFirst": "Menunggu timbangan pertama",
+      "grossRecorded": "Berat kasar {weight} kg direkodkan ({time}), menunggu timbangan kedua",
+      "waitSecond": "Berat kasar direkodkan, menunggu timbangan kedua",
+      "queued": "Seterusnya di jambatan timbang"
+    },
+    "ticket": {
+      "auto": "Disahkan secara automatik oleh sistem",
+      "autoLog": "Tiket dibuat secara automatik",
+      "afterSecond": "Disahkan oleh sistem selepas timbangan kedua",
+      "checkNote": "Sistem tidak mengesahkan tiket ini sendiri. Semak berat: tekan [Sahkan tiket] jika betul, atau timbang semula atau batalkan jika tidak.",
+      "confirmFirst": "Sahkan tiket dahulu.",
+      "notNow": "Ini tidak boleh dibuat sekarang."
+    }
+  },
+  "jb432": {
+    "settlement": {
+      "lorriesTitle": "Penyelesaian setiap lori",
+      "lorriesHint": "Pesanan ini ada {count} lori. Setiap lori ada penyelesaian sendiri daripada tiket timbangnya, tanpa menunggu lori lain.",
+      "notWeighed": "Belum ada tiket timbang. Penyelesaian boleh dikeluarkan selepas lori ini ditimbang dua kali.",
+      "notIssued": "Belum ada penyelesaian",
+      "allIssued": "Setiap lori sudah ada penyelesaian.",
+      "whichLorry": "Lori yang mana",
+      "whichLorryHint": "Pesanan ini ada beberapa lori; potongan hanya dikira pada tiket lori ini."
     }
   }
 }

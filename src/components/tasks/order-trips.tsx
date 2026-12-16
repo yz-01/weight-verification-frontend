@@ -23,7 +23,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { TaskState } from "@/interfaces/recycler";
-import type { WasteCollectionTask, WasteWeighing } from "@/interfaces/waste-outgoing";
+import type { WasteCollectionTask } from "@/interfaces/waste-outgoing";
 
 /**
  * A weight in whole kilograms with thousands separators - the way the 地磅单
@@ -38,9 +38,10 @@ export function lorryKg(
 }
 
 /**
- * Where one lorry is (JB426 re-walk): its own ticket decides once it is on the
- * weighbridge - weighed and waiting for the ticket, or done - so the card never
- * says 「已到回收场，等待称重」 of a lorry already weighed.
+ * Where one lorry is (JB426 re-walk): its own ticket decides once it has been
+ * on the weighbridge. JB431 (客户 12-17 事项 6): between its two weighings
+ * 「已记录毛重，等第二次过磅」, after them 已完成 - nobody confirms a ticket; only
+ * one the system would not confirm says it needs checking.
  */
 function lorryStateWord(
   task: WasteCollectionTask,
@@ -48,7 +49,8 @@ function lorryStateWord(
   root: ReturnType<typeof useTranslations>,
 ): string {
   if (task.weighing?.ticket_status === "CONFIRMED") return root("tasks.state.COMPLETED");
-  if (task.weighing && task.state === "DELIVERED") return t("trips.weighedWaiting");
+  if (task.weighing?.ticket_status === "PENDING_CONFIRMATION") return t("trips.waitingConfirm");
+  if (task.weighing) return t("trips.weighedWaiting");
   return root(`tasks.state.${task.state}`);
 }
 
@@ -66,20 +68,18 @@ export const ADD_LORRY_STATES = ["ACCEPTED", "RELEASED", "COLLECTED", "WEIGHED"]
  * 车次 on one order (JB426, 客户 12-15 事项 5).
  *
  * 「同一个订单编号允许安排多辆车及多趟运输」「系统自动按照第1车、第2车、第3车
- * 依次编号」「每一车独立关联车牌、司机、司机链接、运输记录及地磅单」「所有车次
- * 的重量…自动汇总至原有订单编号」: each lorry on its own line - 第N车, plate,
- * driver, where it is, its own weigh ticket and net weight, and (for the yard)
- * its own driver link - with the order's total under them and 【加派一车】.
+ * 依次编号」「每一车独立关联车牌、司机、司机链接、运输记录及地磅单」: each lorry
+ * on its own line - 第N车, plate, driver, where it is, its own weigh ticket and
+ * net weight, and (for the yard) its own driver link - with 【加派一车】. No
+ * total (客户 12-17 事项 9 「不需要将两辆车的净重相加」).
  */
 export function OrderTrips({
   order,
   tasks,
-  weighing,
   isRecycler,
 }: {
   order: { id: string; dispatch_no: string; state: string };
   tasks: WasteCollectionTask[];
-  weighing?: WasteWeighing | null;
   isRecycler: boolean;
 }) {
   const t = useTranslations("jb426");
@@ -94,7 +94,6 @@ export function OrderTrips({
     can("task.assign") &&
     ADD_LORRY_STATES.includes(order.state) &&
     counted.length > 0;
-  const several = counted.length > 1;
 
   return (
     <ShellPanel
@@ -132,14 +131,14 @@ export function OrderTrips({
                   </p>
                   <p className="text-sm">
                     {t("trips.ticket")}:{" "}
-                    {ticket ? (
+                    {ticket && !ticket.net_weight_kg ? (
+                      <span className="text-muted-foreground">{t("trips.weighedWaiting")}</span>
+                    ) : ticket ? (
                       <>
                         <TraceLink href={`/weighing/${ticket.session_id}`}>{ticket.session_no}</TraceLink>
-                        {ticket.net_weight_kg ? (
-                          <span className="tabular"> · {t("trips.net")} {lorryKg(ticket.net_weight_kg, formatter)}</span>
-                        ) : null}
+                        <span className="tabular"> · {t("trips.net")} {lorryKg(ticket.net_weight_kg, formatter)}</span>
                         {ticket.ticket_status !== "CONFIRMED" && (
-                          <span className="text-muted-foreground"> · {t("trips.waitingConfirm")}</span>
+                          <span className="text-warning"> · {t("trips.waitingConfirm")}</span>
                         )}
                       </>
                     ) : (
@@ -155,36 +154,17 @@ export function OrderTrips({
           })}
         </ul>
       )}
-      {several && (
-        <div data-trips-total="" className="mt-3 rounded-lg bg-muted/40 px-3 py-2">
-          <p className="text-sm font-semibold">
-            {t("trips.total", { count: weighing?.weighed_trip_count ?? 0 })}
-            {": "}
-            <span className="tabular">
-              {lorryKg(weighing?.total_net_weight_kg, formatter) ?? root("common.emptyValue")}
-            </span>
-          </p>
-          <p className="mt-0.5 text-xs text-muted-foreground">{t("trips.totalHint")}</p>
-        </div>
-      )}
     </ShellPanel>
   );
 }
 
 /**
  * 称重结果 of an order with several lorries (JB426 walk fix, 「每一车独立关联
- * …地磅单」「所有车次的重量…自动汇总至原有订单编号」): each 第N车 with its own
- * ticket and net weight, and the order's total of the confirmed tickets.
+ * …地磅单」; 客户 12-17 事项 9 「每辆车独立生成地磅单…不需要将两辆车的净重相加」):
+ * each 第N车 with its own ticket and net weight, no total.
  */
-export function OrderTicketList({
-  tasks,
-  weighing,
-}: {
-  tasks: WasteCollectionTask[];
-  weighing: WasteWeighing;
-}) {
+export function OrderTicketList({ tasks }: { tasks: WasteCollectionTask[] }) {
   const t = useTranslations("jb426");
-  const root = useTranslations();
   const formatter = useFormatter();
   const rows = [...tasks]
     .filter((task) => task.weighing)
@@ -201,24 +181,25 @@ export function OrderTicketList({
                 {task.trip_no ? t("tripNo", { no: task.trip_no }) : t("trips.noNumber")}
               </span>
               <span className="tabular">{task.vehicle_plate}</span>
-              <TraceLink href={`/weighing/${ticket.session_id}`}>{ticket.session_no}</TraceLink>
-              <span className="tabular">
-                {t("trips.net")} {lorryKg(ticket.net_weight_kg, formatter) ?? root("common.emptyValue")}
-              </span>
-              {ticket.ticket_status === "CONFIRMED" ? (
-                <PrintTicketButton sessionId={ticket.session_id} sessionNo={ticket.session_no} />
+              {ticket.net_weight_kg ? (
+                <>
+                  <TraceLink href={`/weighing/${ticket.session_id}`}>{ticket.session_no}</TraceLink>
+                  <span className="tabular">
+                    {t("trips.net")} {lorryKg(ticket.net_weight_kg, formatter)}
+                  </span>
+                  {ticket.ticket_status === "CONFIRMED" ? (
+                    <PrintTicketButton sessionId={ticket.session_id} sessionNo={ticket.session_no} />
+                  ) : (
+                    <span className="text-warning">{t("trips.waitingConfirm")}</span>
+                  )}
+                </>
               ) : (
-                <span className="text-muted-foreground">{t("trips.waitingConfirm")}</span>
+                <span className="text-muted-foreground">{t("trips.weighedWaiting")}</span>
               )}
             </li>
           );
         })}
       </ul>
-      <p className="text-sm font-semibold">
-        {t("trips.total", { count: weighing.weighed_trip_count ?? 0 })}
-        {": "}
-        <span className="tabular">{lorryKg(weighing.total_net_weight_kg, formatter) ?? root("common.emptyValue")}</span>
-      </p>
     </div>
   );
 }
