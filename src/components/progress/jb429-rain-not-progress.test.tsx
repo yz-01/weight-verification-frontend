@@ -57,6 +57,13 @@ describe("no weight", () => {
   });
 });
 
+describe("项目仪表板 → 最新现场照片记录", () => {
+  it("tags a rain photograph 「雨天记录」", () => {
+    expect(read("src/components/dashboard/project-reference.tsx")).toContain('{row.is_rain ? t("rainRecords") :');
+    expect(zh.projectReference.rainRecords).toBe("雨天记录");
+  });
+});
+
 describe("the dashboard's 现场动态", () => {
   it("opens the record itself, so a rain record is still one click away", () => {
     expect(activityHref({ kind: "SITE_PROGRESS", id: "r1" })).toBe("/progress?record=r1");
