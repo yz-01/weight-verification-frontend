@@ -125,6 +125,20 @@ describe("where an order number is shown, the lorry is too", () => {
     expect(html).not.toContain("合计");
   });
 
+  it("the order page and tracking write weights like the ticket, and photo kinds in words", () => {
+    for (const file of ["dispatches/view-dispatch", "contractor-ops/waste-outgoing-workspace"]) {
+      const source = read(`src/components/${file}.tsx`);
+      expect(source, file).toContain("lorryKg(settlement.settled_weight_kg, formatter)");
+      expect(source, file).not.toMatch(/(net|first|second|settled)_weight_kg\} kg/);
+      expect(source, file).not.toMatch(/(photo|one)\.caption \|\| (photo|one)\.kind/);
+    }
+    for (const locale of [zh, zhTW, en, ms]) {
+      for (const kind of ["ARRIVAL", "LOADING", "LOADED", "GATEPASS", "PLATE", "ISSUE", "OTHER"]) {
+        expect((locale.dispatches.photoKind as Record<string, string>)[kind], kind).toBeTruthy();
+      }
+    }
+  });
+
   it("the ticket settles and deducts for its own lorry", () => {
     const page = read("src/components/weighing/weigh-ticket.tsx");
     expect(page).toContain("...(ticket.order_lorries ? { session: ticket.id } : {})");

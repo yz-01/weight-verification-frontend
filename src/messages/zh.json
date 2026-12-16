@@ -19874,7 +19874,11 @@
       "STREAM_INTERRUPTED": "仪表中途停止上报",
       "SUDDEN_DROP": "重量突然下降",
       "SUDDEN_RISE": "重量突然上升",
-      "ZERO_RETURN_FAILED": "下磅后示值未回零"
+      "ZERO_RETURN_FAILED": "下磅后示值未回零",
+      "WEIGHT_FREEZE": "重量读数一直不变，像是卡住了",
+      "DUPLICATE_WEIGHING": "同一辆车重复过磅",
+      "DISPATCH_REQUIRED": "上磅前没有对上订单",
+      "REWEIGH_LIMIT": "重新过磅的次数超过上限"
     },
     "attachment": {
       "ANPR": "ANPR 图像",
@@ -28414,7 +28418,8 @@
       "outbound_recorded": "这张地磅单已经用在出货记录，不能再改。",
       "intake_recorded": "这张地磅单已经用在私人客户入库，不能再改。",
       "einvoice_uploaded": "建筑商已经上传 e-Invoice，不能再改。",
-      "stock_used": "这车货已经出库，不能再改。"
+      "stock_used": "这车货已经出库，不能再改。",
+      "ticket_voided": "这张地磅单已经作废。"
     },
     "list": {
       "party": "建筑商 / 项目",
@@ -28765,7 +28770,9 @@
       "waitFirst": "等第一次过磅",
       "grossRecorded": "已记录毛重 {weight} kg（{time}），等第二次过磅",
       "waitSecond": "已记录毛重，等第二次过磅",
-      "queued": "已排上地磅"
+      "queued": "已排上地磅",
+      "weighing": "正在过磅",
+      "weighingPlate": "{plate} 正在过磅"
     },
     "ticket": {
       "auto": "系统自动确认",
@@ -28773,7 +28780,9 @@
       "afterSecond": "两次过磅后系统自动确认",
       "checkNote": "这张地磅单系统没有自动确认。请你核对重量，没有问题就按【确认地磅单】；有问题就重新过磅或作废。",
       "confirmFirst": "先确认地磅单。",
-      "notNow": "现在不能做这一步。"
+      "notNow": "现在不能做这一步。",
+      "voided": "这张地磅单已经作废，不能用来结算。",
+      "voidedReweigh": "已经安排重新过磅，以新的地磅单为准。"
     },
     "inventory": {
       "reversal": "地磅单 {no} 已作废，冲回库存"

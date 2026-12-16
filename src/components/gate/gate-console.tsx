@@ -15,7 +15,7 @@ import {
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { GateLivePanel } from "@/components/gate/gate-live-panel";
+import { GATE_LIVE_POLL_MS, GateLivePanel } from "@/components/gate/gate-live-panel";
 import { useAuth } from "@/components/providers/auth-provider";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import {
@@ -67,7 +67,8 @@ import {
   queueOutbound,
   queueOutboundLoaded,
 } from "@/services/recycler.service";
-import { getScales } from "@/services/weighing.service";
+import { getScales, getWeighSessions } from "@/services/weighing.service";
+import { getGateLive } from "@/services/weigh-ticket.service";
 
 /**
  * What the yard's LED board, voice unit and barrier were told, and answered.
@@ -198,6 +199,7 @@ function ReleasePanel({
  */
 export function GateConsole() {
   const t = useTranslations();
+  const { can } = useAuth();
   const queryClient = useQueryClient();
 
   const [chosenScale, setChosenScale] = useState("");
@@ -246,6 +248,24 @@ export function GateConsole() {
       void queryClient.invalidateQueries({ queryKey: ["gate-binding"] });
     },
   });
+
+  // The weighing running on the deck right now, with its plate when known. An
+  // indicator no longer heard cannot say a lorry is still there.
+  const live = useQuery({
+    queryKey: ["gate-live", scaleId],
+    queryFn: () => getGateLive(scaleId),
+    enabled: scaleId !== "",
+    refetchInterval: GATE_LIVE_POLL_MS,
+  });
+  const running = useQuery({
+    queryKey: ["gate-running", scaleId],
+    queryFn: () =>
+      getWeighSessions({ scale: scaleId, state: "ON_SCALE", page_size: 1, sort_by: "started_at", sort_order: "desc" }),
+    enabled: scaleId !== "" && can("weighing.view"),
+    refetchInterval: GATE_LIVE_POLL_MS,
+  });
+  // A failed live read is said by the panel above; then nothing is claimed here.
+  const onDeck = !live.isError && live.data?.online ? (running.data?.results[0] ?? null) : null;
 
   const waiting = binding.data ?? null;
   const expired = waiting !== null && !waiting.is_live;
@@ -313,11 +333,18 @@ export function GateConsole() {
             : "surface-panel",
         )}
       >
+        {onDeck && (
+          <p data-gate-weighing="" className={cn("flex items-center justify-center gap-2 text-2xl font-semibold text-primary", waiting && "mb-3")}>
+            <Loader2 className="size-6 animate-spin" />
+            {weighingText(t, onDeck.vehicle_plate)}
+          </p>
+        )}
+        <QueryFailedNote query={running} what={t("weighing.title")} />
         {binding.isError ? (
           <LoadFailed onRetry={() => void binding.refetch()} />
         ) : binding.isLoading && scaleId !== "" ? (
           <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
-        ) : waiting === null ? (
+        ) : waiting === null && onDeck ? null : waiting === null ? (
           <p className="py-2 text-center text-base text-muted-foreground">
             {t("jb410.gate.bannerNone")}
           </p>
@@ -487,6 +514,11 @@ export function bannerText(t: Translate, binding: GateBinding): string {
     );
   }
   return t("jb410.gate.bannerInbound", { plate, no: binding.dispatch_no ?? "" });
+}
+
+/** 「WXX 1001 正在过磅」, or 「正在过磅」 when the plate is not known. */
+export function weighingText(t: Translate, plate: string | null | undefined): string {
+  return plate ? t("jb431.gate.weighingPlate", { plate }) : t("jb431.gate.weighing");
 }
 
 /** 「第2车 · 第一次过磅（重车，记毛重）」 - what the system matched the plate to. */

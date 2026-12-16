@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Ban, Camera, CircleSlash, Clock3, Info, MapPin, Truck } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -14,7 +14,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { PhotoFileInput } from "@/components/shared/photo-file-input";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { RegenerateTripLinkButton } from "@/components/tasks/trip-link";
-import { OrderTicketList, OrderTrips } from "@/components/tasks/order-trips";
+import { lorryKg, OrderTicketList, OrderTrips } from "@/components/tasks/order-trips";
 import {
   FormSkeleton,
   LoadErrorCard,
@@ -172,14 +172,16 @@ function PanelFacts({ facts }: { facts: ShellFact[] }) {
 function SettlementFigures({ settlement }: { settlement: WasteSettlementSummary }) {
   const t = useTranslations();
   const df = useDateFormat();
+  // Whole kilograms with separators, as the 地磅单 writes them.
+  const formatter = useFormatter();
   return (
     <>
       <PanelFacts
         facts={[
           { label: t("dispatches.field.settlementNo"), value: settlement.id ? <TraceLink href={`/settlements/${settlement.id}`}>{settlement.settlement_no}</TraceLink> : null },
           { label: t("dispatches.field.settlementState"), value: codeWords(t, "settlements.state", settlement.state) },
-          { label: t("settlements.field.deductionWeight"), value: settlement.deduction_weight_kg ? `${settlement.deduction_weight_kg} kg` : "0 kg" },
-          { label: t("dispatches.field.settledWeight"), value: settlement.settled_weight_kg ? `${settlement.settled_weight_kg} kg` : null },
+          { label: t("settlements.field.deductionWeight"), value: lorryKg(settlement.deduction_weight_kg, formatter) ?? "0 kg" },
+          { label: t("dispatches.field.settledWeight"), value: lorryKg(settlement.settled_weight_kg, formatter) },
           { label: t("dispatches.field.settlementAmount"), value: settlement.total_amount ? `${settlement.currency} ${settlement.total_amount}` : null },
           { label: t("settlements.field.amountPaid"), value: `${settlement.currency} ${settlement.amount_paid}` },
           { label: t("settlements.field.outstanding"), value: settlement.outstanding === null ? null : `${settlement.currency} ${settlement.outstanding}` },
@@ -191,7 +193,7 @@ function SettlementFigures({ settlement }: { settlement: WasteSettlementSummary 
         <div className="mt-3 divide-y border-y">
           {settlement.deductions.map((deduction) => (
             <div key={deduction.id} className="py-2 text-sm">
-              <p className="font-medium">{codeWords(t, "deductions.kind", deduction.kind)} · {t("companies.weightKg", { value: deduction.weight_kg })} · {codeWords(t, "deductions.state", deduction.state)}</p>
+              <p className="font-medium">{codeWords(t, "deductions.kind", deduction.kind)} · {lorryKg(deduction.weight_kg, formatter)} · {codeWords(t, "deductions.state", deduction.state)}</p>
               <p className="mt-0.5 text-muted-foreground">{deduction.reason}</p>
             </div>
           ))}
@@ -231,6 +233,8 @@ export function ViewDispatch({
 }) {
   const t = useTranslations();
   const df = useDateFormat();
+  // Whole kilograms with separators, as the 地磅单 writes them.
+  const formatter = useFormatter();
   const { can, user } = useAuth();
   const queryClient = useQueryClient();
   const [releasing, setReleasing] = useState(false);
@@ -663,9 +667,9 @@ export function ViewDispatch({
                       facts={[
                         // JB346c: the load's weighing opens from here, and back (weighing → 出场单).
                         { label: t("dispatches.field.weighingNo"), value: <TraceLink href={`/weighing/${execution.weighing.session_id}`}>{execution.weighing.session_no}</TraceLink> },
-                        { label: t("dispatches.field.firstWeight"), value: execution.weighing.first_weight_kg ? `${execution.weighing.first_weight_kg} kg` : null },
-                        { label: t("dispatches.field.secondWeight"), value: execution.weighing.second_weight_kg ? `${execution.weighing.second_weight_kg} kg` : null },
-                        { label: t("dispatches.field.netWeight"), value: execution.weighing.net_weight_kg ? `${execution.weighing.net_weight_kg} kg` : null },
+                        { label: t("dispatches.field.firstWeight"), value: lorryKg(execution.weighing.first_weight_kg, formatter) },
+                        { label: t("dispatches.field.secondWeight"), value: lorryKg(execution.weighing.second_weight_kg, formatter) },
+                        { label: t("dispatches.field.netWeight"), value: lorryKg(execution.weighing.net_weight_kg, formatter) },
                       ]}
                     />
                     {/* JB409: the official ticket prints once the recycler confirmed it. */}

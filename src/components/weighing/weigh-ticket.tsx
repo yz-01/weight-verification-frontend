@@ -206,7 +206,9 @@ function TicketBody({ ticket, goBack }: { ticket: WeighTicket; goBack: () => voi
 
   const recycler = ticket.viewer === "RECYCLER";
   const outbound = ticket.purpose === "OUTBOUND";
-  const platformLoad = Boolean(ticket.order) && !outbound;
+  // A voided ticket settles nothing: no 扣杂, 最终结算重量, 结算, 付款 or 归档.
+  const voided = ticket.ticket_status === "VOIDED";
+  const platformLoad = Boolean(ticket.order) && !outbound && !voided;
   const confirmed = ticket.ticket_status === "CONFIRMED";
   const pending = ticket.ticket_status === "PENDING_CONFIRMATION";
   const mayConfirm = recycler && pending && ticket.actions.confirm.allowed;
@@ -287,6 +289,7 @@ function TicketBody({ ticket, goBack }: { ticket: WeighTicket; goBack: () => voi
         </div>
         {/* JB413 (客户 12-14 图11): ① 入磅 → ② 出磅 → ③ 交易完成. */}
         <TicketSteps ticket={ticket} />
+        {voided && <VoidedNote ticket={ticket} />}
         {mayConfirm && (
           <p
             data-jb431-check=""
@@ -324,7 +327,7 @@ function TicketBody({ ticket, goBack }: { ticket: WeighTicket; goBack: () => voi
             </div>
           </section>
           {platformLoad && <SettlementSection ticket={ticket} onChanged={refresh} />}
-          <TicketDocuments ticket={ticket} />{/* JB414 */}
+          {!voided && <TicketDocuments ticket={ticket} />}{/* JB414 */}
           <EvidenceFold ticket={ticket} />
         </div>
       </div>
@@ -379,10 +382,34 @@ function TicketBody({ ticket, goBack }: { ticket: WeighTicket; goBack: () => voi
   );
 }
 
+/** 「已经作废」 in plain words, why, and that a new weighing replaces it when one was asked for. */
+export function VoidedNote({ ticket }: { ticket: WeighTicket }) {
+  const t = useTranslations();
+  const reweigh = (ticket.operation_log ?? []).some((entry) => entry.kind === "REWEIGH_REQUESTED");
+  return (
+    <div
+      data-jb431-voided=""
+      className="mx-6 mb-4 space-y-1 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm"
+    >
+      <p className="text-base font-semibold text-destructive">{t("jb431.ticket.voided")}</p>
+      {reweigh && <p className="font-medium">{t("jb431.ticket.voidedReweigh")}</p>}
+      {ticket.void_reason && (
+        <p>
+          {t("weighing.field.voidReason")}：{ticket.void_reason}
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** 确认人员: who pressed, or 「系统自动确认」 (JB431, 客户 12-17 事项 6). */
 export function confirmedByWords(ticket: WeighTicket, t: ReturnType<typeof useTranslations>): string | null {
   if (ticket.ticket_status === "CONFIRMED") {
     return ticket.auto_confirmed ? t("jb431.ticket.auto") : ticket.confirmed_by_name;
+  }
+  if (ticket.ticket_status === "VOIDED" && ticket.confirmed_at) {
+    // It was confirmed before it was voided: who, beside when.
+    return ticket.confirmed_by_name || t("jb431.ticket.auto");
   }
   return ticket.ticket_status === "WEIGHING"
     ? t("jb431.ticket.afterSecond")

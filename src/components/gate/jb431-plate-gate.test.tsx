@@ -16,6 +16,7 @@ import { describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { GateArrival, GateBinding } from "@/interfaces/recycler";
 import type { WeighTicket } from "@/interfaces/weigh-ticket";
+import { ANOMALY_CODES } from "@/interfaces/weighing";
 import en from "@/messages/en.json";
 import ms from "@/messages/ms.json";
 import zhTW from "@/messages/zh-TW.json";
@@ -28,8 +29,8 @@ vi.mock("@/components/providers/auth-provider", () => ({
   }),
 }));
 
-const { ArrivalRow, matchedText } = await import("@/components/gate/gate-console");
-const { confirmedByWords, offersRedo } = await import("@/components/weighing/weigh-ticket");
+const { ArrivalRow, matchedText, weighingText } = await import("@/components/gate/gate-console");
+const { confirmedByWords, offersRedo, VoidedNote } = await import("@/components/weighing/weigh-ticket");
 const { OperationLog } = await import("@/components/weighing/ticket-detail");
 
 const read = (file: string) => readFileSync(path.join(process.cwd(), file), "utf8").replace(/\r\n/g, "\n");
@@ -85,6 +86,15 @@ describe("地磅门口 → 进货: one plate box", () => {
     );
     // In the banner, so a camera's match reads the same as a typed one.
     expect(gate.slice(0, gate.indexOf("function InboundPanel("))).toContain("matchedText(t, waiting)");
+  });
+
+  it("says 正在过磅 while a lorry stands on the deck, not 现在没有车要上磅", () => {
+    expect(weighingText(t, "WXX 1001")).toBe("WXX 1001 正在过磅");
+    expect(weighingText(t, null)).toBe("正在过磅");
+    // The running session itself says so, and only while the indicator is heard.
+    expect(gate).toContain('state: "ON_SCALE"');
+    expect(gate).toContain("live.data?.online ?");
+    expect(gate).toContain("waiting === null && onDeck ? null");
   });
 
   it("the board is read-only and says where each lorry is", () => {
@@ -147,7 +157,46 @@ describe("地磅单: the system confirms a normal ticket", () => {
   });
 });
 
+describe("a voided 地磅单", () => {
+  const VOIDED = {
+    ticket_status: "VOIDED", confirmed_at: "2026-12-17T03:45:00Z", confirmed_by_name: null, void_reason: "Wrong lorry", operation_log: [],
+  } as unknown as WeighTicket;
+
+  it("says so plainly, and that a new weighing replaces it only when one was asked for", () => {
+    const html = render(<VoidedNote ticket={VOIDED} />);
+    expect(html).toContain("这张地磅单已经作废，不能用来结算。");
+    expect(html).toContain("Wrong lorry");
+    expect(html).not.toContain("以新的地磅单为准");
+    const again = { ...VOIDED, operation_log: [{ at: "", kind: "REWEIGH_REQUESTED", who: "" }] } as WeighTicket;
+    expect(render(<VoidedNote ticket={again} />)).toContain("以新的地磅单为准");
+  });
+
+  it("names who confirmed it beside the time it was confirmed", () => {
+    expect(confirmedByWords(VOIDED, t)).toBe("系统自动确认");
+    expect(confirmedByWords({ ...VOIDED, confirmed_by_name: "Boss" } as WeighTicket, t)).toBe("Boss");
+    expect(confirmedByWords({ ...VOIDED, confirmed_at: null } as WeighTicket, t)).toBe("还没确认");
+  });
+
+  it("has no 扣杂, 最终结算重量, 结算, 付款 or documents block, and no settled weight in the list", () => {
+    const page = read("src/components/weighing/weigh-ticket.tsx");
+    expect(page).toContain("const platformLoad = Boolean(ticket.order) && !outbound && !voided;");
+    expect(page).toContain("{!voided && <TicketDocuments");
+    expect(read("src/components/weighing/weigh-sessions.tsx")).toContain(
+      'row.original.ticket_status === "VOIDED" ? null : row.original.settled_weight_kg',
+    );
+    for (const locale of [zh, zhTW, en, ms]) expect(locale.jb409.reason.ticket_voided).toBeTruthy();
+  });
+});
+
 describe("words", () => {
+  it("every reason a weighing was rejected has words in all four languages", () => {
+    for (const locale of [zh, zhTW, en, ms]) {
+      for (const code of ANOMALY_CODES) {
+        expect((locale.weighing.anomaly as Record<string, string>)[code], code).toBeTruthy();
+      }
+    }
+  });
+
   const keys = (value: object, prefix = ""): string[] =>
     Object.entries(value).flatMap(([key, child]) =>
       typeof child === "object" && child !== null ? keys(child, `${prefix}${key}.`) : [`${prefix}${key}`],

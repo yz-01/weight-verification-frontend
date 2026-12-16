@@ -19874,7 +19874,11 @@
       "STREAM_INTERRUPTED": "Alat berhenti melapor",
       "SUDDEN_DROP": "Berat jatuh mengejut",
       "SUDDEN_RISE": "Berat naik mengejut",
-      "ZERO_RETURN_FAILED": "Dek tidak kembali ke sifar"
+      "ZERO_RETURN_FAILED": "Dek tidak kembali ke sifar",
+      "WEIGHT_FREEZE": "Bacaan berat tersangkut pada satu nombor",
+      "DUPLICATE_WEIGHING": "Lori yang sama ditimbang berulang",
+      "DISPATCH_REQUIRED": "Tiada pesanan dipadankan sebelum timbangan",
+      "REWEIGH_LIMIT": "Ditimbang semula melebihi had dibenarkan"
     },
     "attachment": {
       "ANPR": "Imej ANPR",
@@ -28414,7 +28418,8 @@
       "outbound_recorded": "Tiket ini sudah digunakan dalam rekod keluar dan tidak boleh diubah.",
       "intake_recorded": "Tiket ini sudah digunakan dalam penerimaan pelanggan persendirian dan tidak boleh diubah.",
       "einvoice_uploaded": "Pembina sudah memuat naik e-Invois, jadi ia tidak boleh diubah.",
-      "stock_used": "Muatan ini sudah keluar daripada stok, jadi ia tidak boleh diubah."
+      "stock_used": "Muatan ini sudah keluar daripada stok, jadi ia tidak boleh diubah.",
+      "ticket_voided": "Tiket ini sudah dibatalkan."
     },
     "list": {
       "party": "Kontraktor / projek",
@@ -28765,7 +28770,9 @@
       "waitFirst": "Menunggu timbangan pertama",
       "grossRecorded": "Berat kasar {weight} kg direkodkan ({time}), menunggu timbangan kedua",
       "waitSecond": "Berat kasar direkodkan, menunggu timbangan kedua",
-      "queued": "Seterusnya di jambatan timbang"
+      "queued": "Seterusnya di jambatan timbang",
+      "weighing": "Sedang menimbang",
+      "weighingPlate": "{plate} sedang ditimbang"
     },
     "ticket": {
       "auto": "Disahkan secara automatik oleh sistem",
@@ -28773,7 +28780,9 @@
       "afterSecond": "Disahkan oleh sistem selepas timbangan kedua",
       "checkNote": "Sistem tidak mengesahkan tiket ini sendiri. Semak berat: tekan [Sahkan tiket] jika betul, atau timbang semula atau batalkan jika tidak.",
       "confirmFirst": "Sahkan tiket dahulu.",
-      "notNow": "Ini tidak boleh dibuat sekarang."
+      "notNow": "Ini tidak boleh dibuat sekarang.",
+      "voided": "Tiket ini sudah dibatalkan dan tidak boleh digunakan untuk penyelesaian.",
+      "voidedReweigh": "Ia akan ditimbang semula; tiket baharu menggantikan tiket ini."
     },
     "inventory": {
       "reversal": "Tiket {no} dibatalkan, stok dikembalikan"
