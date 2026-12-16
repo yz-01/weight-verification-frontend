@@ -61,7 +61,7 @@ const settled = (trip_no: number | null) => ({ id: `s-${trip_no}`, trip_no }) as
 describe("开结算单: each lorry on its own", () => {
   it("a weighed lorry has its own weights, price and 【开结算单】", () => {
     const html = render(<LorrySettlement dispatch="d-1" lorry={LORRY} />);
-    for (const words of ["第1车 · WXX 1", "Ali", "SC-001", "10000.000", "9800.000", "开结算单"]) {
+    for (const words of ["第1车 · WXX 1", "Ali", "SC-001", "10,000 kg", "−200 kg", "9,800 kg", "开结算单"]) {
       expect(html, words).toContain(words);
     }
   });

@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, FileCheck2, Info, Loader2, TriangleAlert } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -314,6 +314,14 @@ export function LorrySettlement({ dispatch, lorry }: { dispatch: string; lorry: 
     },
   });
   const openDeductions = quote.data?.open_deductions ?? lorry.open_deductions ?? 0;
+  // get_quote answers plain numbers: written the way the other pages write them.
+  const format = useFormatter();
+  const kg = (value: string | number | null | undefined) =>
+    value === null || value === undefined ? null : `${format.number(Number(value), { maximumFractionDigits: 3 })} kg`;
+  const rm = (value: string | number | null | undefined) =>
+    value === null || value === undefined
+      ? null
+      : `RM ${format.number(Number(value), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   return (
     <div className="space-y-2 rounded-lg border p-3 sm:p-4" data-lorry={lorry.trip_no ?? ""}>
@@ -327,19 +335,19 @@ export function LorrySettlement({ dispatch, lorry }: { dispatch: string; lorry: 
         <p className="text-sm text-muted-foreground">{t("jb432.settlement.notWeighed")}</p>
       ) : (
         <div>
-          <WorkingRow label={t("settlements.field.netWeight")} value={lorry.net_weight_kg} hint={lorry.session_no ?? undefined} />
+          <WorkingRow label={t("settlements.field.netWeight")} value={kg(lorry.net_weight_kg)} hint={lorry.session_no ?? undefined} />
           <WorkingRow
             label={t("settlements.field.deductionWeight")}
-            value={lorry.deduction_weight_kg ? `−${lorry.deduction_weight_kg}` : undefined}
+            value={Number(lorry.deduction_weight_kg) > 0 ? `−${kg(lorry.deduction_weight_kg)}` : kg(0)}
           />
-          <WorkingRow label={t("settlements.field.settledWeight")} value={lorry.settled_weight_kg} strong />
+          <WorkingRow label={t("settlements.field.settledWeight")} value={kg(lorry.settled_weight_kg)} strong />
         </div>
       )}
       {lorry.settlement ? (
         <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-success">
           <CheckCircle2 className="size-4 shrink-0" />
           {t("settlements.issue.done", { no: lorry.settlement.settlement_no })}
-          {lorry.settlement.total_amount ? <span className="tabular">RM {lorry.settlement.total_amount}</span> : null}
+          {lorry.settlement.total_amount ? <span className="tabular">{rm(lorry.settlement.total_amount)}</span> : null}
           <TraceLink href={`/settlements/${lorry.settlement.id}`}>{t("settlements.issue.open")}</TraceLink>
         </p>
       ) : open ? (
@@ -359,7 +367,7 @@ export function LorrySettlement({ dispatch, lorry }: { dispatch: string; lorry: 
             />
           </FieldWrapper>
           <div className="min-w-0 flex-1">
-            <WorkingRow label={t("settlements.field.totalAmount")} value={quote.data?.total_amount} strong />
+            <WorkingRow label={t("settlements.field.totalAmount")} value={rm(quote.data?.total_amount)} strong />
           </div>
           <Button
             type="button"
