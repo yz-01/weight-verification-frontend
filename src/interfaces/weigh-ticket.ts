@@ -157,6 +157,8 @@ export type WeighTicketReason =
   | "deductions_open"
   // JB432: a load weighed with no lorry named waits for the named ones.
   | "trips_unfinished"
+  // JB431: the ticket itself is voided - nothing is settled on it.
+  | "ticket_voided"
   // JB431: why 作废 / 重新过磅 is refused - money or goods depend on the ticket.
   | "ticket_not_voidable"
   | "outbound_recorded"

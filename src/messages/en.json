@@ -19874,7 +19874,11 @@
       "STREAM_INTERRUPTED": "The instrument stopped reporting",
       "SUDDEN_DROP": "Weight dropped suddenly",
       "SUDDEN_RISE": "Weight rose suddenly",
-      "ZERO_RETURN_FAILED": "Deck did not return to zero"
+      "ZERO_RETURN_FAILED": "Deck did not return to zero",
+      "WEIGHT_FREEZE": "The weight reading was stuck on one number",
+      "DUPLICATE_WEIGHING": "The same lorry was weighed twice by mistake",
+      "DISPATCH_REQUIRED": "No order was matched before the weighing",
+      "REWEIGH_LIMIT": "Re-weighed more times than allowed"
     },
     "attachment": {
       "ANPR": "ANPR image",
@@ -28414,7 +28418,8 @@
       "outbound_recorded": "This ticket is used on an outbound record and cannot be changed.",
       "intake_recorded": "This ticket is used on a private customer intake and cannot be changed.",
       "einvoice_uploaded": "The builder has uploaded the e-Invoice, so it cannot be changed.",
-      "stock_used": "This load has already left the stock, so it cannot be changed."
+      "stock_used": "This load has already left the stock, so it cannot be changed.",
+      "ticket_voided": "This ticket is voided."
     },
     "list": {
       "party": "Contractor / project",
@@ -28765,7 +28770,9 @@
       "waitFirst": "Waiting for the first weighing",
       "grossRecorded": "Gross {weight} kg recorded ({time}), waiting for the second weighing",
       "waitSecond": "Gross recorded, waiting for the second weighing",
-      "queued": "Next on the weighbridge"
+      "queued": "Next on the weighbridge",
+      "weighing": "Weighing now",
+      "weighingPlate": "{plate} is being weighed now"
     },
     "ticket": {
       "auto": "Confirmed automatically by the system",
@@ -28773,7 +28780,9 @@
       "afterSecond": "Confirmed by the system after the second weighing",
       "checkNote": "The system did not confirm this ticket by itself. Check the weights: press [Confirm ticket] if they are right, or re-weigh or void it if not.",
       "confirmFirst": "Confirm the ticket first.",
-      "notNow": "This cannot be done now."
+      "notNow": "This cannot be done now.",
+      "voided": "This ticket is voided and cannot be used for settlement.",
+      "voidedReweigh": "It is being weighed again; the new ticket replaces this one."
     },
     "inventory": {
       "reversal": "Ticket {no} voided, stock taken back"

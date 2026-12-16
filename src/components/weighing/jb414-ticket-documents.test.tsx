@@ -191,7 +191,7 @@ describe("JB414 交易资料 on the 地磅单", () => {
     const lines = source.split("\n").filter((line) => line.includes("JB414"));
     expect(lines).toHaveLength(2);
     expect(source).toMatch(
-      /\{platformLoad && <SettlementSection ticket=\{ticket\} onChanged=\{refresh\} \/>\}\n\s*<TicketDocuments ticket=\{ticket\} \/>\{\/\* JB414 \*\/\}/,
+      /\{platformLoad && <SettlementSection ticket=\{ticket\} onChanged=\{refresh\} \/>\}\n\s*(?:\{!voided && )?<TicketDocuments ticket=\{ticket\} \/>\}?\{\/\* JB414 \*\/\}/,
     );
   });
 });

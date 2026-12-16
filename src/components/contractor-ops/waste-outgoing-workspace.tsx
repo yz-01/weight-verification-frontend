@@ -20,7 +20,7 @@ import {
   XCircle,
 } from "lucide-react";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
@@ -49,7 +49,7 @@ import { RecordNo } from "@/components/shared/record-no";
 import { useListQuery } from "@/hooks/use-list-query";
 import { useUnitExportValues } from "@/hooks/use-material-units";
 import { useUrlSelection } from "@/hooks/use-url-selection";
-import { OrderTicketList } from "@/components/tasks/order-trips";
+import { lorryKg, OrderTicketList } from "@/components/tasks/order-trips";
 import { PrintTicketButton } from "@/components/weighing/print-ticket-button";
 import { countedLorries, orderSettlements } from "@/lib/order-settlements";
 import { CategoryNameFields, hasAName, namesPayload } from "@/components/contractor-ops/category-name-fields";
@@ -1731,6 +1731,10 @@ function TrackingDialog({
     (data?.milestones ?? []).map((milestone) => [milestone.key, milestone]),
   );
   const several = countedLorries(data?.tasks).length > 1;
+  const formatter = useFormatter();
+  // The driver's photo kind in words (「GATEPASS」 read raw).
+  const photoKindWord = (kind: string) =>
+    tRoot.has(`dispatches.photoKind.${kind}`) ? tRoot(`dispatches.photoKind.${kind}`) : kind;
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -1869,14 +1873,14 @@ function TrackingDialog({
                           key={photo.id}
                           href={photo.watermarked || photo.image}
                           image
-                          label={photo.caption || photo.kind}
+                          label={photo.caption || photoKindWord(photo.kind)}
                           reference={task.task_no}
-                          photos={all.map((one) => ({ id: one.id, url: one.watermarked || one.image, label: one.caption || one.kind }))}
+                          photos={all.map((one) => ({ id: one.id, url: one.watermarked || one.image, label: one.caption || photoKindWord(one.kind) }))}
                           index={index}
                           className="overflow-hidden rounded-lg border bg-muted/30"
                         >
-                          <Image src={photo.watermarked || photo.image} alt={photo.caption || photo.kind} width={360} height={270} unoptimized className="aspect-[4/3] w-full object-cover object-bottom" />
-                          <p className="truncate px-2 py-1.5 text-xs">{photo.caption || photo.kind}</p>
+                          <Image src={photo.watermarked || photo.image} alt={photo.caption || photoKindWord(photo.kind)} width={360} height={270} unoptimized className="aspect-[4/3] w-full object-cover object-bottom" />
+                          <p className="truncate px-2 py-1.5 text-xs">{photo.caption || photoKindWord(photo.kind)}</p>
                         </PhotoLink>
                       ))}
                     </div>
@@ -1922,7 +1926,7 @@ function TrackingDialog({
                         {t(`weighing.${label}`)}
                       </dt>
                       <dd className="font-medium tabular-nums">
-                        {value ? `${value} kg` : "—"}
+                        {lorryKg(value, formatter) ?? "—"}
                       </dd>
                     </div>
                   ))}
@@ -1962,7 +1966,7 @@ function TrackingDialog({
                       ? tRoot(`settlements.state.${settlement.state}`)
                       : settlement.state
                     : "-"}</dd></div>
-                  <div><dt className="text-muted-foreground">{t("settlement.weight")}</dt><dd className="font-medium tabular-nums">{settlement.settled_weight_kg} kg</dd></div>
+                  <div><dt className="text-muted-foreground">{t("settlement.weight")}</dt><dd className="font-medium tabular-nums">{lorryKg(settlement.settled_weight_kg, formatter) ?? "—"}</dd></div>
                   <div><dt className="text-muted-foreground">{t("settlement.amount")}</dt><dd className="font-medium tabular-nums">{settlement.total_amount ? `${settlement.currency} ${settlement.total_amount}` : "-"}</dd></div>
                 </dl>
               </div>
