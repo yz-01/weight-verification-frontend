@@ -556,6 +556,10 @@ export interface GateBinding {
   outbound_tare?: string | null;
   outbound_tare_session_no?: string | null;
   outbound_tare_weight_kg?: string | null;
+  /** JB431: the lorry's trip the plate was matched to, 第N车 and its driver. */
+  task?: string | null;
+  trip_no?: number | null;
+  trip_driver_name?: string;
 }
 
 export type WeighPurpose = "INBOUND" | "OUTBOUND";
@@ -582,6 +586,9 @@ export interface GateArrival {
   /** JB426: on an order with several lorries, the row is one lorry (第N车). */
   task_id?: string;
   trip_no?: number | null;
+  /** JB431: the first weighing already recorded, waiting for the second. */
+  gross_weight_kg?: string | null;
+  gross_weighed_at?: string | null;
 }
 
 /** JB410 地磅门口 【出货】: a buyer's empty lorry waiting to be loaded. */
@@ -597,17 +604,6 @@ export interface OutboundWaiting {
   scale: string;
   scale_name: string;
   queued: boolean;
-}
-
-export interface ScanDispatchPayload {
-  scale: string;
-  dispatch_no: string;
-  direction?: WeighDirection;
-  vehicle_plate?: string;
-  scanned_by_name?: string;
-  expires_in_minutes?: number;
-  /** JB426: which lorry (第N车) of a multi-lorry order drives on. */
-  task?: string;
 }
 
 export type DeductionKind =
@@ -671,6 +667,10 @@ export interface Deduction {
   /** Whether the producer can still answer. */
   is_open: boolean;
   approval_threshold_kg: string;
+  /** JB432: the lorry it is about, on an order with several. */
+  task?: string | null;
+  trip_no?: number | null;
+  vehicle_plate?: string | null;
   inspected_by_name: string;
   inspected_at: string;
   responded_at: string | null;
@@ -691,6 +691,9 @@ export interface DeductionPayload {
   weight_kg: string;
   reason: string;
   inspected_by_name: string;
+  /** JB432: the lorry it belongs to, on an order with several (either one). */
+  task?: string;
+  session?: string;
 }
 
 export type DeductionDecision = "ACCEPT" | "REJECT" | "RECHECK";
@@ -798,6 +801,32 @@ export interface Settlement {
   notes: string;
   payments: PaymentProof[];
   created_at: string;
+  /** JB432: the lorry it settles, on an order with several (第N车). */
+  task?: string | null;
+  trip_no?: number | null;
+  vehicle_plate?: string | null;
+}
+
+/** JB432 (客户 12-17 事项 9): one lorry of an order with several, as it settles. */
+export interface SettlementLorry {
+  /** null: a load weighed with no lorry named (rare). */
+  task: string | null;
+  trip_no: number | null;
+  vehicle_plate: string;
+  driver_name: string;
+  session_id: string | null;
+  session_no: string | null;
+  net_weight_kg: string | null;
+  deduction_weight_kg: string;
+  settled_weight_kg: string | null;
+  /** 扣杂 still waiting for the builder: not settled until answered. */
+  open_deductions?: number;
+  settlement: {
+    id: string;
+    settlement_no: string;
+    state: SettlementState;
+    total_amount: string | null;
+  } | null;
 }
 
 /** What a load would settle at, before anyone commits to it. */
@@ -811,4 +840,6 @@ export interface SettlementQuote {
   open_deductions: number;
   unit_price: string | null;
   total_amount: string | null;
+  /** JB432: every lorry of an order with several; null for one lorry. */
+  lorries?: SettlementLorry[] | null;
 }

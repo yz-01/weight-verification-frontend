@@ -42,11 +42,13 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import type { DispatchPhotoKind } from "@/interfaces/contractor";
+import type { WasteSettlementSummary } from "@/interfaces/waste-outgoing";
 import { useDateFormat } from "@/lib/dates";
 import { builderOrderHref } from "@/lib/builder-order-href";
 import { dispatchEventWords } from "@/lib/dispatch-words";
 import { cn } from "@/lib/utils";
 import { photoMeta } from "@/lib/photo-meta";
+import { countedLorries, orderSettlements, unsettledLorries } from "@/lib/order-settlements";
 import { balanceText } from "@/lib/settlement-balance";
 import { getWasteTracking } from "@/services/waste-outgoing.service";
 import { closeWithoutSettlement } from "@/services/recycler.service";
@@ -166,6 +168,49 @@ function PanelFacts({ facts }: { facts: ShellFact[] }) {
   );
 }
 
+/** One settlement on the order's page: the order's, or (JB432) one lorry's. */
+function SettlementFigures({ settlement }: { settlement: WasteSettlementSummary }) {
+  const t = useTranslations();
+  const df = useDateFormat();
+  return (
+    <>
+      <PanelFacts
+        facts={[
+          { label: t("dispatches.field.settlementNo"), value: settlement.id ? <TraceLink href={`/settlements/${settlement.id}`}>{settlement.settlement_no}</TraceLink> : null },
+          { label: t("dispatches.field.settlementState"), value: codeWords(t, "settlements.state", settlement.state) },
+          { label: t("settlements.field.deductionWeight"), value: settlement.deduction_weight_kg ? `${settlement.deduction_weight_kg} kg` : "0 kg" },
+          { label: t("dispatches.field.settledWeight"), value: settlement.settled_weight_kg ? `${settlement.settled_weight_kg} kg` : null },
+          { label: t("dispatches.field.settlementAmount"), value: settlement.total_amount ? `${settlement.currency} ${settlement.total_amount}` : null },
+          { label: t("settlements.field.amountPaid"), value: `${settlement.currency} ${settlement.amount_paid}` },
+          { label: t("settlements.field.outstanding"), value: settlement.outstanding === null ? null : `${settlement.currency} ${settlement.outstanding}` },
+          // JB404 (客户 12-12 事项 7): 已付清 / 未付 RM X / 多付 RM X.
+          { label: t("jb404.balance.label"), value: balanceText(t, settlement.total_amount, settlement.amount_paid, settlement.currency) },
+        ]}
+      />
+      {(settlement.deductions ?? []).length > 0 && (
+        <div className="mt-3 divide-y border-y">
+          {settlement.deductions.map((deduction) => (
+            <div key={deduction.id} className="py-2 text-sm">
+              <p className="font-medium">{codeWords(t, "deductions.kind", deduction.kind)} · {t("companies.weightKg", { value: deduction.weight_kg })} · {codeWords(t, "deductions.state", deduction.state)}</p>
+              <p className="mt-0.5 text-muted-foreground">{deduction.reason}</p>
+            </div>
+          ))}
+        </div>
+      )}
+      {(settlement.payments ?? []).length > 0 && (
+        <div className="mt-3 divide-y border-y">
+          {settlement.payments.map((payment) => (
+            <div key={payment.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+              <span>{codeWords(t, "settlements.method", payment.method)}{payment.reference ? ` · ${payment.reference}` : ""}</span>
+              <span className="font-medium tabular-nums">{settlement.currency} {payment.amount} · {df.date(payment.paid_on)}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
 /**
  * One dispatch, in the record-detail frame every module shares (E8, Q31).
  *
@@ -264,12 +309,17 @@ export function ViewDispatch({
     tasks: data.tasks,
     weighing: data.weighing,
     settlement: data.settlement,
+    settlements: data.settlements,
   };
   // JB426 (客户 12-15 事项 5): more than one lorry was ever sent on this order.
   const severalLorries = (execution.tasks ?? []).filter((task) => task.trip_no).length > 1;
   // 执行照片: the driver's photo kind in the reader's words (「GATEPASS」 read raw).
   const photoKindWord = (kind: string) =>
     t.has(`dispatches.photoKind.${kind}`) ? t(`dispatches.photoKind.${kind}`) : kind;
+  // JB432 (客户 12-17 事项 9): each lorry has its own 地磅单 and 结算单.
+  const lorries = countedLorries(execution.tasks);
+  const settlements = orderSettlements(execution);
+  const unsettled = unsettledLorries(execution.tasks, settlements);
   const canRelease =
     !isRecycler && can("dispatch.update") && data.state === "DRAFT";
   const canCancel =
@@ -302,12 +352,11 @@ export function ViewDispatch({
     isRecycler &&
     can("settlement.create") &&
     (data.state === "COLLECTED" || data.state === "WEIGHED") &&
-    !execution.settlement?.id;
+    (lorries.length > 1 ? unsettled.length > 0 : !execution.settlement?.id);
   // JB426 re-walk: lorries of a multi-lorry order still without a confirmed
   // ticket - 无须结算 is refused by the server until they have one.
-  const countedLorries = (execution.tasks ?? []).filter((task) => !["CANCELLED", "FAILED"].includes(task.state));
-  const unfinishedLorries = countedLorries.length > 1
-    ? countedLorries
+  const unfinishedLorries = lorries.length > 1
+    ? lorries
         .filter((task) => task.weighing?.ticket_status !== "CONFIRMED")
         .map((task) => task.trip_no)
         .filter((no): no is number => typeof no === "number")
@@ -595,20 +644,19 @@ export function ViewDispatch({
               </ShellPanel>
             )}
             {/* JB426 (客户 12-15 事项 5): 第1车、第2车… with their own tickets,
-                the order's total, and 【加派一车】 for the yard. */}
+                and 【加派一车】 for the yard. */}
             {(execution.tasks ?? []).length > 0 && (
               <OrderTrips
                 order={data}
                 tasks={execution.tasks ?? []}
-                weighing={execution.weighing}
                 isRecycler={isRecycler}
               />
             )}
             {execution?.weighing && (
               <ShellPanel title={t("dispatches.section.weighing")}>
                 {/* JB426 walk fix (「每一车独立关联…地磅单」): with several lorries each lorry's ticket is listed. */}
-                {(execution.weighing.trip_count ?? 0) > 1 ? (
-                  <OrderTicketList tasks={execution.tasks ?? []} weighing={execution.weighing} />
+                {lorries.length > 1 ? (
+                  <OrderTicketList tasks={execution.tasks ?? []} />
                 ) : (
                   <>
                     <PanelFacts
@@ -628,40 +676,35 @@ export function ViewDispatch({
                 )}
               </ShellPanel>
             )}
-            {execution?.settlement && (
+            {settlements.length > 0 && (
               <ShellPanel title={t("dispatches.section.settlement")}>
-                <PanelFacts
-                  facts={[
-                    { label: t("dispatches.field.settlementNo"), value: execution.settlement.id ? <TraceLink href={`/settlements/${execution.settlement.id}`}>{execution.settlement.settlement_no}</TraceLink> : null },
-                    { label: t("dispatches.field.settlementState"), value: codeWords(t, "settlements.state", execution.settlement.state) },
-                    { label: t("settlements.field.deductionWeight"), value: execution.settlement.deduction_weight_kg ? `${execution.settlement.deduction_weight_kg} kg` : "0 kg" },
-                    { label: t("dispatches.field.settledWeight"), value: execution.settlement.settled_weight_kg ? `${execution.settlement.settled_weight_kg} kg` : null },
-                    { label: t("dispatches.field.settlementAmount"), value: execution.settlement.total_amount ? `${execution.settlement.currency} ${execution.settlement.total_amount}` : null },
-                    { label: t("settlements.field.amountPaid"), value: `${execution.settlement.currency} ${execution.settlement.amount_paid}` },
-                    { label: t("settlements.field.outstanding"), value: execution.settlement.outstanding === null ? null : `${execution.settlement.currency} ${execution.settlement.outstanding}` },
-                    // JB404 (客户 12-12 事项 7): 已付清 / 未付 RM X / 多付 RM X.
-                    { label: t("jb404.balance.label"), value: balanceText(t, execution.settlement.total_amount, execution.settlement.amount_paid, execution.settlement.currency) },
-                  ]}
-                />
-                {(execution.settlement.deductions ?? []).length > 0 && (
-                  <div className="mt-3 divide-y border-y">
-                    {execution.settlement.deductions.map((deduction) => (
-                      <div key={deduction.id} className="py-2 text-sm">
-                        <p className="font-medium">{codeWords(t, "deductions.kind", deduction.kind)} · {t("companies.weightKg", { value: deduction.weight_kg })} · {codeWords(t, "deductions.state", deduction.state)}</p>
-                        <p className="mt-0.5 text-muted-foreground">{deduction.reason}</p>
+                {lorries.length > 1 ? (
+                  <div className="space-y-5" data-order-settlements="">
+                    {settlements.map((settlement) => (
+                      <div key={settlement.id ?? `trip-${settlement.trip_no}`} data-lorry-settlement="">
+                        {settlement.trip_no ? (
+                          <p className="mb-2 text-sm font-semibold">
+                            {t("jb426.tripNo", { no: settlement.trip_no })}
+                            {settlement.vehicle_plate ? ` · ${settlement.vehicle_plate}` : ""}
+                          </p>
+                        ) : null}
+                        {!settlement.id && (
+                          <p className="mb-2 text-sm text-muted-foreground">{t("jb432.settlement.notIssued")}</p>
+                        )}
+                        <SettlementFigures settlement={settlement} />
                       </div>
                     ))}
+                    {unsettled
+                      .filter((task) => !settlements.some((row) => row.trip_no === task.trip_no))
+                      .map((task) => (
+                        <p key={task.id} className="text-sm text-muted-foreground">
+                          {task.trip_no ? `${t("jb426.tripNo", { no: task.trip_no })} · ` : ""}
+                          {task.vehicle_plate}：{t("jb432.settlement.notIssued")}
+                        </p>
+                      ))}
                   </div>
-                )}
-                {(execution.settlement.payments ?? []).length > 0 && (
-                  <div className="mt-3 divide-y border-y">
-                    {execution.settlement.payments.map((payment) => (
-                      <div key={payment.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-                        <span>{codeWords(t, "settlements.method", payment.method)}{payment.reference ? ` · ${payment.reference}` : ""}</span>
-                        <span className="font-medium tabular-nums">{execution.settlement!.currency} {payment.amount} · {df.date(payment.paid_on)}</span>
-                      </div>
-                    ))}
-                  </div>
+                ) : (
+                  <SettlementFigures settlement={settlements[0]} />
                 )}
               </ShellPanel>
             )}

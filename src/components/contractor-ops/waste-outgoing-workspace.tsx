@@ -49,7 +49,9 @@ import { RecordNo } from "@/components/shared/record-no";
 import { useListQuery } from "@/hooks/use-list-query";
 import { useUnitExportValues } from "@/hooks/use-material-units";
 import { useUrlSelection } from "@/hooks/use-url-selection";
+import { OrderTicketList } from "@/components/tasks/order-trips";
 import { PrintTicketButton } from "@/components/weighing/print-ticket-button";
+import { countedLorries, orderSettlements } from "@/lib/order-settlements";
 import { CategoryNameFields, hasAName, namesPayload } from "@/components/contractor-ops/category-name-fields";
 import { ExportButton } from "@/components/shared/export-button";
 import {
@@ -1728,6 +1730,7 @@ function TrackingDialog({
   const byKey = new Map(
     (data?.milestones ?? []).map((milestone) => [milestone.key, milestone]),
   );
+  const several = countedLorries(data?.tasks).length > 1;
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -1884,7 +1887,14 @@ function TrackingDialog({
 
             {/* 8.2.13. Absent until the weighbridge has produced a valid pass,
                 which is a normal state, not a failure. */}
-            {data.weighing ? (
+            {/* JB432 (客户 12-17 事项 9): on an order with several lorries each
+                one's own 地磅单 and 结算单, never added up. */}
+            {several && data.weighing ? (
+              <div className="rounded-lg border bg-muted/30 p-3">
+                <p className="mb-2 text-sm font-semibold">{t("weighing.title")}</p>
+                <OrderTicketList tasks={data.tasks ?? []} />
+              </div>
+            ) : data.weighing ? (
               <div className="rounded-lg border bg-muted/30 p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
@@ -1937,21 +1947,26 @@ function TrackingDialog({
                 {t("weighing.pending")}
               </p>
             )}
-            {data.settlement && (
-              <div className="rounded-lg border bg-muted/30 p-3">
-                <p className="text-sm font-semibold">{t("settlement.title")}</p>
+            {orderSettlements(data).map((settlement) => (
+              <div key={settlement.id ?? settlement.trip_no ?? ""} className="rounded-lg border bg-muted/30 p-3">
+                <p className="text-sm font-semibold">
+                  {t("settlement.title")}
+                  {several && settlement.trip_no
+                    ? ` · ${tRoot("jb426.tripNo", { no: settlement.trip_no })}${settlement.vehicle_plate ? ` · ${settlement.vehicle_plate}` : ""}`
+                    : ""}
+                </p>
                 <dl className="mt-2 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
-                  <div><dt className="text-muted-foreground">{t("settlement.number")}</dt><dd className="font-medium">{data.settlement.settlement_no} <TestChip isTest={data.settlement.is_test} long /></dd></div>
-                  <div><dt className="text-muted-foreground">{t("settlement.state")}</dt><dd className="font-medium">{data.settlement.state
-                    ? tRoot.has(`settlements.state.${data.settlement.state}`)
-                      ? tRoot(`settlements.state.${data.settlement.state}`)
-                      : data.settlement.state
+                  <div><dt className="text-muted-foreground">{t("settlement.number")}</dt><dd className="font-medium">{settlement.settlement_no} <TestChip isTest={settlement.is_test} long /></dd></div>
+                  <div><dt className="text-muted-foreground">{t("settlement.state")}</dt><dd className="font-medium">{settlement.state
+                    ? tRoot.has(`settlements.state.${settlement.state}`)
+                      ? tRoot(`settlements.state.${settlement.state}`)
+                      : settlement.state
                     : "-"}</dd></div>
-                  <div><dt className="text-muted-foreground">{t("settlement.weight")}</dt><dd className="font-medium tabular-nums">{data.settlement.settled_weight_kg} kg</dd></div>
-                  <div><dt className="text-muted-foreground">{t("settlement.amount")}</dt><dd className="font-medium tabular-nums">{data.settlement.total_amount ? `${data.settlement.currency} ${data.settlement.total_amount}` : "-"}</dd></div>
+                  <div><dt className="text-muted-foreground">{t("settlement.weight")}</dt><dd className="font-medium tabular-nums">{settlement.settled_weight_kg} kg</dd></div>
+                  <div><dt className="text-muted-foreground">{t("settlement.amount")}</dt><dd className="font-medium tabular-nums">{settlement.total_amount ? `${settlement.currency} ${settlement.total_amount}` : "-"}</dd></div>
                 </dl>
               </div>
-            )}
+            ))}
           </div>
         )}
 

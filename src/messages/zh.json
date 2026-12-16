@@ -4184,7 +4184,9 @@
       "inventory_amount_set": "填写库存流水金额",
       "inventory_amount_from_settlement": "结算单自动填写进货金额",
       "weight_report_exported": "导出重量报表",
-      "site_weighing_rules_updated": "修改回收场称重规则"
+      "site_weighing_rules_updated": "修改回收场称重规则",
+      "auto_confirm_weigh_ticket": "系统自动确认地磅单",
+      "queue_by_plate": "按车牌排上地磅"
     },
     "objectType": {
       "SignOffAssistant": "助理副密码",
@@ -7123,7 +7125,8 @@
       "WEIGHING_CONFIRMED": "称重已确认",
       "WEIGHING_STARTED": "已开始称重",
       "WEIGHING_VOIDED": "称重已作废",
-      "TRIP_CANCELLED": "已取消派车（这一车），订单照常进行"
+      "TRIP_CANCELLED": "已取消派车（这一车），订单照常进行",
+      "SETTLEMENT_ISSUED": "已开结算单"
     },
     "evidenceProgress": "已拍摄 {current} 张。前 {required} 张必拍照片缺一不可，也可以继续新增其他照片。",
     "field": {
@@ -9537,7 +9540,7 @@
       "task_already_running": "这车货已经有一趟任务在跑了。",
       "driver_on_trip": "这位司机还在跑 {trip_no_given, select, yes {订单 {dispatch_no} 第{trip_no}车（{task_no}）} other {{task_no}}} 这一趟。你先把那一趟完成或取消，再派车，或者换一位司机。",
       "vehicle_on_trip": "这辆车还在跑 {trip_no_given, select, yes {订单 {dispatch_no} 第{trip_no}车（{task_no}）} other {{task_no}}} 这一趟。你先把那一趟完成或取消，再派车，或者换一辆车。",
-      "dispatch_already_weighed": "订单 {dispatch_no} 已经称好两次（重车和空车），不用再上磅。你到【称重记录】确认它的地磅单就可以。",
+      "dispatch_already_weighed": "订单 {dispatch_no} 已经称好两次（重车和空车），不用再上磅。你到【称重记录】就能看到它的地磅单。",
       "recycler_device_setup_hidden": "设备和系统连接由 MSE 帮你设定，回收商后台不显示这些资料。需要改的话，请联系 MSE。",
       "task_already_started": "这趟任务已经开始，无法再改派。",
       "task_gatepass_required": "标记装载完成前，请拍下工地给你的出门证。装载照片已经上传了。",
@@ -9802,7 +9805,7 @@
       "consultant_required_attachments_missing": "还有 {count} 份必附文件没有上传。请在「附件」里把标着必附的格子都补上，再继续。",
       "consultant_workflow_no_steps": "这条审批流程还没有审批步骤，送不出去。请到「顾问审批流程」给它加一步，或在申请里换一条流程。",
       "consultant_stamp_required": "这一步要盖顾问印章，你还没有上传印章。请先到「签名与签核密码」上传印章，再回来审批。",
-      "dispatch_not_loaded": "司机还没在手机上按【装好货了】。请司机先按【装好货了】，再扫码。",
+      "dispatch_not_loaded": "司机还没在手机上按【装好货了】。请司机先按【装好货了】，再上磅。",
       "recycler_standard_plan": "这家回收商是标准版，不能接收建筑商的订单。请选择合作版回收商。",
       "standard_plan_no_partnership": "你们公司是标准版，不能接收建筑商的订单，所以不能申请合作。如要接收建筑商的订单，请联系 MSE 改为合作版。",
       "invalid_state_transition": "工单不能从现在的状态直接改到这一步。请在下拉选单里选一个可以选的状态，例如先改成「处理中」。",
@@ -10127,7 +10130,7 @@
       "test_weighing_scale_off": "这台地磅已停用。",
       "test_weighing_scale_busy": "这台地磅还有一笔称重没结束，请稍后再试。",
       "test_weighing_protocol_unsupported": "测试称重不支持这台地磅的通讯协议。",
-      "test_weighing_no_waiting_order": "这台地磅门口没有在等的订单。请先让回收商在「地磅门口」登记订单。",
+      "test_weighing_no_waiting_order": "这台地磅门口没有在等的订单。请先让回收商在「地磅门口」输入车牌。",
       "test_weighing_weight_invalid": "重量不对，请输入一个合理的重量（kg）。",
       "test_recycler_not_recycler": "只有回收商可以标「测试用回收商」。",
       "test_hq_auto_approve_not_contractor": "只有建筑商可以打开「测试账号：总部审批自动批准」。",
@@ -10152,16 +10155,26 @@
       "invoice_period_not_finished": "这家回收商这一期 30 天还没满（到 {date} 为止），满了第二天才会出佣金账单。",
       "outbound_tare_not_waiting": "这辆空车已经不在等装货了（可能已经称过、作废，或者等太久）。请重新按【空车上磅】。",
       "outbound_ticket_required": "请选这车货的出货地磅单。重量从地磅单来，不用打。",
-      "outbound_ticket_invalid": "这张不是已确认的出货地磅单。请先在【称重记录】确认出货地磅单再选。",
+      "outbound_ticket_invalid": "这张不是正式的出货地磅单。出货车过磅两次后，地磅单会自动生成，再来选。",
       "outbound_ticket_used": "这张地磅单已经用在出货记录 {shipment_no}。",
       "inventory_insufficient": "公司总库存只有 {available_kg} kg，不够扣 {requested_kg} kg。",
       "recycler_business_invalid": "这个操作现在不能做，请刷新后再试。",
       "inventory_amount_not_allowed": "库存调整没有金额。",
       "einvoice_not_builder": "只有这张订单的建筑商可以上传 e-Invoice。",
-      "einvoice_ticket_not_confirmed": "回收商还没确认这张地磅单，暂时不能上传 e-Invoice。",
+      "einvoice_ticket_not_confirmed": "这张地磅单还没出来，暂时不能上传 e-Invoice。",
       "einvoice_no_order": "这次称重没有建筑商订单，不需要 e-Invoice。",
-      "dispatch_trip_not_chosen": "订单 {dispatch_no} 有几辆车。请在地磅门口的列表里，点要上磅的那一车（第几车）旁边的【这辆车上磅】。",
-      "settlement_trips_unfinished": "订单 {dispatch_no} 的第{trips}车还没过磅或地磅单还没确认。每一车的地磅单都确认后，才能开结算单或结束订单。"
+      "dispatch_trip_not_chosen": "订单 {dispatch_no} 有几辆车。请先选是第几车。",
+      "settlement_trips_unfinished": "订单 {dispatch_no} 的第{trips}车还没有地磅单。每一车都过磅后，才能结束订单。",
+      "plate_no_waiting_order": "没有找到 {vehicle_plate} 等过磅的订单。请看清楚车牌，或者先派这辆车。",
+      "plate_matches_several_orders": "车牌 {vehicle_plate} 同时对上几张订单，系统不能替你猜。请先把多出来的那一趟取消或完成，再上磅。",
+      "plate_on_weighbridge_now": "{vehicle_plate} 正在地磅上过磅，不用再按。等它下磅后再按下一次。",
+      "weigh_ticket_not_voidable": "地磅单 {session_no} 还在过磅，或者已经作废，不能作废或重新过磅。",
+      "weigh_ticket_settled": "地磅单 {session_no} 已经开了结算单（或者订单已结束），不能作废或重新过磅。",
+      "weigh_ticket_on_outbound": "地磅单 {session_no} 已经用在出货记录 {shipment_no}，不能作废或重新过磅。",
+      "weigh_ticket_on_intake": "地磅单 {session_no} 已经用在私人客户入库 {intake_no}，不能作废或重新过磅。",
+      "weigh_ticket_has_einvoice": "建筑商已经在地磅单 {session_no} 上传 e-Invoice，不能作废或重新过磅。",
+      "weigh_ticket_stock_used": "地磅单 {session_no} 的货已经出库（库存只剩 {available_kg} kg），不能作废或重新过磅。",
+      "settlement_covers_order": "订单 {dispatch_no} 已经有结算单 {settlement_no}，里面包含了全部车，不能再单独开某一车的结算单。"
     },
     "backToDashboard": "返回仪表板",
     "field": {
@@ -14560,8 +14573,8 @@
     "weighing_records": {
       "what": "地磅那张台子：每一次称重连同完整曲线、地磅设备本身、扣杂，以及每笔结算的状态。",
       "who": "持 weighing.view；操作地磅要 weighing.operate；开扣杂单要 deduction.create。",
-      "need": "地磅台放行要地磅和出场单号；确认要填放行时间。开扣杂单要扣杂照片，建筑商回应要写你的回应。",
-      "then": "确认磅单后那张订单变成已称重。扣杂是可选的：没有杂要扣，结算就按全部净重走。磅完之后也能开 —— 每一行的剪刀图标打开表单时已经帮你选好了那一车。",
+      "need": "上磅只要车牌号码：装了车牌识别就自动认，没有装就输入车牌。开扣杂单要扣杂照片，建筑商回应要写你的回应。",
+      "then": "两次过磅后，系统自动算净重、生成地磅单，那张订单变成已称重，不用人工确认。扣杂是可选的：没有杂要扣，结算就按全部净重走。磅完之后也能开 —— 每一行的剪刀图标打开表单时已经帮你选好了那一车。",
       "trouble": "地磅显示离线：看那台地磅的网关面板，里面有 DTU 的接线和参数速查，给站在磅边的人用。"
     },
     "yards": {
@@ -15954,7 +15967,7 @@
       "startHelp": "扫描客户目前有效的二维码，选择回收场和材料，并只使用有效的两次过磅完成入库。",
       "startTitle": "开始私人客户入库",
       "tab": "私人入库",
-      "confirmedOnly": "这里只列出已确认的地磅单。还没确认的，请先到【称重记录】打开它，按【确认地磅单】，再回来选。"
+      "confirmedOnly": "这里只列出正式地磅单。两次过磅后系统自动生成。【称重记录】里显示「待操作员确认」的，要先打开它，按【确认地磅单】，再回来选。"
     },
     "inventory": {
       "adjustHelp": "每次调整都会永久记录操作人、时间和原因。",
@@ -16102,7 +16115,7 @@
     },
     "business": {
       "anpr": "车牌识别 ANPR",
-      "anprHelp": "开着：车牌对上订单就自动放行上磅。关闭：不自动放行，照常扫二维码或手动输入。",
+      "anprHelp": "开着：车牌对上订单就自动放行上磅。关闭：不自动放行，在【地磅门口】输入车牌。",
       "cctv": "AI CCTV",
       "cctvHelp": "开着：地磅单收下 CCTV 拍的照片和影片。关闭：不收，也不保存。",
       "deduction": "超过此扣杂重量需双方确认（kg）",
@@ -19883,7 +19896,7 @@
       "reweighDescription": "当前地磅单会保留在历史中并标记为作废，系统会为此订单排队新的毛重过磅。",
       "reweighTitle": "申请重新过磅吗？",
       "title": "确认这张地磅单吗？",
-      "voidDescription": "原始读数会永久保留在审计记录中，不能修改。",
+      "voidDescription": "作废后，这张单算进去的库存和订单状态会自动退回。原始读数会永久保留在审计记录中，不能修改。",
       "voidTitle": "作废这张地磅单吗？"
     },
     "count": "{count, plural, =0 {暂无称重记录} other {# 条称重记录}}",
@@ -27751,7 +27764,7 @@
     },
     "testWeighing": {
       "title": "测试称重",
-      "help": "地磅还没接上时，用这里走完整的流程：回收商先在地磅门口登记订单，你在这里选回收商和地磅，输入重量，按【开始测试称重】。系统照真的地磅读数一样处理，做出来的地磅单和结算单都标「测试」，不计入佣金账单。只能用在标了「测试用回收商」的公司。",
+      "help": "地磅还没接上时，用这里走完整的流程：回收商先在地磅门口输入车牌，你在这里选回收商和地磅，输入重量，按【开始测试称重】。系统照真的地磅读数一样处理，做出来的地磅单和结算单都标「测试」，不计入佣金账单。只能用在标了「测试用回收商」的公司。",
       "recycler": "回收商",
       "scale": "地磅",
       "choose": "请选择",
@@ -27761,7 +27774,7 @@
       "waiting": "地磅门口在等：{order}（车牌 {plate}），这次称{pass}。",
       "passGross": "毛重",
       "passTare": "皮重",
-      "noWaiting": "这台地磅门口没有在等的订单。请先让回收商在「地磅门口」登记订单。",
+      "noWaiting": "这台地磅门口没有在等的订单。请先让回收商在「地磅门口」输入车牌。",
       "noTestRecycler": "还没有测试用回收商。请先在「公司管理」打开那家回收商的公司页，打开「测试用回收商」。",
       "chooseScale": "请先选地磅。",
       "scaleOff": "这台地磅已停用。",
@@ -28051,7 +28064,7 @@
   },
   "jb404": {
     "testRecycler": {
-      "help": "打开后，这家回收商的地磅是测试地磅：在「地磅门口」登记车子后，测试地磅大约 10 秒后自己送出重量（第一次是毛重，第二次是皮重），没有人输入数字。做出来的地磅单和结算单都标「测试」，不计入佣金账单。MSE 不参与称重。真正的回收商不要打开。",
+      "help": "打开后，这家回收商的地磅是测试地磅：在「地磅门口」输入车牌后，测试地磅大约 10 秒后自己送出重量（第一次是毛重，第二次是皮重），没有人输入数字。做出来的地磅单和结算单都标「测试」，不计入佣金账单。MSE 不参与称重。真正的回收商不要打开。",
       "switch": "测试用回收商（测试地磅自动送出重量）"
     },
     "gate": {
@@ -28196,26 +28209,21 @@
   },
   "jb410": {
     "gate": {
-      "subtitle": "车子一压上地磅就开始自动称重，所以要先点这辆车。",
-      "why": "地磅是车子一压上去就自动称重的，没有人按开始。所以车子上磅前，先在这里点好是哪一辆车。毛重、皮重由系统自动分开。",
+      "subtitle": "车牌对上了，车子就可以开上地磅，系统自动称重。",
+      "why": "车子一压上地磅就自动称重，没有人按开始。毛重、皮重由系统自动分开。",
       "tabInbound": "进货",
       "tabOutbound": "出货",
-      "bannerNone": "还没有选车。车子上磅前，先在下面点这辆车。",
+      "bannerNone": "现在没有车要上磅。",
       "bannerInbound": "请 {plate} 开上地磅（订单 {no}）",
       "bannerOutboundEmpty": "请 {plate} 空车开上地磅（买家 {buyer}）",
       "bannerOutboundLoaded": "请 {plate} 装好货开上地磅（买家 {buyer}）",
       "thisLorry": "这辆车",
-      "expired": "等太久了，已经失效。请再点一次这辆车。",
+      "expired": "等太久了，已经失效。请再排一次上磅。",
       "cancelTitle": "取消这辆车？",
-      "cancelDescription": "取消后，下一辆开上地磅的车不会算到这辆车上。司机掉头走了、或者点错车时用这个。",
+      "cancelDescription": "取消后，下一辆开上地磅的车不会算到这辆车上。司机掉头走了、或者车牌打错时用这个。",
       "cancelConfirm": "取消这辆车",
-      "search": "输入订单编号或车牌",
-      "noArrivals": "现在没有要来的订单。车子不在列表里，就在上面输入订单编号。",
-      "notInList": "列表里没有。确认是这个订单编号，就按下面的按钮。",
-      "weighThis": "这辆车上磅",
-      "weighTyped": "用订单编号 {no} 上磅",
+      "noArrivals": "现在没有要来过磅的车。",
       "notLoaded": "司机还没按【装好货了】，按了才能上磅",
-      "secondPass": "卸完货，称空车",
       "selected": "已选好，等上磅",
       "driver": "司机",
       "outboundHelp": "买家来拉货：空车先称一次，装好货再称一次，净重自动算。",
@@ -28297,7 +28305,7 @@
       "amount": "出货总金额",
       "amountLabel": "出货总金额（RM）",
       "formHelp": "选这车货的出货地磅单，重量自动带出，不用打。草稿不会扣库存，按【确认出货】才扣。",
-      "noTickets": "没有可以选的出货地磅单。请先在【地磅门口】选【出货】过磅，再确认地磅单。",
+      "noTickets": "没有可以选的出货地磅单。请先在【地磅门口】选【出货】过磅两次，地磅单会自动生成。",
       "weightHelp": "地磅称出的净重，不能改。",
       "buyerHelp": "不选就用地磅门口选的买家。",
       "materials": "材料（可以不选）"
@@ -28337,8 +28345,8 @@
       "confirmedBy": "确认人员",
       "confirmedAt": "确认时间",
       "notConfirmed": "还没确认",
-      "waitingTitle": "回收商还没确认地磅单",
-      "waiting": "确认后，你就能在这里看到完整的地磅单，也可以预览、导出 PDF 及打印。",
+      "waitingTitle": "地磅单还没出来",
+      "waiting": "两次过磅后，系统自动生成地磅单。到时你就能在这里看到完整的地磅单，也可以预览、导出 PDF 及打印。",
       "evidenceHint": "地磅读数曲线和防改记录，一般不用看。"
     },
     "section": {
@@ -28397,14 +28405,19 @@
     "reason": {
       "no_permission": "你没有这个权限。",
       "ticket_not_pending": "这张地磅单不在等确认。",
-      "ticket_not_confirmed": "先确认地磅单。",
+      "ticket_not_confirmed": "还没有正式地磅单。两次过磅后系统自动生成。",
       "no_order": "这张地磅单没有平台订单。",
       "order_cancelled": "这张订单已取消。",
       "settlement_archived": "已经归档，不能再改。",
       "settlement_issued": "结算单已经出了。",
       "settlement_not_issued": "先出结算单。",
       "deductions_open": "还有扣杂在等建筑商回应。",
-      "trips_unfinished": "这张订单还有车没过磅或地磅单没确认。全部车次确认后才能开结算单。"
+      "trips_unfinished": "先把这张订单每辆车的结算单都开好。",
+      "ticket_not_voidable": "还在称重，或者已经作废。",
+      "outbound_recorded": "这张地磅单已经用在出货记录，不能再改。",
+      "intake_recorded": "这张地磅单已经用在私人客户入库，不能再改。",
+      "einvoice_uploaded": "建筑商已经上传 e-Invoice，不能再改。",
+      "stock_used": "这车货已经出库，不能再改。"
     },
     "list": {
       "party": "建筑商 / 项目",
@@ -28419,7 +28432,7 @@
       "help": {
         "twoPass": "两次过磅：重车、空车各称一次。",
         "storedTare": "固定皮重：空车只称一次，以后用这个数。",
-        "requiresDispatch": "必须先登记订单：上磅前要先点订单，没点的称重作废。",
+        "requiresDispatch": "必须先登记订单：上磅前车牌要先对上订单，没对上的称重作废。",
         "window": "配对时间：两次过磅要在几小时内完成。"
       },
       "mode": {
@@ -28560,7 +28573,7 @@
       "missing": "待完善资料",
       "ticket": {
         "title": "地磅单",
-        "waiting": "回收商确认后生成",
+        "waiting": "两次过磅后自动生成",
         "ready": "已确认"
       },
       "proof": {
@@ -28589,7 +28602,7 @@
       },
       "reason": {
         "not_builder": "只有这张订单的建筑商可以上传 e-Invoice",
-        "ticket_not_confirmed": "回收商还没确认地磅单，确认后才能上传",
+        "ticket_not_confirmed": "地磅单还没出来，两次过磅后才能上传",
         "no_permission": "你的账号不能上传 e-Invoice，请找公司管理员开通",
         "no_order": "这次称重没有建筑商订单，不需要 e-Invoice"
       }
@@ -28713,36 +28726,68 @@
     "tripNo": "第{no}车",
     "trips": {
       "title": "车次",
-      "hint": "同一个订单可以安排多辆车、多趟运输，订单编号不变。每一车有自己的车牌、司机、司机链接、运输记录和地磅单。",
+      "hint": "同一个订单可以安排多辆车、多趟运输，订单编号不变。每一车有自己的车牌、司机、司机链接、运输记录、地磅单和结算单。",
       "noNumber": "未编号",
       "driver": "司机",
       "ticket": "地磅单",
       "net": "净重",
       "notWeighed": "还没称重",
-      "waitingConfirm": "等确认",
+      "waitingConfirm": "要人工核对",
       "empty": "这张订单还没有派车。",
-      "total": "{count} 车已确认，合计净重",
-      "totalHint": "只算已确认地磅单的车次。结算单按全部车次的合计重量开。",
       "add": "加派一车",
       "addTitle": "订单 {order} 加派一车",
       "addDescription": "不用重新开订单，订单编号不变。填这一车的司机和车牌，系统自动编号（第1车、第2车、第3车……）。同一辆车上一趟还没完成不能再派，换一辆车就可以。",
       "weighTitle": "各车地磅单",
-      "weighedWaiting": "已过磅，等确认地磅单"
+      "weighedWaiting": "已记录毛重，等第二次过磅"
     },
     "ticket": {
       "trip": "车次",
-      "orderTotal": "整张订单合计净重（{count} 车）",
-      "orderTotalPartial": "整张订单合计净重（{count} 车中 {confirmed} 车已确认）",
-      "tripsUnfinished": "{trips} 还没过磅或地磅单没确认。全部车次确认后才能开结算单。",
-      "closeHeld": "{trips} 还没过磅或地磅单没确认。全部车次确认后才能结束订单。",
-      "orderFinal": "整张订单最终结算重量（{count} 车合计）",
-      "orderFinalHint": "全部车次的实际净重相加 − 计入的扣杂，系统自动计算"
+      "closeHeld": "{trips} 还没有地磅单。每辆车都过磅后才能结束订单。"
     },
     "listSeparator": "、",
     "location": {
       "title": "各车位置",
       "noGps": "还没有位置",
       "updatedAt": "更新于 {time}"
+    }
+  },
+  "jb431": {
+    "gate": {
+      "plate": "车牌号码",
+      "platePlaceholder": "例如 WXX 1234",
+      "weigh": "上磅",
+      "how": "装了车牌识别：摄像头自动认车牌，不用按。没有装：输入车牌，按【上磅】。哪张订单、第几车、第几次过磅，系统自动对上。",
+      "matched": "系统已自动对上",
+      "pass": {
+        "GROSS": "第一次过磅（重车，记毛重）",
+        "TARE": "第二次过磅（空车，记皮重）"
+      },
+      "toast": "{plate} 可以开上地磅",
+      "boardTitle": "等过磅的车",
+      "boardHint": "这里只是给你看，不用选。称好两次后，地磅单自动生成，车子会离开这个清单。",
+      "waitFirst": "等第一次过磅",
+      "grossRecorded": "已记录毛重 {weight} kg（{time}），等第二次过磅",
+      "waitSecond": "已记录毛重，等第二次过磅",
+      "queued": "已排上地磅"
+    },
+    "ticket": {
+      "auto": "系统自动确认",
+      "autoLog": "地磅单自动生成",
+      "afterSecond": "两次过磅后系统自动确认",
+      "checkNote": "这张地磅单系统没有自动确认。请你核对重量，没有问题就按【确认地磅单】；有问题就重新过磅或作废。",
+      "confirmFirst": "先确认地磅单。",
+      "notNow": "现在不能做这一步。"
+    }
+  },
+  "jb432": {
+    "settlement": {
+      "lorriesTitle": "各车结算",
+      "lorriesHint": "这张订单有 {count} 辆车。每辆车按自己的地磅单各开一张结算单，不用等其他车。",
+      "notWeighed": "还没有地磅单。这辆车两次过磅后才能开结算单。",
+      "notIssued": "还没开结算单",
+      "allIssued": "每辆车的结算单都开好了。",
+      "whichLorry": "第几车",
+      "whichLorryHint": "这张订单有几辆车，扣杂只算在这一车的地磅单上。"
     }
   }
 }

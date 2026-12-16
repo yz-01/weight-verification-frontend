@@ -15,6 +15,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { useListQuery } from "@/hooks/use-list-query";
 import type { Settlement, SettlementState } from "@/interfaces/recycler";
 import { useDateFormat } from "@/lib/dates";
+import { lorryLabel } from "@/lib/lorry-label";
 import { settlementBalance } from "@/lib/settlement-balance";
 import { getSettlements } from "@/services/recycler.service";
 import { TestChip } from "@/components/weighing/test-chip";
@@ -117,6 +118,9 @@ export function Settlements() {
         cell: ({ row }) => (
           <div className="min-w-0">
             <p className="tabular truncate">{row.original.dispatch_no}</p>
+            {lorryLabel(t, row.original) && (
+              <p className="tabular truncate text-xs font-medium text-foreground">{lorryLabel(t, row.original)}</p>
+            )}
             <p className="max-w-45 truncate text-xs text-muted-foreground">
               {row.original.project_name}
             </p>

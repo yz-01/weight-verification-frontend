@@ -48,6 +48,7 @@ import {
   recordPayment,
 } from "@/services/recycler.service";
 import { localToday } from "@/lib/local-date";
+import { lorryLabel } from "@/lib/lorry-label";
 import { balanceText } from "@/lib/settlement-balance";
 import { TraceLink } from "@/components/shared/trace-link";
 import { TestChip } from "@/components/weighing/test-chip";
@@ -144,6 +145,10 @@ export function ViewSettlement({ id }: { id: string }) {
               label={t("settlements.field.dispatchNo")}
               value={<TraceLink href={`/dispatches/${data.dispatch}`}>{data.dispatch_no}</TraceLink>}
             />
+            {/* JB432: which lorry of the order this settlement is of. */}
+            {lorryLabel(t, data) && (
+              <ReadField label={t("jb426.ticket.trip")} value={lorryLabel(t, data)} />
+            )}
             <ReadField
               label={t("settlements.field.sessionNo")}
               value={

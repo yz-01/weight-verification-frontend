@@ -98,10 +98,10 @@ describe("JB414 交易资料 on the 地磅单", () => {
     expect(html).not.toContain("data-jb414-upload");
   });
 
-  it("says the 地磅单 is made only once the recycler confirms it", () => {
+  it("says the 地磅单 is made only after two weighings (客户 12-17 事项 6)", () => {
     const pending = { ...TICKET, ticket_status: "PENDING_CONFIRMATION" } as WeighTicket;
     const html = render(<TicketDocumentsView ticket={pending} card={NOTHING} />);
-    expect(html).toContain("回收商确认后生成");
+    expect(html).toContain("两次过磅后自动生成");
     expect(html).toContain('data-done="false" data-jb414-doc="ticket"');
   });
 

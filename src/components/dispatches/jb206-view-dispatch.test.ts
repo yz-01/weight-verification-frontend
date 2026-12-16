@@ -46,7 +46,7 @@ describe("the recycler's codes in words (JB206-8)", () => {
   it("is what the settlement panel prints", () => {
     expect(page).toContain('codeWords(t, "deductions.kind", deduction.kind)');
     expect(page).toContain('codeWords(t, "deductions.state", deduction.state)');
-    expect(page).toContain('codeWords(t, "settlements.state", execution.settlement.state)');
+    expect(page).toContain('codeWords(t, "settlements.state", settlement.state)');
     expect(page).toContain('codeWords(t, "settlements.method", payment.method)');
     expect(page).not.toContain("{deduction.kind} ·");
   });
