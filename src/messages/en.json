@@ -20183,6 +20183,11 @@
       "saved": "Record corrected",
       "filled": "Filled in"
     },
+    "fieldOfKind": {
+      "DAILY_REPORT": {
+        "name": "Report weather"
+      }
+    },
     "field": {
       "equipment_name": "Equipment name",
       "equipment_category": "Equipment category",
@@ -27013,6 +27018,7 @@
     },
     "auditField": {
       "report_weather": "Report weather",
+      "daily_report_no": "Daily report no.",
       "rain_records_counted": "Rain records counted in it",
       "acceptance_status": "Acceptance status",
       "account_portal": "Account's portal",
@@ -28800,13 +28806,16 @@
     }
   },
   "jb428": {
-    "hint": "Filled in by the system from this project's rain records, added up from the first rain to today, with today's live weather. It cannot be changed. To add anything about the weather, write it in the report below.",
-    "kept": "The system filled this line in on the day the report was written. It keeps that day's weather and cannot be changed. To add anything about the weather, write it in the report below.",
-    "replaces": "This report's weather was: \"{line}\". Saving replaces it with the line made by the system; the old words stay in the change history. Write them in the report below if you still need them.",
+    "hint": "Filled in by the system from this project's rain records, added up from the first rain to today, with today's live weather. It cannot be changed. To add anything about the weather, write it in \"Report\" below.",
+    "kept": "The system filled this line in on the day the report was written. It keeps that day's weather and cannot be changed. To add anything about the weather, write it in \"Report\" below.",
+    "replaces": "This report's weather was: \"{line}\". Saving replaces it with the line made by the system; the old words stay in the change history. Write them in \"Report\" below if you still need them.",
     "loading": "Being filled in…",
     "none": "It cannot be read right now. The system fills it in when you save."
   },
   "jb429": {
     "rainPhase": "For rain records only: no weight, and not in any progress percentage."
+  },
+  "jb430": {
+    "offByOther": "Somebody else switched this off for you. Ask that person or the built-in Company Administrator to switch it on."
   }
 }

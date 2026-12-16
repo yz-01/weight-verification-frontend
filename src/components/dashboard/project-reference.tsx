@@ -511,7 +511,8 @@ function LatestPhotos({
                   <Image src={row.thumbnail_url} alt="" fill sizes="224px" className="object-cover" unoptimized />
                 ) : null}
                 <span className="absolute left-2 top-2 rounded-md bg-primary px-1.5 py-0.5 text-2xs font-semibold text-primary-foreground">
-                  {kinds.has(row.kind) ? kinds(row.kind) : row.kind}
+                  {/* JB429 (客户 12-17 事项 2): rain is not 「工程进度」. */}
+                  {row.is_rain ? t("rainRecords") : kinds.has(row.kind) ? kinds(row.kind) : row.kind}
                 </span>
                 <span className="absolute inset-x-0 bottom-0 bg-overlay/80 px-2 py-1 text-left text-xs text-overlay-foreground">
                   {[row.reference, row.captured_at ? df.time(row.captured_at) : ""].filter(Boolean).join(" · ")}

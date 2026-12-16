@@ -62,10 +62,31 @@ describe("「必须由系统自动生成」: the server's line, whatever the day
   });
 });
 
+describe("the opened report", () => {
+  it("takes the focus itself, so no greyed button's reason covers the line", () => {
+    expect(form).toMatch(/onOpenAutoFocus=\{\(event\) => \{\n\s+event\.preventDefault\(\);\n\s+contentRef\.current\?\.focus\(\);/);
+  });
+
+  it("its 修改记录 calls the line 日报天气, other records' 名称 stays", () => {
+    const history = read("src/components/shared/record-correction.tsx");
+    expect(history).toContain("const fieldLabel = useFieldLabel(kind);");
+    for (const messages of [zh, zhTW, en, ms]) {
+      expect(messages.recordCorrection.fieldOfKind.DAILY_REPORT.name).toBe(messages.progressPage.reports.name);
+      expect(messages.jb347.auditField.daily_report_no).toBeTruthy();
+    }
+    expect(zh.recordCorrection.field.name).toBe("名称");
+  });
+});
+
 describe("the words", () => {
   it("say it cannot be changed and where to write more, in four languages", () => {
     expect(zh.jb428.hint).toContain("不能修改");
-    expect(zh.jb428.hint).toContain("报告正文");
+    // The box under it, by its own name.
+    for (const messages of [zh, zhTW, en, ms]) {
+      for (const key of ["hint", "kept", "replaces"] as const) {
+        expect(messages.jb428[key]).toMatch(new RegExp(`[「"]${messages.progressPage.reports.body}[」"]`));
+      }
+    }
     expect(zh.jb428.hint).not.toContain("可以自己改");
     for (const messages of [zh, zhTW, en, ms]) {
       expect(Object.keys(messages.jb428).sort()).toEqual(["hint", "kept", "loading", "none", "replaces"]);

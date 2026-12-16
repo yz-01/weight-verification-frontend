@@ -676,6 +676,7 @@ export function InviteUser({
                 isOn={(code) => !off.has(code)}
                 turn={turn}
                 locked={locked}
+                amountsOffByOther={member?.switches.amounts_off_by_other}
                 t={tSwitches}
                 tRoot={t}
               />

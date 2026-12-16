@@ -20183,6 +20183,11 @@
       "saved": "Rekod dibetulkan",
       "filled": "Dilengkapkan"
     },
+    "fieldOfKind": {
+      "DAILY_REPORT": {
+        "name": "Cuaca laporan"
+      }
+    },
     "field": {
       "equipment_name": "Nama peralatan",
       "equipment_category": "Kategori peralatan",
@@ -27013,6 +27018,7 @@
     },
     "auditField": {
       "report_weather": "Cuaca laporan",
+      "daily_report_no": "No. laporan harian",
       "rain_records_counted": "Rekod hujan yang dikira",
       "acceptance_status": "Status penerimaan",
       "account_portal": "Portal akaun",
@@ -28800,13 +28806,16 @@
     }
   },
   "jb428": {
-    "hint": "Diisi oleh sistem daripada rekod hujan projek ini, dijumlahkan dari hujan pertama hingga hari ini, dengan cuaca semasa hari ini. Ia tidak boleh diubah. Untuk menambah maklumat cuaca, tulis dalam laporan di bawah.",
-    "kept": "Sistem mengisi baris ini pada hari laporan ditulis. Ia menyimpan cuaca hari itu dan tidak boleh diubah. Untuk menambah maklumat cuaca, tulis dalam laporan di bawah.",
-    "replaces": "Cuaca laporan ini dahulu ialah: \"{line}\". Menyimpan menggantikannya dengan baris yang dibuat oleh sistem; perkataan lama kekal dalam sejarah perubahan. Tulis dalam laporan di bawah jika masih perlu.",
+    "hint": "Diisi oleh sistem daripada rekod hujan projek ini, dijumlahkan dari hujan pertama hingga hari ini, dengan cuaca semasa hari ini. Ia tidak boleh diubah. Untuk menambah maklumat cuaca, tulis dalam \"Laporan\" di bawah.",
+    "kept": "Sistem mengisi baris ini pada hari laporan ditulis. Ia menyimpan cuaca hari itu dan tidak boleh diubah. Untuk menambah maklumat cuaca, tulis dalam \"Laporan\" di bawah.",
+    "replaces": "Cuaca laporan ini dahulu ialah: \"{line}\". Menyimpan menggantikannya dengan baris yang dibuat oleh sistem; perkataan lama kekal dalam sejarah perubahan. Tulis dalam \"Laporan\" di bawah jika masih perlu.",
     "loading": "Sedang diisi…",
     "none": "Tidak dapat dibaca buat masa ini. Sistem mengisinya apabila anda menyimpan."
   },
   "jb429": {
     "rainPhase": "Untuk rekod hujan sahaja: tiada wajaran, dan tidak dikira dalam mana-mana peratusan kemajuan."
+  },
+  "jb430": {
+    "offByOther": "Orang lain telah mematikan suis ini untuk anda. Minta orang itu atau Pentadbir Syarikat terbina dalam menghidupkannya."
   }
 }

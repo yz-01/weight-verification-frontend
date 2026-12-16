@@ -808,6 +808,12 @@ export function DailyReportView({
       <DialogContent
         ref={contentRef}
         className="max-h-[90dvh] overflow-y-auto sm:max-w-4xl"
+        // The window itself takes the focus: on its first button, a greyed
+        // 【上个月】, the reason opened over the 日报天气 line (JB428).
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          contentRef.current?.focus();
+        }}
         {...swipe}
       >
         <DialogHeader>

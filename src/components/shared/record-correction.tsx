@@ -93,9 +93,16 @@ export function useCanCorrect(kind: CorrectableKind): boolean {
 }
 
 /** A field's name in the reader's language; its code if none is catalogued. */
-function useFieldLabel() {
+function useFieldLabel(kind?: string) {
   const t = useTranslations("recordCorrection.field");
-  return (name: string) => (t.has(name) ? t(name as never) : name);
+  // A field some kind of record calls otherwise: a 日报告's `name` is its
+  // 日报天气 line (JB428).
+  const own = useTranslations("recordCorrection.fieldOfKind");
+  return (name: string) => {
+    const key = `${kind}.${name}`;
+    if (kind && own.has(key)) return own(key as never);
+    return t.has(name) ? t(name as never) : name;
+  };
 }
 
 /**
@@ -636,7 +643,7 @@ export function RecordCorrectionHistory({
   recordId: string;
 }) {
   const t = useTranslations("recordCorrection");
-  const fieldLabel = useFieldLabel();
+  const fieldLabel = useFieldLabel(kind);
   const df = useDateFormat();
   const history = useQuery({
     queryKey: recordCorrectionsKey(kind, recordId),

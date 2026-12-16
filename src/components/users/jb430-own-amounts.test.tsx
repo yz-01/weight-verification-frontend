@@ -62,11 +62,12 @@ const LAOYA = {
 } as unknown as UserDetail;
 
 /** The switch of 金额查看 on 编辑用户, the server's `locked_on` for this person given. */
-function amountsSwitch(lockedOn: string[]): string {
+function amountsSwitch(lockedOn: string[], offByOther = false): string {
   const state: PermissionSwitchState = {
     switchable: true, uses_switches: true, project_user: false,
     on: ["project.view_all"], off: [AMOUNTS, "evidence.manage"],
     projects: { all: true, chosen: [] }, available_projects: [], locked_on: lockedOn,
+    amounts_off_by_other: offByOther,
     admin_account: false, restore_admin_role: null,
   };
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
@@ -93,6 +94,13 @@ describe("编辑用户 of himself: his own 金额查看", () => {
 
   it("switched off by somebody else: greyed as before", () => {
     expect(amountsSwitch([AMOUNTS, "evidence.manage"])).toContain("data-switch-locked");
+  });
+
+  it("says under the switch that somebody else switched it off - only then", () => {
+    const why = "这个开关是别人帮你关掉的，请他或系统内置的公司管理员打开。";
+    expect(amountsSwitch([AMOUNTS], true)).toContain(why);
+    expect(amountsSwitch([AMOUNTS], false)).not.toContain(why);
+    expect(amountsSwitch([], false)).not.toContain(why);
   });
 
   it("after saving his own switches the money shows or hides at once", () => {
