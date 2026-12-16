@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { AuthCard } from "@/components/auth/auth-card";
+import { PilotNotice } from "@/components/auth/pilot-notice";
 import type { Portal } from "@/interfaces/auth";
 import { PORTAL_LABELS, portalPaths } from "@/lib/portal";
 
@@ -19,7 +20,7 @@ export function PortalEntry() {
   const t = useTranslations();
 
   return (
-    <AuthCard title={t("auth.login.title")} subtitle={t("auth.login.subtitle")}>
+    <AuthCard title={t("auth.login.title")} subtitle={t("auth.login.subtitle")} notice={<PilotNotice />}>
       <nav className="grid gap-2" aria-label={t("auth.portalNavigation")}>
         {PORTALS.map(({ portal, icon: Icon }) => (
           <Link

@@ -291,7 +291,8 @@ export function PhotoSearch({
 
 /**
  * 现场照片: every progress photograph, newest first, found by day and
- * 施工分类. 「填写日报告」 writes the report of the days shown - every record
+ * 施工分类 - the construction's own; a rain record's are in 雨天记录 (JB429).
+ * 「填写日报告」 writes the report of the days shown - every record
  * and photograph of them (H15, HD12), each with a tick box in the form, all
  * ticked to begin with (JB352).
  */
@@ -307,7 +308,8 @@ export function SitePhotosTab() {
   const photos = useQuery({
     queryKey: ["progress-photos", "wall", list.filters, search, list.page],
     queryFn: () =>
-      getProgressPhotos({ ...list.filters, search, page: list.page, page_size: WALL_PAGE }),
+      // JB429 (客户 12-17 事项 2 「雨天记录及相关照片保留在独立的「雨天记录」栏目」).
+      getProgressPhotos({ ...list.filters, search, rain: "0", page: list.page, page_size: WALL_PAGE }),
   });
   const phases = useQuery({
     queryKey: ["construction-phases", project],
@@ -335,7 +337,7 @@ export function SitePhotosTab() {
           list={list}
           param="phase"
           allLabel={t("photos.allPhases")}
-          options={(phases.data?.results ?? []).map((phase) => ({
+          options={(phases.data?.results ?? []).filter((phase) => !phase.is_rain).map((phase) => ({
             value: phase.id,
             label: project ? phase.name : `${phase.name} · ${phase.project_name ?? ""}`,
           }))}
@@ -359,7 +361,7 @@ export function SitePhotosTab() {
             exportProgressPhotos({
               format,
               title: t("tabs.photos"),
-              query: { ...list.filters, search },
+              query: { ...list.filters, search, rain: "0" },
               columns: [
                 { key: "captured_at", label: tOps("progress.capturedAt") },
                 { key: "project_name", label: tOps("field.project") },

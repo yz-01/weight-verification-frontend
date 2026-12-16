@@ -89,6 +89,8 @@ export function TransactionReport() {
           ),
         },
         { key: "dispatch_no", label: t("settlements.field.dispatchNo") },
+        // JB432: an order with several lorries has one settlement per lorry.
+        { key: "trip_no", label: t("jb432.settlement.whichLorry") },
         {
           key: "waste_type",
           label: t("dispatches.field.wasteType"),

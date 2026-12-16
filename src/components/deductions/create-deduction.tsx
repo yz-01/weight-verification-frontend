@@ -28,6 +28,9 @@ import {
   type DeductionKind,
   type DeductionPayload,
 } from "@/interfaces/recycler";
+import { countedLorries } from "@/lib/order-settlements";
+import { lorryLabel } from "@/lib/lorry-label";
+import { getDispatch } from "@/services/contractor.service";
 import { createDeduction, getIncoming } from "@/services/recycler.service";
 import { getSites } from "@/services/weighing.service";
 
@@ -48,6 +51,16 @@ export function CreateDeduction() {
   // which load they are standing in front of, so do not make them find it in a
   // list of a hundred.
   const presetDispatch = useSearchParams().get("dispatch") ?? "";
+  // JB432 (客户 12-17 事项 9): on an order with several lorries the 扣杂 is one
+  // lorry's, so the form asks which.
+  const [dispatchId, setDispatchId] = useState(presetDispatch);
+  const order = useQuery({
+    queryKey: ["dispatches", "detail", dispatchId],
+    queryFn: () => getDispatch(dispatchId),
+    enabled: dispatchId !== "",
+  });
+  const lorries = countedLorries(order.data?.tasks);
+  const several = lorries.length > 1;
 
   const loads = useQuery({
     queryKey: ["incoming", "options", "collected"],
@@ -74,16 +87,21 @@ export function CreateDeduction() {
   const form = useForm({
     defaultValues: {
       dispatch: presetDispatch,
+      task: "",
       site: "",
       kind: "MOISTURE" as DeductionKind,
       weight_kg: "",
       reason: "",
       inspected_by_name: "",
     },
-    onSubmit: async ({ value }) => {
+    onSubmit: async ({ value: { task, ...value } }) => {
       setFormError(null);
+      if (several && !lorries.some((lorry) => lorry.id === task)) {
+        setFormError(t("errors.api.dispatch_trip_not_chosen", { dispatch_no: order.data?.dispatch_no ?? "" }));
+        return;
+      }
       try {
-        await mutation.mutateAsync(value);
+        await mutation.mutateAsync(several ? { ...value, task } : value);
       } catch (error) {
         if (error instanceof ApiError) {
           if (error.isValidation) {
@@ -114,6 +132,12 @@ export function CreateDeduction() {
         <form.Field
           name="dispatch"
           validators={{ onSubmit: required(t("validation.required")) }}
+          listeners={{
+            onChange: ({ value }) => {
+              setDispatchId(value);
+              form.setFieldValue("task", "");
+            },
+          }}
         >
           {(field) => (
             <div className="space-y-1">
@@ -128,9 +152,24 @@ export function CreateDeduction() {
                 }))}
               />
               <QueryFailedNote query={loads} what={t("deductions.what.loads")} />
+              <QueryFailedNote query={order} what={t("deductions.what.loads")} />
             </div>
           )}
         </form.Field>
+
+        {several && (
+          <form.Field name="task">
+            {(field) => (
+              <SelectField
+                field={field as unknown as BoundField}
+                label={t("jb432.settlement.whichLorry")}
+                required
+                hint={t("jb432.settlement.whichLorryHint")}
+                options={lorries.map((lorry) => ({ value: lorry.id, label: lorryLabel(t, lorry) }))}
+              />
+            )}
+          </form.Field>
+        )}
 
         <form.Field
           name="site"

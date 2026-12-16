@@ -45,13 +45,13 @@ describe("地磅门口 is simple (事项 6 第 2 点)", () => {
     expect(gate).not.toContain("scanned_by_name");
   });
 
-  it("lists the orders with one big button each, plus a search for a lorry not listed", () => {
+  // 客户 12-17 事项 8: the plate alone decides - no 【这辆车上磅】 per row any more
+  // (jb431-plate-gate.test.tsx has the new screen).
+  it("lists the orders; the plate is typed, nothing is chosen", () => {
     expect(gate).toContain("getGateArrivals(scaleId)");
-    expect(gate).toContain('t("jb410.gate.weighThis")');
-    expect(gate).toContain('t("jb410.gate.weighTyped", { no: search.trim() })');
-    expect(gate).toContain("scanDispatch({ scale: scaleId, dispatch_no: dispatchNo })");
-    expect(zh.jb410.gate.weighThis).toBe("这辆车上磅");
-    expect(zh.jb410.gate.subtitle).toBe("车子一压上地磅就开始自动称重，所以要先点这辆车。");
+    expect(gate).toContain("queueByPlate({ scale: scaleId, vehicle_plate");
+    expect(gate).not.toContain("scanDispatch");
+    expect(zh.jb410.gate.subtitle).toBe("车牌对上了，车子就可以开上地磅，系统自动称重。");
   });
 
   it("shows the weighbridge picker only with more than one weighbridge", () => {
@@ -116,7 +116,7 @@ describe("库存管理 (事项 9)", () => {
   });
 
   it("ledger: type, source, ticket link, weight, company total, amount, operator", () => {
-    expect(inventory).toContain("href={`/weighing/${row.original.weigh_session}`}");
+    expect(inventory).toContain("href={`/weighing/${row.weigh_session}`}");
     expect(inventory).toContain("company_balance_after_kg");
     expect(inventory).toContain("setInventoryAmount(movement.id");
     expect(inventory).toContain("operator_name");

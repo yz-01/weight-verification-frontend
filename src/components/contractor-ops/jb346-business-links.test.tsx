@@ -90,8 +90,9 @@ describe("JB346 one reading of a status everywhere", () => {
 
   it("环保材料出场's settlement state is in words, never its code", () => {
     const page = src("components/contractor-ops/waste-outgoing-workspace.tsx");
-    expect(page).not.toContain("<dd className=\"font-medium\">{data.settlement.state}</dd>");
-    expect(page).toContain("tRoot(`settlements.state.${data.settlement.state}`)");
+    // One settlement per lorry (客户 12-17 事项 9): each row of the list is read the same way.
+    expect(page).not.toMatch(/<dd className="font-medium">\{(data\.)?settlement\.state\}<\/dd>/);
+    expect(page).toContain("tRoot(`settlements.state.${settlement.state}`)");
     for (const messages of [zh, zhTW, en, ms]) {
       for (const state of ["DRAFT", "ISSUED", "LOCKED"]) {
         expect((messages.settlements.state as Record<string, string>)[state]).toBeTruthy();

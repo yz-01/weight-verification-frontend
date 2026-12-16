@@ -98,6 +98,30 @@ function useKg() {
   );
 }
 
+/**
+ * 地磅单 of a ledger row: its ticket, the ticket whose stock it takes back
+ * (JB431: 作废 writes a row of its own, nothing is deleted), or an
+ * adjustment's reason.
+ */
+export function MovementTicket({ row }: { row: InventoryMovement }) {
+  const w = useTranslations("jb431.inventory");
+  if (row.reverses_session_no) {
+    return <span className="text-muted-foreground">{w("reversal", { no: row.reverses_session_no })}</span>;
+  }
+  if (row.weigh_session && row.session_no) {
+    return (
+      <Link
+        href={`/weighing/${row.weigh_session}`}
+        className="font-medium tabular-nums text-primary underline-offset-4 hover:underline"
+        onClick={(event) => event.stopPropagation()}
+      >
+        {row.session_no}
+      </Link>
+    );
+  }
+  return <span className="text-muted-foreground">{row.kind === "ADJUSTMENT" ? row.reason : "—"}</span>;
+}
+
 export function RecyclerInventoryWorkspace() {
   const kg = useKg();
   const t = useTranslations("recyclerBusiness");
@@ -292,18 +316,7 @@ function MovementsPanel({ dateFrom, dateTo }: { dateFrom: string; dateTo: string
         accessorKey: "session_no",
         meta: { label: w("ticket") },
         header: () => w("ticket"),
-        cell: ({ row }) =>
-          row.original.weigh_session && row.original.session_no ? (
-            <Link
-              href={`/weighing/${row.original.weigh_session}`}
-              className="font-medium tabular-nums text-primary underline-offset-4 hover:underline"
-              onClick={(event) => event.stopPropagation()}
-            >
-              {row.original.session_no}
-            </Link>
-          ) : (
-            <span className="text-muted-foreground">{row.original.kind === "ADJUSTMENT" ? row.original.reason : "—"}</span>
-          ),
+        cell: ({ row }) => <MovementTicket row={row.original} />,
       },
       {
         accessorKey: "quantity_kg",

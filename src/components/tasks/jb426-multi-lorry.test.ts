@@ -54,22 +54,19 @@ describe("同一订单多车多趟 (事项 5)", () => {
     expect(tripLink).toContain("trip.data?.results.find((row) => row.id === taskId)");
   });
 
-  it("shows the order's total of all lorries", () => {
-    expect(trips).toContain("weighing?.total_net_weight_kg");
-    expect(ticket).toContain("ticket.order_lorries.order_net_weight_kg");
+  // 客户 12-17 事项 9 「不需要将两辆车的净重相加」: no order total any more.
+  it("adds no weights up", () => {
+    expect(trips).not.toContain("total_net_weight_kg");
+    expect(ticket).not.toContain("order_net_weight_kg");
   });
 
   // Walk fix round (lead's browser walk 12-15).
-  it("walk fix 4: whole kilograms with separators, and 「2 车」 only when both are confirmed", () => {
+  it("walk fix 4: whole kilograms with separators", () => {
     expect(trips).toContain("maximumFractionDigits: 0");
     expect(trips).not.toContain("{ticket.net_weight_kg} kg");
-    expect(ticket).toContain('t("jb426.ticket.orderTotalPartial"');
-    expect(ticket).toContain("kgText(ticket.order_lorries.order_net_weight_kg, formatter)");
-    expect(zh.jb426.ticket.orderTotalPartial).toBe("整张订单合计净重（{count} 车中 {confirmed} 车已确认）");
   });
 
-  it("walk fix 5: names the lorry - settle refusal, result panel, timeline, 称重结果, 派车进度", () => {
-    expect(ticket).toContain('t("jb426.ticket.tripsUnfinished"');
+  it("walk fix 5: names the lorry - result panel, timeline, 称重结果, 派车进度", () => {
     expect(tripLink).toContain('lorry("tripNo", { no: task.trip_no })');
     expect(order).toContain("event.payload?.trip_no");
     expect(order).toContain("<OrderTicketList");
@@ -84,9 +81,7 @@ describe("同一订单多车多趟 (事项 5)", () => {
     expect(zh.contractorOps.event.TRIP_CANCELLED).not.toContain("订单已取消");
   });
 
-  it("re-walk: order-wide final weight, lorry state from its ticket, 无须结算 held, words wrap", () => {
-    expect(ticket).toContain('t("jb426.ticket.orderFinal"');
-    expect(zh.jb426.ticket.orderFinal).toContain("整张订单最终结算重量");
+  it("re-walk: lorry state from its ticket, 无须结算 held, words wrap", () => {
     expect(trips).toContain('t("trips.weighedWaiting")');
     expect(order).toContain("disabledReason={closeUnsettledBlocked}");
     expect(order).toContain("photoKindWord(photo.kind)");
@@ -108,8 +103,8 @@ describe("同一订单多车多趟 (事项 5)", () => {
     expect(progress).toContain('lorry("location.updatedAt"');
   });
 
-  it("names the lorry at the weighbridge gate and sends which one drives on", () => {
-    expect(gate).toContain("scanDispatch({ scale: scaleId, dispatch_no: dispatchNo, task })");
+  // 客户 12-17 事项 8: the system matches the lorry by its plate; nobody picks it.
+  it("names the lorry at the weighbridge gate", () => {
     expect(gate).toContain('t("jb426.tripNo", { no: row.trip_no })');
   });
 

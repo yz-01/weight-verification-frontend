@@ -3295,6 +3295,7 @@ export function PhaseDialog({
   onSaved: () => void;
 }) {
   const t = useTranslations("contractorOps");
+  const t429 = useTranslations("jb429");
   const [project, setProject] = useState(phase?.project ?? initialProject);
   const [code, setCode] = useState(phase?.code ?? "");
   const [name, setName] = useState(phase?.name ?? "");
@@ -3313,7 +3314,8 @@ export function PhaseDialog({
             code,
             name,
             description,
-            planned_weight: weight,
+            // JB429: 「Rainy Weather」 has no weight to change.
+            planned_weight: phase.is_rain ? undefined : weight,
             is_active: isActive,
           })
         : createConstructionPhase({ project, name, description, planned_weight: weight }),
@@ -3363,17 +3365,22 @@ export function PhaseDialog({
             onChange={(e) => setDescription(e.target.value)}
           />
         </FieldWrapper>
-        <FieldWrapper label={t("progress.plannedWeight")} hint={t("progress.plannedWeightHelp")}>
-          <Input
-            type="number"
-            inputMode="decimal"
-            min="0"
-            max="9999.999"
-            step="0.001"
-            value={plannedWeight}
-            onChange={(e) => setPlannedWeight(e.target.value)}
-          />
-        </FieldWrapper>
+        {/* JB429 (客户 12-17 事项 2 「雨天记录不得参与施工分类权重」). */}
+        {phase?.is_rain ? (
+          <p className="text-sm text-muted-foreground" data-slot="rain-phase">{t429("rainPhase")}</p>
+        ) : (
+          <FieldWrapper label={t("progress.plannedWeight")} hint={t("progress.plannedWeightHelp")}>
+            <Input
+              type="number"
+              inputMode="decimal"
+              min="0"
+              max="9999.999"
+              step="0.001"
+              value={plannedWeight}
+              onChange={(e) => setPlannedWeight(e.target.value)}
+            />
+          </FieldWrapper>
+        )}
         {phase && (
           <label className="flex items-center gap-2 text-sm">
             <input

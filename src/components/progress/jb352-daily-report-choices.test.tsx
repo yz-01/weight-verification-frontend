@@ -170,10 +170,8 @@ describe("the wiring, read in the source", () => {
     );
   });
 
-  it("the 日报天气 box holds the weather alone and a saved line left alone is kept", () => {
-    // Since JB400 the line can be brought in again from the rain records.
-    expect(form).toContain("const offeredName = report && !autoWeather ? reportWeather(report) : weatherWords;");
-    expect(form).toContain("typedName === null && !autoWeather ? payload : { ...payload, name: name.trim() },");
+  it("the 日报天气 line holds the weather alone, the server's own (JB428, 客户 12-17 事项 1)", () => {
+    expect(form).toContain('const weatherLine = weather.data?.text ?? "";');
     expect(form).not.toContain('t("reports.defaultNameWeather"');
   });
 

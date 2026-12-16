@@ -399,7 +399,10 @@ function WeighSessionTechnical({ id }: { id: string }) {
                 value={df.precise(record.confirmed_at)}
               />
             )}
-            {(record.confirmed_by_name || (record.confirmed_at && isPlatformClosed(record))) && (
+            {record.auto_confirmed ? (
+              // JB431: nobody pressed 确认 - the system did after two weighings.
+              <ReadField label={t("weighing.field.confirmedBy")} value={t("jb431.ticket.auto")} />
+            ) : (record.confirmed_by_name || (record.confirmed_at && isPlatformClosed(record))) && (
               <ReadField
                 label={t("weighing.field.confirmedBy")}
                 value={closedValue(record, record.confirmed_by_name)}

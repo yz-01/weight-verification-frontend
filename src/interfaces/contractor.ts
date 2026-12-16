@@ -1125,6 +1125,8 @@ export interface WasteDispatchDetail extends WasteDispatch {
   weighing: import("@/interfaces/waste-outgoing").WasteWeighing | null;
   tasks: import("@/interfaces/waste-outgoing").WasteCollectionTask[];
   settlement: import("@/interfaces/waste-outgoing").WasteSettlementSummary | null;
+  /** JB432: one per lorry on an order with several. */
+  settlements?: import("@/interfaces/waste-outgoing").WasteSettlementSummary[];
   created_by: string | null;
   created_at: string;
   updated_at: string;

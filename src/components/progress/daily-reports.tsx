@@ -17,8 +17,9 @@
  * 取消逐条记录及照片的人工勾选、全选及全不选操作。用户调整日期范围后，系统自动
  * 更新关联的记录、备注及照片。」 So the form lists everything of the days, with
  * no box, and saves all of it. And (JB352) 「避免日期及天气资料重复显示」: the
- * 日报天气 box holds the weather alone; an opened report reads 「日报告 ·
- * 项目」 with one 日期 line and one 日报天气 line.
+ * 日报天气 line holds the weather alone; an opened report reads 「日报告 ·
+ * 项目」 with one 日期 line and one 日报天气 line. That line is the system's
+ * alone since JB428 (客户 12-17 事项 1): shown locked, never typed.
  *
  * The report is a file to send (图15): 预览 · 打印 · 导出 · 发送 on its own
  * PDF, the same four buttons every exported file has.
@@ -36,6 +37,7 @@ import {
   ChevronsRight,
   Eye,
   Loader2,
+  Lock,
   NotebookPen,
   Pencil,
   RefreshCw,
@@ -806,6 +808,12 @@ export function DailyReportView({
       <DialogContent
         ref={contentRef}
         className="max-h-[90dvh] overflow-y-auto sm:max-w-4xl"
+        // The window itself takes the focus: on its first button, a greyed
+        // 【上个月】, the reason opened over the 日报天气 line (JB428).
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          contentRef.current?.focus();
+        }}
         {...swipe}
       >
         <DialogHeader>
@@ -941,7 +949,7 @@ export function DailyReportDialog({
 }) {
   const t = useTranslations("progressPage");
   const t352 = useTranslations("jb352");
-  const t400 = useTranslations("jb400");
+  const t428 = useTranslations("jb428");
   const t423 = useTranslations("jb423");
   const locale = useLocale();
   const df = useDateFormat();
@@ -959,33 +967,20 @@ export function DailyReportDialog({
   // 日报天气 (JB186, 客户 11-13: 「日报名称改为日报天气」). Since JB352 (客户
   // 12-07 「避免日期及天气资料重复显示」) the box holds the weather alone, the
   // days being the two boxes above it; the PDF prints it at its top right.
-  // JB400 (客户 12-12 事项 3: 「根据所选日期范围，自动关联现有雨天记录，统计
-  // 下雨天数、次数及累计下雨时长。没有雨天记录的日期默认显示晴天，今天则自动
-  // 带入实时天气。保留人工修改功能，无需强制填写天气资料。」): the server
-  // builds the line for the project and the days chosen. A new report - or a
-  // saved one whose box is empty - follows the days until the writer types;
-  // a saved line, or what he typed, is replaced only when he presses
-  // 【按雨天记录重新带入】. Not required.
-  const [autoWeather, setAutoWeather] = useState(!report || !report.name.trim());
-  const [typedName, setName] = useState<string | null>(null);
-  // The days chosen go with the question (JB416: all of them, no 31-day cap);
-  // since JB423 (客户 12-15 事项 1 「雨天统计从该项目首次雨天记录的日期开始
-  // 持续累计，不受日报告所选日期范围影响」) the server's line counts the rain
-  // from the project's first rain record to today whatever they are.
-  const weatherLast = to && to >= from ? to : from;
-  const followsDays = autoWeather && typedName === null;
-  // query-failure: no line is the answer when it cannot be built; the box stays his to fill (jb400.none)
+  // JB428 (客户 12-17 事项 1: 「必须由系统自动生成。此栏必须锁定为只读，不允许用户
+  // 手动修改、删除或覆盖。用户需要补充天气情况，可以在下方报告正文中填写。」): shown,
+  // never typed and never sent - the server makes it again at every save. For
+  // a saved report (`report`) it is the line that saving would leave: the one
+  // the system made on the writing day stays (`kept`), words somebody typed
+  // before are replaced (`replaces`, said under it). The rain counts from the
+  // project's first rain record to today whatever the days chosen (JB423).
+  // query-failure: said under the box (jb428.none); the save writes the line whether or not it could be shown
   const weather = useQuery({
-    queryKey: ["daily-reports", "weather", project, from, weatherLast, locale],
-    queryFn: () => getDailyReportWeather({ project, date_from: from, date_to: weatherLast, lang: locale }),
-    enabled: followsDays && Boolean(project && from),
-    staleTime: 10 * 60_000,
+    queryKey: ["daily-reports", "weather", project, report?.id ?? "", locale],
+    queryFn: () => getDailyReportWeather({ project, report: report?.id, lang: locale }),
+    enabled: Boolean(project),
   });
-  const weatherWords = followsDays ? (weather.data?.text ?? "") : "";
-  // A saved report shows its line without the date an older one was saved
-  // with (`weather`), until the line is brought in again.
-  const offeredName = report && !autoWeather ? reportWeather(report) : weatherWords;
-  const name = typedName ?? offeredName;
+  const weatherLine = weather.data?.text ?? "";
   const [body, setBody] = useState(report?.body ?? "");
   // JB336 (客户 12-03 事项 14): the formatted 「内容」; an old plain report
   // opens as its lines.
@@ -1034,6 +1029,8 @@ export function DailyReportDialog({
   const save = useMutation({
     mutationFn: async () => {
       const payload = {
+        // The language of the 日报天气 line the server writes (JB428).
+        lang: locale,
         body,
         ...(formatted ? { body_html: bodyHtml } : {}),
         report_date: from,
@@ -1041,13 +1038,7 @@ export function DailyReportDialog({
         recollect: live,
         ...(signature ? { signature: await fileAsDataUrl(signature) } : {}),
       };
-      return report
-        ? updateDailyReport(
-            report.id,
-            // A saved report's line, left alone, is kept as it was saved.
-            typedName === null && !autoWeather ? payload : { ...payload, name: name.trim() },
-          )
-        : createDailyReport({ ...payload, name: name.trim(), project });
+      return report ? updateDailyReport(report.id, payload) : createDailyReport({ ...payload, project });
     },
     onSuccess: (saved) => {
       void qc.invalidateQueries({ queryKey: ["daily-reports"] });
@@ -1110,31 +1101,25 @@ export function DailyReportDialog({
             />
           </FieldWrapper>
         </div>
-        {/* Not required (JB400 「无需强制填写天气资料」). */}
+        {/* JB428: made by the system, locked - not a box to type in. */}
         <FieldWrapper label={t("reports.name")}>
-          <Input value={name} maxLength={200} onChange={(event) => setName(event.target.value)} />
-          {/* Where the line came from, or that there was nothing to bring in (JB400). */}
-          {followsDays && project && from && !weather.isPending ? (
-            <p className="mt-1 text-xs text-muted-foreground" data-report-weather={weatherWords ? "read" : "none"}>
-              {weatherWords ? t400("hint") : t400("none")}
-            </p>
-          ) : null}
-          {/* A saved line or a typed one: replaced only when he asks (JB400). */}
-          {!followsDays ? (
-            <Button
-              type="button"
-              variant="link"
-              size="sm"
-              className="mt-1 h-auto px-0 text-xs"
-              data-report-weather="refill"
-              onClick={() => {
-                setName(null);
-                setAutoWeather(true);
-              }}
+          <div className="space-y-1" data-slot="report-weather">
+            <output
+              aria-live="polite"
+              className="flex min-h-10 items-start gap-2 rounded-lg border border-dashed bg-muted/50 px-3 py-2 text-sm"
             >
-              {t400("refill")}
-            </Button>
-          ) : null}
+              <Lock className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+              <span className="min-w-0 break-words">
+                {weatherLine || (!project ? "—" : weather.isPending ? t428("loading") : t428("none"))}
+              </span>
+            </output>
+            <p className="text-xs text-muted-foreground">{t428(weather.data?.kept ? "kept" : "hint")}</p>
+            {weather.data?.replaces ? (
+              <p className="text-xs font-medium text-foreground" data-slot="report-weather-replaces">
+                {t428("replaces", { line: weather.data.replaces })}
+              </p>
+            ) : null}
+          </div>
         </FieldWrapper>
         <FieldWrapper label={t("reports.body")}>
           {/* JB336: a toolbar above the box, and a box of at least 16 lines. */}

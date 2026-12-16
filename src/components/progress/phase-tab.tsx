@@ -40,6 +40,7 @@ import {
 export function PhaseTab() {
   const t = useTranslations("progressPage");
   const tOps = useTranslations("contractorOps");
+  const t429 = useTranslations("jb429");
   const { can } = useAuth();
   const qc = useQueryClient();
   const list = useListQuery(["project"]);
@@ -148,8 +149,16 @@ export function PhaseTab() {
                 <TableRow key={phase.id} className={phase.is_active ? undefined : "text-muted-foreground"}>
                   {!project && <TableCell>{phase.project_name ?? "—"}</TableCell>}
                   <TableCell className="font-mono text-xs">{phase.code}</TableCell>
-                  <TableCell className="font-medium">{phase.name}</TableCell>
-                  <TableCell className="tabular text-right">{phase.planned_weight}</TableCell>
+                  <TableCell className="font-medium">
+                    {phase.name}
+                    {/* JB429 (客户 12-17 事项 2): no weight, and why. */}
+                    {phase.is_rain ? (
+                      <span className="block text-xs font-normal text-muted-foreground" data-slot="rain-phase">
+                        {t429("rainPhase")}
+                      </span>
+                    ) : null}
+                  </TableCell>
+                  <TableCell className="tabular text-right">{phase.is_rain ? "—" : phase.planned_weight}</TableCell>
                   <TableCell className="tabular text-right">{phase.record_count}</TableCell>
                   <TableCell>
                     <StatusBadge

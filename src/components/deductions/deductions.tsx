@@ -44,6 +44,7 @@ import type {
   DeductionState,
 } from "@/interfaces/recycler";
 import { useDateFormat } from "@/lib/dates";
+import { lorryLabel } from "@/lib/lorry-label";
 import {
   addDeductionPhoto,
   getDeductions,
@@ -106,6 +107,9 @@ export function Deductions() {
             <p className="tabular font-medium text-foreground">
               {row.original.dispatch_no}
             </p>
+            {lorryLabel(t, row.original) && (
+              <p className="tabular text-xs font-medium text-foreground">{lorryLabel(t, row.original)}</p>
+            )}
             <p className="max-w-50 truncate text-xs text-muted-foreground">
               {row.original.project_name}
             </p>
@@ -362,7 +366,9 @@ function AddDeductionPhotoDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t("deductions.photo.add")}</DialogTitle>
-          <DialogDescription>{deduction.dispatch_no}</DialogDescription>
+          <DialogDescription>
+            {[deduction.dispatch_no, lorryLabel(t, deduction)].filter(Boolean).join(" · ")}
+          </DialogDescription>
         </DialogHeader>
         <div className="grid gap-3">
           <FieldWrapper label={t("deductions.photo.file")} required>

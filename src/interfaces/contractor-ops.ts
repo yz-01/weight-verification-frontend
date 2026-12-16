@@ -926,6 +926,12 @@ export interface ConstructionPhase {
   sort_order: number;
   planned_weight: string;
   is_active: boolean;
+  /**
+   * JB429 (客户 12-17 事项 2): the 「Rainy Weather」 施工分类 - it carries no
+   * weight and is not offered where construction progress is looked up.
+   * Missing from an older backend.
+   */
+  is_rain?: boolean;
   /** Progress records measured against this phase (D-125, D-127). */
   record_count: number;
   created_at: string;

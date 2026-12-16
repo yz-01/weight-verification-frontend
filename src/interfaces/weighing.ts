@@ -307,6 +307,8 @@ export interface WeighSessionRow {
    * detail) came back `null`.
    */
   platform_closed?: boolean;
+  /** JB431: the system confirmed it after the second weighing (no 确认人员). */
+  auto_confirmed?: boolean;
 }
 
 export interface WeighSessionDetail extends WeighSessionRow {

@@ -211,6 +211,8 @@ export interface ProjectOverview {
   photos?: Array<{
     kind: string;
     record_id: string;
+    /** A rain record's photograph (JB429): tagged 「雨天记录」. */
+    is_rain?: boolean;
     reference: string;
     captured_at: string | null;
     thumbnail_url: string | null;
