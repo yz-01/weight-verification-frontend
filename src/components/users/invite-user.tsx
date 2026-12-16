@@ -243,7 +243,10 @@ export function InviteUser({
   const entries = useMemo(() => catalogue.data ?? [], [catalogue.data]);
   const roles = useMemo(() => options.data?.roles ?? [], [options.data]);
   const presets = presetsFor(roles, workplace);
-  const lockedOn = useMemo(() => new Set(options.data?.locked_on ?? []), [options.data]);
+  // JB430 (客户 12-17 事项 4 「确保公司管理员可以自行关闭及重新开启自己的金额查看
+  // 权限」): for somebody being edited, the server's list for that person - his
+  // own 金额查看, which he switched off himself, is not in it.
+  const lockedOn = new Set(member?.switches.locked_on ?? options.data?.locked_on ?? []);
   // What the inviter does not hold he never switches on (JB219 audit F1).
   const locked = (code: string) => readOnly || (lockedOn.has(code) && startOff.has(code));
   const projectUser = workplace === "project";
@@ -335,6 +338,12 @@ export function InviteUser({
           await editMember(member.user.id, body);
           // JB387: 公司管理员 again - his own menus and buttons follow at once.
           if (restoreAdmin && presetId === restoreAdmin) await refresh();
+          // JB430: his own switches changed - 金额 shows (or hides) at once,
+          // without signing in again.
+          else if (member.user.id === me?.id) {
+            await refresh();
+            void queryClient.invalidateQueries();
+          }
         } else {
           await inviteUser(body, inviteEmailCopy(t, locale));
         }
