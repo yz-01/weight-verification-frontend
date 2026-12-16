@@ -20,7 +20,7 @@ import {
   XCircle,
 } from "lucide-react";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
@@ -49,7 +49,9 @@ import { RecordNo } from "@/components/shared/record-no";
 import { useListQuery } from "@/hooks/use-list-query";
 import { useUnitExportValues } from "@/hooks/use-material-units";
 import { useUrlSelection } from "@/hooks/use-url-selection";
+import { lorryKg, OrderTicketList } from "@/components/tasks/order-trips";
 import { PrintTicketButton } from "@/components/weighing/print-ticket-button";
+import { countedLorries, orderSettlements } from "@/lib/order-settlements";
 import { CategoryNameFields, hasAName, namesPayload } from "@/components/contractor-ops/category-name-fields";
 import { ExportButton } from "@/components/shared/export-button";
 import {
@@ -1728,6 +1730,11 @@ function TrackingDialog({
   const byKey = new Map(
     (data?.milestones ?? []).map((milestone) => [milestone.key, milestone]),
   );
+  const several = countedLorries(data?.tasks).length > 1;
+  const formatter = useFormatter();
+  // The driver's photo kind in words (「GATEPASS」 read raw).
+  const photoKindWord = (kind: string) =>
+    tRoot.has(`dispatches.photoKind.${kind}`) ? tRoot(`dispatches.photoKind.${kind}`) : kind;
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -1866,14 +1873,14 @@ function TrackingDialog({
                           key={photo.id}
                           href={photo.watermarked || photo.image}
                           image
-                          label={photo.caption || photo.kind}
+                          label={photo.caption || photoKindWord(photo.kind)}
                           reference={task.task_no}
-                          photos={all.map((one) => ({ id: one.id, url: one.watermarked || one.image, label: one.caption || one.kind }))}
+                          photos={all.map((one) => ({ id: one.id, url: one.watermarked || one.image, label: one.caption || photoKindWord(one.kind) }))}
                           index={index}
                           className="overflow-hidden rounded-lg border bg-muted/30"
                         >
-                          <Image src={photo.watermarked || photo.image} alt={photo.caption || photo.kind} width={360} height={270} unoptimized className="aspect-[4/3] w-full object-cover object-bottom" />
-                          <p className="truncate px-2 py-1.5 text-xs">{photo.caption || photo.kind}</p>
+                          <Image src={photo.watermarked || photo.image} alt={photo.caption || photoKindWord(photo.kind)} width={360} height={270} unoptimized className="aspect-[4/3] w-full object-cover object-bottom" />
+                          <p className="truncate px-2 py-1.5 text-xs">{photo.caption || photoKindWord(photo.kind)}</p>
                         </PhotoLink>
                       ))}
                     </div>
@@ -1884,7 +1891,14 @@ function TrackingDialog({
 
             {/* 8.2.13. Absent until the weighbridge has produced a valid pass,
                 which is a normal state, not a failure. */}
-            {data.weighing ? (
+            {/* JB432 (客户 12-17 事项 9): on an order with several lorries each
+                one's own 地磅单 and 结算单, never added up. */}
+            {several && data.weighing ? (
+              <div className="rounded-lg border bg-muted/30 p-3">
+                <p className="mb-2 text-sm font-semibold">{t("weighing.title")}</p>
+                <OrderTicketList tasks={data.tasks ?? []} />
+              </div>
+            ) : data.weighing ? (
               <div className="rounded-lg border bg-muted/30 p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
@@ -1912,7 +1926,7 @@ function TrackingDialog({
                         {t(`weighing.${label}`)}
                       </dt>
                       <dd className="font-medium tabular-nums">
-                        {value ? `${value} kg` : "—"}
+                        {lorryKg(value, formatter) ?? "—"}
                       </dd>
                     </div>
                   ))}
@@ -1937,21 +1951,26 @@ function TrackingDialog({
                 {t("weighing.pending")}
               </p>
             )}
-            {data.settlement && (
-              <div className="rounded-lg border bg-muted/30 p-3">
-                <p className="text-sm font-semibold">{t("settlement.title")}</p>
+            {orderSettlements(data).map((settlement) => (
+              <div key={settlement.id ?? settlement.trip_no ?? ""} className="rounded-lg border bg-muted/30 p-3">
+                <p className="text-sm font-semibold">
+                  {t("settlement.title")}
+                  {several && settlement.trip_no
+                    ? ` · ${tRoot("jb426.tripNo", { no: settlement.trip_no })}${settlement.vehicle_plate ? ` · ${settlement.vehicle_plate}` : ""}`
+                    : ""}
+                </p>
                 <dl className="mt-2 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
-                  <div><dt className="text-muted-foreground">{t("settlement.number")}</dt><dd className="font-medium">{data.settlement.settlement_no} <TestChip isTest={data.settlement.is_test} long /></dd></div>
-                  <div><dt className="text-muted-foreground">{t("settlement.state")}</dt><dd className="font-medium">{data.settlement.state
-                    ? tRoot.has(`settlements.state.${data.settlement.state}`)
-                      ? tRoot(`settlements.state.${data.settlement.state}`)
-                      : data.settlement.state
+                  <div><dt className="text-muted-foreground">{t("settlement.number")}</dt><dd className="font-medium">{settlement.settlement_no} <TestChip isTest={settlement.is_test} long /></dd></div>
+                  <div><dt className="text-muted-foreground">{t("settlement.state")}</dt><dd className="font-medium">{settlement.state
+                    ? tRoot.has(`settlements.state.${settlement.state}`)
+                      ? tRoot(`settlements.state.${settlement.state}`)
+                      : settlement.state
                     : "-"}</dd></div>
-                  <div><dt className="text-muted-foreground">{t("settlement.weight")}</dt><dd className="font-medium tabular-nums">{data.settlement.settled_weight_kg} kg</dd></div>
-                  <div><dt className="text-muted-foreground">{t("settlement.amount")}</dt><dd className="font-medium tabular-nums">{data.settlement.total_amount ? `${data.settlement.currency} ${data.settlement.total_amount}` : "-"}</dd></div>
+                  <div><dt className="text-muted-foreground">{t("settlement.weight")}</dt><dd className="font-medium tabular-nums">{lorryKg(settlement.settled_weight_kg, formatter) ?? "—"}</dd></div>
+                  <div><dt className="text-muted-foreground">{t("settlement.amount")}</dt><dd className="font-medium tabular-nums">{settlement.total_amount ? `${settlement.currency} ${settlement.total_amount}` : "-"}</dd></div>
                 </dl>
               </div>
-            )}
+            ))}
           </div>
         )}
 

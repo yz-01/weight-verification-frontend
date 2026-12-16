@@ -70,7 +70,7 @@ export interface DailyReport {
   project: string;
   project_name: string;
   /**
-   * The 日报天气 box as saved (JB186). Since JB352 the weather alone; a report
+   * The 日报天气 line as saved (JB186), the server's own since JB428. Since JB352 the weather alone; a report
    * saved before kept 「2026-12-04 日报告 天气：28°C 毛毛雨」 here - show
    * `weather`, never this, where the report's weather is meant.
    */
@@ -145,7 +145,8 @@ export interface DailyReportSignature {
 
 export interface DailyReportPayload {
   project: string;
-  name: string;
+  /** The page's language: the server writes the 日报天气 line in it (JB428). */
+  lang?: string;
   body: string;
   report_date: string;
   end_date: string | null;

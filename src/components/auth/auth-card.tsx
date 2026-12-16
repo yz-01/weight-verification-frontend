@@ -14,11 +14,14 @@ import { BrandIcon } from "@/components/shared/brand-icon";
 export function AuthCard({
   title,
   subtitle,
+  notice,
   children,
   footer,
 }: {
   title: string;
   subtitle: string;
+  /** Said between the title and the card (JB433: 客户试用阶段). */
+  notice?: React.ReactNode;
   children: React.ReactNode;
   footer?: React.ReactNode;
 }) {
@@ -46,6 +49,8 @@ export function AuthCard({
             </h1>
             <p className="mt-1.5 text-sm text-muted-foreground">{subtitle}</p>
           </div>
+
+          {notice}
 
           <div className="surface-panel rounded-xl p-4 sm:p-6">{children}</div>
 

@@ -182,7 +182,14 @@ export function WeighSessions() {
             {t("jb409.list.settled")}
           </span>
         ),
-        cell: ({ row }) => <Kg value={row.original.settled_weight_kg} empty={t("common.emptyValue")} strong />,
+        cell: ({ row }) => (
+          <Kg
+            // A voided ticket settles nothing.
+            value={row.original.ticket_status === "VOIDED" ? null : row.original.settled_weight_kg}
+            empty={t("common.emptyValue")}
+            strong
+          />
+        ),
       },
       {
         accessorKey: "ticket_status",

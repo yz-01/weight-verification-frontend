@@ -2315,7 +2315,9 @@ export function SiteProgressOffice({ above }: { above?: React.ReactNode } = {}) 
   const project = list.filters.project ?? "";
   const rows = useQuery({
     queryKey: ["site-progress", "office", list.query],
-    queryFn: () => getSiteProgressRecords(list.query),
+    // JB429 (客户 12-17 事项 2 「工程进度记录清单只显示实际施工进度记录及相关照片」):
+    // the rain records are in 雨天记录, and the cards above count as this list does.
+    queryFn: () => getSiteProgressRecords({ ...list.query, rain: "0" }),
   });
   const phases = useQuery({
     queryKey: ["construction-phases", project],
@@ -2472,7 +2474,7 @@ export function SiteProgressOffice({ above }: { above?: React.ReactNode } = {}) 
       title,
       subtitle: tRoot("moduleTable.count", { count: total }),
       emptyLabel: t("state.empty"),
-      query: list.query,
+      query: { ...list.query, rain: "0" },
       columns: [
         { key: "record_no", label: tRoot("recordNo.column") },
         { key: "captured_at", label: t("progress.capturedAt") },
@@ -2582,7 +2584,7 @@ export function SiteProgressOffice({ above }: { above?: React.ReactNode } = {}) 
               list={list}
               param="phase"
               allLabel={tRoot("moduleTable.allPhases")}
-              options={(phases.data?.results ?? []).map((phase) => ({
+              options={(phases.data?.results ?? []).filter((phase) => !phase.is_rain).map((phase) => ({
                 value: phase.id,
                 label: `${phase.code} · ${phase.name}`,
               }))}

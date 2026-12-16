@@ -480,6 +480,7 @@ function SwitchForm({
         isOn={isOn}
         turn={turn}
         locked={locked}
+        amountsOffByOther={state.amounts_off_by_other}
         t={t}
         tRoot={tRoot}
         scope={
@@ -583,6 +584,7 @@ export function SwitchSections({
   isOn,
   turn,
   locked,
+  amountsOffByOther,
   scope,
   t,
   tRoot,
@@ -592,6 +594,8 @@ export function SwitchSections({
   isOn: (code: string) => boolean;
   turn: (codes: string[], on: boolean) => void;
   locked: (code: string) => boolean;
+  /** The reader's own 金额查看 was switched off by somebody else (JB430). */
+  amountsOffByOther?: boolean;
   /** 「项目查看」 (all or chosen projects), inside 项目后台; none on 邀请用户. */
   scope?: React.ReactNode;
   t: ReturnType<typeof useTranslations>;
@@ -646,6 +650,7 @@ export function SwitchSections({
         hint={t("amountsHint")}
         label={t("amounts")}
         locked={locked(amounts.code)}
+        reason={amountsOffByOther && locked(amounts.code) ? tRoot("jb430.offByOther") : undefined}
       />
     ) : null}
 
@@ -738,6 +743,7 @@ function SwitchRow({
   label,
   hint,
   locked = false,
+  reason,
 }: {
   entry: PermissionEntry;
   on: boolean;
@@ -745,6 +751,8 @@ function SwitchRow({
   label: string;
   hint?: string;
   locked?: boolean;
+  /** Why it is locked, right under it (JB430). */
+  reason?: string;
 }) {
   return (
     <label
@@ -759,6 +767,11 @@ function SwitchRow({
       <span className="min-w-0">
         <span className="block leading-snug break-words">{label}</span>
         {hint ? <span className="block text-xs text-muted-foreground">{hint}</span> : null}
+        {reason ? (
+          <span className="mt-1 block text-xs font-medium text-foreground" data-switch-reason>
+            {reason}
+          </span>
+        ) : null}
       </span>
       <Switch checked={on} onCheckedChange={onChange} aria-label={label} disabled={locked} />
     </label>

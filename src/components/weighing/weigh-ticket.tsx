@@ -13,7 +13,10 @@
  *
  * The builder reads the same page once the recycler has confirmed it
  * (「回收商确认地磅单后，建筑商后台也必须能够查看同一张完整的地磅单」) and
- * answers a 扣杂 here; before that it says it is waiting. Every button is one
+ * answers a 扣杂 here; before that it says it is waiting. JB431 (客户 12-17 事项
+ * 5 / 6 / 8): after two good weighings the system confirms the ticket itself;
+ * 【确认地磅单】 is only for one it would not confirm. JB432 (事项 9): on an order
+ * with several lorries everything here is this lorry's own. Every button is one
  * the server allows (`actions`); a locked one says why. No rule settings,
  * gateways or device ids (事项 4).
  */
@@ -142,14 +145,22 @@ function reasonOf(
   ticket?: WeighTicket,
 ) {
   if (!action || action.allowed || !action.reason) return undefined;
-  const trips = ticket?.order_lorries?.unfinished_trips ?? [];
-  if (action.reason === "trips_unfinished" && trips.length > 0) {
-    // JB426 walk fix: which lorry still holds the settlement back - 「第2车 还没过磅…」.
-    return t("jb426.ticket.tripsUnfinished", {
-      trips: trips.map((no) => t("jb426.tripNo", { no })).join(t("jb426.listSeparator")),
-    });
+  // JB431: a ticket the system left for a person is confirmed by that person.
+  if (action.reason === "ticket_not_confirmed" && ticket?.ticket_status === "PENDING_CONFIRMATION") {
+    return t("jb431.ticket.confirmFirst");
   }
-  return t(`jb409.reason.${action.reason}`);
+  const key = `jb409.reason.${action.reason}`;
+  return t.has(key) ? t(key) : t("jb431.ticket.notNow");
+}
+
+/**
+ * 重新过磅 / 作废 (JB431): offered on an official ticket too, because the system
+ * confirms it by itself; greyed with the reason once a settlement, the stock or
+ * an e-Invoice depends on it. Not drawn for who may not, nor while weighing.
+ */
+export function offersRedo(action: WeighTicketAction | undefined): action is WeighTicketAction {
+  if (!action) return false;
+  return action.allowed || !["no_permission", "ticket_not_voidable", "no_order"].includes(action.reason ?? "");
 }
 
 function TicketBody({ ticket, goBack }: { ticket: WeighTicket; goBack: () => void }) {
@@ -195,9 +206,12 @@ function TicketBody({ ticket, goBack }: { ticket: WeighTicket; goBack: () => voi
 
   const recycler = ticket.viewer === "RECYCLER";
   const outbound = ticket.purpose === "OUTBOUND";
-  const platformLoad = Boolean(ticket.order) && !outbound;
+  // A voided ticket settles nothing: no 扣杂, 最终结算重量, 结算, 付款 or 归档.
+  const voided = ticket.ticket_status === "VOIDED";
+  const platformLoad = Boolean(ticket.order) && !outbound && !voided;
   const confirmed = ticket.ticket_status === "CONFIRMED";
   const pending = ticket.ticket_status === "PENDING_CONFIRMATION";
+  const mayConfirm = recycler && pending && ticket.actions.confirm.allowed;
 
   return (
     <div className="space-y-4" data-jb409-ticket>
@@ -220,26 +234,40 @@ function TicketBody({ ticket, goBack }: { ticket: WeighTicket; goBack: () => voi
                 href={`/weighing/${ticket.id}`}
               />
             ) : (
-              <Button size="sm" disabled disabledReason={reasonOf(ticket.actions.print, t)}>
+              <Button size="sm" disabled disabledReason={reasonOf(ticket.actions.print, t, ticket)}>
                 <Printer className="h-4 w-4" />
                 {t("ticket.action")}
               </Button>
             )}
-            {recycler && ticket.actions.confirm.allowed && (
-              <>
-                <Button size="sm" onClick={() => setConfirmOpen(true)}>
-                  <CheckCircle2 className="h-4 w-4" />
-                  {t("weighing.action.confirm")}
-                </Button>
-                <Button size="sm" variant="outline" onClick={() => setReweighOpen(true)}>
-                  <RotateCcw className="h-4 w-4" />
-                  {t("weighing.action.reweigh")}
-                </Button>
-                <Button size="sm" variant="outline-destructive" onClick={() => setVoidOpen(true)}>
-                  <Ban className="h-4 w-4" />
-                  {t("weighing.action.void")}
-                </Button>
-              </>
+            {mayConfirm && (
+              <Button size="sm" onClick={() => setConfirmOpen(true)}>
+                <CheckCircle2 className="h-4 w-4" />
+                {t("weighing.action.confirm")}
+              </Button>
+            )}
+            {recycler && offersRedo(ticket.actions.reweigh) && (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={!ticket.actions.reweigh.allowed}
+                disabledReason={reasonOf(ticket.actions.reweigh, t, ticket)}
+                onClick={() => setReweighOpen(true)}
+              >
+                <RotateCcw className="h-4 w-4" />
+                {t("weighing.action.reweigh")}
+              </Button>
+            )}
+            {recycler && offersRedo(ticket.actions.void) && (
+              <Button
+                size="sm"
+                variant="outline-destructive"
+                disabled={!ticket.actions.void.allowed}
+                disabledReason={reasonOf(ticket.actions.void, t, ticket)}
+                onClick={() => setVoidOpen(true)}
+              >
+                <Ban className="h-4 w-4" />
+                {t("weighing.action.void")}
+              </Button>
             )}
           </div>
         }
@@ -261,6 +289,15 @@ function TicketBody({ ticket, goBack }: { ticket: WeighTicket; goBack: () => voi
         </div>
         {/* JB413 (客户 12-14 图11): ① 入磅 → ② 出磅 → ③ 交易完成. */}
         <TicketSteps ticket={ticket} />
+        {voided && <VoidedNote ticket={ticket} />}
+        {mayConfirm && (
+          <p
+            data-jb431-check=""
+            className="mx-6 mb-4 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm font-medium text-warning"
+          >
+            {t("jb431.ticket.checkNote")}
+          </p>
+        )}
 
         <div className="divide-y border-t">
           <TicketFacts ticket={ticket} />
@@ -268,18 +305,12 @@ function TicketBody({ ticket, goBack }: { ticket: WeighTicket; goBack: () => voi
           {platformLoad && <DeductionsSection ticket={ticket} onChanged={refresh} />}
           {platformLoad && (
             <section className="px-6 py-4" data-jb409-final>
-              {/* JB426 re-walk: on an order with several lorries this is the whole order's weight, not this lorry's. */}
-              <h3 className="panel-title mb-1.5">
-                {ticket.order_lorries
-                  ? t("jb426.ticket.orderFinal", { count: ticket.order_lorries.trip_count })
-                  : t("jb409.section.final")}
-              </h3>
+              {/* JB432 (客户 12-17 事项 9 「不需要将两辆车的净重相加」): this lorry's own. */}
+              <h3 className="panel-title mb-1.5">{t("jb409.section.final")}</h3>
               <p className="tabular text-2xl font-semibold">
                 {kgText(ticket.settled_weight_kg, formatter) ?? "—"}
               </p>
-              <p className="text-xs text-muted-foreground">
-                {ticket.order_lorries ? t("jb426.ticket.orderFinalHint") : t("jb409.ticket.finalHint")}
-              </p>
+              <p className="text-xs text-muted-foreground">{t("jb409.ticket.finalHint")}</p>
             </section>
           )}
           <section className="px-6 py-4" data-jb409-confirm>
@@ -287,7 +318,7 @@ function TicketBody({ ticket, goBack }: { ticket: WeighTicket; goBack: () => voi
             <div className="grid grid-cols-1 gap-x-3 gap-y-2 md:grid-cols-2">
               <ReadField
                 label={t("jb409.ticket.confirmedBy")}
-                value={confirmed ? ticket.confirmed_by_name : t("jb409.ticket.notConfirmed")}
+                value={confirmedByWords(ticket, t)}
               />
               <ReadField
                 label={t("jb409.ticket.confirmedAt")}
@@ -296,7 +327,7 @@ function TicketBody({ ticket, goBack }: { ticket: WeighTicket; goBack: () => voi
             </div>
           </section>
           {platformLoad && <SettlementSection ticket={ticket} onChanged={refresh} />}
-          <TicketDocuments ticket={ticket} />{/* JB414 */}
+          {!voided && <TicketDocuments ticket={ticket} />}{/* JB414 */}
           <EvidenceFold ticket={ticket} />
         </div>
       </div>
@@ -351,10 +382,43 @@ function TicketBody({ ticket, goBack }: { ticket: WeighTicket; goBack: () => voi
   );
 }
 
+/** 「已经作废」 in plain words, why, and that a new weighing replaces it when one was asked for. */
+export function VoidedNote({ ticket }: { ticket: WeighTicket }) {
+  const t = useTranslations();
+  const reweigh = (ticket.operation_log ?? []).some((entry) => entry.kind === "REWEIGH_REQUESTED");
+  return (
+    <div
+      data-jb431-voided=""
+      className="mx-6 mb-4 space-y-1 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm"
+    >
+      <p className="text-base font-semibold text-destructive">{t("jb431.ticket.voided")}</p>
+      {reweigh && <p className="font-medium">{t("jb431.ticket.voidedReweigh")}</p>}
+      {ticket.void_reason && (
+        <p>
+          {t("weighing.field.voidReason")}：{ticket.void_reason}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** 确认人员: who pressed, or 「系统自动确认」 (JB431, 客户 12-17 事项 6). */
+export function confirmedByWords(ticket: WeighTicket, t: ReturnType<typeof useTranslations>): string | null {
+  if (ticket.ticket_status === "CONFIRMED") {
+    return ticket.auto_confirmed ? t("jb431.ticket.auto") : ticket.confirmed_by_name;
+  }
+  if (ticket.ticket_status === "VOIDED" && ticket.confirmed_at) {
+    // It was confirmed before it was voided: who, beside when.
+    return ticket.confirmed_by_name || t("jb431.ticket.auto");
+  }
+  return ticket.ticket_status === "WEIGHING"
+    ? t("jb431.ticket.afterSecond")
+    : t("jb409.ticket.notConfirmed");
+}
+
 /** 回收商公司名称 · 地磅单编号 · 订单编号 · 建筑商及项目名称 · 车牌号码 · 废料种类. */
 export function TicketFacts({ ticket }: { ticket: WeighTicket }) {
   const t = useTranslations();
-  const formatter = useFormatter();
   const outbound = ticket.purpose === "OUTBOUND";
   const order = ticket.order;
   return (
@@ -374,24 +438,9 @@ export function TicketFacts({ ticket }: { ticket: WeighTicket }) {
               label={t("jb409.ticket.orderNo")}
               value={<TraceLink href={`/dispatches/${order.id}`}>{order.dispatch_no}</TraceLink>}
             />
-            {/* JB426 (客户 12-15 事项 5): which lorry, and the order's total. */}
+            {/* JB426 (客户 12-15 事项 5): which lorry of the order. */}
             {ticket.trip_no ? (
               <ReadField label={t("jb426.ticket.trip")} value={t("jb426.tripNo", { no: ticket.trip_no })} />
-            ) : null}
-            {ticket.order_lorries ? (
-              <ReadField
-                label={
-                  // JB426 walk fix: 「2 车」 only when both lorries' tickets are in the total.
-                  (ticket.order_lorries.confirmed_count ?? ticket.order_lorries.trip_count) <
-                  ticket.order_lorries.trip_count
-                    ? t("jb426.ticket.orderTotalPartial", {
-                        count: ticket.order_lorries.trip_count,
-                        confirmed: ticket.order_lorries.confirmed_count ?? 0,
-                      })
-                    : t("jb426.ticket.orderTotal", { count: ticket.order_lorries.trip_count })
-                }
-                value={kgText(ticket.order_lorries.order_net_weight_kg, formatter)}
-              />
             ) : null}
             <ReadField label={t("jb409.ticket.contractor")} value={order.contractor_name} />
             <ReadField label={t("jb409.ticket.project")} value={order.project_name} />
@@ -502,7 +551,7 @@ export function DeductionsSection({ ticket, onChanged }: { ticket: WeighTicket; 
             size="sm"
             variant="outline"
             disabled={!add.allowed}
-            disabledReason={reasonOf(add, t)}
+            disabledReason={reasonOf(add, t, ticket)}
             onClick={() => setAdding(true)}
           >
             <Plus className="h-4 w-4" />
@@ -664,6 +713,8 @@ function AddDeductionForm({
     mutationFn: async () => {
       const deduction = await createDeduction({
         dispatch: ticket.order?.id ?? "",
+        // JB432: on an order with several lorries the 扣杂 is this lorry's.
+        ...(ticket.order_lorries ? { session: ticket.id } : {}),
         site: ticket.site,
         kind,
         weight_kg: weight,
@@ -751,13 +802,26 @@ export function SettlementSection({ ticket, onChanged }: { ticket: WeighTicket; 
   const [archiveNote, setArchiveNote] = useState("");
   const dispatch = ticket.order?.id ?? "";
 
+  // JB432 (客户 12-17 事项 9 「每辆车独立生成地磅单及账单」): on an order with
+  // several lorries the settlement is of this ticket's lorry only.
+  const several = Boolean(ticket.order_lorries);
+  const lorries = useQuery({
+    queryKey: ["settlements", "quote", dispatch, "lorries"],
+    queryFn: () => getSettlementQuote(dispatch),
+    enabled: recycler && several && !ticket.task && !issued && Boolean(dispatch),
+  });
+  const lorry = lorries.data?.lorries?.find((row) => row.session_id === ticket.id);
+  const task = several ? (ticket.task ?? lorry?.task ?? undefined) : undefined;
+  const lorryKnown = !several || Boolean(task ?? lorry);
+
   const quote = useQuery({
-    queryKey: ["settlements", "quote", dispatch, unitPrice],
-    queryFn: () => getSettlementQuote(dispatch, unitPrice || undefined),
-    enabled: recycler && !issued && Boolean(dispatch) && Number(unitPrice) > 0,
+    queryKey: ["settlements", "quote", dispatch, task ?? "", unitPrice],
+    queryFn: () => getSettlementQuote(dispatch, unitPrice || undefined, task),
+    enabled: recycler && !issued && Boolean(dispatch) && lorryKnown && Number(unitPrice) > 0,
   });
   const issue = useMutation({
-    mutationFn: () => issueSettlement({ dispatch, unit_price: unitPrice }),
+    mutationFn: () =>
+      issueSettlement({ dispatch, ...(task ? { task } : {}), unit_price: unitPrice }),
     onSuccess: () => {
       setUnitPrice("");
       onChanged();
@@ -825,7 +889,7 @@ export function SettlementSection({ ticket, onChanged }: { ticket: WeighTicket; 
               <div className="flex items-end">
                 <Button
                   requires={[[unitPrice, t("jb409.settlement.unitPrice")]]}
-                  disabled={!settle.allowed || issue.isPending}
+                  disabled={!settle.allowed || !lorryKnown || issue.isPending}
                   disabledReason={reasonOf(settle, t, ticket)}
                   onClick={() => issue.mutate()}
                 >
@@ -836,6 +900,7 @@ export function SettlementSection({ ticket, onChanged }: { ticket: WeighTicket; 
             </div>
             <p className="text-xs text-muted-foreground">{t("jb409.settlement.amountHint")}</p>
             <QueryFailedNote query={quote} what={t("settlements.what.quote")} />
+            <QueryFailedNote query={lorries} what={t("settlements.what.quote")} />
             {!settle.allowed && settle.reason && settle.reason !== "no_permission" && (
               <p className="text-sm text-warning" data-jb409-settle-reason>{reasonOf(settle, t, ticket)}</p>
             )}
@@ -854,7 +919,7 @@ export function SettlementSection({ ticket, onChanged }: { ticket: WeighTicket; 
                 size="sm"
                 variant="outline"
                 disabled={!ticket.actions.record_payment.allowed}
-                disabledReason={reasonOf(ticket.actions.record_payment, t)}
+                disabledReason={reasonOf(ticket.actions.record_payment, t, ticket)}
                 onClick={() => setPaying(true)}
               >
                 <Banknote className="h-4 w-4" />
@@ -863,7 +928,7 @@ export function SettlementSection({ ticket, onChanged }: { ticket: WeighTicket; 
               <Button
                 size="sm"
                 disabled={!ticket.actions.archive.allowed}
-                disabledReason={reasonOf(ticket.actions.archive, t)}
+                disabledReason={reasonOf(ticket.actions.archive, t, ticket)}
                 onClick={() => setArchiveOpen(true)}
               >
                 <Archive className="h-4 w-4" />

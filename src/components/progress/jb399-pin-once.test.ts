@@ -32,7 +32,7 @@ describe("JB399: the daily report's editor opens without the PIN", () => {
   });
 
   it("saves and removes without a PIN of its own - the server's answer opens the dialog", () => {
-    expect(source).toContain("createDailyReport({ ...payload, name: name.trim(), project })");
+    expect(source).toContain("createDailyReport({ ...payload, project })");
     expect(source).toContain("deleteDailyReport(report!.id, removeReason.trim())");
   });
 });

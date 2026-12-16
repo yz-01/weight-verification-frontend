@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { AuthCard } from "@/components/auth/auth-card";
+import { PilotNotice } from "@/components/auth/pilot-notice";
 import { FieldWrapper } from "@/components/shared/page-primitives";
 import { PasswordInput } from "@/components/shared/password-input";
 import { TooManyTriesLine, tooManyText } from "@/components/shared/too-many-tries";
@@ -231,7 +232,7 @@ export function Signup() {
   }
 
   return (
-    <AuthCard title={t("title")} subtitle={subtitle} footer={footer}>
+    <AuthCard title={t("title")} subtitle={subtitle} footer={footer} notice={<PilotNotice />}>
       <p className="mb-4 text-sm font-medium text-muted-foreground" data-signup-step={stepNumber}>
         {t("step", { n: stepNumber })} · {t(`steps.${step}`)}
       </p>
@@ -264,7 +265,7 @@ export function Signup() {
               <Checkbox checked={agreed} onCheckedChange={(value) => setAgreed(value === true)} className="mt-0.5" />
               <span>
                 {t("field.agree")}{" "}
-                {/* The page's own title - the client's word 「使用条款及隐私声明」 (JB357). */}
+                {/* The page's own title - the client's words 「使用条款」「个人资料保护声明」 (客户 12-17 事项 11). */}
                 <Link href="/trace/terms" target="_blank" className="font-medium text-primary underline-offset-2 hover:underline">
                   {root("jb357.terms.title")}
                 </Link>
@@ -469,7 +470,7 @@ export function SignupDone({
   if (result?.opened) {
     return (
       // Not 「MSE 审核后开通」 under 「账号已开通」: nobody reviews it (JB398 walk).
-      <AuthCard title={opened("title")} subtitle={opened("subtitle")} footer={footer}>
+      <AuthCard title={opened("title")} subtitle={opened("subtitle")} footer={footer} notice={<PilotNotice />}>
         <div className="space-y-4" data-signup-done="opened">
           <div className="flex gap-3">
             <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" />
@@ -490,7 +491,7 @@ export function SignupDone({
     );
   }
   return (
-    <AuthCard title={t("done.title")} subtitle={t("subtitle")} footer={footer}>
+    <AuthCard title={t("done.title")} subtitle={t("subtitle")} footer={footer} notice={<PilotNotice />}>
       <div className="space-y-4" data-signup-done>
         <div className="flex gap-3">
           <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" />

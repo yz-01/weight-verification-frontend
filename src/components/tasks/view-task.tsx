@@ -275,7 +275,7 @@ export function ViewTask({
         photos={data.photos.map((photo) => ({
           id: photo.id,
           url: photo.watermarked || photo.image,
-          label: photo.caption || photo.kind,
+          label: photo.caption || (t.has(`dispatches.photoKind.${photo.kind}`) ? t(`dispatches.photoKind.${photo.kind}`) : photo.kind),
           ...photoMeta(photo),
         }))}
         actions={

@@ -407,13 +407,19 @@ export function OperationLog({ ticket }: { ticket: WeighTicket }) {
         <ol className="space-y-3 border-l pl-4">
           {entries.map((entry, index) => {
             const weighbridge = entry.kind === "GROSS_WEIGHED" || entry.kind === "TARE_WEIGHED" || entry.kind === "NET_DONE";
-            const who = entry.who || (weighbridge ? t("jb413.log.byWeighbridge") : "");
+            // JB431 (客户 12-17 事项 6): confirmed by the system, not by a person.
+            const auto = entry.kind === "CONFIRMED" && Boolean(entry.auto ?? (!entry.who && ticket.auto_confirmed));
+            const who = auto
+              ? t("jb431.ticket.auto")
+              : entry.who || (weighbridge ? t("jb413.log.byWeighbridge") : "");
             return (
               <li key={`${entry.kind}-${entry.at}-${index}`} className="relative" data-jb413-log-entry={entry.kind}>
                 <span aria-hidden className="absolute -left-5 top-1.5 size-2.5 rounded-full bg-primary" />
                 <p className="text-xs text-muted-foreground tabular">{df.precise(entry.at)}</p>
                 <p className="text-sm font-medium">
-                  {t(`jb413.log.kind.${entry.kind}`, { no: entry.reweigh_of_no ?? "" })}
+                  {auto
+                    ? t("jb431.ticket.autoLog")
+                    : t(`jb413.log.kind.${entry.kind}`, { no: entry.reweigh_of_no ?? "" })}
                 </p>
                 {logLine(entry, t, formatter).map((line) => (
                   <p key={line} className="text-xs text-muted-foreground">

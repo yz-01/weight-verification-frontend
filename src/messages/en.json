@@ -4184,7 +4184,9 @@
       "inventory_amount_set": "Stock ledger amount entered",
       "inventory_amount_from_settlement": "Incoming amount filled from the settlement",
       "weight_report_exported": "Weight report exported",
-      "site_weighing_rules_updated": "Changed yard weighing rules"
+      "site_weighing_rules_updated": "Changed yard weighing rules",
+      "auto_confirm_weigh_ticket": "Weighing ticket confirmed automatically",
+      "queue_by_plate": "Lorry put in line by its plate"
     },
     "objectType": {
       "SignOffAssistant": "Assistant PIN",
@@ -4266,6 +4268,7 @@
       "title": "Sign in",
       "userSuspended": "This account is not active. Contact your administrator."
     },
+    "pilotNotice": "This system is currently in its customer trial phase (Pilot Programme). Some functions are still being improved and refined.",
     "portalNavigation": "MSE portals",
     "reset": {
       "confirmPassword": "Confirm password",
@@ -7122,7 +7125,8 @@
       "WEIGHING_CONFIRMED": "Weighing confirmed",
       "WEIGHING_STARTED": "Weighing started",
       "WEIGHING_VOIDED": "Weighing voided",
-      "TRIP_CANCELLED": "Lorry cancelled, the order carries on"
+      "TRIP_CANCELLED": "Lorry cancelled, the order carries on",
+      "SETTLEMENT_ISSUED": "Settlement issued"
     },
     "evidenceProgress": "Completed {current} photo(s). The first {required} required photos must all be taken; more photos may be added.",
     "field": {
@@ -9536,7 +9540,7 @@
       "task_already_running": "A trip is already running for that load.",
       "driver_on_trip": "This driver is still on trip {trip_no_given, select, yes {Lorry {trip_no} of order {dispatch_no} ({task_no})} other {{task_no}}}. Finish or cancel that trip first, or choose another driver.",
       "vehicle_on_trip": "This lorry is still on trip {trip_no_given, select, yes {Lorry {trip_no} of order {dispatch_no} ({task_no})} other {{task_no}}}. Finish or cancel that trip first, or choose another lorry.",
-      "dispatch_already_weighed": "Order {dispatch_no} has already been weighed both ways (loaded and empty). It does not go on the weighbridge again - confirm its weigh ticket under Weighing records.",
+      "dispatch_already_weighed": "Order {dispatch_no} has already been weighed both ways (loaded and empty). It does not go on the weighbridge again - its weigh ticket is under Weighing records.",
       "recycler_device_setup_hidden": "MSE sets up your devices and system connections, so they are not shown in the recycler back office. Contact MSE if something needs to change.",
       "task_already_started": "This trip has already started and can no longer be reassigned.",
       "task_gatepass_required": "Photograph the gate pass the site gave you before marking the trip loaded. The loading photograph is already on file.",
@@ -9801,7 +9805,7 @@
       "consultant_required_attachments_missing": "Required attachments not added yet: {count}. Fill every required box under Attachments, then carry on.",
       "consultant_workflow_no_steps": "This approval workflow has no steps yet, so it cannot be sent. Add a step to it under Consultant Approval Workflows, or choose another workflow on the application.",
       "consultant_stamp_required": "This step needs your consultant stamp and you have not uploaded one. Upload it under Signature and sign-off PIN first, then come back to decide.",
-      "dispatch_not_loaded": "The driver has not pressed [Loaded] on the phone yet. Ask the driver to press [Loaded] first, then scan again.",
+      "dispatch_not_loaded": "The driver has not pressed [Loaded] on the phone yet. Ask the driver to press [Loaded] first, then type the plate again.",
       "recycler_standard_plan": "This recycler is on the Standard plan and cannot receive contractor orders. Please choose a recycler on the Partner plan.",
       "standard_plan_no_partnership": "Your company is on the Standard plan, which cannot receive contractor orders, so it cannot request a partnership. To receive contractor orders, contact MSE to move to the Partner plan.",
       "invalid_state_transition": "A ticket cannot go straight from its current status to that one. Pick one of the statuses the list offers, for example 「In progress」 first.",
@@ -10126,7 +10130,7 @@
       "test_weighing_scale_off": "This weighbridge is switched off.",
       "test_weighing_scale_busy": "A weighing is still open on this weighbridge. Try again shortly.",
       "test_weighing_protocol_unsupported": "A test weighing cannot use this weighbridge's protocol.",
-      "test_weighing_no_waiting_order": "No order is waiting at this weighbridge. Ask the recycler to queue it at the weighbridge gate first.",
+      "test_weighing_no_waiting_order": "No order is waiting at this weighbridge. Ask the recycler to type the plate at the weighbridge gate first.",
       "test_weighing_weight_invalid": "The weight is not right. Type a sensible weight in kg.",
       "test_recycler_not_recycler": "Only a recycler can be marked Test recycler.",
       "test_hq_auto_approve_not_contractor": "Only a contractor can have \"Test account: head-office approvals approved automatically\".",
@@ -10151,16 +10155,26 @@
       "invoice_period_not_finished": "This recycler's current 30 days have not ended yet (they end on {date}); the commission bill comes the day after.",
       "outbound_tare_not_waiting": "This empty lorry is no longer waiting to be loaded (already weighed, voided or waited too long). Press [Weigh empty] again.",
       "outbound_ticket_required": "Choose this load's outgoing weigh ticket. The weight comes from it; nothing to type.",
-      "outbound_ticket_invalid": "This is not a confirmed outgoing weigh ticket. Confirm it under Weighing records first.",
+      "outbound_ticket_invalid": "This is not an official outgoing weigh ticket. It is made by itself after the lorry is weighed twice; choose it then.",
       "outbound_ticket_used": "This weigh ticket is already on outbound record {shipment_no}.",
       "inventory_insufficient": "The company stock is only {available_kg} kg, not enough for {requested_kg} kg.",
       "recycler_business_invalid": "This cannot be done right now. Refresh and try again.",
       "inventory_amount_not_allowed": "A stock adjustment has no amount.",
       "einvoice_not_builder": "Only the builder of this order can upload its e-Invoice.",
-      "einvoice_ticket_not_confirmed": "The recycler has not confirmed this weighing ticket yet, so the e-Invoice cannot be uploaded.",
+      "einvoice_ticket_not_confirmed": "This weighing ticket is not ready yet, so the e-Invoice cannot be uploaded.",
       "einvoice_no_order": "This weighing has no builder order, so it has no e-Invoice.",
-      "dispatch_trip_not_chosen": "Order {dispatch_no} has several lorries. In the weighbridge gate list, press [Weigh this lorry] on the lorry (Lorry 1, 2 ...) that is driving on.",
-      "settlement_trips_unfinished": "Lorry {trips} of order {dispatch_no} has not been weighed or its weigh ticket is not confirmed yet. Confirm every lorry's weigh ticket first, then issue the settlement or close the order."
+      "dispatch_trip_not_chosen": "Order {dispatch_no} has several lorries. Choose which lorry (Lorry 1, 2 ...) first.",
+      "settlement_trips_unfinished": "Lorry {trips} of order {dispatch_no} has no weigh ticket yet. The order can be closed once every lorry is weighed.",
+      "plate_no_waiting_order": "No order waiting to be weighed was found for {vehicle_plate}. Check the plate, or send this lorry on a trip first.",
+      "plate_matches_several_orders": "Plate {vehicle_plate} matches several orders at once and the system will not guess. Cancel or finish the extra trip first, then weigh.",
+      "plate_on_weighbridge_now": "{vehicle_plate} is being weighed right now - no need to press again. Wait until it drives off.",
+      "weigh_ticket_not_voidable": "Ticket {session_no} is still being weighed or is already voided, so it cannot be voided or re-weighed.",
+      "weigh_ticket_settled": "Ticket {session_no} already has a settlement (or its order is closed), so it cannot be voided or re-weighed.",
+      "weigh_ticket_on_outbound": "Ticket {session_no} is used on outbound record {shipment_no}, so it cannot be voided or re-weighed.",
+      "weigh_ticket_on_intake": "Ticket {session_no} is used on private intake {intake_no}, so it cannot be voided or re-weighed.",
+      "weigh_ticket_has_einvoice": "The builder has uploaded an e-Invoice on ticket {session_no}, so it cannot be voided or re-weighed.",
+      "weigh_ticket_stock_used": "The goods of ticket {session_no} have already left the stock (only {available_kg} kg is left), so it cannot be voided or re-weighed.",
+      "settlement_covers_order": "Order {dispatch_no} already has settlement {settlement_no}, which covers every lorry, so one lorry cannot be settled on its own."
     },
     "backToDashboard": "Back to dashboard",
     "field": {
@@ -14559,8 +14573,8 @@
     "weighing_records": {
       "what": "The weighbridge desk: every weighing with its full curve, the bridges themselves, deductions, and where each settlement stands.",
       "who": "Holders of weighing.view; operating the bridge needs weighing.operate; raising a deduction needs deduction.create.",
-      "need": "Releasing at the desk needs the bridge and the outgoing order number; confirming needs the release time. A deduction needs its photo, and the contractor's answer to it needs their response.",
-      "then": "Confirming a ticket moves that order to weighed. A deduction is optional: with nothing to deduct, settlement runs on the full net weight. You can still raise one after weighing - the scissors button on each row opens the form with that load already chosen.",
+      "need": "Weighing needs only the plate: the camera reads it, or you type it where there is no camera. A deduction needs its photo, and the contractor's answer to it needs their response.",
+      "then": "After the second weighing the system works out the net, makes the ticket and moves that order to weighed - nobody confirms it. A deduction is optional: with nothing to deduct, settlement runs on the full net weight. You can still raise one after weighing - the scissors button on each row opens the form with that load already chosen.",
       "trouble": "A weighbridge showing offline: check the gateway panel on that bridge, which carries the DTU wiring and parameter crib for whoever is standing at it."
     },
     "yards": {
@@ -15953,7 +15967,7 @@
       "startHelp": "Scan the customer's current QR, choose your recycling yard and material, then complete it only with a valid two-pass weighing.",
       "startTitle": "Start private customer intake",
       "tab": "Private intake",
-      "confirmedOnly": "Only confirmed tickets are listed. For one not confirmed yet, open it under Weighing records, press Confirm ticket, then come back."
+      "confirmedOnly": "Only official tickets are listed; the system makes one after the second weighing. One that reads \"Waiting for operator confirmation\" under Weighing records must be opened and confirmed first."
     },
     "inventory": {
       "adjustHelp": "Every change is permanent and records who made it, when and why.",
@@ -16101,7 +16115,7 @@
     },
     "business": {
       "anpr": "ANPR",
-      "anprHelp": "On: a plate that matches an order is let onto the weighbridge. Off: no plate lets a lorry on; scan the QR or enter it by hand as usual.",
+      "anprHelp": "On: a plate that matches an order is let onto the weighbridge. Off: no plate lets a lorry on; type the plate at the Weighbridge gate.",
       "cctv": "AI CCTV",
       "cctvHelp": "On: weighbridge tickets take the CCTV photos and clips. Off: they are refused and not kept.",
       "deduction": "Both-party deduction confirmation above (kg)",
@@ -19860,7 +19874,11 @@
       "STREAM_INTERRUPTED": "The instrument stopped reporting",
       "SUDDEN_DROP": "Weight dropped suddenly",
       "SUDDEN_RISE": "Weight rose suddenly",
-      "ZERO_RETURN_FAILED": "Deck did not return to zero"
+      "ZERO_RETURN_FAILED": "Deck did not return to zero",
+      "WEIGHT_FREEZE": "The weight reading was stuck on one number",
+      "DUPLICATE_WEIGHING": "The same lorry was weighed twice by mistake",
+      "DISPATCH_REQUIRED": "No order was matched before the weighing",
+      "REWEIGH_LIMIT": "Re-weighed more times than allowed"
     },
     "attachment": {
       "ANPR": "ANPR image",
@@ -19882,7 +19900,7 @@
       "reweighDescription": "The current ticket stays in the history as voided. A new gross weighing will be queued for this order.",
       "reweighTitle": "Request a re-weigh?",
       "title": "Confirm this weighing ticket?",
-      "voidDescription": "The original readings stay in the audit history and cannot be edited.",
+      "voidDescription": "The stock and order status this ticket added are taken back by the system. The original readings stay in the audit history and cannot be edited.",
       "voidTitle": "Void this weighing ticket?"
     },
     "count": "{count, plural, =0 {No weighings} one {# weighing} other {# weighings}}",
@@ -20164,6 +20182,11 @@
     "toast": {
       "saved": "Record corrected",
       "filled": "Filled in"
+    },
+    "fieldOfKind": {
+      "DAILY_REPORT": {
+        "name": "Report weather"
+      }
     },
     "field": {
       "equipment_name": "Equipment name",
@@ -26994,6 +27017,9 @@
       "body": "Drivers do not sign in. Please open the task link the office sent you."
     },
     "auditField": {
+      "report_weather": "Report weather",
+      "daily_report_no": "Daily report no.",
+      "rain_records_counted": "Rain records counted in it",
       "acceptance_status": "Acceptance status",
       "account_portal": "Account's portal",
       "archive_rules_lock_after_archive": "Lock after archiving",
@@ -27750,7 +27776,7 @@
     },
     "testWeighing": {
       "title": "Test weighing",
-      "help": "Before a weighbridge is connected, walk the whole flow here: the recycler queues the order at the weighbridge gate, you choose the recycler and weighbridge, type the weight and press Start test weighing. The system handles it like real weighbridge readings; the ticket and settlement are marked Test and are never in the commission bill. Only for companies marked Test recycler.",
+      "help": "Before a weighbridge is connected, walk the whole flow here: the recycler types the plate at the weighbridge gate, you choose the recycler and weighbridge, type the weight and press Start test weighing. The system handles it like real weighbridge readings; the ticket and settlement are marked Test and are never in the commission bill. Only for companies marked Test recycler.",
       "recycler": "Recycler",
       "scale": "Weighbridge",
       "choose": "Choose",
@@ -27760,7 +27786,7 @@
       "waiting": "Waiting at the gate: {order} (plate {plate}), this pass weighs the {pass}.",
       "passGross": "gross",
       "passTare": "tare",
-      "noWaiting": "No order is waiting at this weighbridge. Ask the recycler to queue it at the weighbridge gate first.",
+      "noWaiting": "No order is waiting at this weighbridge. Ask the recycler to type the plate at the weighbridge gate first.",
       "noTestRecycler": "No test recycler yet. Open the recycler's company page in Companies and switch on Test recycler first.",
       "chooseScale": "Choose the weighbridge first.",
       "scaleOff": "This weighbridge is switched off.",
@@ -27977,11 +28003,6 @@
       "systemOpened": "Opened by the system"
     }
   },
-  "jb400": {
-    "hint": "Filled in from this project's rain records, added up from the first rain to today, with today's live weather. You can change it.",
-    "none": "Nothing to fill in. Type it yourself, or leave it empty.",
-    "refill": "Fill in again from the rain records"
-  },
   "jb423": {
     "autoHint": "Every record, note and photo from the first to the last day goes into the report by itself - nothing to tick. Change the days and it updates."
   },
@@ -28050,7 +28071,7 @@
   },
   "jb404": {
     "testRecycler": {
-      "help": "When on, this recycler's weighbridges are test weighbridges: after a lorry is registered at the Weighbridge gate, the test weighbridge sends the weight by itself about 10 seconds later (first the gross, then the tare); nobody types a number. Its tickets and settlements are marked Test and never in the commission bill. MSE takes no part in the weighing. Leave it off for real recyclers.",
+      "help": "When on, this recycler's weighbridges are test weighbridges: after a plate is typed at the Weighbridge gate, the test weighbridge sends the weight by itself about 10 seconds later (first the gross, then the tare); nobody types a number. Its tickets and settlements are marked Test and never in the commission bill. MSE takes no part in the weighing. Leave it off for real recyclers.",
       "switch": "Test recycler (test weighbridge sends the weight by itself)"
     },
     "gate": {
@@ -28195,26 +28216,21 @@
   },
   "jb410": {
     "gate": {
-      "subtitle": "The weighbridge starts weighing as soon as a lorry drives on, so choose the lorry first.",
-      "why": "Nobody presses start: the weighbridge weighs by itself the moment a lorry is on it. So choose the lorry here before it drives on. Gross and tare are told apart automatically.",
+      "subtitle": "Once the plate is matched, the lorry can drive on and is weighed by itself.",
+      "why": "Nobody presses start: the weighbridge weighs by itself the moment a lorry is on it. Gross and tare are told apart automatically.",
       "tabInbound": "Incoming",
       "tabOutbound": "Outgoing",
-      "bannerNone": "No lorry chosen yet. Before a lorry drives on, choose it below.",
+      "bannerNone": "No lorry is driving on right now.",
       "bannerInbound": "{plate}, please drive onto the weighbridge (order {no})",
       "bannerOutboundEmpty": "{plate}, please drive on empty (buyer {buyer})",
       "bannerOutboundLoaded": "{plate}, please drive on loaded (buyer {buyer})",
       "thisLorry": "This lorry",
-      "expired": "Waited too long, no longer valid. Choose the lorry again.",
+      "expired": "Waited too long, no longer valid. Put the lorry in line again.",
       "cancelTitle": "Cancel this lorry?",
-      "cancelDescription": "The next lorry on the weighbridge will not be counted as this one. Use it when the driver turned back or the wrong lorry was chosen.",
+      "cancelDescription": "The next lorry on the weighbridge will not be counted as this one. Use it when the driver turned back or the plate was typed wrong.",
       "cancelConfirm": "Cancel this lorry",
-      "search": "Type the order number or plate",
-      "noArrivals": "No orders on the way now. If the lorry is not listed, type its order number above.",
-      "notInList": "Not in the list. If this is the right order number, press the button below.",
-      "weighThis": "Weigh this lorry",
-      "weighTyped": "Weigh order {no}",
+      "noArrivals": "No lorry is coming to be weighed now.",
       "notLoaded": "The driver has not pressed [Loaded] yet; it can be weighed after that",
-      "secondPass": "Unloaded, weigh empty",
       "selected": "Chosen, waiting for the weighbridge",
       "driver": "Driver",
       "outboundHelp": "A buyer collecting goods: weigh the lorry empty first, then loaded; the net is worked out.",
@@ -28296,7 +28312,7 @@
       "amount": "Outgoing amount",
       "amountLabel": "Outgoing amount (RM)",
       "formHelp": "Choose this load's outgoing weigh ticket; the weight comes from it, nothing to type. A draft does not touch the stock until [Confirm outbound].",
-      "noTickets": "No outgoing weigh ticket to choose. Weigh the lorry under Gate › Outgoing first and confirm its ticket.",
+      "noTickets": "No outgoing weigh ticket to choose. Weigh the lorry twice under Gate › Outgoing first; its ticket is made by itself.",
       "weightHelp": "The net weight from the weighbridge; it cannot be changed.",
       "buyerHelp": "Left empty, the buyer chosen at the gate is used.",
       "materials": "Materials (optional)"
@@ -28336,8 +28352,8 @@
       "confirmedBy": "Confirmed by",
       "confirmedAt": "Confirmed at",
       "notConfirmed": "Not confirmed yet",
-      "waitingTitle": "The recycler has not confirmed this ticket yet",
-      "waiting": "Once it is confirmed you will see the whole ticket here and can preview, export the PDF and print it.",
+      "waitingTitle": "The ticket is not ready yet",
+      "waiting": "The system makes the ticket after the second weighing. You will then see the whole ticket here and can preview, export the PDF and print it.",
       "evidenceHint": "The weight curve and the tamper check. Usually not needed."
     },
     "section": {
@@ -28396,14 +28412,20 @@
     "reason": {
       "no_permission": "You do not have permission for this.",
       "ticket_not_pending": "This ticket is not waiting for confirmation.",
-      "ticket_not_confirmed": "Confirm the ticket first.",
+      "ticket_not_confirmed": "No official ticket yet. The system makes it after the second weighing.",
       "no_order": "This ticket has no platform order.",
       "order_cancelled": "This order was cancelled.",
       "settlement_archived": "Already archived; it can no longer change.",
       "settlement_issued": "The settlement has been issued.",
       "settlement_not_issued": "Issue the settlement first.",
       "deductions_open": "A deduction is still waiting for the contractor's answer.",
-      "trips_unfinished": "A lorry of this order is not weighed or its ticket is not confirmed yet. Issue the settlement once every lorry is confirmed."
+      "trips_unfinished": "Issue the settlement of each lorry of this order first.",
+      "ticket_not_voidable": "Still being weighed, or already voided.",
+      "outbound_recorded": "This ticket is used on an outbound record and cannot be changed.",
+      "intake_recorded": "This ticket is used on a private customer intake and cannot be changed.",
+      "einvoice_uploaded": "The builder has uploaded the e-Invoice, so it cannot be changed.",
+      "stock_used": "This load has already left the stock, so it cannot be changed.",
+      "ticket_voided": "This ticket is voided."
     },
     "list": {
       "party": "Contractor / project",
@@ -28418,7 +28440,7 @@
       "help": {
         "twoPass": "Two passes: the loaded lorry and the empty lorry are each weighed once.",
         "storedTare": "Stored tare: the empty lorry is weighed once and that figure is used after.",
-        "requiresDispatch": "Order first: pick the order before the lorry drives on; a weighing without one is void.",
+        "requiresDispatch": "Order first: the plate must match an order before the lorry drives on; a weighing without one is void.",
         "window": "Pairing time: within how many hours the two passes must be done."
       },
       "mode": {
@@ -28559,7 +28581,7 @@
       "missing": "Documents still missing",
       "ticket": {
         "title": "Weighing ticket",
-        "waiting": "Made once the recycler confirms it",
+        "waiting": "Made automatically after the second weighing",
         "ready": "Confirmed"
       },
       "proof": {
@@ -28588,7 +28610,7 @@
       },
       "reason": {
         "not_builder": "Only the builder of this order uploads its e-Invoice",
-        "ticket_not_confirmed": "The recycler has not confirmed the weighing ticket yet; you can upload once it is confirmed",
+        "ticket_not_confirmed": "The weighing ticket is not ready yet; you can upload after the second weighing",
         "no_permission": "Your account cannot upload the e-Invoice; ask your company admin",
         "no_order": "This weighing has no builder order, so no e-Invoice is needed"
       }
@@ -28712,30 +28734,23 @@
     "tripNo": "Lorry {no}",
     "trips": {
       "title": "Lorries",
-      "hint": "One order can take several lorries and several trips; the order number stays the same. Each lorry has its own plate, driver, driver link, trip record and weigh ticket.",
+      "hint": "One order can take several lorries and several trips; the order number stays the same. Each lorry has its own plate, driver, driver link, trip record, weigh ticket and settlement.",
       "noNumber": "No number",
       "driver": "Driver",
       "ticket": "Weigh ticket",
       "net": "Net",
       "notWeighed": "Not weighed yet",
-      "waitingConfirm": "waiting to be confirmed",
+      "waitingConfirm": "needs checking",
       "empty": "No lorry has been sent for this order yet.",
-      "total": "{count} confirmed - total net weight",
-      "totalHint": "Only lorries with a confirmed weigh ticket are counted. The settlement uses the total of all lorries.",
       "add": "Add a lorry",
       "addTitle": "Add a lorry to order {order}",
       "addDescription": "No new order is needed and the order number stays the same. Enter this lorry's driver and plate; it is numbered by itself (Lorry 1, Lorry 2, Lorry 3 ...). A lorry whose last trip is not finished cannot be sent again - choose another lorry.",
       "weighTitle": "Each lorry's weigh ticket",
-      "weighedWaiting": "Weighed, ticket waiting for confirmation"
+      "weighedWaiting": "Gross recorded, waiting for the second weighing"
     },
     "ticket": {
       "trip": "Lorry",
-      "orderTotal": "Order total net weight ({count} lorries)",
-      "orderTotalPartial": "Order total net weight ({confirmed} of {count} lorries confirmed)",
-      "tripsUnfinished": "{trips} not weighed or ticket not confirmed yet. Issue the settlement once every lorry is confirmed.",
-      "closeHeld": "{trips} not weighed or ticket not confirmed yet. The order can be closed once every lorry is confirmed.",
-      "orderFinal": "Order final settlement weight ({count} lorries together)",
-      "orderFinalHint": "All lorries' actual net weights added up − deductions counted, worked out by the system"
+      "closeHeld": "{trips} has no weigh ticket yet. The order can be closed once every lorry is weighed."
     },
     "listSeparator": ", ",
     "location": {
@@ -28743,5 +28758,64 @@
       "noGps": "No position yet",
       "updatedAt": "Updated {time}"
     }
+  },
+  "jb431": {
+    "gate": {
+      "plate": "Plate number",
+      "platePlaceholder": "e.g. WXX 1234",
+      "weigh": "Weigh",
+      "how": "With plate recognition the camera reads the plate by itself - nothing to press. Without it, type the plate and press [Weigh]. The system finds the order, the lorry and which weighing it is.",
+      "matched": "Matched by the system",
+      "pass": {
+        "GROSS": "First weighing (loaded, gross)",
+        "TARE": "Second weighing (empty, tare)"
+      },
+      "toast": "{plate} can drive onto the weighbridge",
+      "boardTitle": "Lorries waiting to be weighed",
+      "boardHint": "For viewing only - nothing to choose. After the second weighing the ticket is made by itself and the lorry leaves this list.",
+      "waitFirst": "Waiting for the first weighing",
+      "grossRecorded": "Gross {weight} kg recorded ({time}), waiting for the second weighing",
+      "waitSecond": "Gross recorded, waiting for the second weighing",
+      "queued": "Next on the weighbridge",
+      "weighing": "Weighing now",
+      "weighingPlate": "{plate} is being weighed now"
+    },
+    "ticket": {
+      "auto": "Confirmed automatically by the system",
+      "autoLog": "Ticket made automatically",
+      "afterSecond": "Confirmed by the system after the second weighing",
+      "checkNote": "The system did not confirm this ticket by itself. Check the weights: press [Confirm ticket] if they are right, or re-weigh or void it if not.",
+      "confirmFirst": "Confirm the ticket first.",
+      "notNow": "This cannot be done now.",
+      "voided": "This ticket is voided and cannot be used for settlement.",
+      "voidedReweigh": "It is being weighed again; the new ticket replaces this one."
+    },
+    "inventory": {
+      "reversal": "Ticket {no} voided, stock taken back"
+    }
+  },
+  "jb432": {
+    "settlement": {
+      "lorriesTitle": "Settlement of each lorry",
+      "lorriesHint": "This order has {count} lorries. Each gets its own settlement from its own weigh ticket, without waiting for the others.",
+      "notWeighed": "No weigh ticket yet. The settlement can be issued after this lorry is weighed twice.",
+      "notIssued": "No settlement yet",
+      "allIssued": "Every lorry has its settlement.",
+      "whichLorry": "Which lorry",
+      "whichLorryHint": "This order has several lorries; the deduction counts only on this lorry's ticket."
+    }
+  },
+  "jb428": {
+    "hint": "Filled in by the system from this project's rain records, added up from the first rain to today, with today's live weather. It cannot be changed. To add anything about the weather, write it in \"Report\" below.",
+    "kept": "The system filled this line in on the day the report was written. It keeps that day's weather and cannot be changed. To add anything about the weather, write it in \"Report\" below.",
+    "replaces": "This report's weather was: \"{line}\". Saving replaces it with the line made by the system; the old words stay in the change history. Write them in \"Report\" below if you still need them.",
+    "loading": "Being filled in…",
+    "none": "It cannot be read right now. The system fills it in when you save."
+  },
+  "jb429": {
+    "rainPhase": "For rain records only: no weight, and not in any progress percentage."
+  },
+  "jb430": {
+    "offByOther": "Somebody else switched this off for you. Ask that person or the built-in Company Administrator to switch it on."
   }
 }

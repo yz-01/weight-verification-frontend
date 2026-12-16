@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { PilotNotice } from "@/components/auth/pilot-notice";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { ContactMse } from "@/components/platform-status/contact-mse";
 import { MaintenanceNotice } from "@/components/platform-status/maintenance-banner";
@@ -159,6 +160,9 @@ export function Login({
               {t("auth.login.subtitle")}
             </p>
           </div>
+
+          {/* JB433 (客户 12-17 事项 11): 客户试用阶段, on all three portals. */}
+          <PilotNotice />
 
           {/* JB211: 系统维护 coming or under way, said before anyone types. */}
           <MaintenanceNotice

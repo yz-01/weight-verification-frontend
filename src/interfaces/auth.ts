@@ -421,6 +421,8 @@ export interface PermissionSwitchState {
    * backend.
    */
   locked_on?: string[];
+  /** JB430: the reader's own 金额查看 is locked because somebody else switched it off. */
+  amounts_off_by_other?: boolean;
   /** A 公司管理员's switches, opened by somebody who is not one: shown, not changed. */
   admin_account?: boolean;
   /**

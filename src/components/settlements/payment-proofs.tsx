@@ -39,6 +39,7 @@ import { ExportButton } from "@/components/shared/export-button";
 import { useListQuery } from "@/hooks/use-list-query";
 import type { Settlement } from "@/interfaces/recycler";
 import { useDateFormat } from "@/lib/dates";
+import { lorryLabel } from "@/lib/lorry-label";
 import { isRouteAllowed } from "@/lib/navigation";
 import { balanceText, paymentStatus, settlementBalance } from "@/lib/settlement-balance";
 import { exportTransactions, getSettlements } from "@/services/recycler.service";
@@ -78,7 +79,7 @@ export function PaymentProofs() {
               {row.original.settlement_no} <TestChip isTest={row.original.is_test} />
             </p>
             <p className="tabular text-xs text-muted-foreground">
-              {row.original.dispatch_no}
+              {[row.original.dispatch_no, lorryLabel(t, row.original)].filter(Boolean).join(" · ")}
             </p>
           </div>
         ),
@@ -236,6 +237,7 @@ export function PaymentProofs() {
                   columns: [
                     { key: "settlement_no", label: t("paymentProofs.field.settlementNo") },
                     { key: "dispatch_no", label: t("mySubmissions.field.dispatch_no") },
+                    { key: "trip_no", label: t("jb432.settlement.whichLorry") },
                     { key: "project_name", label: t("paymentProofs.field.project") },
                     { key: "recycler_name", label: t("mySubmissions.field.recycler") },
                     { key: "issued_at", label: t("paymentProofs.field.issuedAt") },
@@ -350,6 +352,7 @@ function PaymentProofDialog({
             {t("paymentProofs.dialog.description", {
               settlement: settlement.settlement_no,
             })}
+            {lorryLabel(t, settlement) ? ` ${settlement.dispatch_no} · ${lorryLabel(t, settlement)}` : ""}
           </DialogDescription>
         </DialogHeader>
         {/* 预览 · 打印 · 导出 · 发送: the settlement and its payments (H16). */}

@@ -4,7 +4,9 @@ import type { ActivityKind, ActivityRow } from "@/interfaces/contractor-dashboar
 const ACTIVITY_ROUTES: Record<ActivityKind, { list: string; one?: (id: string) => string }> = {
   MATERIAL_OUTGOING: { list: "/material-outgoing", one: (id) => `/material-outgoing?record=${id}` },
   EQUIPMENT_MOVEMENT: { list: "/site-equipment" },
-  SITE_PROGRESS: { list: "/progress" },
+  // The record itself (JB346 `?record=`): a rain record is not in the 进度记录
+  // list any more (JB429), so the list alone would not show it.
+  SITE_PROGRESS: { list: "/progress", one: (id) => `/progress?record=${id}` },
   DISPOSAL: { list: "/waste-clearance?kind=disposal", one: (id) => `/waste-clearance?kind=disposal&record=${id}` },
   // JB405 (客户 12-12 事项 8): an order opens in its 环保材料出场申请.
   WASTE_DISPATCH: { list: "/waste-outgoing", one: (id) => `/waste-outgoing?dispatch=${id}` },

@@ -21,6 +21,8 @@ export interface WeighTicketRow extends WeighSessionRow {
   purpose?: "INBOUND" | "OUTBOUND" | string;
   /** JB410: the 出货 record an outbound weighing belongs to. */
   outbound_summary?: WeighTicketOutbound | null;
+  /** JB432: the lorry's trip, when the server names it. */
+  task?: string | null;
 }
 
 export interface WeighTicketOutbound {
@@ -108,6 +110,8 @@ export interface OperationLogEntry {
   currency?: string;
   reason?: string;
   reweigh_of_no?: string;
+  /** JB431: the system confirmed it after the second weighing; nobody did. */
+  auto?: boolean;
 }
 
 /** JB413 地磅门口 (客户 12-14 图10): the weighbridge right now. */
@@ -131,6 +135,8 @@ export interface WeighTicketOrder {
 
 export type WeighTicketActionKey =
   | "confirm"
+  | "void"
+  | "reweigh"
   | "add_deduction"
   | "respond_deduction"
   | "settle"
@@ -149,8 +155,16 @@ export type WeighTicketReason =
   | "settlement_issued"
   | "settlement_not_issued"
   | "deductions_open"
-  // JB426: a lorry of a multi-lorry order has no confirmed ticket yet.
-  | "trips_unfinished";
+  // JB432: a load weighed with no lorry named waits for the named ones.
+  | "trips_unfinished"
+  // JB431: the ticket itself is voided - nothing is settled on it.
+  | "ticket_voided"
+  // JB431: why 作废 / 重新过磅 is refused - money or goods depend on the ticket.
+  | "ticket_not_voidable"
+  | "outbound_recorded"
+  | "intake_recorded"
+  | "einvoice_uploaded"
+  | "stock_used";
 
 export interface WeighTicketAction {
   allowed: boolean;
@@ -185,17 +199,15 @@ export interface WeighTicket extends WeighTicketRow {
   open_deductions: number;
   settlement: Settlement | null;
   settlement_waived: { at: string; reason: string } | null;
-  actions: Record<WeighTicketActionKey, WeighTicketAction>;
+  actions: Record<Exclude<WeighTicketActionKey, "void" | "reweigh">, WeighTicketAction> &
+    Partial<Record<"void" | "reweigh", WeighTicketAction>>;
   /** JB413: 操作日志, oldest first. */
   operation_log?: OperationLogEntry[];
   /** JB426 (客户 12-15 事项 5): 第N车 this ticket weighed. */
   trip_no?: number | null;
-  /** JB426: the order's lorries, when it has more than one. */
+  /** JB426 / JB432: set when the order has more than one lorry; every figure here is this ticket's own lorry. */
   order_lorries?: {
     trip_count: number;
-    /** JB426 walk fix: lorries whose confirmed ticket the total adds up. */
-    confirmed_count?: number;
-    order_net_weight_kg: string | null;
     unfinished_trips: number[];
   } | null;
 }

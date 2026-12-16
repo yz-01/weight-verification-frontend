@@ -182,7 +182,8 @@ function TraceDashboard({ features }: { features: string[] }) {
   });
   const progress = useQuery({
     queryKey: ["site-progress", "dashboard-count"],
-    queryFn: () => getSiteProgressRecords({ page_size: 1 }),
+    // As 工程进度 → 进度记录 counts them: no rain record (JB429).
+    queryFn: () => getSiteProgressRecords({ page_size: 1, rain: "0" }),
     enabled: progressEnabled,
   });
   const safety = useQuery({

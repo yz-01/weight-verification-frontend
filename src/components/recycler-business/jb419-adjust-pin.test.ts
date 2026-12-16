@@ -42,7 +42,7 @@ describe("调整库存 is signed with the six-digit PIN (事项 4)", () => {
       'accessorKey: "quantity_kg"',
       'accessorKey: "company_balance_after_kg"',
       'accessorKey: "operator_name"',
-      'row.original.kind === "ADJUSTMENT" ? row.original.reason',
+      'row.kind === "ADJUSTMENT" ? row.reason', // JB431: in MovementTicket now
     ]) {
       expect(inventory).toContain(kept);
     }
