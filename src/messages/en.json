@@ -28776,6 +28776,9 @@
       "checkNote": "The system did not confirm this ticket by itself. Check the weights: press [Confirm ticket] if they are right, or re-weigh or void it if not.",
       "confirmFirst": "Confirm the ticket first.",
       "notNow": "This cannot be done now."
+    },
+    "inventory": {
+      "reversal": "Ticket {no} voided, stock taken back"
     }
   },
   "jb432": {

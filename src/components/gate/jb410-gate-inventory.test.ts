@@ -116,7 +116,7 @@ describe("库存管理 (事项 9)", () => {
   });
 
   it("ledger: type, source, ticket link, weight, company total, amount, operator", () => {
-    expect(inventory).toContain("href={`/weighing/${row.original.weigh_session}`}");
+    expect(inventory).toContain("href={`/weighing/${row.weigh_session}`}");
     expect(inventory).toContain("company_balance_after_kg");
     expect(inventory).toContain("setInventoryAmount(movement.id");
     expect(inventory).toContain("operator_name");

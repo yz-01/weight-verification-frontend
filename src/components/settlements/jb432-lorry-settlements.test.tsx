@@ -129,6 +129,9 @@ describe("where an order number is shown, the lorry is too", () => {
     const page = read("src/components/weighing/weigh-ticket.tsx");
     expect(page).toContain("...(ticket.order_lorries ? { session: ticket.id } : {})");
     expect(page).toContain("...(task ? { task } : {}), unit_price: unitPrice");
+    // The ticket names its trip; the order's lorries are asked for only when it does not.
+    expect(page).toContain("ticket.task ?? lorry?.task ?? undefined");
+    expect(page).toContain("several && !ticket.task && !issued");
     expect(read("src/components/deductions/create-deduction.tsx")).toContain("several ? { ...value, task } : value");
   });
 
