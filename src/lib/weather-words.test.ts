@@ -41,7 +41,7 @@ describe("the word for a weather reading", () => {
     // Since JB400 the daily report's line is built by the server, whose
     // ``daily_report_weather.weather_word_key`` is this same list.
     const form = read("components/progress/daily-reports.tsx");
-    expect(form).toContain('const weatherWords = followsDays ? (weather.data?.text ?? "") : "";');
+    expect(form).toContain('const weatherLine = weather.data?.text ?? "";');
   });
 
   it("has a word in every language for each of them", () => {
@@ -88,8 +88,8 @@ describe("日报天气: the box, the list, the report centre", () => {
     const weather = `${zh.headquarters.reference.temperature.replace("{value}", "27")} ${zh.headquarters.reference.weather.drizzle}`;
     expect(weather).toBe("27°C 毛毛雨");
     const form = read("components/progress/daily-reports.tsx");
-    // Since JB400 the server builds the line (rain records, 晴天, today's weather).
-    expect(form).toContain("const offeredName = report && !autoWeather ? reportWeather(report) : weatherWords;");
+    // The server builds the line, and since JB428 (客户 12-17 事项 1) alone.
+    expect(form).toContain('const weatherLine = weather.data?.text ?? "";');
     expect(form).not.toContain('t("reports.defaultNameWeather"');
     for (const messages of [zh, zhTW, en, ms]) {
       expect(messages.progressPage.reports.weatherFilled).toBeTruthy();
@@ -105,17 +105,16 @@ describe("the form", () => {
   it("reads the line at the report's own project for the days chosen (JB400, was: today only)", () => {
     // 客户 12-12 事项 3 「根据所选日期范围，自动关联现有雨天记录」 replaced
     // JB186 「开始日期不是今天就不带」: every range is filled, by the server.
-    expect(form).toContain('queryKey: ["daily-reports", "weather", project, from, weatherLast, locale],');
-    expect(form).toContain("enabled: followsDays && Boolean(project && from),");
+    // JB423 / JB428 (客户 12-17 事项 1): whatever days are chosen, always.
+    expect(form).toContain('queryKey: ["daily-reports", "weather", project, report?.id ?? "", locale],');
+    expect(form).toContain("enabled: Boolean(project),");
     expect(form).not.toContain("reportTakesWeather(");
   });
 
-  it("shows the line offered until the writer types, then leaves the box to him", () => {
-    expect(form).toContain("const [typedName, setName] = useState<string | null>(null);");
-    expect(form).toContain("const name = typedName ?? offeredName;");
-  });
-
-  it("says where the weather came from, or that none could be read", () => {
-    expect(form).toContain('{weatherWords ? t400("hint") : t400("none")}');
+  // JB428 (客户 12-17 事项 1 「此栏必须锁定为只读，不允许用户手动修改、删除或覆盖」),
+  // over 「保留人工修改功能」: jb428-daily-report-weather.test has the rest.
+  it("shows the line and leaves nothing to type", () => {
+    expect(form).not.toContain("typedName");
+    expect(form).toContain('t428(weather.data?.kept ? "kept" : "hint")');
   });
 });

@@ -58,7 +58,9 @@ export function PhaseSelect({
 }) {
   const t = useTranslations("jb412");
   const phases = usePhaseOptions(project);
-  const rows = phases.data?.results ?? [];
+  // JB429 (客户 12-17 事项 2 「雨天记录不得参与…Package进度」): rain is no Package;
+  // a task that has it already keeps showing it.
+  const rows = (phases.data?.results ?? []).filter((phase) => !phase.is_rain || phase.id === value);
   return (
     <>
     <QueryFailedNote query={phases} what={t("field")} />

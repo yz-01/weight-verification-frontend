@@ -56,23 +56,27 @@ export const collectDailyReportEntries = (query: {
 }) => api.get<DailyReportCollection>("/api/daily-reports/collect_entries/", query);
 
 /**
- * The 日报天气 line for a report of `project` over these days (JB400, 客户
- * 12-12 事项 3): built by the server from the project's rain records - 晴天
- * for a day without, the weather now for today - in the reader's language.
- * `text` is null for a project this reader cannot see, "" when nothing is
- * known. Silent - the form says so itself and the box stays his to fill.
+ * The 日报天气 line a save would write now (JB400, JB423, JB428 客户 12-17
+ * 事项 1 「必须由系统自动生成」): the project's rain from its first rain record
+ * to today and today's live weather, in the reader's language - for a saved
+ * `report`, the line saving it would leave. Shown only: the server makes the
+ * line itself at every save. `text` is null for a project this reader cannot
+ * see. Silent - the form says so itself.
  */
 export interface DailyReportWeatherLine {
   text: string | null;
   rain: { days: number; times: number; minutes: number } | null;
   today_weather: string | null;
   weather: WeatherReading | null;
+  /** The line the system made on the day the report was written stays (JB428). */
+  kept?: boolean;
+  /** Words somebody typed before JB428, which the line takes the place of. */
+  replaces?: string | null;
 }
 
 export const getDailyReportWeather = (query: {
   project: string;
-  date_from: string;
-  date_to: string;
+  report?: string;
   lang: string;
 }) => api.get<DailyReportWeatherLine>("/api/daily-reports/get_weather/", query, { silent: true });
 

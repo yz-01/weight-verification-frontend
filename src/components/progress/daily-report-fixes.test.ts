@@ -30,9 +30,9 @@ describe("a daily report's days (D5, JB416)", () => {
     const tsx = source();
     expect(tsx).not.toMatch(/MAX_REPORT_DAYS/);
     expect(tsx).not.toMatch(/reports\.maxDays/);
-    // The collection and the weather line both read every day chosen.
+    // The collection reads every day chosen; the weather line no day at all
+    // since JB428 (客户 12-17 事项 1: the server's own, from the first rain to today).
     expect(tsx).toMatch(/const lastDay = to && to >= from \? to : from;/);
-    expect(tsx).toMatch(/const weatherLast = to && to >= from \? to : from;/);
   });
 });
 
