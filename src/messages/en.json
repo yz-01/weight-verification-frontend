@@ -26994,6 +26994,8 @@
       "body": "Drivers do not sign in. Please open the task link the office sent you."
     },
     "auditField": {
+      "report_weather": "Report weather",
+      "rain_records_counted": "Rain records counted in it",
       "acceptance_status": "Acceptance status",
       "account_portal": "Account's portal",
       "archive_rules_lock_after_archive": "Lock after archiving",
@@ -27977,11 +27979,6 @@
       "systemOpened": "Opened by the system"
     }
   },
-  "jb400": {
-    "hint": "Filled in from this project's rain records, added up from the first rain to today, with today's live weather. You can change it.",
-    "none": "Nothing to fill in. Type it yourself, or leave it empty.",
-    "refill": "Fill in again from the rain records"
-  },
   "jb423": {
     "autoHint": "Every record, note and photo from the first to the last day goes into the report by itself - nothing to tick. Change the days and it updates."
   },
@@ -28743,5 +28740,12 @@
       "noGps": "No position yet",
       "updatedAt": "Updated {time}"
     }
+  },
+  "jb428": {
+    "hint": "Filled in by the system from this project's rain records, added up from the first rain to today, with today's live weather. It cannot be changed. To add anything about the weather, write it in the report below.",
+    "kept": "The system filled this line in on the day the report was written. It keeps that day's weather and cannot be changed. To add anything about the weather, write it in the report below.",
+    "replaces": "This report's weather was: \"{line}\". Saving replaces it with the line made by the system; the old words stay in the change history. Write them in the report below if you still need them.",
+    "loading": "Being filled in…",
+    "none": "It cannot be read right now. The system fills it in when you save."
   }
 }

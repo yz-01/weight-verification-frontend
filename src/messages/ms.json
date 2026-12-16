@@ -26994,6 +26994,8 @@
       "body": "Pemandu tidak perlu log masuk. Sila buka pautan tugas yang dihantar oleh pejabat."
     },
     "auditField": {
+      "report_weather": "Cuaca laporan",
+      "rain_records_counted": "Rekod hujan yang dikira",
       "acceptance_status": "Status penerimaan",
       "account_portal": "Portal akaun",
       "archive_rules_lock_after_archive": "Kunci selepas diarkib",
@@ -27977,11 +27979,6 @@
       "systemOpened": "Dibuka oleh sistem"
     }
   },
-  "jb400": {
-    "hint": "Diisi daripada rekod hujan projek ini, dijumlahkan dari hujan pertama hingga hari ini, dengan cuaca semasa hari ini. Anda boleh mengubahnya.",
-    "none": "Tiada apa untuk diisi. Taip sendiri, atau biarkan kosong.",
-    "refill": "Isi semula daripada rekod hujan"
-  },
   "jb423": {
     "autoHint": "Setiap rekod, catatan dan foto dari hari pertama hingga terakhir dimasukkan ke laporan sendiri - tiada apa perlu ditanda. Tukar tarikh dan ia dikemas kini."
   },
@@ -28743,5 +28740,12 @@
       "noGps": "Belum ada kedudukan",
       "updatedAt": "Dikemas kini {time}"
     }
+  },
+  "jb428": {
+    "hint": "Diisi oleh sistem daripada rekod hujan projek ini, dijumlahkan dari hujan pertama hingga hari ini, dengan cuaca semasa hari ini. Ia tidak boleh diubah. Untuk menambah maklumat cuaca, tulis dalam laporan di bawah.",
+    "kept": "Sistem mengisi baris ini pada hari laporan ditulis. Ia menyimpan cuaca hari itu dan tidak boleh diubah. Untuk menambah maklumat cuaca, tulis dalam laporan di bawah.",
+    "replaces": "Cuaca laporan ini dahulu ialah: \"{line}\". Menyimpan menggantikannya dengan baris yang dibuat oleh sistem; perkataan lama kekal dalam sejarah perubahan. Tulis dalam laporan di bawah jika masih perlu.",
+    "loading": "Sedang diisi…",
+    "none": "Tidak dapat dibaca buat masa ini. Sistem mengisinya apabila anda menyimpan."
   }
 }
