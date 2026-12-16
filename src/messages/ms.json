@@ -28777,6 +28777,9 @@
       "checkNote": "Sistem tidak mengesahkan tiket ini sendiri. Semak berat: tekan [Sahkan tiket] jika betul, atau timbang semula atau batalkan jika tidak.",
       "confirmFirst": "Sahkan tiket dahulu.",
       "notNow": "Ini tidak boleh dibuat sekarang."
+    },
+    "inventory": {
+      "reversal": "Tiket {no} dibatalkan, stok dikembalikan"
     }
   },
   "jb432": {

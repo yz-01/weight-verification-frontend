@@ -182,6 +182,8 @@ export interface InventoryMovement {
   balance_before_kg?: string | null;
   /** JB419: who signed the adjustment with the sign-off PIN ("" otherwise). */
   signed_by_name?: string;
+  /** JB431: the voided 地磅单 whose stock this row takes back; null otherwise. */
+  reverses_session_no?: string | null;
 }
 
 export interface InventoryAdjustmentPayload {
