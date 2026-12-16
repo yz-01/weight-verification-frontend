@@ -4266,6 +4266,7 @@
       "title": "登入",
       "userSuspended": "此賬號已停用，請聯繫管理員。"
     },
+    "pilotNotice": "本系統目前處於客戶試用階段（Pilot Programme），部分功能仍在持續優化與完善。",
     "portalNavigation": "MSE 登入入口",
     "reset": {
       "confirmPassword": "確認密碼",
@@ -27836,13 +27837,13 @@
       "note": "更換後，舊郵箱會收到一封通知。"
     },
     "terms": {
-      "title": "使用條款及隱私聲明",
+      "title": "使用條款及個人資料保護聲明",
       "subtitle": "MSE Trace",
       "version": "版本：{version}",
       "language": "語言",
       "back": "返回註冊",
       "termsTitle": "使用條款",
-      "privacyTitle": "隱私聲明",
+      "privacyTitle": "個人資料保護聲明",
       "points": {
         "use": "MSE Trace 用來記錄和管理你公司工地的資料（材料、設備、人員、文件等）。請只填寫真實的資料。",
         "account": "每個人用自己的郵箱和密碼登入，不要把密碼給別人。你公司的管理員負責邀請和管理公司裡的帳號。",

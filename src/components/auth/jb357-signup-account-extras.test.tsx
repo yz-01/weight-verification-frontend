@@ -79,7 +79,7 @@ describe("事项 11: the sign-up asks only the four details and the terms", () =
     }
     expect(html).toContain('data-signup-step="1"');
     expect(html).toContain("第 1 步，共 3 步");
-    expect(html).toContain("使用条款及隐私声明");
+    expect(html).toContain("使用条款及个人资料保护声明"); // 客户 12-17 事项 11: the name
   });
 
   it("sends the terms version it shows", () => {
@@ -184,7 +184,7 @@ describe("10.9: at least 8, a phrase is fine, an eye on every password box", () 
 describe("10.10: the terms in three languages, with their version", () => {
   it("中文, the version and PDPA", () => {
     const html = render(<SignupTerms />);
-    expect(html).toContain("使用条款及隐私声明");
+    expect(html).toContain("使用条款及个人资料保护声明"); // 客户 12-17 事项 11: the name
     expect(html).toContain(`版本：${TERMS_VERSION}`);
     expect(html).toContain("《2010 年个人资料保护法令》（PDPA）");
     expect(html).toContain("一般 14 天");
