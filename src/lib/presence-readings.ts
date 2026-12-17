@@ -31,6 +31,8 @@ export const KEEP_FOR_MS = 2 * 60_000;
 
 let waiting: PresenceReading[] = [];
 let sequence = 0;
+/** The newest reading taken, sent or not (JB434). */
+let latest: PresenceReading | null = null;
 const arrivals = new Set<() => void>();
 
 /** One reading from a fix, rounded to what the server stores. */
@@ -58,7 +60,29 @@ export function pushReading(reading: PresenceReading): void {
     return;
   }
   waiting = [...waiting, reading].slice(-MAX_WAITING);
+  if (!latest || reading.recorded_at >= latest.recorded_at) latest = reading;
   for (const listener of arrivals) listener();
+}
+
+/** A form takes a reading this young and this sure as "where I am now" (JB434). */
+export const USABLE_FOR_MS = 30_000;
+export const USABLE_ACCURACY_M = 100;
+
+/**
+ * The tracker's newest reading when it is still where the phone is now, or
+ * null (JB434, 客户 12-17 图 4: 「Getting a location took too long」 on a form
+ * while the app behind it had a position). It keeps its own time and accuracy;
+ * an older or vaguer one is never handed out.
+ */
+export function usableReading(now = Date.now()): PresenceReading | null {
+  if (!latest || latest.accuracy === null) return null;
+  if (now - Date.parse(latest.recorded_at) > USABLE_FOR_MS) return null;
+  return Number(latest.accuracy) <= USABLE_ACCURACY_M ? latest : null;
+}
+
+/** Whether this visit ever had a fix: the permission prompt is long answered. */
+export function everLocated(): boolean {
+  return latest !== null;
 }
 
 /** Everything waiting, oldest first, and the queue emptied. */
@@ -115,5 +139,6 @@ export function watchPresenceStatus(watcher: () => void): () => void {
 export function resetPresenceReadings(): void {
   waiting = [];
   sequence = 0;
+  latest = null;
   status = { answer: null, error: "" };
 }

@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/select";
 import { usePhoneOffline } from "@/hooks/use-phone-offline";
 import type { Project } from "@/interfaces/contractor";
+import { phoneProjects } from "@/lib/phone-project";
 import { PROJECT_OPTIONS_KEY, loadProjectOptions } from "@/lib/project-options";
 
 /**
@@ -81,7 +82,12 @@ export function ProjectPicker({
   const options = projects ?? (current.active ? current.projects : data?.results) ?? [];
   const loading = projectsLoading ?? (current.active ? current.loading : shouldLoadProjects && isLoading);
   const failed = projectsError ?? (shouldLoadProjects && isError);
-  const boundProject = user?.is_field_staff
+  // JB435: on a phone with several projects a record that names one of them
+  // (a task of the other site) keeps it; an empty one starts on the chosen one.
+  const several = phoneProjects(user);
+  const boundProject = several.some((project) => project.id === value)
+    ? value
+    : user?.is_field_staff
     ? user.active_project?.project_id ?? (options.length === 1 ? options[0].id : "")
     : "";
   useEffect(() => {
@@ -115,6 +121,7 @@ export function ProjectPicker({
 
   if (boundProject) {
     const name = options.find((project) => project.id === boundProject)?.name
+      ?? several.find((project) => project.id === boundProject)?.name
       ?? user?.active_project?.project_name;
     return <p className="min-w-0 break-words py-2 text-sm font-medium">{name}</p>;
   }

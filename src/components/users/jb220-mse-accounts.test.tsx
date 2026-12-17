@@ -100,7 +100,7 @@ describe("现场人员链接 for a customer's phone account", () => {
 
   it("重发 and 重置手机 wait for the customer too", () => {
     expect(source).toContain('accountWritesClosed(me, chosenStaff) ? access("reason.accounts")');
-    expect(source.match(/disabledReason=\{accountsReason\}/g)?.length).toBe(2);
+    expect(source.match(/disabledReason=\{accountsReason\}/g)?.length).toBe(3);
   });
 
   it("MSE picks among that customer's projects from the project directory, not its projects list", () => {
