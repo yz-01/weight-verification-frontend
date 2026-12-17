@@ -46,6 +46,8 @@ export const RECENT_FIX_MS = 2 * 60_000;
 /** What a still phone can nearly always give: Wi-Fi and masts, no satellites. */
 const COARSE_OPTIONS: PositionOptions = { enableHighAccuracy: false, maximumAge: 0, timeout: 15_000 };
 
+const QUICK_AFTER_MS = 4_000;
+
 export function FieldLocationTracker() {
   const t = useTranslations("fieldStaffPwa.locationTracker");
   const queryClient = useQueryClient();
@@ -84,6 +86,7 @@ export function FieldLocationTracker() {
   /** `start`, for what is defined before it. */
   const restart = useRef<() => void>(() => undefined);
   const restartTimer = useRef<number | undefined>(undefined);
+  const quickTimer = useRef<number | undefined>(undefined);
 
   const explainError = useCallback((locationError: GeolocationPositionError) => {
     // A watch that reports an error goes on running: forgetting its id left it
@@ -199,10 +202,30 @@ export function FieldLocationTracker() {
       explainError,
       WATCH_OPTIONS,
     );
+    // JB434: indoors the satellites may never answer while Wi-Fi does at once.
+    // With nothing after a few seconds the quick position is asked for as well;
+    // it is judged by its own accuracy like any other reading.
+    const asked = Date.now();
+    window.clearTimeout(quickTimer.current);
+    quickTimer.current = window.setTimeout(() => {
+      if (!mounted.current || lastFixAt.current >= asked) return;
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          if (!mounted.current) return;
+          lastFixAt.current = Date.now();
+          pushReading(readingFrom(position.coords, position.timestamp));
+        },
+        () => undefined,
+        COARSE_OPTIONS,
+      );
+    }, QUICK_AFTER_MS);
   }, [clearWatcher, explainError, t]);
   useEffect(() => {
     restart.current = () => start(true);
-    return () => window.clearTimeout(restartTimer.current);
+    return () => {
+      window.clearTimeout(restartTimer.current);
+      window.clearTimeout(quickTimer.current);
+    };
   }, [start]);
 
   /**
