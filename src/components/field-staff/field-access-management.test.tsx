@@ -22,8 +22,9 @@ vi.mock("@/services/api-client", () => ({
 vi.mock("@/components/ui/dialog", async () =>
   (await import("@/components/shared/record-detail-test-kit")).inlineDialogModule(),
 );
+let headOffice = false;
 vi.mock("@/components/providers/auth-provider", () => ({
-  useAuth: () => ({ user: { id: "hq", portal: "MSE_TRACE" }, can: () => true }),
+  useAuth: () => ({ user: { id: "hq", portal: "MSE_TRACE" }, can: () => true, canAny: () => headOffice }),
 }));
 vi.mock("@/components/field-staff/field-draft", () => ({
   FieldDraft: ({ children }: { children: React.ReactNode }) => <>{children}</>,
@@ -123,5 +124,14 @@ describe("the refusals read in the reader's language", () => {
     // 移出 frees the number as well as 删除 does (JB148).
     expect(zh.errors.field.phone_in_use).toContain("移出项目");
     expect(zh.errors.field.phone_in_use).toContain("删除");
+  });
+});
+
+describe("JB435 (客户 12-17): 特殊人员由公司总部指定", () => {
+  it("head office sees the tick; a project manager does not", () => {
+    headOffice = true;
+    expect(render(null)).toContain(zh.jb435.allow);
+    headOffice = false;
+    expect(render(null)).not.toContain(zh.jb435.allow);
   });
 });

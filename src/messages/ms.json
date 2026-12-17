@@ -4025,6 +4025,7 @@
       "settings_update_by_platform": "Tetapan syarikat diubah oleh MSE",
       "project_supplier_added": "Pembekal ditambah ke projek",
       "project_supplier_removed": "Pembekal dikeluarkan dari projek",
+      "phone_many_projects": "Tetapan telefon boleh guna beberapa projek",
       "field_account_moved": "Akaun telefon dipindahkan ke projek baharu",
       "project_permissions_changed": "Kebenaran projek diubah",
       "report_anomaly": "Anomali pelupusan dilaporkan",
@@ -27081,6 +27082,7 @@
       "operation": "Tindakan",
       "people": "Orang",
       "permissions": "Kebenaran",
+      "phone_many_projects": "Boleh guna beberapa projek",
       "permissions_off": "Kebenaran dimatikan",
       "phone_released": "Nombor dilepaskan",
       "photo": "Foto",
@@ -28817,5 +28819,30 @@
   },
   "jb430": {
     "offByOther": "Orang lain telah mematikan suis ini untuk anda. Minta orang itu atau Pentadbir Syarikat terbina dalam menghidupkannya."
+  },
+  "jb434": {
+    "title": "Telefon yang belum dikira di tapak, dan sebabnya",
+    "never": "Belum menerima lokasi daripada telefon ini. Minta dia buka aplikasi telefon dan benarkan lokasi.",
+    "silent": "Telefon tidak lagi melaporkan lokasi. Kali terakhir: {at}. Minta dia buka aplikasi telefon.",
+    "vague": "Telefon melaporkan lokasi, tetapi ketepatannya kira-kira {accuracy} m, jadi belum pasti dia di dalam pagar. Berhampiran tingkap atau di luar lebih tepat.",
+    "vagueUnknown": "Telefon melaporkan lokasi, tetapi tidak cukup tepat untuk memastikan dia di dalam pagar. Berhampiran tingkap atau di luar lebih tepat.",
+    "confirming": "Di dalam pagar, sedang disahkan. Kemasukan direkodkan dalam beberapa saat.",
+    "outside": "Kini di luar pagar.",
+    "note": "Tidak perlu tetapkan semula pagar geo. Kemasukan direkodkan sendiri apabila telefon mendapat lokasi yang tepat.",
+    "computerVague": "Lokasi komputer ini tidak cukup tepat (kira-kira {accuracy} m) untuk menentukan sama ada anda di dalam pagar tapak. Komputer biasanya tiada GPS. Sila daftar masuk melalui telefon."
+  },
+  "jb435": {
+    "now": "Projek semasa",
+    "choose": "Pilih projek",
+    "switch": "Tukar",
+    "title": "Anda di projek mana sekarang?",
+    "help": "Foto dan rekod selepas ini disimpan ke projek yang anda pilih. Anda boleh tukar pada bila-bila masa.",
+    "badge": "Beberapa projek",
+    "allow": "Orang ini boleh menggunakan beberapa projek (ditetapkan oleh ibu pejabat)",
+    "allowHelp": "Untuk orang yang menjaga beberapa tapak, seperti bos, pengurus projek atau pegawai keselamatan. Jangan tanda untuk pekerja biasa.",
+    "pickHint": "Pilih satu atau lebih projek. Dia menukarnya sendiri di telefon tanpa log masuk semula.",
+    "save": "Simpan projek",
+    "saveHelp": "Telefon boleh menggunakannya serta-merta. Tiada pautan atau PIN baharu diperlukan.",
+    "saved": "Disimpan. Telefon tidak perlu log masuk semula."
   }
 }

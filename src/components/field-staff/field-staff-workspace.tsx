@@ -785,7 +785,7 @@ function FieldAttendancePanel() {
   const [error, setError] = useState("");
   const attendance = useQuery({ queryKey: ["field-staff", "attendance"], queryFn: () => getAttendance({ page_size: 30, sort_by: "occurred_at", sort_order: "desc" }) });
   const today = useMemo(() => (attendance.data?.results ?? []).filter((row) => row.user === user?.id && new Date(row.occurred_at).toDateString() === new Date().toDateString()), [attendance.data, user?.id]);
-  const selectedProject = project || today[0]?.project || "";
+  const selectedProject = project || user?.active_project?.project_id || today[0]?.project || "";
   const submit = useMutation({
     mutationFn: async () => {
       if (!user || !selfie || !fix) throw new Error("missing");

@@ -13,6 +13,7 @@ import {
 
 import type { CurrentUser } from "@/interfaces/auth";
 import { ApiError } from "@/interfaces/api";
+import { getPhoneProject, onPhoneProject, watchPhoneProject } from "@/lib/phone-project";
 import {
   clearFieldSession,
   clearDriverTokens,
@@ -197,7 +198,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 8000),
   });
 
-  const user = data ?? null;
+  // JB435: a phone on several projects is on the one chosen on it.
+  const account = data ?? null;
+  const phoneProject = useSyncExternalStore(
+    watchPhoneProject,
+    () => getPhoneProject(account?.id ?? ""),
+    () => "",
+  );
+  const user = useMemo(() => onPhoneProject(account, phoneProject), [account, phoneProject]);
   // JB211 (walk F-A7): read from the answer itself, not from the query's
   // status - asking again after a failure puts the status back to "pending",
   // and that used to read as signed out (`lib/session-check`).

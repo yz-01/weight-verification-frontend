@@ -137,6 +137,24 @@ export function getWorkforcePresence(params: {
   );
 }
 
+/** A phone account not on site, and why (JB434). */
+export interface PhoneSignal {
+  user_id: string;
+  full_name: string;
+  project_id: string;
+  project_name: string;
+  state: "never" | "silent" | "vague" | "confirming" | "outside";
+  last_reading_at: string | null;
+  accuracy_m: string | null;
+}
+
+export function getPhoneSignals(project?: string): Promise<{ results: PhoneSignal[] }> {
+  return api.get<{ results: PhoneSignal[] }>(
+    "/api/field-staff-positions/get_phone_signals/",
+    project ? { project } : {},
+  );
+}
+
 /**
  * Everybody on site now, at their newest point inside the fence. Drawn on the
  * office's 人员进场, 人员实时位置 and head-office maps.
