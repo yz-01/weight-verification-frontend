@@ -26,20 +26,23 @@ import type { SiteEquipment } from "@/interfaces/contractor-ops";
 import type { CurrentUser } from "@/interfaces/auth";
 import { getFieldBootstrapToken, hasFieldSession } from "@/lib/auth-token";
 import { EQUIPMENT_SCAN_PATH } from "@/lib/machine-scan";
+import { phoneProjects, setPhoneProject } from "@/lib/phone-project";
 import { redirectWithFallback, withReturnPath } from "@/lib/portal";
 import { lookupEquipmentByScan } from "@/services/contractor-ops.service";
 
 /** Where a signed-in reader goes for this machine, or why not. */
 export function equipmentScanTarget(
   machine: Pick<SiteEquipment, "id" | "project" | "status">,
-  user: Pick<CurrentUser, "is_field_staff" | "active_project">,
-): { href: string } | { otherProject: true } {
+  user: Pick<CurrentUser, "is_field_staff" | "active_project" | "field_projects">,
+): { href: string; switchTo?: string } | { otherProject: true } {
   if (user.is_field_staff) {
     const bound = user.active_project?.project_id;
-    if (bound && bound !== machine.project) return { otherProject: true };
+    // JB435: on several projects, the machine's own site becomes the phone's.
+    const mine = phoneProjects(user).some((project) => project.id === machine.project);
+    if (bound && bound !== machine.project && !mine) return { otherProject: true };
     const direction = machine.status === "ON_SITE" ? "EXIT" : "ENTRY";
     const query = new URLSearchParams({ record: "equipment", direction, machine: machine.id });
-    return { href: `/field-staff?${query.toString()}` };
+    return { href: `/field-staff?${query.toString()}`, ...(mine ? { switchTo: machine.project } : {}) };
   }
   const query = new URLSearchParams({ view: "register", machine: machine.id, project: machine.project });
   return { href: `/site-equipment?${query.toString()}` };
@@ -74,9 +77,12 @@ export function EquipmentScanLanding() {
   const signIn = !isLoading && !user && Boolean(machineId);
   const fieldHref = signIn && hasFieldSession() ? fieldScanHref(machineId) : null;
   const href = (target && "href" in target ? target.href : null) ?? fieldHref;
+  const switchTo = target && "href" in target ? target.switchTo : undefined;
+  const readerId = user?.id;
   useEffect(() => {
+    if (switchTo && readerId) setPhoneProject(readerId, switchTo);
     if (href) redirectWithFallback(router, href, 1_200);
-  }, [href, router]);
+  }, [href, readerId, router, switchTo]);
   // The worker's own phone app keeps its sign-in: straight to it, and back
   // here. Anybody else chooses below.
   useEffect(() => {

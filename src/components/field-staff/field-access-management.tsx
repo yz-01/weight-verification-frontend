@@ -49,6 +49,7 @@ import {
   getFieldStaff,
   resetFieldDevice,
   reissueFieldInvitation,
+  setManyProjects,
   setFieldStaffEmployer,
   type FieldInvitationResult,
   type FieldPlace,
@@ -97,7 +98,11 @@ function FieldAccessManagementContent({
   const t = useTranslations("fieldAccessAdmin");
   const follows = useTranslations("jb342.office");
   const access = useTranslations("mseAccess");
-  const { user: me } = useAuth();
+  const { user: me, canAny } = useAuth();
+  const manyWords = useTranslations("jb435");
+  // JB435 (客户 12-17: 特殊人员由公司总部指定): the server asks the same.
+  const isHeadOffice = canAny(["user.create", "user.update"]);
+  const [manyChoice, setManyChoice] = useState<boolean | null>(null);
   // JB220 (D5): MSE picks among that customer's projects from the project
   // directory (code, name, status); the projects list is the customer's own.
   const platformCompany = me?.is_platform_staff ? initialUser?.company ?? undefined : undefined;
@@ -175,23 +180,35 @@ function FieldAccessManagementContent({
   };
   const currentProjectIds = accessInfo.data?.projects.map((project) => project.id) ?? [];
   const currentOpen = currentProjectIds.filter(isOpenProject);
-  const onSeveral = mode === "existing" && currentOpen.length > 1;
+  const manyWas = mode === "existing" && Boolean(chosenStaff?.phone_many_projects);
+  const mayMany = manyChoice ?? manyWas;
+  const onSeveral = !mayMany && mode === "existing" && currentOpen.length > 1;
   const current = currentOpen.length > 0 ? currentOpen : currentProjectIds;
   // A draft kept from before JB148 may hold two: that is no choice at all.
-  const chosen = projectIds?.length === 1 ? projectIds : null;
+  const chosen = projectIds && (mayMany || projectIds.length === 1) ? projectIds : null;
   const selectedProjectIds =
-    chosen ?? (mode === "existing" && current.length === 1 ? current : []);
+    chosen ?? (mode === "existing" && (mayMany || current.length === 1) ? current : []);
+  const savesPlaces = mode === "existing" && isHeadOffice && (mayMany || manyWas);
 
   // Whether this save puts the person on another project (said in the
   // result, JB342 B5) - known only before the answer resets the form.
   const [moved, setMoved] = useState(false);
+  const savePlaces = useMutation({
+    mutationFn: () => setManyProjects(existingUserId, mayMany, selectedProjectIds),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["field-access"] });
+      setManyChoice(null);
+      setProjectIds(null);
+    },
+  });
   const create = useMutation({
-    mutationFn: () => {
+    mutationFn: async () => {
       setMoved(
         mode === "new" || !selectedProjectIds.every((id) => currentProjectIds.includes(id)),
       );
+      if (savesPlaces) await setManyProjects(existingUserId, mayMany, selectedProjectIds);
       return mode === "existing"
-        ? reissueFieldInvitation(existingUserId, selectedProjectIds)
+        ? reissueFieldInvitation(existingUserId, savesPlaces ? undefined : selectedProjectIds)
         : createFieldInvitation({
               full_name: fullName.trim(),
               phone: canonicalPhone,
@@ -202,6 +219,7 @@ function FieldAccessManagementContent({
                   ? { role: operatorRole.id }
                   : {}),
               project_ids: selectedProjectIds,
+              ...(mayMany ? { many_projects: true } : {}),
               employer_company_key: employerKeyOf(employer),
             });
     },
@@ -254,6 +272,7 @@ function FieldAccessManagementContent({
     setPhone("");
     setEmail("");
     setProjectIds(null);
+    setManyChoice(null);
     setResult(null);
     create.reset();
   }
@@ -263,12 +282,20 @@ function FieldAccessManagementContent({
     setExistingUserId(userId);
     setPhone(toMobileSubscriberDigits(selected?.phone ?? ""));
     setProjectIds(null);
+    setManyChoice(null);
     create.reset();
   }
 
   function chooseProject(id: string) {
     clearCreateError();
-    setProjectIds([id]);
+    savePlaces.reset();
+    setProjectIds(
+      !mayMany
+        ? [id]
+        : selectedProjectIds.includes(id)
+          ? selectedProjectIds.filter((row) => row !== id)
+          : [...selectedProjectIds, id],
+    );
   }
 
   async function copy(value: string, kind: "link" | "pin" | "all") {
@@ -565,9 +592,31 @@ function FieldAccessManagementContent({
                 label={t("projects")}
                 required
                 error={fieldErrors?.fieldError("project_ids")}
-                hint={t("oneProjectHint")}
+                hint={mayMany ? manyWords("pickHint") : t("oneProjectHint")}
                 className="sm:col-span-2"
               >
+                {isHeadOffice && (
+                  <label
+                    className="mb-2 flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5"
+                    data-testid="field-access-many"
+                  >
+                    <input
+                      type="checkbox"
+                      className="mt-1 size-4 shrink-0"
+                      checked={mayMany}
+                      onChange={(event) => {
+                        clearCreateError();
+                        savePlaces.reset();
+                        setManyChoice(event.target.checked);
+                        setProjectIds(event.target.checked ? selectedProjectIds : null);
+                      }}
+                    />
+                    <span>
+                      <span className="block text-sm font-medium">{manyWords("allow")}</span>
+                      <span className="block text-xs text-muted-foreground">{manyWords("allowHelp")}</span>
+                    </span>
+                  </label>
+                )}
                 {onSeveral && chosen === null && (
                   <p
                     role="alert"
@@ -578,7 +627,7 @@ function FieldAccessManagementContent({
                   </p>
                 )}
                 <div
-                  role="radiogroup"
+                  role={mayMany ? "group" : "radiogroup"}
                   aria-label={t("projects")}
                   className={cn(
                     "max-h-56 overflow-y-auto rounded-lg border",
@@ -592,7 +641,7 @@ function FieldAccessManagementContent({
                       className="flex min-h-11 cursor-pointer items-center gap-3 border-b px-3 py-2 last:border-b-0 hover:bg-muted/40"
                     >
                       <input
-                        type="radio"
+                        type={mayMany ? "checkbox" : "radio"}
                         name="field-access-project"
                         className="size-4 shrink-0"
                         value={project.id}
@@ -617,6 +666,31 @@ function FieldAccessManagementContent({
                       </p>
                     )}
                 </div>
+                {savesPlaces && (
+                  <div className="mt-2 flex flex-wrap items-center gap-3">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      data-testid="field-access-save-places"
+                      requires={[[selectedProjectIds.length, t("projects")]]}
+                      disabled={savePlaces.isPending || Boolean(accountsReason)}
+                      disabledReason={accountsReason}
+                      onClick={() => savePlaces.mutate()}
+                    >
+                      {manyWords("save")}
+                    </Button>
+                    <span className="text-xs text-muted-foreground">
+                      {savePlaces.isSuccess ? manyWords("saved") : manyWords("saveHelp")}
+                    </span>
+                  </div>
+                )}
+                {savePlaces.isError && (
+                  <p role="alert" className="mt-2 text-sm font-medium text-destructive">
+                    {savePlaces.error instanceof ApiError
+                      ? savePlaces.error.fieldError("project_ids") ?? savePlaces.error.message
+                      : t("createError")}
+                  </p>
+                )}
                 <QueryFailedNote className="mt-2" query={projects} what={t("what.projects")} />
                 <QueryFailedNote className="mt-2" query={accessInfo} what={t("what.accessInfo")} />
               </FieldWrapper>

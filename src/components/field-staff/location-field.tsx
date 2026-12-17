@@ -16,6 +16,10 @@ import {
   problemOf,
   requestLocation,
 } from "@/lib/field-location";
+import { onReading, usableReading } from "@/lib/presence-readings";
+
+/** How long after a failed fix the phone is asked again by itself (JB434). */
+const RETRY_AFTER_MS = 5_000;
 
 /**
  * Ask for a position fix, in the order a person can follow.
@@ -144,6 +148,25 @@ export function LocationField({
     attempted.current = true;
     void ask();
   }, [ask, value]);
+
+  /*
+   * JB434 (客户 12-17 图 4): a required position that did not come asks again by
+   * itself, and takes the tracker's next reading the moment there is one - the
+   * worker need not keep pressing 【重试】. Only while there is no position:
+   * a photo record (`allowMissing`) is never given one afterwards.
+   */
+  const waitsAgain = !allowMissing && !value && (problem === "timeout" || problem === "unavailable");
+  useEffect(() => {
+    if (!waitsAgain) return;
+    const timer = window.setTimeout(() => void ask(), RETRY_AFTER_MS);
+    const stop = onReading(() => {
+      if (usableReading()) void ask();
+    });
+    return () => {
+      window.clearTimeout(timer);
+      stop();
+    };
+  }, [ask, waitsAgain]);
 
   return (
     <FieldWrapper className={className} label={label} required={required} error={error} hint={hint}>

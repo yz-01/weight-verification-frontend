@@ -37,6 +37,15 @@ export const SEND_EVERY_MS = 10_000;
  */
 export const WATCH_OPTIONS: PositionOptions = { enableHighAccuracy: true, maximumAge: 0, timeout: 20_000 };
 
+/**
+ * JB434: the watch may fall silent or time out on a phone lying still indoors.
+ * With a fix this recent it is started again quietly, not shown as a failure.
+ */
+export const RECENT_FIX_MS = 2 * 60_000;
+
+/** What a still phone can nearly always give: Wi-Fi and masts, no satellites. */
+const COARSE_OPTIONS: PositionOptions = { enableHighAccuracy: false, maximumAge: 0, timeout: 15_000 };
+
 export function FieldLocationTracker() {
   const t = useTranslations("fieldStaffPwa.locationTracker");
   const queryClient = useQueryClient();
@@ -72,8 +81,23 @@ export function FieldLocationTracker() {
     }
   }, []);
 
+  /** `start`, for what is defined before it. */
+  const restart = useRef<() => void>(() => undefined);
+  const restartTimer = useRef<number | undefined>(undefined);
+
   const explainError = useCallback((locationError: GeolocationPositionError) => {
-    watchId.current = null;
+    // A watch that reports an error goes on running: forgetting its id left it
+    // behind, one more every 30 s (JB434).
+    clearWatcher();
+    if (
+      locationError.code !== locationError.PERMISSION_DENIED &&
+      lastFixAt.current > 0 &&
+      Date.now() - lastFixAt.current < RECENT_FIX_MS
+    ) {
+      window.clearTimeout(restartTimer.current);
+      restartTimer.current = window.setTimeout(() => restart.current(), 3_000);
+      return;
+    }
     const key = locationError.code === locationError.PERMISSION_DENIED
       ? "permissionDenied"
       : locationError.code === locationError.POSITION_UNAVAILABLE
@@ -83,7 +107,7 @@ export function FieldLocationTracker() {
     const denied = locationError.code === locationError.PERMISSION_DENIED;
     setRefused(denied);
     setState(denied ? "blocked" : "unavailable");
-  }, [t]);
+  }, [clearWatcher, t]);
 
   /**
    * Send every reading waiting, oldest first, and keep the answer for the
@@ -176,6 +200,10 @@ export function FieldLocationTracker() {
       WATCH_OPTIONS,
     );
   }, [clearWatcher, explainError, t]);
+  useEffect(() => {
+    restart.current = () => start(true);
+    return () => window.clearTimeout(restartTimer.current);
+  }, [start]);
 
   /**
    * A fresh fix now (JB321): a still phone's watch can go quiet. An old
@@ -184,13 +212,25 @@ export function FieldLocationTracker() {
    */
   const freshFix = useCallback(() => {
     if (!("geolocation" in navigator)) return;
+    const got = (position: GeolocationPosition) => {
+      lastFixAt.current = Date.now();
+      sendAtOnce.current = true;
+      pushReading(readingFrom(position.coords, position.timestamp));
+    };
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        lastFixAt.current = Date.now();
-        sendAtOnce.current = true;
-        pushReading(readingFrom(position.coords, position.timestamp));
+      got,
+      (error) => {
+        if (error.code === error.PERMISSION_DENIED) return;
+        // JB434: no new precise fix - the phone's quick one, with its own
+        // accuracy; failing that the watch itself is started again.
+        navigator.geolocation.getCurrentPosition(
+          got,
+          (again) => {
+            if (again.code !== again.PERMISSION_DENIED && mounted.current) restart.current();
+          },
+          COARSE_OPTIONS,
+        );
       },
-      () => undefined,
       WATCH_OPTIONS,
     );
   }, []);

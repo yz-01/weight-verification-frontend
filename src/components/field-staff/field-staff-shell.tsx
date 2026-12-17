@@ -3,7 +3,7 @@
 import { CloudOff, Loader2, LogOut } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { Fragment, useEffect } from "react";
 
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { ThemeMenu } from "@/components/layout/theme-choice";
@@ -21,6 +21,7 @@ import { FieldLocationTracker } from "@/components/field-staff/field-location-tr
 import { FieldPresenceStatus } from "@/components/field-staff/field-presence-status";
 import { FieldAlertsHint } from "@/components/field-staff/field-alerts-hint";
 import { FieldInstallBanner } from "@/components/field-staff/field-install-banner";
+import { PhoneProjectBar } from "@/components/field-staff/phone-project-bar";
 import { FieldManifestToken } from "@/components/field-staff/field-manifest-token";
 import { FieldNoProject, fieldWaitsForProject } from "@/components/field-staff/field-no-project";
 import { FieldViewport } from "@/components/field-staff/field-viewport";
@@ -123,6 +124,7 @@ export function FieldStaffShell({ children }: { children: React.ReactNode }) {
             </Button>
           </div>
         </div>
+        <PhoneProjectBar />
         {/* Said once, calmly: without network the app still works and the
             records wait on the phone (Lucas 2026-10-23). */}
         {offline ? (
@@ -151,7 +153,11 @@ export function FieldStaffShell({ children }: { children: React.ReactNode }) {
         <MaintenanceBanner className="mb-4 rounded-lg" />
         {/* JB342 B2: on no project the phone stays signed in and waits; the
             next /me that names a project shows the pages again by itself. */}
-        {waiting ? <FieldNoProject /> : children}
+        {/* JB435: on another project every screen starts afresh; what was being
+            filled in waits in that project's own draft. */}
+        <Fragment key={user.active_project?.project_id ?? ""}>
+          {waiting ? <FieldNoProject /> : children}
+        </Fragment>
       </main>
     </div>
   );

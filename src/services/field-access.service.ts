@@ -53,6 +53,8 @@ export interface FieldInvitationPayload {
   /** The role to give, when not 现场人员 - e.g. 门岗保安 (C22). */
   role?: string;
   project_ids: string[];
+  /** Head office only: this phone may be on several projects (JB435). */
+  many_projects?: boolean;
   /**
    * 「人员所属雇主」 (JB379 / JB380): `""` = 本公司, a 劳务分包商's id or
    * `note:<name>`.
@@ -89,6 +91,18 @@ export function reissueFieldInvitation(
   return api.post<FieldInvitationResult>(
     `/api/field-access/${userId}/reissue_invitation/`,
     projectIds ? { project_ids: projectIds } : {},
+    { silent: true },
+  );
+}
+
+/**
+ * Head office: which projects this phone uses, and whether it may be on
+ * several (JB435). No new link or PIN; nobody is signed out.
+ */
+export function setManyProjects(userId: string, many: boolean, projectIds: string[]): Promise<void> {
+  return api.post<void>(
+    `/api/field-access/${userId}/set_many_projects/`,
+    { many_projects: many, project_ids: projectIds },
     { silent: true },
   );
 }
@@ -289,6 +303,8 @@ export interface FieldStaffRow extends UserRow {
    * never the names. More than one is tagged (JB148: one at a time).
    */
   open_project_count?: number;
+  /** Head office lets this phone be on several projects (JB435). */
+  phone_many_projects?: boolean;
   /** Other active identities on this number - a driver's link (JB247). */
   other_identities?: { kind: string; name: string }[];
   /**

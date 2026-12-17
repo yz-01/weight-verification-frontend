@@ -28817,5 +28817,30 @@
   },
   "jb430": {
     "offByOther": "Somebody else switched this off for you. Ask that person or the built-in Company Administrator to switch it on."
+  },
+  "jb434": {
+    "title": "Phones not counted on site, and why",
+    "never": "No position received from this phone yet. Ask them to open the phone app and allow location.",
+    "silent": "The phone has stopped reporting. Last position: {at}. Ask them to open the phone app.",
+    "vague": "The phone reports a position, but it is only accurate to about {accuracy} m, so it is not certain they are inside the fence. Near a window or outdoors it is more accurate.",
+    "vagueUnknown": "The phone reports a position, but it is not accurate enough to be certain they are inside the fence. Near a window or outdoors it is more accurate.",
+    "confirming": "Inside the fence, being confirmed. The entry is recorded in a few seconds.",
+    "outside": "Outside the fence now.",
+    "note": "There is no need to set the geofence again. The entry is recorded by itself once the phone has an accurate position.",
+    "computerVague": "This computer's location is not accurate enough (about {accuracy} m) to tell whether you are inside the site fence. Computers usually have no GPS. Please clock in on the phone instead."
+  },
+  "jb435": {
+    "now": "Current project",
+    "choose": "Choose a project",
+    "switch": "Switch",
+    "title": "Which project are you on now?",
+    "help": "Photos and records from now on are saved to the project you choose. You can switch at any time.",
+    "badge": "Several projects",
+    "allow": "This person may use several projects (set by head office)",
+    "allowHelp": "For people who look after several sites, such as the boss, a project manager or a safety officer. Leave it off for ordinary workers.",
+    "pickHint": "Choose one or more projects. They switch on the phone themselves, without signing in again.",
+    "save": "Save projects",
+    "saveHelp": "The phone can use them at once. No new link or PIN is needed.",
+    "saved": "Saved. The phone does not need to sign in again."
   }
 }

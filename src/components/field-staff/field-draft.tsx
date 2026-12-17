@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useAuth } from "@/components/providers/auth-provider";
 import { Button } from "@/components/ui/button";
 import { formDraftKey, getFormDraftStore, type FormDraftStore } from "@/lib/form-draft-store";
+import { phoneProjects } from "@/lib/phone-project";
 import { keptEventId } from "@/lib/kept-event-id";
 import { newClientEventId } from "@/services/offline-sync.service";
 
@@ -24,7 +25,11 @@ const noDraft = () => {};
 export function FieldDraft({ scope, children, fill = false, quiet = false }: { scope: string; children: React.ReactNode; fill?: boolean; quiet?: boolean }) {
   const { user } = useAuth();
   if (!user) return null;
-  return <DraftBoundary key={formDraftKey(user.company, user.id, scope)} id={formDraftKey(user.company, user.id, scope)} fill={fill} quiet={quiet}>{children}</DraftBoundary>;
+  // JB435: a phone on several projects keeps one draft per project, or what was
+  // filled in for one would be filed under the other.
+  const project = phoneProjects(user).length ? user.active_project?.project_id : undefined;
+  const id = formDraftKey(user.company, user.id, project ? `${scope}@${project}` : scope);
+  return <DraftBoundary key={id} id={id} fill={fill} quiet={quiet}>{children}</DraftBoundary>;
 }
 
 function DraftBoundary({ id, children, fill, quiet }: { id: string; children: React.ReactNode; fill: boolean; quiet: boolean }) {

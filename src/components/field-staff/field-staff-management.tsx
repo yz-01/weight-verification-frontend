@@ -44,6 +44,7 @@ export function FieldStaffManagementPage() {
   const t = useTranslations("fieldStaffManagement");
   const tAll = useTranslations();
   const pushWords = useTranslations("jb342.push");
+  const many = useTranslations("jb435");
   const employerWords = useTranslations("jb379.employer");
   const ownCompany = useTranslations("jb295.employer")("self");
   const format = useFormatter();
@@ -203,7 +204,8 @@ export function FieldStaffManagementPage() {
                 ))}
                 {/* 「不允许同时挂在两个项目」 (JB148, 客户 11-10 事项 5 第 3 点): a
                     double from before shows, so its 链接 can pick one. */}
-                {(person.open_project_count ?? 0) > 1 && (
+                {person.phone_many_projects && <StatusBadge label={many("badge")} tone="info" />}
+                {!person.phone_many_projects && (person.open_project_count ?? 0) > 1 && (
                   <StatusBadge
                     label={t("onTwoProjects", { count: person.open_project_count ?? 0 })}
                     tone="warning"

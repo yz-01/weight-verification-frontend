@@ -82,6 +82,7 @@ function noPhotoKey(record: AttendanceRecord) {
 
 export function Attendance() {
   const t = useTranslations();
+  const signalWords = useTranslations("jb434");
   const df = useDateFormat();
   const { can, user } = useAuth();
   const queryClient = useQueryClient();
@@ -133,7 +134,11 @@ export function Attendance() {
     onError: (error) => {
       setClockError(
         error instanceof ApiError
-          ? error.errors.location || Object.values(error.errors)[0] || error.message
+          ? // JB434 (客户 12-17 图 3): the coded sentence is in the reader's
+            // language; the field's own is English. A computer has no GPS.
+            error.code === "attendance_gps_inaccurate"
+            ? signalWords("computerVague", { accuracy: Math.ceil(Number(draft.locationAccuracy)) })
+            : error.message || Object.values(error.errors)[0]
           : t("errors.generic"),
       );
     },

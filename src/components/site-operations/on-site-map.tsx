@@ -28,6 +28,7 @@ import type { SiteGeofence } from "@/interfaces/site-access";
 import type { OnSitePosition } from "@/interfaces/site-operations";
 import { useDateFormat } from "@/lib/dates";
 import { cn } from "@/lib/utils";
+import { PhoneSignals } from "@/components/site-operations/phone-signals";
 import { getOnSitePositions } from "@/services/field-staff-gps.service";
 import { getSiteGeofences } from "@/services/site-access.service";
 
@@ -176,6 +177,7 @@ export function OnSiteMap({
         header
       )}
       <QueryFailedNote query={positions} what={t("what")} />
+      {can("field_position.view") && <PhoneSignals project={project} />}
       {open && (
         <>
           <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_20rem]">
