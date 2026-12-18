@@ -8,7 +8,34 @@ export type AdminReportType =
   | "saas"
   | "commission"
   | "cwe"
-  | "operations";
+  | "operations"
+  // JB437 (客户 12-18): 垃圾清运报表 / 废料处理报表.
+  | "garbage"
+  | "scrap";
+
+/** One clearance job behind a 垃圾清运 / 废料处理 report (JB437). */
+export interface ClearanceRecord {
+  id: string;
+  company: string;
+  company_name: string;
+  state: string;
+  /** `null` with `platform_closed`: the company has not opened 「允许 MSE 查看」. */
+  project_name: string | null;
+  reference_no: string | null;
+  created_at: string;
+  status: string;
+  trip_total: number;
+  weight_kg: string | null;
+  trips: Array<{
+    seq: number;
+    status: string;
+    vehicle_plate: string;
+    do_no: string;
+    weight_kg: string | null;
+  }> | null;
+  photos: Array<{ url: string; kind: string; captured_at: string }> | null;
+  platform_closed?: boolean;
+}
 
 export interface AdminReportFilters {
   report_type: AdminReportType;

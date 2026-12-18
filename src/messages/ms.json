@@ -1943,7 +1943,13 @@
       "settlement_amount": "Jumlah penyelesaian platform",
       "system_exception_total": "Pengecualian sistem",
       "weighing_anomaly_total": "Anomali penimbangan",
-      "weighing_total": "Sesi penimbangan"
+      "weighing_total": "Sesi penimbangan",
+      "clearance_record_total": "Rekod",
+      "clearance_trip_total": "Jumlah trip",
+      "clearance_weight_total": "Jumlah berat",
+      "clearance_completed_total": "Rekod selesai",
+      "clearance_company_total": "Syarikat",
+      "clearance_project_total": "Projek"
     },
     "otherReport": "Laporan lain",
     "reportType": {
@@ -1953,7 +1959,9 @@
       "cwe": "Laporan Cloud Weighing Engine",
       "operations": "Laporan operasi sistem",
       "recyclers": "Laporan pengitar semula",
-      "saas": "Laporan caj SaaS"
+      "saas": "Laporan caj SaaS",
+      "garbage": "Laporan pembersihan sampah",
+      "scrap": "Laporan pelupusan sisa"
     },
     "section": {
       "business": {
@@ -1995,6 +2003,14 @@
       "search": {
         "subtitle": "Pilih jenis laporan, tapis mengikut syarikat, projek, negeri dan tarikh, kemudian eksport PDF atau Excel",
         "title": "Pusat laporan"
+      },
+      "garbage": {
+        "subtitle": "Rekod, trip dan berat pembersihan sampah setiap syarikat, boleh dikesan ke rekod asal dan foto",
+        "title": "Laporan pembersihan sampah"
+      },
+      "scrap": {
+        "subtitle": "Rekod, trip dan berat pelupusan sisa setiap syarikat, boleh dikesan ke rekod asal dan foto",
+        "title": "Laporan pelupusan sisa"
       }
     },
     "subtitle": "9 Laporan operasi, komersial dan sistem seluruh platform dengan sejarah eksport kekal",
@@ -28845,5 +28861,46 @@
     "save": "Simpan projek",
     "saveHelp": "Telefon boleh menggunakannya serta-merta. Tiada pautan atau PIN baharu diperlukan.",
     "saved": "Disimpan. Telefon tidak perlu log masuk semula."
+  },
+  "jb437": {
+    "records": "Rekod asal",
+    "recordsHelp": "Setiap rekod pembersihan. Klik satu untuk melihat nombor plat, nombor DO, berat dan foto setiap lori. Bagi syarikat yang belum membuka 「Benarkan MSE melihat」, hanya trip dan berat ditunjukkan.",
+    "hidden": "Tidak dibuka kepada MSE",
+    "closedHelp": "Syarikat ini belum membuka 「Benarkan MSE melihat」, jadi hanya trip dan beratnya ditunjukkan, bukan nombor rekod, projek, lori atau foto. Pentadbir syarikatnya boleh membukanya dalam Tetapan syarikat.",
+    "empty": "Tiada rekod dalam tempoh ini.",
+    "summary": "Jumlah",
+    "photoColumn": "Foto",
+    "noTrips": "Tiada butiran setiap lori untuk rekod ini: {trips} trip, {weight}.",
+    "noPhotos": "Rekod ini tiada foto.",
+    "photos": "Foto ({count})",
+    "column": {
+      "reference_no": "No. rekod",
+      "company_name": "Syarikat",
+      "state": "Negeri",
+      "project_name": "Projek",
+      "created_at": "Tarikh",
+      "status": "Status",
+      "trip_total": "Trip",
+      "weight_kg": "Berat (kg)"
+    },
+    "trip": {
+      "seq": "Trip",
+      "plate": "No. plat",
+      "do": "No. DO",
+      "weight": "Berat",
+      "number": "Trip {seq}"
+    },
+    "status": {
+      "REQUESTED": "Menunggu kelulusan",
+      "PENDING_HQ": "Menunggu ibu pejabat",
+      "APPROVED": "Diluluskan",
+      "ASSIGNED": "Ditugaskan",
+      "IN_PROGRESS": "Sedang dijalankan",
+      "AWAITING_CONFIRMATION": "Menunggu pengesahan",
+      "RETURNED": "Dikembalikan",
+      "COMPLETED": "Selesai",
+      "REJECTED": "Ditolak",
+      "CANCELLED": "Dibatalkan"
+    }
   }
 }
