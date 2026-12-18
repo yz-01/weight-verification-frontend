@@ -42,6 +42,7 @@ export const CLEARANCE_STATUSES = [
  */
 export function ClearanceRecords({ filters }: { filters: AdminReportFilters }) {
   const t = useTranslations("jb437");
+  const common = useTranslations("common");
   const format = useFormatter();
   const [open, setOpen] = useState<ClearanceRecord | null>(null);
   const records = useQuery({
@@ -107,6 +108,13 @@ export function ClearanceRecords({ filters }: { filters: AdminReportFilters }) {
                   <TableCell className="text-right tabular-nums">{kg(row.weight_kg)}</TableCell>
                 </TableRow>
               ))}
+              {records.isLoading && (
+                <TableRow>
+                  <TableCell colSpan={8} className="h-24 text-center text-muted-foreground">
+                    {common("loading")}
+                  </TableCell>
+                </TableRow>
+              )}
               {!records.isLoading && rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={8} className="h-24 text-center text-muted-foreground">
