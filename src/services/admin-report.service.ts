@@ -3,6 +3,7 @@ import type {
   AdminReportData,
   AdminReportFilterOptions,
   AdminReportFilters,
+  ClearanceRecord,
   ReportExportRecord,
 } from "@/interfaces/admin-report";
 import { api, download } from "@/services/api-client";
@@ -10,6 +11,16 @@ import { api, download } from "@/services/api-client";
 export function getAdminReport(filters: AdminReportFilters): Promise<AdminReportData> {
   return api.get<AdminReportData>(
     "/api/report-center/get_report/",
+    filters as unknown as ListQuery,
+  );
+}
+
+/** The records behind a 垃圾清运 / 废料处理 report, with lorries and photos (JB437). */
+export function getClearanceRecords(
+  filters: AdminReportFilters,
+): Promise<{ results: ClearanceRecord[]; count: number }> {
+  return api.get<{ results: ClearanceRecord[]; count: number }>(
+    "/api/report-center/get_clearance_records/",
     filters as unknown as ListQuery,
   );
 }
@@ -38,6 +49,10 @@ export function exportAdminReport(
     value_label: string;
     unit_label: string;
     metric_labels: Record<string, string>;
+    /** JB437: the clearance reports' record table, in the reader's words. */
+    record_labels?: Record<string, string | Record<string, string>>;
+    photo_label?: string;
+    empty_label?: string;
   },
 ): Promise<void> {
   return download("/api/report-center/export_report/", {
