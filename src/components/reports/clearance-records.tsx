@@ -64,7 +64,7 @@ export function ClearanceRecords({ filters }: { filters: AdminReportFilters }) {
       {records.isError ? (
         <LoadFailed what={t("records")} onRetry={() => void records.refetch()} className="p-4" />
       ) : (
-        <div className="max-h-[32rem] overflow-auto">
+        <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
