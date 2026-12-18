@@ -1943,7 +1943,13 @@
       "settlement_amount": "Platform settlement amount",
       "system_exception_total": "System exceptions",
       "weighing_anomaly_total": "Weighing anomalies",
-      "weighing_total": "Weighing sessions"
+      "weighing_total": "Weighing sessions",
+      "clearance_record_total": "Records",
+      "clearance_trip_total": "Total trips",
+      "clearance_weight_total": "Total weight",
+      "clearance_completed_total": "Completed records",
+      "clearance_company_total": "Companies",
+      "clearance_project_total": "Projects"
     },
     "otherReport": "Other report",
     "reportType": {
@@ -1953,7 +1959,9 @@
       "cwe": "Cloud Weighing Engine report",
       "operations": "System operations report",
       "recyclers": "Recycler report",
-      "saas": "SaaS billing report"
+      "saas": "SaaS billing report",
+      "garbage": "Garbage clearance report",
+      "scrap": "Scrap disposal report"
     },
     "section": {
       "business": {
@@ -1995,6 +2003,14 @@
       "search": {
         "subtitle": "Choose any report type, filter it by company, project, state and date, then export PDF or Excel",
         "title": "Report center"
+      },
+      "garbage": {
+        "subtitle": "Records, trips and weight of every company's garbage clearance, traceable to the original records and photos",
+        "title": "Garbage clearance report"
+      },
+      "scrap": {
+        "subtitle": "Records, trips and weight of every company's scrap disposal, traceable to the original records and photos",
+        "title": "Scrap disposal report"
       }
     },
     "subtitle": "9 Platform-wide operational, commercial and system reports with permanent export history",
@@ -28845,5 +28861,46 @@
     "save": "Save projects",
     "saveHelp": "The phone can use them at once. No new link or PIN is needed.",
     "saved": "Saved. The phone does not need to sign in again."
+  },
+  "jb437": {
+    "records": "Original records",
+    "recordsHelp": "Every clearance record. Click one to see each lorry's plate, DO number, weight and photos. For companies that have not opened 「Allow MSE to view」, only trips and weight are shown.",
+    "hidden": "Not opened to MSE",
+    "closedHelp": "This company has not opened 「Allow MSE to view」, so only its trips and weight are shown, not the record number, project, lorries or photos. Its company administrator can open 「Allow MSE to view」 in Company settings.",
+    "empty": "No records in this period.",
+    "summary": "Totals",
+    "photoColumn": "Photos",
+    "noTrips": "No lorry-by-lorry details on this record: {trips} trips, {weight}.",
+    "noPhotos": "This record has no photos.",
+    "photos": "Photos ({count})",
+    "column": {
+      "reference_no": "Record No.",
+      "company_name": "Company",
+      "state": "State",
+      "project_name": "Project",
+      "created_at": "Date",
+      "status": "Status",
+      "trip_total": "Trips",
+      "weight_kg": "Weight (kg)"
+    },
+    "trip": {
+      "seq": "Trip",
+      "plate": "Plate",
+      "do": "DO No.",
+      "weight": "Weight",
+      "number": "Trip {seq}"
+    },
+    "status": {
+      "REQUESTED": "Waiting for approval",
+      "PENDING_HQ": "Waiting for head office",
+      "APPROVED": "Approved",
+      "ASSIGNED": "Assigned",
+      "IN_PROGRESS": "In progress",
+      "AWAITING_CONFIRMATION": "Awaiting confirmation",
+      "RETURNED": "Returned",
+      "COMPLETED": "Completed",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled"
+    }
   }
 }

@@ -44,6 +44,7 @@ import {
 } from "@/services/admin-report.service";
 import { NOT_LIVE } from "@/lib/live-refresh";
 import { clickOpensRow } from "@/components/shared/inside-row-control";
+import { CLEARANCE_STATUSES, ClearanceRecords } from "@/components/reports/clearance-records";
 
 export type AdminReportSection =
   | "overview"
@@ -58,7 +59,12 @@ const REPORT_TYPES: AdminReportType[] = [
   "commission",
   "cwe",
   "operations",
+  "garbage",
+  "scrap",
 ];
+
+/** JB437: the reports that list their records under the figures. */
+const CLEARANCE_TYPES: AdminReportType[] = ["garbage", "scrap"];
 
 const SUBMODULES: Array<{
   section: Exclude<AdminReportSection, "overview">;
@@ -128,6 +134,7 @@ function ReportPanel({
 }) {
   const t = useTranslations("adminReports");
   const common = useTranslations("common");
+  const clearance = useTranslations("jb437");
   const format = useFormatter();
   const now = new Date();
   const [reportType, setReportType] = useState<AdminReportType>(
@@ -186,6 +193,22 @@ function ReportPanel({
             t(`metric.${metric.key}`),
           ]),
         ),
+        ...(CLEARANCE_TYPES.includes(reportType)
+          ? {
+              record_labels: {
+                ...Object.fromEntries(
+                  ["reference_no", "company_name", "state", "project_name", "created_at", "status", "trip_total", "weight_kg"].map(
+                    (key) => [key, clearance(`column.${key}`)],
+                  ),
+                ),
+                hidden: clearance("hidden"),
+                summary: clearance("summary"),
+                statuses: Object.fromEntries(CLEARANCE_STATUSES.map((key) => [key, clearance(`status.${key}`)])),
+              },
+              photo_label: clearance("photoColumn"),
+              empty_label: clearance("empty"),
+            }
+          : {}),
       }),
   });
   const projects = (options.data?.projects ?? []).filter(
@@ -286,6 +309,7 @@ function ReportPanel({
           ))}
         </div>
       )}
+      {!backwards && CLEARANCE_TYPES.includes(reportType) && <ClearanceRecords filters={filters} />}
     </div>
   );
 }

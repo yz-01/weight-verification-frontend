@@ -1943,7 +1943,13 @@
       "settlement_amount": "平台业务总结算金额",
       "system_exception_total": "系统异常数量",
       "weighing_anomaly_total": "异常称重次数",
-      "weighing_total": "称重次数"
+      "weighing_total": "称重次数",
+      "clearance_record_total": "记录数量",
+      "clearance_trip_total": "总车次",
+      "clearance_weight_total": "总重量",
+      "clearance_completed_total": "已完成记录",
+      "clearance_company_total": "涉及公司数量",
+      "clearance_project_total": "涉及项目数量"
     },
     "otherReport": "其他报表",
     "reportType": {
@@ -1953,7 +1959,9 @@
       "cwe": "Cloud Weighing Engine 报表",
       "operations": "系统运营报表",
       "recyclers": "回收商报表",
-      "saas": "SaaS 收费报表"
+      "saas": "SaaS 收费报表",
+      "garbage": "垃圾清运报表",
+      "scrap": "废料处理报表"
     },
     "section": {
       "business": {
@@ -1995,6 +2003,14 @@
       "search": {
         "subtitle": "选择报表类型，按公司、项目、州属和日期筛选，并导出 PDF 或 Excel",
         "title": "报表中心"
+      },
+      "garbage": {
+        "subtitle": "各公司垃圾清运的记录数量、总车次及总重量，可追溯原始记录及照片",
+        "title": "垃圾清运报表"
+      },
+      "scrap": {
+        "subtitle": "各公司废料处理的记录数量、总车次及总重量，可追溯原始记录及照片",
+        "title": "废料处理报表"
       }
     },
     "subtitle": "9 平台业务、收费、称重及系统运营报表，并永久保存导出历史",
@@ -28845,5 +28861,46 @@
     "save": "保存项目",
     "saveHelp": "保存后手机马上可以用，不需要新的链接或 PIN。",
     "saved": "已保存。他的手机不用重新登录。"
+  },
+  "jb437": {
+    "records": "原始记录",
+    "recordsHelp": "每一条清运记录。按一下可以看每一车的车牌、DO 号码、重量和照片。没有开放「允许 MSE 查看」的公司，只显示车次和重量。",
+    "hidden": "未开放查看",
+    "closedHelp": "这家公司还没有开放「允许 MSE 查看」，所以只能看到车次和重量，看不到记录编号、项目、每车资料和照片。请这家公司的公司管理员在「公司设置」打开「允许 MSE 查看」。",
+    "empty": "这段期间没有记录。",
+    "summary": "合计",
+    "photoColumn": "照片",
+    "noTrips": "这条记录没有逐车资料：共 {trips} 车，{weight}。",
+    "noPhotos": "这条记录没有照片。",
+    "photos": "照片（{count} 张）",
+    "column": {
+      "reference_no": "记录编号",
+      "company_name": "公司",
+      "state": "州属",
+      "project_name": "项目",
+      "created_at": "日期",
+      "status": "状态",
+      "trip_total": "车次",
+      "weight_kg": "重量 (kg)"
+    },
+    "trip": {
+      "seq": "车次",
+      "plate": "车牌",
+      "do": "DO 号码",
+      "weight": "重量",
+      "number": "第 {seq} 车"
+    },
+    "status": {
+      "REQUESTED": "等待审批",
+      "PENDING_HQ": "待总部审批",
+      "APPROVED": "已批准",
+      "ASSIGNED": "已安排",
+      "IN_PROGRESS": "清运中",
+      "AWAITING_CONFIRMATION": "待确认",
+      "RETURNED": "已退回",
+      "COMPLETED": "已完成",
+      "REJECTED": "已拒绝",
+      "CANCELLED": "已取消"
+    }
   }
 }
