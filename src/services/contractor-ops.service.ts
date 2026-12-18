@@ -2936,6 +2936,8 @@ export interface RecordClosureState {
     confirmed_by_name: string;
     confirmed_at: string;
     note: string;
+    /** JB436: archived by its submission from the phone, not by 【确认归档】. */
+    automatic?: boolean;
   } | null;
   /**
    * JB276 (客户 11-26 事项 17): a 材料进场 / 材料退场 shows the client's
