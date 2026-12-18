@@ -20132,6 +20132,7 @@
     "action": "Confirm and archive",
     "help": "Pressing this marks the matter finished and archives it for everyone - the list shows your name and the time. Nothing is checked first; the decision is yours. The record stays where it is; the office can still correct it afterwards, and its conversation closes.",
     "notePlaceholder": "Note (optional)",
+    "closedOnSubmit": "Archived automatically when {name} submitted it from the phone ({when}). The office can still correct it.",
     "closedTitle": "Archived",
     "closedBy": "Confirmed by {name} on {when}. The office can still correct it; its conversation is closed.",
     "loading": "Checking…",
