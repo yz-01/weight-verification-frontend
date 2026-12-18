@@ -195,7 +195,14 @@ export function RecordClosurePanel({
         {/* Named, because the system no longer judges - the record has to say
             who did. */}
         <p className="mt-1 text-sm text-muted-foreground">
-          {state.data.checklist
+          {state.data.closure.automatic
+            ? // JB436 (客户 12-18 事项 1): 「手机端提交施工进度记录后，后台直接保存归档，
+              // 无须人工确认」 - nobody confirmed it, and its conversation stays open.
+              t("closedOnSubmit", {
+                name: confirmed_by_name,
+                when: formatter.dateTime(confirmed_at),
+              })
+            : state.data.checklist
             ? // JB276: 材料进场 / 材料退场 - 「归档后，任何人均不得修改或删除该记录」.
               tChecklist("closedBy", {
                 name: confirmed_by_name,

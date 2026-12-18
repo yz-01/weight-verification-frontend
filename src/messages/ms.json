@@ -20132,6 +20132,7 @@
     "action": "Sahkan dan arkibkan",
     "help": "Menekan ini menandakan perkara selesai dan mengarkibkannya untuk semua orang - senarai menunjukkan nama anda dan masanya. Tiada semakan dibuat dahulu; keputusan anda. Rekod kekal di tempatnya; pejabat masih boleh membetulkannya selepas itu, dan perbualannya ditutup.",
     "notePlaceholder": "Nota (pilihan)",
+    "closedOnSubmit": "Diarkibkan secara automatik apabila {name} menghantarnya dari telefon ({when}). Pejabat masih boleh membetulkannya.",
     "closedTitle": "Sudah diarkibkan",
     "closedBy": "Disahkan oleh {name} pada {when}. Pejabat masih boleh membetulkannya; perbualannya telah ditutup.",
     "loading": "Menyemak…",
