@@ -4203,7 +4203,9 @@
       "weight_report_exported": "匯出重量報表",
       "site_weighing_rules_updated": "修改回收場稱重規則",
       "auto_confirm_weigh_ticket": "系統自動確認地磅單",
-      "queue_by_plate": "按車牌排上地磅"
+      "queue_by_plate": "按車牌排上地磅",
+      "disposal_lorry_exit_submitted": "提交車輛出場（照片、車牌和簽名）",
+      "record_archived_on_acceptance": "最後一車驗收，自動歸檔"
     },
     "objectType": {
       "SignOffAssistant": "助理副密碼",
@@ -10191,7 +10193,8 @@
       "weigh_ticket_on_intake": "地磅單 {session_no} 已經用在私人客戶入庫 {intake_no}，不能作廢或重新過磅。",
       "weigh_ticket_has_einvoice": "建築商已經在地磅單 {session_no} 上傳 e-Invoice，不能作廢或重新過磅。",
       "weigh_ticket_stock_used": "地磅單 {session_no} 的貨已經出庫（庫存只剩 {available_kg} kg），不能作廢或重新過磅。",
-      "settlement_covers_order": "訂單 {dispatch_no} 已經有結算單 {settlement_no}，裡面包含了全部車，不能再單獨開某一車的結算單。"
+      "settlement_covers_order": "訂單 {dispatch_no} 已經有結算單 {settlement_no}，裡面包含了全部車，不能再單獨開某一車的結算單。",
+      "disposal_lorry_exit_locked": "出門條已經批准，這一車的出場照片、車牌和簽名已鎖定，只能查看，不能再提交或修改。"
     },
     "backToDashboard": "返回儀表板",
     "field": {
@@ -24869,7 +24872,7 @@
     "step": {
       "approved": "申請已批准",
       "executor": "已選擇執行人（內部工作人員或外部清運商）",
-      "photos": "已拍裝車與工地出場證據（車輛出場 / Gate Pass）",
+      "photos": "已提交車輛出場資料（車輛出場 / Gate Pass 照片、車牌、司機和工地負責人簽名）",
       "photosDone": "已拍裝車與工地出場證據：{count} 張（{when}）",
       "sign": "安全經理簽名批准",
       "gate": "門崗放行"
@@ -24877,7 +24880,7 @@
     "stepsLabel": "出門條的順序",
     "locked": {
       "executor": "還沒有選擇執行人，現在不能簽出門條。請先按【選擇執行人】。",
-      "photos": "還沒有拍車輛出場 / Gate Pass 照片，現在不能簽出門條。請現場或清運商在手機上先拍照。"
+      "photos": "車輛出場資料還沒提交齊（照片、車牌、司機和工地負責人簽名），現在不能簽出門條。請現場在手機上按【車輛出場：拍照、車牌和簽名】一次提交。"
     },
     "capture": {
       "title": "裝車與工地出場證據",
@@ -28902,5 +28905,17 @@
       "REJECTED": "已拒絕",
       "CANCELLED": "已取消"
     }
+  },
+  "jb439": {
+    "action": "車輛出場：拍照、車牌和簽名",
+    "actionRefill": "重新提交車輛出場資料",
+    "dialogTitle": "第 {seq} 車：車輛出場（拍照、車牌和簽名）",
+    "dialogHelp": "{reference}：拍車輛出場 / Gate Pass 照片（最多 4 張），填車牌和備註（選填），清運司機和工地現場負責人簽名，一次提交後台。安全經理批准出門條後，這一車的資料會鎖定，只能查看。",
+    "refillNote": "第 {seq} 車已經提交過，出門條還沒批准。重新提交會換成這一次的，原來的會留在記錄裡。",
+    "photosAlreadyIn": "這一車已有出場照片，可以不再拍",
+    "submit": "一次提交後台",
+    "toastSent": "已提交：出場照片、車牌和簽名都已送到後台",
+    "lockedMark": "第 {seq} 車出場資料已隨出門條批准鎖定，只能查看",
+    "linkLocked": "出門條已批准，這一車的出場照片已鎖定，只能查看。"
   }
 }

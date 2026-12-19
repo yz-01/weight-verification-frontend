@@ -1548,6 +1548,46 @@ export async function signDisposalLorry(
 }
 
 /**
+ * 【车辆出场：拍照、车牌和签名】 (JB439, 客户 12-19 事项 1): 「拍照、填写车牌、备注、
+ * 司机及工地负责人签名，全部在同一个页面完成，一次性提交后台」. The next lorry's
+ * exit photos (up to four), note and GPS with its plate and both signatures -
+ * saved together or not at all. Refused once the 出门条 is approved and that
+ * lorry's data is in (`disposal_lorry_exit_locked`).
+ */
+export async function submitDisposalLorryExit(
+  id: string,
+  payload: {
+    photos: Array<{ file: File; kind: DisposalSiteEvidenceKind }>;
+    note?: string;
+    latitude?: string;
+    longitude?: string;
+    accuracy_m?: string;
+    vehicle_plate: string;
+    driver_name: string;
+    driver_signature: File;
+    site_signer_name: string;
+    site_signature: File;
+    client_event_id: string;
+  },
+) {
+  const data = new FormData();
+  for (const photo of payload.photos) {
+    data.append("photos", photo.file);
+    data.append("kinds", photo.kind);
+  }
+  for (const key of ["note", "latitude", "longitude", "accuracy_m", "vehicle_plate", "driver_name", "site_signer_name", "client_event_id"] as const) {
+    const value = payload[key];
+    if (value) data.append(key, value);
+  }
+  data.append("driver_signature", payload.driver_signature);
+  data.append("site_signature", payload.site_signature);
+  data.append("captured_at", new Date().toISOString());
+  const row = await api.post<DisposalRequest>(`/api/site-disposals/${id}/submit_lorry_exit/`, data);
+  toastSuccess("jb439.toastSent");
+  return row;
+}
+
+/**
  * Report a problem on a running disposal job, with its photographs (JB149).
  *
  * 客户 11-10 事项 6: 「如果是车辆异常，必须注明第几车…每笔异常最少上传2张照片」.
