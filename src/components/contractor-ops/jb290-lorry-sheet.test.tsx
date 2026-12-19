@@ -124,8 +124,9 @@ describe("JB290: which lorry the site fills and the gate releases", () => {
 
   it("the record's buttons carry it beside 【拍车辆出场 / Gate Pass】", () => {
     const source = here("site-disposal-workspaces.tsx");
-    expect(source).toContain('<LorrySignButton step={lorrySheetStep(row, { submit: can("disposal.submit") })} filled={filledLorrySeq(row)}');
-    expect(source).toContain('case "lorrySheet":');
+    // JB439 (客户 12-19 事项 1): one button with 【拍车辆出场 / Gate Pass】, one page.
+    expect(source).toContain('<LorryExitButton step={lorryExitStep(row, { submit: can("disposal.submit") })}');
+    expect(source).toContain('case "lorryExit":');
     expect(source).toContain("<LorrySignLines trip={trip} waiting={next?.id === trip.id} />");
     expect(root("services/contractor-ops.service.ts")).toContain("/sign_lorry/");
   });

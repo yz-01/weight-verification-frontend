@@ -152,7 +152,8 @@ describe("JB285: the 出门条 waits for the executor and the exit photos", () =
     const html = approval(disposal("awaiting_exit_evidence", evidence({ executor_chosen: true })));
     expect(html).toContain('data-step="executor" data-done="1"');
     expect(html).toContain('data-step="photos" data-done="0"');
-    expect(html).toContain("还没有拍车辆出场 / Gate Pass 照片");
+    // JB439: the photos come with the plate and both signatures.
+    expect(html).toContain("车辆出场资料还没提交齐");
   });
 
   it("everything in: the real 签名批准 opens (server state awaiting_signature)", () => {
@@ -172,7 +173,9 @@ describe("JB285: the 出门条 waits for the executor and the exit photos", () =
 
   it("the executor's phone and the outside link take 车辆出场 / Gate Pass", () => {
     const source = here("site-disposal-workspaces.tsx");
-    expect(source.match(/<SiteExitCapture /g)).toHaveLength(2);
+    // JB439: the executor's phone uses the one page (LorryExitPanel); the link keeps its cameras.
+    expect(source.match(/<SiteExitCapture /g)).toHaveLength(1);
+    expect(source).toContain("<LorryExitPanel row={current}");
     expect(source).toContain("addExternalDisposalSiteEvidence(token, { kind, image");
     const shots = siteExitShots(
       [

@@ -220,7 +220,8 @@ describe("the driver deletes a photo of the lorry not yet sent (Lucas 12-09: B)"
     expect(remove).toMatch(/finally \{\s*await taskQuery\.refetch\(\);/);
     // The tile's ✕ opens the question; only the dialog's button deletes.
     expect(source).toContain("onClear={last && haulerMayRemove(last, load.current?.id) && phoneOk && !removeBusy ? () => setRemoving(last) : undefined}");
-    expect(source).toContain("onClear={last && onRemove && mayRemove?.(last) ? () => onRemove(last) : undefined}");
+    // JB439: not once the 出门条 locked the lorry's exit photos.
+    expect(source).toContain("onClear={last && onRemove && !locked && mayRemove?.(last) ? () => onRemove(last) : undefined}");
     expect(source).toContain('data-hauler-remove-confirm disabled={removeBusy} disabledReason={removeBusy ? w391("remove.busy") : undefined} onClick={() => void removePhoto(removing)}');
     expect(source.match(/removePhoto\(/g)).toHaveLength(1);
   });

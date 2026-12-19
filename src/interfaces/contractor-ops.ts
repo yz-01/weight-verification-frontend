@@ -1670,6 +1670,28 @@ export interface DisposalRequest extends RecordedBy {
   submitted_to_head_office_by_name?: string | null;
   submitted_to_head_office_at?: string | null;
   submitted_to_head_office_note?: string;
+  /**
+   * JB439 (客户 12-19 事项 1): the next lorry's exit data - one page to submit,
+   * read only once the 出门条 is approved. Absent from an older backend.
+   */
+  lorry_exit?: DisposalLorryExit;
+}
+
+/**
+ * JB439: 【车辆出场：拍照、车牌和签名】 for the next lorry (`disposal_lorries.exit_step`).
+ * `open` - the site submits photos, plate, note and both signatures at once;
+ * `locked` - the 出门条 is approved and this lorry's data is in: read only;
+ * `closed` - the job does not run.
+ */
+export interface DisposalLorryExit {
+  state: "open" | "locked" | "closed";
+  seq: number | null;
+  trip: string | null;
+  /** The sheet is in but the 出门条 is not approved yet: a new submission replaces it. */
+  refill: boolean;
+  /** This submission must carry at least one photo (the lorry has none yet). */
+  photos_needed: boolean;
+  approved?: boolean;
 }
 
 /** JB287: a 垃圾清运 job's 结算状态. */
@@ -1730,6 +1752,8 @@ export interface ExternalDisposalTask {
   trips_accepted: number;
   /** The lorry the next submission fills; null when every one is sent. */
   current_trip: { id: string; seq: number } | null;
+  /** JB439: the 出门条 is approved and this lorry's exit data is in - no more exit photos. */
+  exit_locked?: boolean;
 }
 
 /**

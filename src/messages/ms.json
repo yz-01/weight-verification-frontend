@@ -4203,7 +4203,9 @@
       "weight_report_exported": "Laporan berat dieksport",
       "site_weighing_rules_updated": "Ubah peraturan timbangan tapak",
       "auto_confirm_weigh_ticket": "Tiket timbang disahkan secara automatik",
-      "queue_by_plate": "Lori didaftarkan mengikut plat"
+      "queue_by_plate": "Lori didaftarkan mengikut plat",
+      "disposal_lorry_exit_submitted": "Lori keluar dihantar (foto, plat dan tandatangan)",
+      "record_archived_on_acceptance": "Diarkibkan oleh semakan muatan terakhir"
     },
     "objectType": {
       "SignOffAssistant": "PIN pembantu",
@@ -10191,7 +10193,8 @@
       "weigh_ticket_on_intake": "Tiket {session_no} digunakan dalam penerimaan persendirian {intake_no}, jadi ia tidak boleh dibatalkan atau ditimbang semula.",
       "weigh_ticket_has_einvoice": "Pembina sudah memuat naik e-Invois pada tiket {session_no}, jadi ia tidak boleh dibatalkan atau ditimbang semula.",
       "weigh_ticket_stock_used": "Barang tiket {session_no} sudah keluar daripada stok (tinggal {available_kg} kg sahaja), jadi ia tidak boleh dibatalkan atau ditimbang semula.",
-      "settlement_covers_order": "Pesanan {dispatch_no} sudah ada penyelesaian {settlement_no} yang merangkumi semua lori, jadi satu lori tidak boleh diselesaikan berasingan."
+      "settlement_covers_order": "Pesanan {dispatch_no} sudah ada penyelesaian {settlement_no} yang merangkumi semua lori, jadi satu lori tidak boleh diselesaikan berasingan.",
+      "disposal_lorry_exit_locked": "Pas keluar sudah diluluskan: foto keluar, plat dan tandatangan lori ini dikunci. Ia boleh dilihat, tetapi tidak boleh dihantar semula atau diubah."
     },
     "backToDashboard": "Kembali ke papan pemuka",
     "field": {
@@ -24869,7 +24872,7 @@
     "step": {
       "approved": "Permohonan diluluskan",
       "executor": "Pelaksana dipilih (pekerja tapak atau syarikat pelupusan luar)",
-      "photos": "Foto muat naik dan keluar tapak diambil (kenderaan keluar / Gate Pass)",
+      "photos": "Maklumat lori keluar dihantar (foto lori keluar / Gate Pass, plat, tandatangan pemandu dan penyelia tapak)",
       "photosDone": "Foto muat naik dan keluar tapak: {count} ({when})",
       "sign": "Pengurus keselamatan menandatangani",
       "gate": "Pelepasan pintu pagar"
@@ -24877,7 +24880,7 @@
     "stepsLabel": "Langkah pas keluar",
     "locked": {
       "executor": "Pelaksana belum dipilih, jadi pas keluar tidak boleh ditandatangani. Tekan [Pilih pelaksana] dahulu.",
-      "photos": "Belum ada foto kenderaan keluar / Gate Pass, jadi pas keluar tidak boleh ditandatangani. Tapak atau syarikat pelupusan mengambilnya di telefon dahulu."
+      "photos": "Maklumat lori keluar belum lengkap (foto, plat, tandatangan pemandu dan penyelia tapak), jadi pas keluar belum boleh ditandatangani. Tapak menghantarnya di telefon dengan [Lori keluar: foto, plat dan tandatangan]."
     },
     "capture": {
       "title": "Foto muat naik dan keluar tapak",
@@ -28902,5 +28905,17 @@
       "REJECTED": "Ditolak",
       "CANCELLED": "Dibatalkan"
     }
+  },
+  "jb439": {
+    "action": "Lori keluar: foto, plat dan tandatangan",
+    "actionRefill": "Hantar semula maklumat lori keluar",
+    "dialogTitle": "Lori {seq}: lori keluar (foto, plat dan tandatangan)",
+    "dialogHelp": "{reference}: ambil foto lori keluar / Gate Pass (maksimum 4), taip plat dan nota (pilihan); pemandu dan penyelia tapak menandatangani. Semua dihantar ke pejabat sekali gus. Selepas pengurus keselamatan meluluskan pas keluar, maklumat lori ini dikunci dan hanya boleh dilihat.",
+    "refillNote": "Lori {seq} sudah dihantar dan pas keluar belum diluluskan. Menghantar semula akan menggantikannya; yang lama kekal dalam rekod.",
+    "photosAlreadyIn": "lori ini sudah ada foto keluar, foto lagi adalah pilihan",
+    "submit": "Hantar ke pejabat",
+    "toastSent": "Dihantar: foto keluar, plat dan tandatangan sudah sampai ke pejabat",
+    "lockedMark": "Lori {seq}: maklumat keluar dikunci bersama pas keluar yang diluluskan (lihat sahaja)",
+    "linkLocked": "Pas keluar sudah diluluskan: foto keluar lori ini dikunci dan hanya boleh dilihat."
   }
 }

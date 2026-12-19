@@ -223,6 +223,8 @@ export type ExitPassEvidence =
       executor_chosen: boolean;
       /** At least one 车辆出场 / Gate Pass / 装车 photograph. */
       photos_in: boolean;
+      /** JB439: the lorry's plate and both signatures are in too (sent with the photos). */
+      sheet_in?: boolean;
       photos_count: number;
       photos_at: string | null;
       /** A safety manager of the project: 【签名批准】 is drawn locked, with the reason. */
