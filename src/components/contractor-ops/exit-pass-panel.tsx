@@ -474,7 +474,9 @@ export function EvidenceSteps({ pass, readOnly = false }: { pass: ExitPass; read
   const df = useDateFormat();
   const evidence = pass.evidence?.needed ? pass.evidence : null;
   const executor = Boolean(evidence?.executor_chosen);
-  const photos = Boolean(evidence?.photos_in);
+  // JB439: the photos come with the lorry's plate and both signatures, on one
+  // page - the step is done when both are in (an older server sends no sheet_in).
+  const photos = Boolean(evidence?.photos_in) && evidence?.sheet_in !== false;
   const steps: Array<{ key: string; done: boolean; label: string }> = [
     { key: "approved", done: true, label: w("step.approved") },
     { key: "executor", done: executor, label: w("step.executor") },

@@ -4203,7 +4203,9 @@
       "weight_report_exported": "导出重量报表",
       "site_weighing_rules_updated": "修改回收场称重规则",
       "auto_confirm_weigh_ticket": "系统自动确认地磅单",
-      "queue_by_plate": "按车牌排上地磅"
+      "queue_by_plate": "按车牌排上地磅",
+      "disposal_lorry_exit_submitted": "提交车辆出场（照片、车牌和签名）",
+      "record_archived_on_acceptance": "最后一车验收，自动归档"
     },
     "objectType": {
       "SignOffAssistant": "助理副密码",
@@ -10191,7 +10193,8 @@
       "weigh_ticket_on_intake": "地磅单 {session_no} 已经用在私人客户入库 {intake_no}，不能作废或重新过磅。",
       "weigh_ticket_has_einvoice": "建筑商已经在地磅单 {session_no} 上传 e-Invoice，不能作废或重新过磅。",
       "weigh_ticket_stock_used": "地磅单 {session_no} 的货已经出库（库存只剩 {available_kg} kg），不能作废或重新过磅。",
-      "settlement_covers_order": "订单 {dispatch_no} 已经有结算单 {settlement_no}，里面包含了全部车，不能再单独开某一车的结算单。"
+      "settlement_covers_order": "订单 {dispatch_no} 已经有结算单 {settlement_no}，里面包含了全部车，不能再单独开某一车的结算单。",
+      "disposal_lorry_exit_locked": "出门条已经批准，这一车的出场照片、车牌和签名已锁定，只能查看，不能再提交或修改。"
     },
     "backToDashboard": "返回仪表板",
     "field": {
@@ -24869,7 +24872,7 @@
     "step": {
       "approved": "申请已批准",
       "executor": "已选择执行人（内部工作人员或外部清运商）",
-      "photos": "已拍装车与工地出场证据（车辆出场 / Gate Pass）",
+      "photos": "已提交车辆出场资料（车辆出场 / Gate Pass 照片、车牌、司机和工地负责人签名）",
       "photosDone": "已拍装车与工地出场证据：{count} 张（{when}）",
       "sign": "安全经理签名批准",
       "gate": "门岗放行"
@@ -24877,7 +24880,7 @@
     "stepsLabel": "出门条的顺序",
     "locked": {
       "executor": "还没有选择执行人，现在不能签出门条。请先按【选择执行人】。",
-      "photos": "还没有拍车辆出场 / Gate Pass 照片，现在不能签出门条。请现场或清运商在手机上先拍照。"
+      "photos": "车辆出场资料还没提交齐（照片、车牌、司机和工地负责人签名），现在不能签出门条。请现场在手机上按【车辆出场：拍照、车牌和签名】一次提交。"
     },
     "capture": {
       "title": "装车与工地出场证据",
@@ -28902,5 +28905,17 @@
       "REJECTED": "已拒绝",
       "CANCELLED": "已取消"
     }
+  },
+  "jb439": {
+    "action": "车辆出场：拍照、车牌和签名",
+    "actionRefill": "重新提交车辆出场资料",
+    "dialogTitle": "第 {seq} 车：车辆出场（拍照、车牌和签名）",
+    "dialogHelp": "{reference}：拍车辆出场 / Gate Pass 照片（最多 4 张），填车牌和备注（选填），清运司机和工地现场负责人签名，一次提交后台。安全经理批准出门条后，这一车的资料会锁定，只能查看。",
+    "refillNote": "第 {seq} 车已经提交过，出门条还没批准。重新提交会换成这一次的，原来的会留在记录里。",
+    "photosAlreadyIn": "这一车已有出场照片，可以不再拍",
+    "submit": "一次提交后台",
+    "toastSent": "已提交：出场照片、车牌和签名都已送到后台",
+    "lockedMark": "第 {seq} 车出场资料已随出门条批准锁定，只能查看",
+    "linkLocked": "出门条已批准，这一车的出场照片已锁定，只能查看。"
   }
 }

@@ -5,7 +5,6 @@ import {
   AlertTriangle,
   CheckCircle2,
   ClipboardCheck,
-  Camera,
   Copy,
   Eye,
   Hash,
@@ -34,11 +33,11 @@ import { AddToPackageButton } from "@/components/contractor-ops/add-to-package";
 import { DisposalFeePanel, FeeAmountText, FeeStateBadge, SettlementNoLink } from "@/components/contractor-ops/disposal-fee-panel";
 import { DisposalFeeButton } from "@/components/contractor-ops/disposal-fees";
 import {
-  LorrySignButton,
+  LorryExitButton,
+  LorryExitDialog,
   LorrySignDialog,
   LorrySignLines,
-  filledLorrySeq,
-  lorrySheetStep,
+  lorryExitStep,
   nextLorry,
 } from "@/components/contractor-ops/disposal-lorry-sheet";
 import { useAuth } from "@/components/providers/auth-provider";
@@ -1537,7 +1536,7 @@ function DisposalDetailDialog({
   );
 }
 
-type DisposalStep = "reviewing" | "submitting" | "assigning" | "regenerating" | "revoking" | "supplier" | "numbers" | "fillNumbers" | "siteEvidence" | "lorrySheet" | "anomaly" | "cancelling";
+type DisposalStep = "reviewing" | "submitting" | "assigning" | "regenerating" | "revoking" | "supplier" | "numbers" | "fillNumbers" | "siteEvidence" | "lorrySheet" | "lorryExit" | "anomaly" | "cancelling";
 
 /** Approved and not yet finished: the only time the job takes photographs. */
 const RUNNING: DisposalRequestStatus[] = ["APPROVED", "ASSIGNED", "IN_PROGRESS", "RETURNED"];
@@ -1609,11 +1608,10 @@ function DisposalActions({
       {/* I27: name the clearance company once the assign dialog is behind
           the job - a driver started it from the link, or it is being settled. */}
       {!steps.fillNumbers && supplierButton}
-      {/* C08: the site's vehicle exit / Gate Pass, on the same job. */}
-      {can("disposal.submit") && RUNNING.includes(row.status) && <Button size="sm" variant="outline" onClick={() => onStep("siteEvidence")}><Camera />{t("action.siteEvidence")}</Button>}
-      {/* JB290 (客户 11-27d): each lorry's plate, the driver's and the site
-          person-in-charge's signatures - before the gate photographs it. */}
-      <LorrySignButton step={lorrySheetStep(row, { submit: can("disposal.submit") })} filled={filledLorrySeq(row)} onOpen={() => onStep("lorrySheet")} />
+      {/* JB439 (客户 12-19 事项 1): C08's vehicle exit / Gate Pass and JB290's
+          plate and two signatures are one button and one page, submitted at
+          once; once the 出门条 is approved that lorry is read only. */}
+      <LorryExitButton step={lorryExitStep(row, { submit: can("disposal.submit") })} onOpen={() => onStep("lorryExit")} />
       {/* E04: no 验收 / 退回 - the final proof's submission ended the job.
           What the office still does is fill in the numbers (D06). */}
       {/* Office only (QA3, audit #17): the phone never fills the job's numbers. */}
@@ -1675,6 +1673,8 @@ function DisposalStepDialogs({
       return <SiteEvidenceDialog row={row} onClose={onClose} onSaved={done} />;
     case "lorrySheet":
       return <LorrySignDialog row={row} onClose={onClose} onSaved={done} />;
+    case "lorryExit":
+      return <LorryExitDialog row={row} onClose={onClose} onSaved={done} />;
     case "anomaly":
       return <AnomalyDialog row={row} onClose={onClose} onSaved={done} />;
   }
@@ -2773,10 +2773,12 @@ export function ExternalDisposalWorkspace({ token }: { token: string }) {
             <p className="text-xs text-muted-foreground" data-hauler-phone-hint>{haulerSupplier(current) ? w391("phone.hint", { company: haulerSupplier(current) }) : w391("phone.hintNoCompany")}</p>
             {!phoneOk && <p className="text-sm font-medium text-warning">{phone.trim() ? w382("phone.invalid") : w382("phone.first")}</p>}
           </section>
+          {/* JB439: the 出门条 is approved and this lorry's exit data is in - read only. */}
           <SiteExitCapture shots={siteExitShots(current.evidence, load.current?.id)}
             busy={exitBusy || uploading !== null || !phoneOk}
+            locked={Boolean(current.exit_locked)}
             onCapture={(kind, file) => void uploadExit(kind, file)}
-            onRemove={phoneOk && !removeBusy ? (item) => { if (haulerMayRemove(item, load.current?.id)) setRemoving(item); } : undefined}
+            onRemove={phoneOk && !removeBusy && !current.exit_locked ? (item) => { if (haulerMayRemove(item, load.current?.id)) setRemoving(item); } : undefined}
             mayRemove={(item) => haulerMayRemove(item, load.current?.id)}
           />
           {removing && (
@@ -2876,12 +2878,15 @@ export function siteExitShots<E extends { kind: DisposalEvidenceKind; trip?: str
 function SiteExitCapture<E extends { kind: DisposalEvidenceKind; watermarked?: string | null; image?: string | null }>({
   shots,
   busy,
+  locked = false,
   onCapture,
   onRemove,
   mayRemove,
 }: {
   shots: E[];
   busy: boolean;
+  /** JB439: the 出门条 is approved and this lorry's exit data is in - no more photos. */
+  locked?: boolean;
   onCapture: (kind: DisposalSiteEvidenceKind, file: File) => void;
   /** JB391: the hauler's link deletes its own photo of the unsent lorry. */
   onRemove?: (item: E) => void;
@@ -2889,11 +2894,13 @@ function SiteExitCapture<E extends { kind: DisposalEvidenceKind; watermarked?: s
 }) {
   const t = useTranslations("siteDisposal");
   const w = useTranslations("jb285");
+  const w439 = useTranslations("jb439");
   return (
     <section className="surface-panel mt-4 space-y-3 rounded-xl p-4" data-site-exit-capture>
       <div>
         <h2 className="text-base font-semibold">{w("capture.title")}</h2>
         <p className="mt-1 text-sm text-muted-foreground">{shots.length ? w("capture.done", { count: shots.length }) : w("capture.body")}</p>
+        {locked ? <p className="mt-1 text-sm font-medium text-success" data-site-exit-locked>{w439("linkLocked")}</p> : null}
       </div>
       <div className="grid gap-3">
         {SITE_EVIDENCE_KINDS.map((kind) => {
@@ -2906,13 +2913,41 @@ function SiteExitCapture<E extends { kind: DisposalEvidenceKind; watermarked?: s
               fileCount={taken.length}
               previewUrl={last ? (last.watermarked || last.image || undefined) : undefined}
               fallbackUrl={last?.image || undefined}
-              disabled={busy || shots.length >= DISPOSAL_PHOTO_MAX}
+              disabled={busy || locked || shots.length >= DISPOSAL_PHOTO_MAX}
               onCapture={(file) => onCapture(kind, file)}
-              onClear={last && onRemove && mayRemove?.(last) ? () => onRemove(last) : undefined}
+              onClear={last && onRemove && !locked && mayRemove?.(last) ? () => onRemove(last) : undefined}
             />
           );
         })}
       </div>
+    </section>
+  );
+}
+
+/** 「装车与工地出场证据」 on the executor's page (JB439): one button, one page. */
+function LorryExitPanel({ row, onSaved }: { row: DisposalRequest; onSaved: () => void }) {
+  const w = useTranslations("jb285");
+  const [open, setOpen] = useState(false);
+  const shots = siteExitShots(row.evidence, null);
+  return (
+    <section className="surface-panel space-y-3 rounded-xl p-4" data-lorry-exit-panel>
+      <div>
+        <h3 className="text-base font-semibold">{w("capture.title")}</h3>
+        <p className="mt-1 text-sm text-muted-foreground">{shots.length ? w("capture.done", { count: shots.length }) : w("capture.body")}</p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <LorryExitButton step={lorryExitStep(row, { submit: true })} onOpen={() => setOpen(true)} />
+      </div>
+      {open ? (
+        <LorryExitDialog
+          row={row}
+          onClose={() => setOpen(false)}
+          onSaved={() => {
+            setOpen(false);
+            onSaved();
+          }}
+        />
+      ) : null}
     </section>
   );
 }
@@ -2998,27 +3033,6 @@ export function InternalDisposalWorkspace({ disposalId, onSubmitted }: { disposa
     }
   };
 
-  // JB285: the site's own 车辆出场 / Gate Pass, from the executor's phone.
-  const uploadExit = async (kind: DisposalSiteEvidenceKind, image: File) => {
-    setError("");
-    setJustSent(null);
-    setUploading(kind);
-    try {
-      const location = await getCoordinates();
-      await addDisposalSiteEvidence(disposalId, {
-        photos: [{ file: image, kind }],
-        latitude: location.latitude,
-        longitude: location.longitude,
-        accuracy_m: location.accuracy,
-        client_event_id: crypto.randomUUID(),
-      });
-      await taskQuery.refetch();
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : t("error.action"));
-    } finally {
-      setUploading(null);
-    }
-  };
 
   if (taskQuery.isLoading) return <div className="grid min-h-64 place-items-center"><Loader2 className="size-8 animate-spin text-primary" /></div>;
   // A failed poll keeps what is on screen; only a page with nothing to show says so.
@@ -3038,7 +3052,10 @@ export function InternalDisposalWorkspace({ disposalId, onSubmitted }: { disposa
     {justSent !== null && <div className="rounded-lg border border-success/30 bg-success/5 p-3 text-sm font-medium">{tTrips("justSent", { seq: justSent })}</div>}
     {current.status === "ASSIGNED" && <Button size="lg" className="h-14 w-full text-base" disabled={start.isPending} onClick={() => start.mutate()}>{start.isPending ? <Loader2 className="animate-spin" /> : <PackageCheck />}{t("action.start")}</Button>}
     {editable && current.status !== "ASSIGNED" && !load.allSent && <>
-      <SiteExitCapture shots={siteExitShots(current.evidence, null)} busy={uploading !== null} onCapture={(kind, file) => void uploadExit(kind, file)} />
+      {/* JB439 (客户 12-19 事项 1): the executor's 车辆出场 / Gate Pass, the
+          plate and both signatures - one page, one submission (as on the
+          record); read only once the 出门条 is approved. */}
+      <LorryExitPanel row={current} onSaved={() => void taskQuery.refetch()} />
       {/* One camera, like the driver's link (DEV_BRIEF Q2): this lorry's
           proof, up to four, any kind. Vehicle exit / Gate Pass are the
           site's own photographs, taken from the job itself (C08). */}
