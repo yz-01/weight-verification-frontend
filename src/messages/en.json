@@ -20079,6 +20079,7 @@
       "weight_freeze_window_ms": "Weight freeze window (ms)",
       "zero_return_settle_ms": "Zero-return settle time (ms)",
       "zero_return_tolerance_kg": "Zero-return tolerance (kg)",
+      "zero_return_wait_ms": "Longest wait for zero (ms)",
       "zero_return_window_ms": "Zero-return window (ms)"
     },
     "platformDefault": "Platform default",

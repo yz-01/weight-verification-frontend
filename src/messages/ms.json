@@ -20079,6 +20079,7 @@
       "weight_freeze_window_ms": "Tetingkap beku berat (ms)",
       "zero_return_settle_ms": "Masa tenang kembali ke sifar (ms)",
       "zero_return_tolerance_kg": "Toleransi kembali ke sifar (kg)",
+      "zero_return_wait_ms": "Masa menunggu sifar paling lama (ms)",
       "zero_return_window_ms": "Tetingkap kembali ke sifar (ms)"
     },
     "platformDefault": "Lalai platform",

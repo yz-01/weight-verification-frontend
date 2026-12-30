@@ -20079,6 +20079,7 @@
       "weight_freeze_window_ms": "重量凍結判斷窗口（毫秒）",
       "zero_return_settle_ms": "下磅後等待穩定時長（毫秒）",
       "zero_return_tolerance_kg": "下磅後回零容差（公斤）",
+      "zero_return_wait_ms": "等待回零的最長時間（毫秒）",
       "zero_return_window_ms": "回零穩定判斷窗口（毫秒）"
     },
     "platformDefault": "平臺默認值",
