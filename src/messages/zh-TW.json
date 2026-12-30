@@ -1226,6 +1226,7 @@
     "subtitle": "8 管理地磅、Gateway、實時讀數、異常及不可修改的稱重證據",
     "title": "雲端稱重引擎管理",
     "verdict": {
+      "HELD": "等人工查看",
       "INVALID": "異常",
       "PENDING": "待判定",
       "VALID": "有效"
@@ -4016,6 +4017,8 @@
       "visitor_arrival_declined": "拒絕訪客到訪",
       "visitor_arrival_start": "訪客到訪",
       "void_weigh_ticket": "作廢過磅單",
+      "pass_held_weighing": "通過異常過磅",
+      "void_held_weighing": "作廢異常過磅",
       "waste_photos_added": "補充清運照片",
       "waste_records_exported": "導出清運記錄",
       "waste_records_queried": "查詢清運記錄",
@@ -10193,6 +10196,11 @@
       "weigh_ticket_on_intake": "地磅單 {session_no} 已經用在私人客戶入庫 {intake_no}，不能作廢或重新過磅。",
       "weigh_ticket_has_einvoice": "建築商已經在地磅單 {session_no} 上傳 e-Invoice，不能作廢或重新過磅。",
       "weigh_ticket_stock_used": "地磅單 {session_no} 的貨已經出庫（庫存只剩 {available_kg} kg），不能作廢或重新過磅。",
+      "weigh_review_admin_only": "只有回收商的公司管理員可以決定。",
+      "weigh_not_held": "地磅單 {session_no} 現在沒有等人查看的過磅。",
+      "weigh_load_weighed_again": "地磅單 {session_no} 這車貨後來已經重新過磅，這一次只能作廢。",
+      "weigh_no_empty_pass": "地磅單 {session_no} 沒有稱過空車，不能只重稱空車。",
+      "weigh_empty_too_late": "地磅單 {session_no} 的重車過磅太久了，不能只重稱空車，請整張重新過磅。",
       "settlement_covers_order": "訂單 {dispatch_no} 已經有結算單 {settlement_no}，裡面包含了全部車，不能再單獨開某一車的結算單。",
       "disposal_lorry_exit_locked": "出門條已經批准，這一車的出場照片、車牌和簽名已鎖定，只能查看，不能再提交或修改。"
     },
@@ -19917,7 +19925,7 @@
       "description": "確認後地磅單會鎖定，訂單、庫存和結算可能隨之更新。",
       "noteLabel": "備註（可選）",
       "reasonLabel": "原因（必填）",
-      "reweighDescription": "當前地磅單會保留在歷史中並標記為作廢，系統會為此訂單排隊新的毛重過磅。",
+      "reweighDescription": "這張地磅單會保留並標記為作廢，系統會為這張訂單排隊，從重車重新過磅。",
       "reweighTitle": "申請重新過磅嗎？",
       "title": "確認這張地磅單嗎？",
       "voidDescription": "作廢後，這張單算進去的庫存和訂單狀態會自動退回。原始讀數會永久保留在審計記錄中，不能修改。",
@@ -19985,7 +19993,7 @@
       "verify": "驗證完整性"
     },
     "requiresReview": "需人工介入",
-    "requiresReviewHint": "重稱次數已超過上限，這筆交易停下來等人處理。",
+    "requiresReviewHint": "這次過磅有異常，停下來等人處理。",
     "rules": {
       "frozenHint": "這是判定這次稱重時生效的閾值，不是現在配置的那一套。",
       "scope": "適用範圍",
@@ -20028,6 +20036,7 @@
       "viewSettled": "穩定之後"
     },
     "verdict": {
+      "HELD": "等人工查看",
       "INVALID": "無效",
       "PENDING": "待判定",
       "VALID": "有效"
@@ -28447,6 +28456,10 @@
       "intake_recorded": "這張地磅單已經用在私人客戶入庫，不能再改。",
       "einvoice_uploaded": "建築商已經上傳 e-Invoice，不能再改。",
       "stock_used": "這車貨已經出庫，不能再改。",
+      "not_held": "現在沒有等人查看的過磅。",
+      "admin_only": "只有公司管理員可以決定。",
+      "no_empty_pass": "還沒有稱過空車。",
+      "empty_too_late": "重車過磅太久了，請整張重新過磅。",
       "ticket_voided": "這張地磅單已經作廢。"
     },
     "list": {
@@ -28552,6 +28565,7 @@
         "CONFIRMED": "確認地磅單",
         "VOIDED": "作廢地磅單",
         "REWEIGH_REQUESTED": "作廢並要求重新過磅",
+        "RELEASED": "人工通過異常過磅",
         "DEDUCTION_ADDED": "加扣雜",
         "DEDUCTION_AUTO_ACCEPTED": "扣雜自動生效（沒超過要建築商確認的重量）",
         "DEDUCTION_AGREED": "建築商同意扣雜",
@@ -28917,5 +28931,25 @@
     "toastSent": "已提交：出場照片、車牌和簽名都已送到後台",
     "lockedMark": "第 {seq} 車出場資料已隨出門條批准鎖定，只能查看",
     "linkLocked": "出門條已批准，這一車的出場照片已鎖定，只能查看。"
+  },
+  "heldWeighing": {
+    "title": "這次過磅有異常，等公司管理員查看",
+    "adminHint": "重量已保留，還沒有生效。請看下面的稱重曲線，決定通過或作廢。重量不能修改。",
+    "otherHint": "重量已保留，還沒有生效。只有公司管理員可以通過；你可以重新過磅。",
+    "findings": "異常",
+    "pass": "通過",
+    "void": "作廢",
+    "passTitle": "通過這次過磅嗎？",
+    "passDescription": "通過後，系統照地磅記錄的重量繼續算淨重。你的名字、時間和原因會顯示在地磅單上，建築商也看得到。",
+    "voidTitle": "作廢這次過磅嗎？",
+    "voidDescription": "記錄會保留並標記作廢。只有第二次過磅有異常時，只作廢第二次；第一次有異常時，兩次一起作廢。",
+    "released": "人工通過",
+    "samePerson": "通過的人也是登記上磅的人",
+    "toastPassed": "已通過",
+    "toastVoided": "已作廢",
+    "reweighEmpty": "只重稱空車",
+    "reweighEmptyTitle": "只重稱空車嗎？",
+    "reweighEmptyDescription": "重車重量不變。這張地磅單會作廢保留，系統開一張新的地磅單，請讓空車再上磅一次。",
+    "status": "等人工查看"
   }
 }

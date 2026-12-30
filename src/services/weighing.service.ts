@@ -217,14 +217,29 @@ export async function voidWeighTicket(
   return ticket;
 }
 
+/** 通过 / 作废 of a weighing the system held. The weight is never sent. */
+export async function reviewHeldWeighing(
+  id: string,
+  decision: "PASS" | "VOID",
+  reason: string,
+): Promise<WeighSessionDetail> {
+  const ticket = await api.post<WeighSessionDetail>(
+    `/api/weigh-sessions/${id}/review_held/`,
+    { decision, reason },
+  );
+  toastSuccess(decision === "PASS" ? "heldWeighing.toastPassed" : "heldWeighing.toastVoided");
+  return ticket;
+}
+
 export async function requestTicketReweigh(
   id: string,
   reason: string,
+  onlyEmpty = false,
 ): Promise<WeighSessionDetail> {
   const result = await api.post<{
     ticket: WeighSessionDetail;
     gate_binding: unknown;
-  }>(`/api/weigh-sessions/${id}/request_reweigh/`, { reason });
+  }>(`/api/weigh-sessions/${id}/request_reweigh/`, { reason, only_empty: onlyEmpty });
   toastSuccess("weighing.toast.reweighQueued");
   return result.ticket;
 }

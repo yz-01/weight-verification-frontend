@@ -72,10 +72,11 @@ import {
 import { FileThumbs } from "@/components/shared/file-thumbs";
 import { RecordSendLog } from "@/components/shared/record-send-log";
 import { TestChip } from "@/components/weighing/test-chip";
-import { ticketStatusKey } from "@/lib/weigh-ticket-words";
+import { isHeld, ticketStatusKey } from "@/lib/weigh-ticket-words";
 
 const VERDICT_TONE: Record<SessionVerdict, "positive" | "danger" | "warning"> = {
   VALID: "positive",
+  HELD: "warning",
   INVALID: "danger",
   PENDING: "warning",
 };
@@ -274,7 +275,7 @@ function WeighSessionTechnical({ id }: { id: string }) {
                 ? "positive"
                 : record.ticket_status === "VOIDED"
                   ? "danger"
-                  : record.ticket_status === "PENDING_CONFIRMATION"
+                  : record.ticket_status === "PENDING_CONFIRMATION" || isHeld(record)
                     ? "warning"
                     : "neutral"
             }
@@ -418,6 +419,12 @@ function WeighSessionTechnical({ id }: { id: string }) {
               <ReadField
                 label={t("weighing.field.voidReason")}
                 value={closedValue(record, record.void_reason)}
+              />
+            )}
+            {record.released_at && (
+              <ReadField
+                label={t("heldWeighing.released")}
+                value={closedValue(record, `${record.released_by_name ?? ""} · ${df.dateTime(record.released_at)} · ${record.release_reason ?? ""}`)}
               />
             )}
             {record.reweigh_of_session_no && (
