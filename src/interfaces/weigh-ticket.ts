@@ -9,7 +9,7 @@
  */
 
 import type { Deduction, Settlement } from "@/interfaces/recycler";
-import type { WeighSessionRow } from "@/interfaces/weighing";
+import type { AnomalyCode, WeighSessionRow } from "@/interfaces/weighing";
 
 /** 称重记录 list row: the session row plus the 地磅单 list's columns. */
 export interface WeighTicketRow extends WeighSessionRow {
@@ -80,6 +80,11 @@ export interface WeighTicketPass {
   camera_photos?: WeighTicketCameraPhoto[];
   anpr?: WeighTicketAnpr | null;
   facts?: WeighTicketPassFacts | null;
+  /** Not normal, waiting for the 公司管理员; `findings` say why. */
+  held?: boolean;
+  findings?: AnomalyCode[];
+  /** 人工通过, shown to the builder too. */
+  released?: { at: string; by: string; reason: string; same_person: boolean } | null;
 }
 
 /** JB413 (客户 12-14 图11 「操作日志」): one line - when, what, who. */
@@ -91,6 +96,7 @@ export type OperationLogKind =
   | "CONFIRMED"
   | "VOIDED"
   | "REWEIGH_REQUESTED"
+  | "RELEASED"
   | "DEDUCTION_ADDED"
   | "DEDUCTION_AUTO_ACCEPTED"
   | "DEDUCTION_AGREED"
@@ -137,6 +143,8 @@ export type WeighTicketActionKey =
   | "confirm"
   | "void"
   | "reweigh"
+  | "reweigh_empty"
+  | "review"
   | "add_deduction"
   | "respond_deduction"
   | "settle"
@@ -164,7 +172,11 @@ export type WeighTicketReason =
   | "outbound_recorded"
   | "intake_recorded"
   | "einvoice_uploaded"
-  | "stock_used";
+  | "stock_used"
+  | "not_held"
+  | "admin_only"
+  | "no_empty_pass"
+  | "empty_too_late";
 
 export interface WeighTicketAction {
   allowed: boolean;
@@ -199,8 +211,11 @@ export interface WeighTicket extends WeighTicketRow {
   open_deductions: number;
   settlement: Settlement | null;
   settlement_waived: { at: string; reason: string } | null;
-  actions: Record<Exclude<WeighTicketActionKey, "void" | "reweigh">, WeighTicketAction> &
-    Partial<Record<"void" | "reweigh", WeighTicketAction>>;
+  actions: Record<
+    Exclude<WeighTicketActionKey, "void" | "reweigh" | "reweigh_empty" | "review">,
+    WeighTicketAction
+  > &
+    Partial<Record<"void" | "reweigh" | "reweigh_empty" | "review", WeighTicketAction>>;
   /** JB413: 操作日志, oldest first. */
   operation_log?: OperationLogEntry[];
   /** JB426 (客户 12-15 事项 5): 第N车 this ticket weighed. */

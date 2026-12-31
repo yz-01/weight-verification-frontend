@@ -60,6 +60,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { HeldPanel, ReleasedNote } from "@/components/weighing/held-weighing";
 import { PrintTicketButton } from "@/components/weighing/print-ticket-button";
 import { TestChip } from "@/components/weighing/test-chip";
 import { OperationLog, PassDetail, StableMark, TicketSteps } from "@/components/weighing/ticket-detail";
@@ -78,7 +79,7 @@ import type {
   WeighTicketAction,
 } from "@/interfaces/weigh-ticket";
 import { useDateFormat } from "@/lib/dates";
-import { ticketStatusKey } from "@/lib/weigh-ticket-words";
+import { isHeld, ticketStatusKey } from "@/lib/weigh-ticket-words";
 import {
   addDeductionPhoto,
   createDeduction,
@@ -160,7 +161,7 @@ function reasonOf(
  */
 export function offersRedo(action: WeighTicketAction | undefined): action is WeighTicketAction {
   if (!action) return false;
-  return action.allowed || !["no_permission", "ticket_not_voidable", "no_order"].includes(action.reason ?? "");
+  return action.allowed || !["no_permission", "ticket_not_voidable", "no_order", "no_empty_pass", "empty_too_late"].includes(action.reason ?? "");
 }
 
 function TicketBody({ ticket, goBack }: { ticket: WeighTicket; goBack: () => void }) {
@@ -169,7 +170,7 @@ function TicketBody({ ticket, goBack }: { ticket: WeighTicket; goBack: () => voi
   const formatter = useFormatter();
   const queryClient = useQueryClient();
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [reweighOpen, setReweighOpen] = useState(false);
+  const [reweighOpen, setReweighOpen] = useState<"ALL" | "EMPTY" | null>(null);
   const [voidOpen, setVoidOpen] = useState(false);
   const [note, setNote] = useState("");
   const [reason, setReason] = useState("");
@@ -196,9 +197,9 @@ function TicketBody({ ticket, goBack }: { ticket: WeighTicket; goBack: () => voi
     },
   });
   const reweighMutation = useMutation({
-    mutationFn: () => requestTicketReweigh(ticket.id, reason),
+    mutationFn: () => requestTicketReweigh(ticket.id, reason, reweighOpen === "EMPTY"),
     onSuccess: () => {
-      setReweighOpen(false);
+      setReweighOpen(null);
       setReason("");
       refresh();
     },
@@ -251,10 +252,17 @@ function TicketBody({ ticket, goBack }: { ticket: WeighTicket; goBack: () => voi
                 variant="outline"
                 disabled={!ticket.actions.reweigh.allowed}
                 disabledReason={reasonOf(ticket.actions.reweigh, t, ticket)}
-                onClick={() => setReweighOpen(true)}
+                onClick={() => setReweighOpen("ALL")}
               >
                 <RotateCcw className="h-4 w-4" />
                 {t("weighing.action.reweigh")}
+              </Button>
+            )}
+            {/* The goods are off the lorry: only the empty weight was wrong. */}
+            {recycler && ticket.actions.reweigh_empty?.allowed && (
+              <Button size="sm" variant="outline" onClick={() => setReweighOpen("EMPTY")}>
+                <RotateCcw className="h-4 w-4" />
+                {t("heldWeighing.reweighEmpty")}
               </Button>
             )}
             {recycler && offersRedo(ticket.actions.void) && (
@@ -281,7 +289,7 @@ function TicketBody({ ticket, goBack }: { ticket: WeighTicket; goBack: () => voi
           <TestChip isTest={ticket.is_test} long />
           <StatusBadge
             label={t(ticketStatusKey(ticket))}
-            tone={confirmed ? "positive" : ticket.ticket_status === "VOIDED" ? "danger" : pending ? "warning" : "neutral"}
+            tone={confirmed ? "positive" : ticket.ticket_status === "VOIDED" ? "danger" : pending || isHeld(ticket) ? "warning" : "neutral"}
           />
           {ticket.settlement?.state === "LOCKED" && (
             <StatusBadge label={t("jb409.archive.archived")} tone="positive" />
@@ -290,6 +298,7 @@ function TicketBody({ ticket, goBack }: { ticket: WeighTicket; goBack: () => voi
         {/* JB413 (客户 12-14 图11): ① 入磅 → ② 出磅 → ③ 交易完成. */}
         <TicketSteps ticket={ticket} />
         {voided && <VoidedNote ticket={ticket} />}
+        <HeldPanel ticket={ticket} onChanged={refresh} />
         {mayConfirm && (
           <p
             data-jb431-check=""
@@ -350,11 +359,13 @@ function TicketBody({ ticket, goBack }: { ticket: WeighTicket; goBack: () => voi
         onConfirm={() => confirmMutation.mutate()}
       />
       <ConfirmDialog
-        open={reweighOpen}
-        onOpenChange={setReweighOpen}
-        title={t("weighing.confirmDialog.reweighTitle")}
-        description={t("weighing.confirmDialog.reweighDescription")}
-        confirmLabel={t("weighing.action.reweigh")}
+        open={reweighOpen !== null}
+        onOpenChange={(open) => !open && setReweighOpen(null)}
+        title={t(reweighOpen === "EMPTY" ? "heldWeighing.reweighEmptyTitle" : "weighing.confirmDialog.reweighTitle")}
+        description={t(
+          reweighOpen === "EMPTY" ? "heldWeighing.reweighEmptyDescription" : "weighing.confirmDialog.reweighDescription",
+        )}
+        confirmLabel={t(reweighOpen === "EMPTY" ? "heldWeighing.reweighEmpty" : "weighing.action.reweigh")}
         confirmIcon={RotateCcw}
         variant="default"
         isPending={reweighMutation.isPending}
@@ -488,6 +499,7 @@ export function PassesSection({ ticket }: { ticket: WeighTicket }) {
           <p className="text-sm font-medium">{t("jb409.ticket.gross")}</p>
           <p className="tabular text-3xl font-semibold text-success">{kgText(gross.weight_kg, formatter) ?? "—"}</p>
           <StableMark pass={gross} />
+          <ReleasedNote pass={gross} />
           <p className="text-sm text-muted-foreground">
             {t("jb409.ticket.weighedAt")}：{gross.weighed_at ? df.dateTime(gross.weighed_at) : "—"}
           </p>
@@ -498,6 +510,7 @@ export function PassesSection({ ticket }: { ticket: WeighTicket }) {
           <p className="text-sm font-medium">{t("jb409.ticket.tare")}</p>
           <p className="tabular text-3xl font-semibold text-primary">{kgText(tare?.weight_kg, formatter) ?? "—"}</p>
           {tare && <StableMark pass={tare} />}
+          {tare && <ReleasedNote pass={tare} />}
           {tare?.stored ? (
             <p className="text-sm text-muted-foreground">
               {tare.stored_on

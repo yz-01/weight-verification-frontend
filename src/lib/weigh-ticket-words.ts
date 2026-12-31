@@ -7,9 +7,15 @@
  * 「皮重已记录」 instead.
  */
 
-type Row = { direction: string; state: string; ticket_status: string };
+type Row = { direction: string; state: string; ticket_status: string; held?: boolean };
+
+/** A weighing that waits for the 公司管理员 says so, whatever its ticket is at. */
+export function isHeld(row: Row): boolean {
+  return Boolean(row.held) && row.ticket_status !== "VOIDED";
+}
 
 export function ticketStatusKey(row: Row): string {
+  if (isHeld(row)) return "heldWeighing.status";
   if (row.direction === "TARE" && row.state === "COMPLETED" && row.ticket_status === "WEIGHING") {
     return "jb365.tare.recorded";
   }

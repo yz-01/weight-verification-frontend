@@ -21,7 +21,7 @@ import type { WeighTicketRow } from "@/interfaces/weigh-ticket";
 import { getWeighSessions, exportWeighSessions } from "@/services/weighing.service";
 import { useDateFormat } from "@/lib/dates";
 import { TestChip } from "@/components/weighing/test-chip";
-import { ticketStatusKey } from "@/lib/weigh-ticket-words";
+import { isHeld, ticketStatusKey } from "@/lib/weigh-ticket-words";
 
 const FILTER_KEYS = ["verdict", "requires_review", "date_from", "date_to"];
 
@@ -207,7 +207,7 @@ export function WeighSessions() {
                 ? "positive"
                 : row.original.ticket_status === "VOIDED"
                   ? "danger"
-                  : row.original.ticket_status === "PENDING_CONFIRMATION"
+                  : row.original.ticket_status === "PENDING_CONFIRMATION" || isHeld(row.original)
                     ? "warning"
                     : "neutral"
             }
@@ -319,7 +319,7 @@ export function WeighSessions() {
                       key: "verdict",
                       label: t("weighing.field.verdict"),
                       values: Object.fromEntries(
-                        (["PENDING", "VALID", "INVALID"] as const).map((code) => [code, t(`weighing.verdict.${code}`)]),
+                        (["PENDING", "VALID", "HELD", "INVALID"] as const).map((code) => [code, t(`weighing.verdict.${code}`)]),
                       ),
                     },
                     {

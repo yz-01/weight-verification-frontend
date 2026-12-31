@@ -1226,6 +1226,7 @@
     "subtitle": "8 Urus jambatan timbang, gateway, bacaan langsung, anomali dan bukti kekal",
     "title": "Pengurusan Cloud Weighing Engine",
     "verdict": {
+      "HELD": "Menunggu semakan",
       "INVALID": "Tidak sah",
       "PENDING": "Menunggu",
       "VALID": "Sah"
@@ -4016,6 +4017,8 @@
       "visitor_arrival_declined": "Ketibaan pelawat ditolak",
       "visitor_arrival_start": "Pelawat tiba",
       "void_weigh_ticket": "Tiket timbang dibatalkan",
+      "pass_held_weighing": "Luluskan timbangan yang ditahan",
+      "void_held_weighing": "Batalkan timbangan yang ditahan",
       "waste_photos_added": "Foto sisa ditambah",
       "waste_records_exported": "Rekod sisa dieksport",
       "waste_records_queried": "Rekod sisa dicari",
@@ -10193,6 +10196,11 @@
       "weigh_ticket_on_intake": "Tiket {session_no} digunakan dalam penerimaan persendirian {intake_no}, jadi ia tidak boleh dibatalkan atau ditimbang semula.",
       "weigh_ticket_has_einvoice": "Pembina sudah memuat naik e-Invois pada tiket {session_no}, jadi ia tidak boleh dibatalkan atau ditimbang semula.",
       "weigh_ticket_stock_used": "Barang tiket {session_no} sudah keluar daripada stok (tinggal {available_kg} kg sahaja), jadi ia tidak boleh dibatalkan atau ditimbang semula.",
+      "weigh_review_admin_only": "Hanya pentadbir syarikat pengitar semula boleh memutuskan perkara ini.",
+      "weigh_not_held": "Tiada timbangan pada tiket {session_no} yang menunggu keputusan.",
+      "weigh_load_weighed_again": "Muatan tiket {session_no} telah ditimbang semula selepas itu, jadi timbangan ini hanya boleh dibatalkan.",
+      "weigh_no_empty_pass": "Tiket {session_no} tiada timbangan lori kosong, jadi lori kosong sahaja tidak boleh ditimbang semula.",
+      "weigh_empty_too_late": "Timbangan bermuatan tiket {session_no} sudah terlalu lama untuk menimbang lori kosong sahaja. Timbang kedua-duanya semula.",
       "settlement_covers_order": "Pesanan {dispatch_no} sudah ada penyelesaian {settlement_no} yang merangkumi semua lori, jadi satu lori tidak boleh diselesaikan berasingan.",
       "disposal_lorry_exit_locked": "Pas keluar sudah diluluskan: foto keluar, plat dan tandatangan lori ini dikunci. Ia boleh dilihat, tetapi tidak boleh dihantar semula atau diubah."
     },
@@ -19917,7 +19925,7 @@
       "description": "Selepas disahkan, tiket dikunci dan pesanan, inventori serta penyelesaian mungkin dikemas kini.",
       "noteLabel": "Catatan pilihan",
       "reasonLabel": "Sebab (wajib)",
-      "reweighDescription": "Tiket semasa kekal dalam sejarah sebagai dibatalkan. Timbangan kasar baharu akan beratur untuk pesanan ini.",
+      "reweighDescription": "Tiket ini disimpan dan ditanda batal, dan pesanan dibaris untuk ditimbang semula daripada lori bermuatan.",
       "reweighTitle": "Minta timbang semula?",
       "title": "Sahkan tiket timbang ini?",
       "voidDescription": "Stok dan status pesanan yang ditambah oleh tiket ini akan dikembalikan oleh sistem. Bacaan asal kekal dalam rekod audit dan tidak boleh disunting.",
@@ -19985,7 +19993,7 @@
       "verify": "Sahkan integriti"
     },
     "requiresReview": "Perlu semakan",
-    "requiresReviewHint": "Percubaan telah melebihi had. Transaksi ini menunggu orang.",
+    "requiresReviewHint": "Timbangan ini tidak normal dan menunggu orang.",
     "rules": {
       "frozenHint": "Ini ambang yang menilai penimbangan ini, bukan yang dikonfigurasi sekarang.",
       "scope": "Skop",
@@ -20028,6 +20036,7 @@
       "viewSettled": "Tempoh stabil"
     },
     "verdict": {
+      "HELD": "Menunggu semakan",
       "INVALID": "Tidak sah",
       "PENDING": "Menunggu",
       "VALID": "Sah"
@@ -20070,6 +20079,7 @@
       "weight_freeze_window_ms": "Tetingkap beku berat (ms)",
       "zero_return_settle_ms": "Masa tenang kembali ke sifar (ms)",
       "zero_return_tolerance_kg": "Toleransi kembali ke sifar (kg)",
+      "zero_return_wait_ms": "Masa menunggu sifar paling lama (ms)",
       "zero_return_window_ms": "Tetingkap kembali ke sifar (ms)"
     },
     "platformDefault": "Lalai platform",
@@ -28447,6 +28457,10 @@
       "intake_recorded": "Tiket ini sudah digunakan dalam penerimaan pelanggan persendirian dan tidak boleh diubah.",
       "einvoice_uploaded": "Pembina sudah memuat naik e-Invois, jadi ia tidak boleh diubah.",
       "stock_used": "Muatan ini sudah keluar daripada stok, jadi ia tidak boleh diubah.",
+      "not_held": "Tiada yang menunggu keputusan.",
+      "admin_only": "Hanya pentadbir syarikat boleh memutuskan perkara ini.",
+      "no_empty_pass": "Lori kosong belum ditimbang.",
+      "empty_too_late": "Timbangan bermuatan sudah terlalu lama. Timbang kedua-duanya semula.",
       "ticket_voided": "Tiket ini sudah dibatalkan."
     },
     "list": {
@@ -28552,6 +28566,7 @@
         "CONFIRMED": "Tiket disahkan",
         "VOIDED": "Tiket dibatalkan",
         "REWEIGH_REQUESTED": "Dibatalkan dan diminta timbang semula",
+        "RELEASED": "Timbangan diluluskan oleh orang",
         "DEDUCTION_ADDED": "Potongan ditambah",
         "DEDUCTION_AUTO_ACCEPTED": "Potongan dikira secara automatik (di bawah berat kelulusan pembina)",
         "DEDUCTION_AGREED": "Pembina bersetuju dengan potongan",
@@ -28917,5 +28932,25 @@
     "toastSent": "Dihantar: foto keluar, plat dan tandatangan sudah sampai ke pejabat",
     "lockedMark": "Lori {seq}: maklumat keluar dikunci bersama pas keluar yang diluluskan (lihat sahaja)",
     "linkLocked": "Pas keluar sudah diluluskan: foto keluar lori ini dikunci dan hanya boleh dilihat."
+  },
+  "heldWeighing": {
+    "title": "Timbangan ini tidak normal dan menunggu pentadbir syarikat",
+    "adminHint": "Berat disimpan dan belum dikira. Lihat lengkung berat di bawah, kemudian luluskan atau batalkan. Berat tidak boleh diubah.",
+    "otherHint": "Berat disimpan dan belum dikira. Hanya pentadbir syarikat boleh meluluskannya; anda boleh meminta lori ditimbang semula.",
+    "findings": "Tidak normal",
+    "pass": "Luluskan",
+    "void": "Batalkan",
+    "passTitle": "Luluskan timbangan ini?",
+    "passDescription": "Sistem meneruskan dengan berat yang direkodkan oleh jambatan timbang. Nama anda, masa dan sebab ditunjukkan pada tiket, kepada pembina juga.",
+    "voidTitle": "Batalkan timbangan ini?",
+    "voidDescription": "Rekod disimpan dan ditanda batal. Jika hanya timbangan kedua tidak normal, hanya yang itu dibatalkan; jika yang pertama, kedua-duanya dibatalkan.",
+    "released": "Diluluskan oleh orang",
+    "samePerson": "Orang yang meluluskan juga mendaftarkan lori itu",
+    "toastPassed": "Timbangan diluluskan",
+    "toastVoided": "Timbangan dibatalkan",
+    "reweighEmpty": "Timbang semula kosong sahaja",
+    "reweighEmptyTitle": "Timbang semula lori kosong sahaja?",
+    "reweighEmptyDescription": "Berat bermuatan kekal. Tiket ini disimpan dan ditanda batal, tiket baharu dibuka, dan lori kosong naik ke jambatan timbang sekali lagi.",
+    "status": "Menunggu semakan"
   }
 }

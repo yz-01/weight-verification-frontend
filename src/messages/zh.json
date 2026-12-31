@@ -1226,6 +1226,7 @@
     "subtitle": "8 管理地磅、Gateway、实时读数、异常及不可修改的称重证据",
     "title": "云端称重引擎管理",
     "verdict": {
+      "HELD": "等人工查看",
       "INVALID": "异常",
       "PENDING": "待判定",
       "VALID": "有效"
@@ -4016,6 +4017,8 @@
       "visitor_arrival_declined": "拒绝访客到访",
       "visitor_arrival_start": "访客到访",
       "void_weigh_ticket": "作废过磅单",
+      "pass_held_weighing": "通过异常过磅",
+      "void_held_weighing": "作废异常过磅",
       "waste_photos_added": "补充清运照片",
       "waste_records_exported": "导出清运记录",
       "waste_records_queried": "查询清运记录",
@@ -10193,6 +10196,11 @@
       "weigh_ticket_on_intake": "地磅单 {session_no} 已经用在私人客户入库 {intake_no}，不能作废或重新过磅。",
       "weigh_ticket_has_einvoice": "建筑商已经在地磅单 {session_no} 上传 e-Invoice，不能作废或重新过磅。",
       "weigh_ticket_stock_used": "地磅单 {session_no} 的货已经出库（库存只剩 {available_kg} kg），不能作废或重新过磅。",
+      "weigh_review_admin_only": "只有回收商的公司管理员可以决定。",
+      "weigh_not_held": "地磅单 {session_no} 现在没有等人查看的过磅。",
+      "weigh_load_weighed_again": "地磅单 {session_no} 这车货后来已经重新过磅，这一次只能作废。",
+      "weigh_no_empty_pass": "地磅单 {session_no} 没有称过空车，不能只重称空车。",
+      "weigh_empty_too_late": "地磅单 {session_no} 的重车过磅太久了，不能只重称空车，请整张重新过磅。",
       "settlement_covers_order": "订单 {dispatch_no} 已经有结算单 {settlement_no}，里面包含了全部车，不能再单独开某一车的结算单。",
       "disposal_lorry_exit_locked": "出门条已经批准，这一车的出场照片、车牌和签名已锁定，只能查看，不能再提交或修改。"
     },
@@ -19917,7 +19925,7 @@
       "description": "确认后地磅单会锁定，订单、库存和结算可能随之更新。",
       "noteLabel": "备注（可选）",
       "reasonLabel": "原因（必填）",
-      "reweighDescription": "当前地磅单会保留在历史中并标记为作废，系统会为此订单排队新的毛重过磅。",
+      "reweighDescription": "这张地磅单会保留并标记为作废，系统会为这张订单排队，从重车重新过磅。",
       "reweighTitle": "申请重新过磅吗？",
       "title": "确认这张地磅单吗？",
       "voidDescription": "作废后，这张单算进去的库存和订单状态会自动退回。原始读数会永久保留在审计记录中，不能修改。",
@@ -19985,7 +19993,7 @@
       "verify": "验证完整性"
     },
     "requiresReview": "需人工介入",
-    "requiresReviewHint": "重称次数已超过上限，这笔交易停下来等人处理。",
+    "requiresReviewHint": "这次过磅有异常，停下来等人处理。",
     "rules": {
       "frozenHint": "这是判定这次称重时生效的阈值，不是现在配置的那一套。",
       "scope": "适用范围",
@@ -20028,6 +20036,7 @@
       "viewSettled": "稳定之后"
     },
     "verdict": {
+      "HELD": "等人工查看",
       "INVALID": "无效",
       "PENDING": "待判定",
       "VALID": "有效"
@@ -20070,6 +20079,7 @@
       "weight_freeze_window_ms": "重量冻结判断窗口（毫秒）",
       "zero_return_settle_ms": "下磅后等待稳定时长（毫秒）",
       "zero_return_tolerance_kg": "下磅后回零容差（公斤）",
+      "zero_return_wait_ms": "等待回零的最长时间（毫秒）",
       "zero_return_window_ms": "回零稳定判断窗口（毫秒）"
     },
     "platformDefault": "平台默认值",
@@ -28447,6 +28457,10 @@
       "intake_recorded": "这张地磅单已经用在私人客户入库，不能再改。",
       "einvoice_uploaded": "建筑商已经上传 e-Invoice，不能再改。",
       "stock_used": "这车货已经出库，不能再改。",
+      "not_held": "现在没有等人查看的过磅。",
+      "admin_only": "只有公司管理员可以决定。",
+      "no_empty_pass": "还没有称过空车。",
+      "empty_too_late": "重车过磅太久了，请整张重新过磅。",
       "ticket_voided": "这张地磅单已经作废。"
     },
     "list": {
@@ -28552,6 +28566,7 @@
         "CONFIRMED": "确认地磅单",
         "VOIDED": "作废地磅单",
         "REWEIGH_REQUESTED": "作废并要求重新过磅",
+        "RELEASED": "人工通过异常过磅",
         "DEDUCTION_ADDED": "加扣杂",
         "DEDUCTION_AUTO_ACCEPTED": "扣杂自动生效（没超过要建筑商确认的重量）",
         "DEDUCTION_AGREED": "建筑商同意扣杂",
@@ -28917,5 +28932,25 @@
     "toastSent": "已提交：出场照片、车牌和签名都已送到后台",
     "lockedMark": "第 {seq} 车出场资料已随出门条批准锁定，只能查看",
     "linkLocked": "出门条已批准，这一车的出场照片已锁定，只能查看。"
+  },
+  "heldWeighing": {
+    "title": "这次过磅有异常，等公司管理员查看",
+    "adminHint": "重量已保留，还没有生效。请看下面的称重曲线，决定通过或作废。重量不能修改。",
+    "otherHint": "重量已保留，还没有生效。只有公司管理员可以通过；你可以重新过磅。",
+    "findings": "异常",
+    "pass": "通过",
+    "void": "作废",
+    "passTitle": "通过这次过磅吗？",
+    "passDescription": "通过后，系统照地磅记录的重量继续算净重。你的名字、时间和原因会显示在地磅单上，建筑商也看得到。",
+    "voidTitle": "作废这次过磅吗？",
+    "voidDescription": "记录会保留并标记作废。只有第二次过磅有异常时，只作废第二次；第一次有异常时，两次一起作废。",
+    "released": "人工通过",
+    "samePerson": "通过的人也是登记上磅的人",
+    "toastPassed": "已通过",
+    "toastVoided": "已作废",
+    "reweighEmpty": "只重称空车",
+    "reweighEmptyTitle": "只重称空车吗？",
+    "reweighEmptyDescription": "重车重量不变。这张地磅单会作废保留，系统开一张新的地磅单，请让空车再上磅一次。",
+    "status": "等人工查看"
   }
 }

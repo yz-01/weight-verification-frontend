@@ -18,7 +18,8 @@ export type SessionState =
   | "COMPLETED"
   | "VOID";
 
-export type SessionVerdict = "PENDING" | "VALID" | "INVALID";
+/** `HELD`: not normal; the weight waits for the recycler's 公司管理员. */
+export type SessionVerdict = "PENDING" | "VALID" | "HELD" | "INVALID";
 
 export type WeighDirection = "GROSS" | "TARE";
 
@@ -309,6 +310,12 @@ export interface WeighSessionRow {
   platform_closed?: boolean;
   /** JB431: the system confirmed it after the second weighing (no 确认人员). */
   auto_confirmed?: boolean;
+  /** This pass, or the other one of its ticket, waits for a decision. */
+  held?: boolean;
+  /** 人工通过: who let a held weighing count, when and why. */
+  released_at?: string | null;
+  released_by_name?: string | null;
+  release_reason?: string | null;
 }
 
 export interface WeighSessionDetail extends WeighSessionRow {
