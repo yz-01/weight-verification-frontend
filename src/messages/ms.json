@@ -24387,10 +24387,6 @@
       "SCRAP": "Pelupusan bahan buangan: {records} tugas · {trips} trip · {weight} kg",
       "apart": "Dikira berasingan; tidak dijumlahkan."
     },
-    "hint": {
-      "GARBAGE": "Tidak boleh dikitar semula · kita bayar",
-      "SCRAP": "Boleh dikitar semula · kita dibayar"
-    },
     "about": {
       "GARBAGE": "Untuk bahan yang tidak boleh dikitar semula: tanah, bata pecah, serpihan kayu dan sampah biasa. Kita bayar untuk diangkut, jadi dikira sebagai kos. Untuk bahan buangan yang boleh dijual, guna \"Pelupusan bahan buangan\".",
       "SCRAP": "Untuk bahan yang boleh dikitar semula dan dijual: besi, tembaga, aluminium buruk dan sebagainya. Pembeli membayar kita, jadi dikira sebagai pendapatan. Untuk sampah yang tidak boleh dijual, guna \"Pembersihan sisa\"."

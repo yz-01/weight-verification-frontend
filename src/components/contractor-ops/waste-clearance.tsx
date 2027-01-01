@@ -25,7 +25,8 @@ import {
 } from "@/lib/waste-clearance-figures";
 import { getDisposalTotals } from "@/services/contractor-ops.service";
 
-const TABS: readonly ClearanceTab[] = ["settlement", "scrap-settlement", "garbage", "scrap", "abnormal"];
+// Lucas 2027-01-02: each kind's jobs, then its settlement. Opening the menu still lands on 垃圾清运结算.
+const TABS: readonly ClearanceTab[] = ["garbage", "settlement", "scrap", "scrap-settlement", "abnormal"];
 
 /**
  * 垃圾清运: a business menu of its own (JB248, 客户 11-23b 事项 1).

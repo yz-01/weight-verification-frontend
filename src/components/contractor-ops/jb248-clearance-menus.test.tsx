@@ -151,7 +151,7 @@ describe("JB249 「ESG 统计」: the place only", () => {
 describe("each kind says what it is for, on the phone and in the office", () => {
   it("in four languages, apart, and never the other kind's words", () => {
     for (const messages of [en, zh, zhTW, ms]) {
-      for (const key of ["hint", "about"] as const) {
+      for (const key of ["about"] as const) {
         expect(messages.jb248[key].GARBAGE).toBeTruthy();
         expect(messages.jb248[key].SCRAP).not.toBe(messages.jb248[key].GARBAGE);
       }
@@ -160,8 +160,8 @@ describe("each kind says what it is for, on the phone and in the office", () => 
     expect(zh.jb248.about.SCRAP).toContain("收入");
   });
 
-  it("shown under the phone's two buttons, on each page and in the request form", () => {
-    expect(read("components/field-staff/field-records-panel.tsx")).toContain("clearance(`hint.");
+  it("shown on each page and in the request form, not under the phone's two buttons (Lucas: 「他们按进去可以看到就行」)", () => {
+    expect(read("components/field-staff/field-records-panel.tsx")).not.toContain("hint.");
     const workspace = read("components/contractor-ops/site-disposal-workspaces.tsx");
     expect(workspace).toContain("subtitle={kindT(`about.${clearanceKind}`)}");
     expect(workspace).toContain("{kindT(`about.${kind}`)}");

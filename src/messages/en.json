@@ -24387,10 +24387,6 @@
       "SCRAP": "Scrap disposal: {records} jobs · {trips} trips · {weight} kg",
       "apart": "Counted separately; not added together."
     },
-    "hint": {
-      "GARBAGE": "Not recyclable · we pay",
-      "SCRAP": "Recyclable · we get paid"
-    },
     "about": {
       "GARBAGE": "For things that cannot be recycled: soil, broken bricks, wood scraps and general rubbish. We pay to have it taken away, so it counts as a cost. For scrap that can be sold, use \"Scrap disposal\".",
       "SCRAP": "For things that can be recycled and sold: scrap iron, copper, aluminium and so on. The scrap buyer pays us, so it counts as income. For rubbish that cannot be sold, use \"Waste clearance\"."

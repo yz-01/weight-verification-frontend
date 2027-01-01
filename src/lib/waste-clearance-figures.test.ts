@@ -92,7 +92,7 @@ describe("垃圾清运's tabs: 清运结算管理｜垃圾清运｜废料处理 
       path.join(process.cwd(), "src/components/contractor-ops/waste-clearance.tsx"),
       "utf8",
     );
-    expect(source).toContain('const TABS: readonly ClearanceTab[] = ["settlement", "scrap-settlement", "garbage", "scrap", "abnormal"];');
+    expect(source).toContain('const TABS: readonly ClearanceTab[] = ["garbage", "settlement", "scrap", "scrap-settlement", "abnormal"];');
     expect(source).toContain('<ClearanceSettlement key={tab} kind={tab === "settlement" ? "GARBAGE" : "SCRAP"} />');
     expect(source).toContain('clearanceKind={kind === "settlement" || kind === "scrap-settlement" ? undefined : CLEARANCE_KIND_OF[kind]}');
     expect(source).toContain("<ClearanceStatsBar>");
