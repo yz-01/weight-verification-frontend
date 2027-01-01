@@ -604,9 +604,9 @@ describe("垃圾清运 tab: three columns, 「清运费用与结算」, locked r
 });
 
 describe("「全部」 → 清运结算管理 and its old links", () => {
-  it("the tabs are 垃圾清运结算｜废料处理结算｜垃圾清运｜废料处理｜异常记录 (JB440); a record link opens the job over 垃圾清运结算", () => {
+  it("the tabs are 垃圾清运｜垃圾清运结算｜废料处理｜废料处理结算｜异常记录 (Lucas 2027-01-02); a record link opens the job over 垃圾清运结算", () => {
     const page = read("src/components/contractor-ops/waste-clearance.tsx");
-    expect(page).toContain('const TABS: readonly ClearanceTab[] = ["settlement", "scrap-settlement", "garbage", "scrap", "abnormal"];');
+    expect(page).toContain('const TABS: readonly ClearanceTab[] = ["garbage", "settlement", "scrap", "scrap-settlement", "abnormal"];');
     expect(page).toContain('settlementWords("tab.settlement")');
     expect(page).toContain("{recordId ? <DisposalInPlace id={recordId} onClose={() => setRecordId(null)} /> : null}");
     expect(page).toContain("else if (listHref) router.replace(listHref);");
