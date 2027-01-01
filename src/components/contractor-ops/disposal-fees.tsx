@@ -26,10 +26,10 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BadgeDollarSign, History, Loader2, Lock, Save, Tag } from "lucide-react";
-import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 
+import { useSettlementKind, useSettlementWords } from "@/components/contractor-ops/settlement-kind";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useCurrentProject } from "@/components/providers/current-project-provider";
 import { FieldWrapper, QueryFailedNote } from "@/components/shared/page-primitives";
@@ -78,7 +78,7 @@ export const DISPOSAL_FEES_PARAM = "fees";
  * Nothing for a reader who may not set fees.
  */
 export function DisposalFeeLink({ className }: { className?: string }) {
-  const t = useTranslations("jb287");
+  const t = useSettlementWords("jb287");
   const { can, user } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
@@ -98,7 +98,7 @@ export function DisposalFeeLink({ className }: { className?: string }) {
 
 /** 「RM 350.00 / 车」, or 「—」 when the reader may not see amounts. */
 function useFeeText() {
-  const t = useTranslations("jb287");
+  const t = useSettlementWords("jb287");
   return (value: string | null | undefined) => (value ? t("fee.perTrip", { fee: moneyText(value) }) : "—");
 }
 
@@ -115,7 +115,7 @@ function today(): string {
  * opens it (the 「去设定」 links).
  */
 export function DisposalFeeButton() {
-  const t = useTranslations("jb287");
+  const t = useSettlementWords("jb287");
   const { can, user } = useAuth();
   const [open, setOpen] = useUrlSelection(DISPOSAL_FEES_PARAM);
   if (!user || user.is_field_staff) return null;
@@ -144,18 +144,20 @@ type Mode =
   | { kind: "history"; row: DisposalFeeSupplier };
 
 export function DisposalFeeDialog({ onClose }: { onClose: () => void }) {
-  const t = useTranslations("jb287");
-  const t299 = useTranslations("jb299");
+  const t = useSettlementWords("jb287");
+  const t299 = useSettlementWords("jb299");
   const [mode, setMode] = useState<Mode>({ kind: "list" });
   const current = useCurrentProject();
   // JB301: the fee is the project's own - the top bar's project, or one
   // chosen here on 全部项目 (the page itself stays on 全部项目).
   const [chosen, setChosen] = useState("");
+  // JB440: 垃圾清运's fee per lorry, or 废料处理's price per kg.
+  const kind = useSettlementKind();
   const project = current.projectId || chosen;
   const projectName = current.projects.find((each) => each.id === project)?.name ?? "";
   const fees = useQuery({
-    queryKey: ["disposal-fees", "list", project],
-    queryFn: () => getDisposalFees(project),
+    queryKey: ["disposal-fees", "list", project, kind],
+    queryFn: () => getDisposalFees(project, kind),
     enabled: Boolean(project),
   });
   return (
@@ -192,7 +194,7 @@ export function DisposalFeeDialog({ onClose }: { onClose: () => void }) {
               />
             ) : null}
             <p className="text-xs text-muted-foreground">{t299("fee.keepsOld")}</p>
-            <LegacyFees />
+            {kind === "SCRAP" ? null : <LegacyFees />}
           </>
         )}
         {mode.kind === "list" ? (
@@ -224,7 +226,7 @@ export function FeeProjectLine({
   projects: readonly { id: string; name: string }[];
   onChoose: (id: string) => void;
 }) {
-  const t = useTranslations("jb299");
+  const t = useSettlementWords("jb299");
   if (fixed && project) {
     return (
       <p className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-base font-semibold" data-slot="disposal-fee-project">
@@ -257,11 +259,11 @@ export function FeeProjectLine({
  * They price nothing; shown so nobody wonders where they went.
  */
 function LegacyFees() {
-  const t = useTranslations("jb299");
+  const t = useSettlementWords("jb299");
   const when = useDateFormat();
   const feeText = useFeeText();
   // query-failure: an old list for information only; the window works without it
-  const legacy = useQuery({ queryKey: ["disposal-fees", "legacy"], queryFn: getDisposalLegacyFees });
+  const legacy = useQuery({ queryKey: ["disposal-fees", "legacy"], queryFn: () => getDisposalLegacyFees() });
   const rows = legacy.data ?? [];
   if (rows.length === 0) return null;
   return (
@@ -287,7 +289,7 @@ export function FeeTable({
   onSet: (row: DisposalFeeSupplier) => void;
   onHistory: (row: DisposalFeeSupplier) => void;
 }) {
-  const t = useTranslations("jb287");
+  const t = useSettlementWords("jb287");
   const when = useDateFormat();
   const feeText = useFeeText();
   if (rows.length === 0) {
@@ -348,8 +350,9 @@ export function FeeTable({
 }
 
 function SetFeeForm({ row, project, onDone }: { row: DisposalFeeSupplier; project: string; onDone: () => void }) {
-  const t = useTranslations("jb287");
-  const t299 = useTranslations("jb299");
+  const t = useSettlementWords("jb287");
+  const t299 = useSettlementWords("jb299");
+  const kind = useSettlementKind();
   const queryClient = useQueryClient();
   const [fee, setFee] = useState("");
   const [day, setDay] = useState(today());
@@ -367,6 +370,7 @@ function SetFeeForm({ row, project, onDone }: { row: DisposalFeeSupplier; projec
         fee_per_trip: fee.replace(/,/g, "").trim(),
         effective_from: day,
         note,
+        clearance_kind: kind,
       }),
     onSuccess: () => {
       for (const key of DISPOSAL_FEE_STALE_KEYS) void queryClient.invalidateQueries({ queryKey: [...key] });
@@ -471,12 +475,13 @@ function SetFeeForm({ row, project, onDone }: { row: DisposalFeeSupplier; projec
 }
 
 function FeeHistory({ row, project, onBack }: { row: DisposalFeeSupplier; project: string; onBack: () => void }) {
-  const t = useTranslations("jb287");
+  const t = useSettlementWords("jb287");
   const when = useDateFormat();
   const feeText = useFeeText();
+  const kind = useSettlementKind();
   const history = useQuery({
-    queryKey: ["disposal-fees", "history", project, row.supplier.id],
-    queryFn: () => getDisposalFeeHistory(row.supplier.id, project),
+    queryKey: ["disposal-fees", "history", project, row.supplier.id, kind],
+    queryFn: () => getDisposalFeeHistory(row.supplier.id, project, kind),
   });
   const rows = history.data ?? [];
   return (

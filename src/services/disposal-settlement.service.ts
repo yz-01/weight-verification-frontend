@@ -16,6 +16,7 @@
  * see amounts (`amounts_hidden`).
  */
 
+import type { DisposalClearanceKind } from "@/interfaces/contractor-ops";
 import { api, fetchAsFile, fetchObjectUrl, toastSuccess } from "@/services/api-client";
 
 /* ------------------------------------------------------------------ */
@@ -55,12 +56,16 @@ export interface DisposalLegacyFee extends DisposalFeeEntry {
   supplier: { id: string; name: string };
 }
 
-/** JB301: the fees of one project (the server refuses a list without one). */
-export const getDisposalFees = (project: string) =>
-  api.get<DisposalFeeSupplier[]>("/api/disposal-fees/", { project });
+/** JB440: 废料处理 is asked for by name; 垃圾清运 is what the server answers without one. */
+const kindQuery = (kind?: DisposalClearanceKind): { clearance_kind?: "SCRAP" } =>
+  kind === "SCRAP" ? { clearance_kind: "SCRAP" } : {};
 
-export const getDisposalFeeHistory = (supplier: string, project: string) =>
-  api.get<DisposalFeeHistoryRow[]>("/api/disposal-fees/history/", { supplier, project });
+/** JB301: the fees of one project (the server refuses a list without one). */
+export const getDisposalFees = (project: string, kind?: DisposalClearanceKind) =>
+  api.get<DisposalFeeSupplier[]>("/api/disposal-fees/", { project, ...kindQuery(kind) });
+
+export const getDisposalFeeHistory = (supplier: string, project: string, kind?: DisposalClearanceKind) =>
+  api.get<DisposalFeeHistoryRow[]>("/api/disposal-fees/history/", { supplier, project, ...kindQuery(kind) });
 
 /** 「以前的统一价格（没有指定项目），请为每个项目重新设定」. */
 export const getDisposalLegacyFees = () => api.get<DisposalLegacyFee[]>("/api/disposal-fees/legacy/");
@@ -72,6 +77,8 @@ export async function setDisposalFee(payload: {
   fee_per_trip: string;
   effective_from: string;
   note?: string;
+  /** JB440: SCRAP sets a 废料 price per kg. */
+  clearance_kind?: DisposalClearanceKind;
 }): Promise<DisposalFeeEntry> {
   const row = await api.post<DisposalFeeEntry>("/api/disposal-fees/", {
     project: payload.project,
@@ -79,8 +86,9 @@ export async function setDisposalFee(payload: {
     fee_per_trip: payload.fee_per_trip,
     effective_from: payload.effective_from,
     ...(payload.note?.trim() ? { note: payload.note.trim() } : {}),
+    ...kindQuery(payload.clearance_kind),
   });
-  toastSuccess("jb287.fee.saved");
+  toastSuccess(payload.clearance_kind === "SCRAP" ? "scrapSettlement.jb287.fee.saved" : "jb287.fee.saved");
   return row;
 }
 
@@ -94,11 +102,13 @@ export interface DisposalSettlementFilters {
   supplier?: string;
   date_from?: string;
   date_to?: string;
+  /** JB440: SCRAP = 废料处理结算; left out = 垃圾清运结算. */
+  clearance_kind?: "SCRAP";
 }
 
 function filterQuery(filters: DisposalSettlementFilters): Record<string, string> {
   const query: Record<string, string> = {};
-  for (const key of ["project", "supplier", "date_from", "date_to"] as const) {
+  for (const key of ["project", "supplier", "date_from", "date_to", "clearance_kind"] as const) {
     const value = filters[key];
     if (value) query[key] = value;
   }
@@ -113,6 +123,8 @@ export interface DisposalPendingRow {
   supplier: { id: string; name: string };
   cleared_on: string | null;
   trip_count: number;
+  /** JB440: what 废料处理 is priced by. */
+  weight_kg?: string | null;
   fee_per_trip: string | null;
   fee_amount: string | null;
   can_tick: boolean;
@@ -134,6 +146,9 @@ export type DisposalSettlementStatus = "READY" | "SETTLED" | "CANCELLED";
 export interface DisposalSettlementRow {
   id: string;
   number: string;
+  /** JB440: which settlement it is; an older server sends none (垃圾清运). */
+  clearance_kind?: DisposalClearanceKind;
+  weight_total_kg?: string | null;
   project: { id: string; name: string };
   supplier: { id: string; name: string };
   date_from: string;
@@ -215,6 +230,8 @@ export interface DisposalSettlementSummary {
   ready_amount: string | null;
   settled_amount: string | null;
   no_fee_count: number;
+  /** JB440: 废料处理 with no weight, counted as 0. */
+  no_weight_count?: number;
   amounts_hidden?: boolean;
 }
 
@@ -234,12 +251,14 @@ export const getDisposalSettlementSummary = (filters: DisposalSettlementFilters)
 export async function createDisposalSettlement(
   disposalIds: readonly string[],
   adjust?: { fees: Record<string, string>; reason: string },
+  kind?: DisposalClearanceKind,
 ): Promise<DisposalSettlement> {
   // JB303 (客户 11-28f): 「如实际单价不同，可在确认核对前调整」 - the typed
   // 每车单价 by job, and why. Only sent when one was changed.
   const settlement = await api.post<DisposalSettlement>("/api/disposal-settlements/", {
     disposal_ids: [...disposalIds],
     ...(adjust && Object.keys(adjust.fees).length ? { fees: adjust.fees, adjust_reason: adjust.reason } : {}),
+    ...kindQuery(kind),
   });
   return settlement;
 }
@@ -286,7 +305,9 @@ export async function recordDisposalPayment(
   body.append("payment_no", payload.paymentNo.trim());
   for (const file of payload.files) body.append("files", file);
   const settlement = await api.post<DisposalSettlement>(`/api/disposal-settlements/${id}/payment/`, body);
-  toastSuccess("jb299.upload.saved", { number: settlement.number });
+  toastSuccess(settlement.clearance_kind === "SCRAP" ? "scrapSettlement.jb299.upload.saved" : "jb299.upload.saved", {
+    number: settlement.number,
+  });
   return settlement;
 }
 
@@ -298,7 +319,10 @@ export async function cancelDisposalSettlement(id: string, reason?: string): Pro
   const settlement = await api.post<DisposalSettlement>(`/api/disposal-settlements/${id}/cancel/`, {
     ...(reason?.trim() ? { reason: reason.trim() } : {}),
   });
-  toastSuccess("jb402.done", { number: settlement.number, count: settlement.lines.length });
+  toastSuccess(settlement.clearance_kind === "SCRAP" ? "scrapSettlement.jb402.done" : "jb402.done", {
+    number: settlement.number,
+    count: settlement.lines.length,
+  });
   return settlement;
 }
 

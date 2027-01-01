@@ -325,7 +325,7 @@ describe("【清运费用设定】 (「按照供应商填写合同约定的每�
 
   it("sits at the top right of 垃圾清运 (JB363: 【新增申请】 beside it is gone) and of 清运结算管理", () => {
     const office = read("src/components/contractor-ops/site-disposal-workspaces.tsx");
-    expect(office).toMatch(/clearanceKind === "GARBAGE" \? \(\s+<div className="flex flex-wrap items-center gap-2">\s+<DisposalFeeButton \/>\s+<\/div>/);
+    expect(office).toMatch(/clearanceKind \? \(\s+<div className="flex flex-wrap items-center gap-2">\s+<SettlementKindProvider value=\{clearanceKind\}>\s+<DisposalFeeButton \/>\s+<\/SettlementKindProvider>\s+<\/div>/);
     const officeList = office.slice(office.indexOf("export function SiteDisposalOffice("), office.indexOf("export function disposalFeeExportColumns("));
     expect(officeList).not.toContain("setCreating(true)");
     expect(read("src/components/contractor-ops/disposal-settlements.tsx")).toContain("<DisposalFeeButton />");
@@ -455,7 +455,7 @@ describe("清运结算管理 (三–八)", () => {
 
   it("六 (JB363): 【确认已结算】 asks the PIN first, then confirms once, and says it is filed for good", () => {
     const source = read("src/components/contractor-ops/disposal-settlements.tsx");
-    expect(source).toContain("await signOffBeforeEditing(DISPOSAL_SETTLE_PIN_ACTION)");
+    expect(source).toContain('row.clearance_kind === "SCRAP" ? SCRAP_SETTLE_PIN_ACTION : DISPOSAL_SETTLE_PIN_ACTION');
     expect(source).toContain("mutationFn: () => confirmDisposalSettled(row.id, pin)");
     const words = text(render(<SettleDialog row={READY_ROW} pin="123456" onClose={() => undefined} />));
     expect(words).toContain(zh.jb363.settlement.confirm);
@@ -582,9 +582,9 @@ describe("垃圾清运 tab: three columns, 「清运费用与结算」, locked r
     }
   });
 
-  it("the list gains 费用金额｜结算编号｜结算状态 on 垃圾清运 only; the panel sits on the record", () => {
+  it("the list gains 费用金额｜结算编号｜结算状态 on 垃圾清运, and since JB440 on 废料处理; the panel sits on the record", () => {
     const office = read("src/components/contractor-ops/site-disposal-workspaces.tsx");
-    expect(office).toContain('...(clearanceKind === "GARBAGE"');
+    expect(office).toContain("...(clearanceKind\n        ? ([");
     expect(office).toContain('id: "fee_amount"');
     expect(office).toContain('id: "settlement_no"');
     expect(office).toContain('id: "fee_state"');
@@ -604,13 +604,14 @@ describe("垃圾清运 tab: three columns, 「清运费用与结算」, locked r
 });
 
 describe("「全部」 → 清运结算管理 and its old links", () => {
-  it("the tabs are 清运结算管理｜垃圾清运｜废料处理｜异常记录; a record link opens the job over 清运结算管理", () => {
+  it("the tabs are 垃圾清运结算｜废料处理结算｜垃圾清运｜废料处理｜异常记录 (JB440); a record link opens the job over 垃圾清运结算", () => {
     const page = read("src/components/contractor-ops/waste-clearance.tsx");
-    expect(page).toContain('const TABS: readonly ClearanceTab[] = ["settlement", "garbage", "scrap", "abnormal"];');
-    expect(page).toContain('option === "settlement" ? settlementWords("tab.settlement")');
+    expect(page).toContain('const TABS: readonly ClearanceTab[] = ["settlement", "scrap-settlement", "garbage", "scrap", "abnormal"];');
+    expect(page).toContain('settlementWords("tab.settlement")');
     expect(page).toContain("{recordId ? <DisposalInPlace id={recordId} onClose={() => setRecordId(null)} /> : null}");
     expect(page).toContain("else if (listHref) router.replace(listHref);");
-    expect(zh.jb287.tab.settlement).toBe("清运结算管理");
+    expect(zh.jb287.tab.settlement).toBe("垃圾清运结算");
+    expect(zh.scrapSettlement.jb287.tab.settlement).toBe("废料处理结算");
     // Multi Engine's 「添加资料」 ticks jobs on 垃圾清运 now.
     expect(read("src/lib/pack-collect.ts")).toContain('params: { kind: "garbage" },');
   });
@@ -701,6 +702,6 @@ describe("垃圾清运's own file carries 费用金额｜结算编号｜结算�
     expect(columns.map((column) => column.label)).toEqual(["费用金额", "结算编号", "结算状态"]);
     expect(columns[2].values).toEqual(zh.jb287.state);
     const office = read("src/components/contractor-ops/site-disposal-workspaces.tsx");
-    expect(office).toContain('...(clearanceKind === "GARBAGE" ? disposalFeeExportColumns(feeWords) : []),');
+    expect(office).toContain('...(clearanceKind ? disposalFeeExportColumns(feeWords) : []),');
   });
 });

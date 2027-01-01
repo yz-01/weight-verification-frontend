@@ -17,10 +17,10 @@ import type { DisposalClearanceKind } from "@/interfaces/contractor-ops";
 import { builderOrderHref } from "@/lib/builder-order-href";
 
 /**
- * The address's `kind`: 清运结算管理 (JB287, in 「全部」's place), or one of the
- * two businesses.
+ * The address's `kind`: 垃圾清运结算 (JB287, in 「全部」's place), 废料处理结算
+ * (JB440), or one of the two businesses.
  */
-export type ClearanceKind = "settlement" | "garbage" | "scrap";
+export type ClearanceKind = "settlement" | "scrap-settlement" | "garbage" | "scrap";
 
 /** The tabs: 清运结算管理｜垃圾清运｜废料处理, and 「异常记录」 (JB149). */
 export type ClearanceTab = ClearanceKind | "abnormal";
@@ -39,7 +39,7 @@ export const CLEARANCE_KIND_OF: Record<"garbage" | "scrap", DisposalClearanceKin
  * 清运结算管理 too.
  */
 export function clearanceKindOf(asked: string | null): ClearanceKind {
-  return asked === "garbage" || asked === "scrap" ? asked : "settlement";
+  return asked === "garbage" || asked === "scrap" || asked === "scrap-settlement" ? asked : "settlement";
 }
 
 /**

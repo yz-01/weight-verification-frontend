@@ -20,9 +20,9 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { FileText, ImageIcon, Loader2, Lock, Paperclip, Save, Upload, X } from "lucide-react";
-import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
+import { useSettlementWords } from "@/components/contractor-ops/settlement-kind";
 import { useAuth } from "@/components/providers/auth-provider";
 import { FieldWrapper, StatusBadge } from "@/components/shared/page-primitives";
 import { Button } from "@/components/ui/button";
@@ -59,7 +59,7 @@ const PAYMENT_STALE_KEYS = [["disposal-settlements"], ["site-disposals"]] as con
 
 /** 【上传付款凭证】 (准备结算) / 【补上传付款凭证】 (old 结算完毕) - or nothing. */
 export function PaymentButton({ row, size = "sm" }: { row: DisposalSettlementRow; size?: "sm" | "default" }) {
-  const t = useTranslations("jb299");
+  const t = useSettlementWords("jb299");
   const { can, user } = useAuth();
   const [open, setOpen] = useState(false);
   // JB306: 「结算确认」 switch - the 付款凭证 is part of the settlement.
@@ -103,7 +103,7 @@ export function PaymentDialog({
   onClose: () => void;
   onSaved?: (settlement: DisposalSettlement) => void;
 }) {
-  const t = useTranslations("jb299");
+  const t = useSettlementWords("jb299");
   const queryClient = useQueryClient();
   const old = Boolean(row.old_without_voucher);
   const hasVouchers = (row.voucher_count ?? 0) > 0;
@@ -257,7 +257,7 @@ export function PaymentDialog({
  * (「未上传付款凭证，不允许确认结算完毕」) and the way forward.
  */
 export function PaymentMissingDialog({ row, onClose }: { row: DisposalSettlementRow; onClose: () => void }) {
-  const t = useTranslations("jb299");
+  const t = useSettlementWords("jb299");
   const [uploading, setUploading] = useState(false);
   if (uploading) return <PaymentDialog row={row} onClose={onClose} />;
   return (
@@ -283,7 +283,7 @@ export function PaymentMissingDialog({ row, onClose }: { row: DisposalSettlement
 
 /** 付款编号 in a list cell: the number, 「还没有上传」, or 「旧记录：没有付款凭证」. */
 export function PaymentCell({ row }: { row: DisposalSettlementRow }) {
-  const t = useTranslations("jb299");
+  const t = useSettlementWords("jb299");
   if (row.old_without_voucher) {
     return <StatusBadge label={t("oldNoVoucher")} tone="warning" />;
   }
@@ -298,7 +298,7 @@ export function PaymentCell({ row }: { row: DisposalSettlementRow }) {
 
 /** The window's 付款凭证 block: number, who / when, each file to open. */
 export function PaymentFacts({ settlement }: { settlement: DisposalSettlement }) {
-  const t = useTranslations("jb299");
+  const t = useSettlementWords("jb299");
   const df = useDateFormat();
   const [opening, setOpening] = useState<string | null>(null);
   const vouchers = settlement.vouchers ?? [];

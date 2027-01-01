@@ -21,6 +21,7 @@ import en from "@/messages/en.json";
 import ms from "@/messages/ms.json";
 import zhTW from "@/messages/zh-TW.json";
 import zh from "@/messages/zh.json";
+import { exitShownKind } from "@/interfaces/exit-pass";
 import { isRouteAllowed, visibleNavigation } from "@/lib/navigation";
 
 const read = (file: string) => readFileSync(path.join(process.cwd(), "src", file), "utf8");
@@ -143,5 +144,40 @@ describe("JB249 「ESG 统计」: the place only", () => {
     expect(read("components/contractor-ops/waste-clearance.tsx")).toContain("<ClearanceStatsBar>");
     expect(read("components/contractor-ops/jb405-recycling-orders.tsx")).toContain("<ClearanceStatsBar>");
     expect(read("components/contractor-ops/waste-outgoing-workspace.tsx")).toContain("<RecyclingOrderStats project={project} />");
+  });
+});
+
+// Lucas 2027-01-02: 「那我觉得你要在手机端和建筑商后台写好有什么不同，不然他们不会用」.
+describe("each kind says what it is for, on the phone and in the office", () => {
+  it("in four languages, apart, and never the other kind's words", () => {
+    for (const messages of [en, zh, zhTW, ms]) {
+      for (const key of ["hint", "about"] as const) {
+        expect(messages.jb248[key].GARBAGE).toBeTruthy();
+        expect(messages.jb248[key].SCRAP).not.toBe(messages.jb248[key].GARBAGE);
+      }
+    }
+    expect(zh.jb248.about.GARBAGE).toContain("支出");
+    expect(zh.jb248.about.SCRAP).toContain("收入");
+  });
+
+  it("shown under the phone's two buttons, on each page and in the request form", () => {
+    expect(read("components/field-staff/field-records-panel.tsx")).toContain("clearance(`hint.");
+    const workspace = read("components/contractor-ops/site-disposal-workspaces.tsx");
+    expect(workspace).toContain("subtitle={kindT(`about.${clearanceKind}`)}");
+    expect(workspace).toContain("{kindT(`about.${kind}`)}");
+    expect(read("components/contractor-ops/waste-clearance.tsx")).toContain("data-clearance-about");
+  });
+});
+
+// Lucas 2027-01-02: 「把废料出门条的类别改成废料处理」.
+describe("a 废料处理 job's 出门条 says 废料处理", () => {
+  it("wherever its category is shown; the others are as they were", () => {
+    expect(zh.exitPass.kind.SCRAP_DISPOSAL).toBe("废料处理");
+    expect(zh.exitPass.kind.DISPOSAL_REQUEST).toBe("垃圾清运");
+    expect(exitShownKind({ kind: "DISPOSAL_REQUEST", shown_kind: "SCRAP_DISPOSAL" })).toBe("SCRAP_DISPOSAL");
+    expect(exitShownKind({ kind: "MATERIAL_OUTGOING" })).toBe("MATERIAL_OUTGOING");
+    for (const file of ["exit-pass-window.tsx", "gate-records.tsx", "gate-records-office.tsx"]) {
+      expect(read(`components/site-access/${file}`), file).toContain("exitShownKind(");
+    }
   });
 });

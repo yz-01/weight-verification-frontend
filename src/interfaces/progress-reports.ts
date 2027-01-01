@@ -66,6 +66,12 @@ export interface DailyReport {
   record_no?: string;
   /** Edited since it was written: the gold 「已修改」 (J20). */
   was_corrected?: boolean;
+  /**
+   * JB440 (客户 2027-01-01 事项 1 「修改完成后自动重新归档」): when it was last
+   * archived - the save that wrote it, or its latest change - and by whom.
+   */
+  archived_at?: string;
+  archived_by_name?: string;
   id: string;
   project: string;
   project_name: string;

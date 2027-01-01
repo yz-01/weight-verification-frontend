@@ -199,6 +199,7 @@ export function FieldRecordsPanel({
   const locale = useLocale();
   // JB251 (QA2): a tile that is a renamed menu page shows the company's name.
   const samplingTile = useSamplingTile();
+  const clearance = useTranslations("jb248");
   const tile = (key: FieldRecordMode) =>
     (key === "sampling" ? samplingTile : null) ??
     phoneTileName(user?.company_preferences?.menu_names, locale, key) ?? t(`records.${key}`);
@@ -303,6 +304,13 @@ export function FieldRecordsPanel({
               </span>
               <span className="mt-4 break-words text-sm font-semibold leading-5">
                 {tile(option.key)}
+                {/* 垃圾清运 and 废料处理 are the same steps: say here which is
+                    which, before one is chosen (Lucas 2027-01-02). */}
+                {option.key === "disposal" || option.key === "scrap" ? (
+                  <span className="mt-0.5 block text-xs font-normal leading-4 text-muted-foreground">
+                    {clearance(`hint.${option.key === "scrap" ? "SCRAP" : "GARBAGE"}`)}
+                  </span>
+                ) : null}
               </span>
             </button>
           );

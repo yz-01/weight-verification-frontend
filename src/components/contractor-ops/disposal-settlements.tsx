@@ -49,6 +49,11 @@ import {
   PaymentCell,
   PaymentFacts,
 } from "@/components/contractor-ops/disposal-payment";
+import {
+  SettlementKindProvider,
+  useSettlementKind,
+  useSettlementWords,
+} from "@/components/contractor-ops/settlement-kind";
 import { DisposalInPlace } from "@/components/contractor-ops/site-disposal-workspaces";
 import { useAuth } from "@/components/providers/auth-provider";
 import { FileActionButtons } from "@/components/shared/file-actions";
@@ -69,17 +74,20 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
+import type { DisposalClearanceKind } from "@/interfaces/contractor-ops";
 import { useListQuery } from "@/hooks/use-list-query";
 import { useUrlSelection } from "@/hooks/use-url-selection";
 import { ApiError } from "@/interfaces/api";
 import { useDateFormat } from "@/lib/dates";
 import {
   DISPOSAL_SETTLE_PIN_ACTION,
+  SCRAP_SETTLE_PIN_ACTION,
   mayHandleDisposalFees,
   rmText,
   sameProjectAndSupplier,
   settlementStageOf,
   sumAmounts,
+  weightAmount,
   type SettlementStage,
 } from "@/lib/disposal-fees";
 import { hasPayment, supplierRecipient } from "@/lib/disposal-payment";
@@ -111,9 +119,22 @@ export const DISPOSAL_SETTLEMENT_STALE_KEYS = [
 
 const STAGES: readonly SettlementStage[] = ["unchecked", "ready", "settled"];
 
-/** The 清运结算管理 tab: figures, filters, the three lists. */
-export function ClearanceSettlement() {
-  const t = useTranslations("jb287");
+/**
+ * One settlement tab: figures, filters, the three lists. 垃圾清运结算, or with
+ * `kind="SCRAP"` 废料处理结算 (JB440) - the same flow on its own records, money
+ * (weight × price per kg), numbers and history.
+ */
+export function ClearanceSettlement({ kind = "GARBAGE" }: { kind?: DisposalClearanceKind } = {}) {
+  return (
+    <SettlementKindProvider value={kind}>
+      <SettlementTab />
+    </SettlementKindProvider>
+  );
+}
+
+function SettlementTab() {
+  const scrap = useSettlementKind() === "SCRAP";
+  const t = useSettlementWords("jb287");
   const list = useListQuery(["project", "supplier", "date_from", "date_to", "stage"]);
   const stage = settlementStageOf(list.filters.stage ?? null);
   const filters: DisposalSettlementFilters = {
@@ -121,6 +142,7 @@ export function ClearanceSettlement() {
     supplier: list.filters.supplier,
     date_from: list.filters.date_from,
     date_to: list.filters.date_to,
+    ...(scrap ? { clearance_kind: "SCRAP" as const } : {}),
   };
   const [opened, setOpened] = useUrlSelection("settlement");
   const { can } = useAuth();
@@ -172,7 +194,8 @@ export function ClearanceSettlement() {
 
 /** 页面上方累计统计: the six figures, and the jobs that have no fee yet. */
 export function SettlementFigures({ filters }: { filters: DisposalSettlementFilters }) {
-  const t = useTranslations("jb287");
+  const t = useSettlementWords("jb287");
+  const tScrap = useTranslations("scrapSettlement");
   const summary = useQuery({
     queryKey: ["disposal-settlements", "summary", filters],
     queryFn: () => getDisposalSettlementSummary(filters),
@@ -199,13 +222,18 @@ export function SettlementFigures({ filters }: { filters: DisposalSettlementFilt
       </div>
       <p className="text-xs text-muted-foreground">{t("settlement.figuresHelp")}</p>
       {data && data.no_fee_count > 0 ? <NoFeeLine count={data.no_fee_count} /> : null}
+      {data?.no_weight_count ? (
+        <p className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm" data-slot="settlement-no-weight">
+          {tScrap("noWeightLine", { count: data.no_weight_count })}
+        </p>
+      ) : null}
     </section>
   );
 }
 
 /** 「有 N 笔清运的供应商还没有设每车清运费用」 and the way to set it. */
 export function NoFeeLine({ count }: { count: number }) {
-  const t = useTranslations("jb287");
+  const t = useSettlementWords("jb287");
   return (
     <p className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm" data-slot="settlement-no-fee">
       {t("settlement.noFeeLine", { count })}{" "}
@@ -224,7 +252,7 @@ function EmptyNote({ children }: { children: React.ReactNode }) {
 
 /** Why a row cannot be ticked, in the reader's words. */
 function useCannotTickText() {
-  const t = useTranslations("jb287");
+  const t = useSettlementWords("jb287");
   return (reason: string | null) => {
     if (reason && t.has(`cannotTick.${reason}`)) return t(`cannotTick.${reason}`);
     return reason || t("panel.noFee");
@@ -236,7 +264,7 @@ function useCannotTickText() {
  * two sums apart: 「筛选范围累计」 (every row shown) and 「本次勾选」.
  */
 function PendingList({ filters, onChecked }: { filters: DisposalSettlementFilters; onChecked: () => void }) {
-  const t = useTranslations("jb287");
+  const t = useSettlementWords("jb287");
   const { can, user } = useAuth();
   const office = mayHandleDisposalFees(user, can);
   // JB306: 「费用核对」 switch.
@@ -346,10 +374,11 @@ export function PendingRowsTable({
   onToggle: (id: string) => void;
   onToggleAll: () => void;
 }) {
-  const t = useTranslations("jb287");
+  const t = useSettlementWords("jb287");
   const df = useDateFormat();
   const cannotTick = useCannotTickText();
   const [opened, setOpened] = useState<string | null>(null);
+  const scrap = useSettlementKind() === "SCRAP";
   const some = chosen ? rows.some((row) => chosen.has(row.disposal_id)) : false;
   return (
     <div className="overflow-x-auto rounded-lg border">
@@ -374,6 +403,7 @@ export function PendingRowsTable({
             <TableHead>{t("col.supplier")}</TableHead>
             <TableHead>{t("col.clearedOn")}</TableHead>
             <TableHead className="text-right">{t("col.trips")}</TableHead>
+            {scrap ? <TableHead className="text-right">{t("col.weight")}</TableHead> : null}
             <TableHead className="text-right">{t("col.feePerTrip")}</TableHead>
             <TableHead className="text-right">{t("col.feeAmount")}</TableHead>
           </TableRow>
@@ -408,6 +438,11 @@ export function PendingRowsTable({
               <TableCell>{row.supplier.name}</TableCell>
               <TableCell className="tabular whitespace-nowrap">{row.cleared_on ? df.date(row.cleared_on) : "—"}</TableCell>
               <TableCell className="tabular text-right">{t("settlement.tripsValue", { count: row.trip_count })}</TableCell>
+              {scrap ? (
+                <TableCell className="tabular text-right">
+                  {row.weight_kg ? t("settlement.weightValue", { weight: row.weight_kg }) : "—"}
+                </TableCell>
+              ) : null}
               {row.can_tick ? (
                 <>
                   <TableCell className="tabular text-right">{rmText(row.fee_per_trip)}</TableCell>
@@ -416,7 +451,9 @@ export function PendingRowsTable({
               ) : (
                 <TableCell colSpan={2} className="text-right text-sm text-destructive" data-slot="settlement-cannot-tick">
                   {cannotTick(row.cannot_tick_reason)}{" "}
-                  <DisposalFeeLink className="font-medium text-primary underline underline-offset-2" />
+                  {row.cannot_tick_reason === "scrap_weight_missing" ? null : (
+                    <DisposalFeeLink className="font-medium text-primary underline underline-offset-2" />
+                  )}
                 </TableCell>
               )}
             </TableRow>
@@ -452,8 +489,10 @@ export function ConfirmCheckDialog({
   onClose: () => void;
   onSaved: (settlement: DisposalSettlement) => void;
 }) {
-  const t = useTranslations("jb287");
-  const tAdjust = useTranslations("jb303");
+  const t = useSettlementWords("jb287");
+  const tAdjust = useSettlementWords("jb303");
+  const kind = useSettlementKind();
+  const scrap = kind === "SCRAP";
   const [error, setError] = useState("");
   // JB303 (客户 11-28f): 「系统自动带出对应项目及供应商的每车单价，根据实际验收车次
   // 计算费用。如实际单价不同，可在确认核对前调整。」 Each job's price starts as
@@ -474,6 +513,7 @@ export function ConfirmCheckDialog({
   const needReason = anyChanged && !reason.trim();
   const amountOf = (row: DisposalPendingRow) => {
     const typed = prices[row.disposal_id] ?? "";
+    if (scrap) return isPrice(typed) ? weightAmount(priceText(typed), row.weight_kg) : null;
     return isPrice(typed) ? (Number(priceText(typed)) * row.trip_count).toFixed(2) : null;
   };
   // One 确认核对 per press: a double click must not send it twice.
@@ -483,6 +523,7 @@ export function ConfirmCheckDialog({
       createDisposalSettlement(
         rows.map((row) => row.disposal_id),
         anyChanged ? { fees: changed, reason: reason.trim() } : undefined,
+        kind,
       ),
     onSuccess: onSaved,
     onError: (reason) => {
@@ -503,6 +544,7 @@ export function ConfirmCheckDialog({
               project: first?.project.name ?? "",
               supplier: first?.supplier.name ?? "",
               trips,
+              weight: sumAmounts(rows.map((row) => row.weight_kg ?? "0")) ?? "0.00",
               amount: rmText(amountsHidden ? null : sumAmounts(rows.map(amountOf))),
             })}
           </DialogDescription>
@@ -516,6 +558,7 @@ export function ConfirmCheckDialog({
                   <TableRow>
                     <TableHead>{t("col.reference")}</TableHead>
                     <TableHead className="text-right">{t("col.trips")}</TableHead>
+                    {scrap ? <TableHead className="text-right">{t("col.weight")}</TableHead> : null}
                     <TableHead className="text-right">{tAdjust("price")}</TableHead>
                     <TableHead className="text-right">{t("col.feeAmount")}</TableHead>
                   </TableRow>
@@ -528,6 +571,9 @@ export function ConfirmCheckDialog({
                       <TableRow key={row.disposal_id} data-slot="settlement-adjust-row">
                         <TableCell className="font-medium">{row.reference_no}</TableCell>
                         <TableCell className="tabular text-right">{t("settlement.tripsValue", { count: row.trip_count })}</TableCell>
+                        {scrap ? (
+                          <TableCell className="tabular text-right">{t("settlement.weightValue", { weight: row.weight_kg ?? "—" })}</TableCell>
+                        ) : null}
                         <TableCell className="text-right">
                           <Input
                             inputMode="decimal"
@@ -614,7 +660,7 @@ function SettlementList({
   filters: DisposalSettlementFilters;
   onOpen: (id: string) => void;
 }) {
-  const t = useTranslations("jb287");
+  const t = useSettlementWords("jb287");
   const settlements = useQuery({
     queryKey: ["disposal-settlements", "list", status, filters],
     queryFn: () => getDisposalSettlements(status, filters),
@@ -644,13 +690,15 @@ export function SettlementRowsTable({
   status: "READY" | "SETTLED";
   onOpen: (id: string) => void;
 }) {
-  const t = useTranslations("jb287");
-  const t299 = useTranslations("jb299");
-  const w363 = useTranslations("jb363");
+  const t = useSettlementWords("jb287");
+  const t299 = useSettlementWords("jb299");
+  const w363 = useSettlementWords("jb363");
   const df = useDateFormat();
   const [expanded, setExpanded] = useState<string | null>(null);
+  const tScrap = useTranslations("scrapSettlement");
+  const scrap = useSettlementKind() === "SCRAP";
   const settled = status === "SETTLED";
-  const columns = settled ? 11 : 9;
+  const columns = (settled ? 11 : 9) + (scrap ? 1 : 0);
   return (
     <div className="overflow-x-auto rounded-lg border">
       <Table>
@@ -661,6 +709,7 @@ export function SettlementRowsTable({
             <TableHead>{t("col.supplier")}</TableHead>
             <TableHead>{t("col.dateRange")}</TableHead>
             <TableHead className="text-right">{t("col.tripTotal")}</TableHead>
+            {scrap ? <TableHead className="text-right">{tScrap("weightTotal")}</TableHead> : null}
             <TableHead className="text-right">{t("col.amountTotal")}</TableHead>
             <TableHead>{t299("col.payment")}</TableHead>
             {settled ? (
@@ -699,6 +748,9 @@ export function SettlementRowsTable({
                     {df.date(row.date_from)} – {df.date(row.date_to)}
                   </TableCell>
                   <TableCell className="tabular text-right">{t("settlement.tripsValue", { count: row.trip_total })}</TableCell>
+                  {scrap ? (
+                    <TableCell className="tabular text-right">{t("settlement.weightValue", { weight: row.weight_total_kg ?? "—" })}</TableCell>
+                  ) : null}
                   <TableCell className="tabular text-right font-semibold">{rmText(row.amount_total)}</TableCell>
                   <TableCell>
                     <PaymentCell row={row} />
@@ -750,7 +802,7 @@ export function SettlementRowsTable({
  * filled in with the supplier's phone / email when they are on file.
  */
 function SettlementFileButtons({ row }: { row: DisposalSettlementRow }) {
-  const t = useTranslations("jb287");
+  const t = useSettlementWords("jb287");
   const locale = useLocale();
   return (
     <FileActionButtons
@@ -771,7 +823,7 @@ function SettlementFileButtons({ row }: { row: DisposalSettlementRow }) {
 
 /** The jobs in one settlement, frozen at 确认核对; each opens with its photos. */
 export function SettlementLines({ id }: { id: string }) {
-  const t = useTranslations("jb287");
+  const t = useSettlementWords("jb287");
   const settlement = useQuery({
     queryKey: ["disposal-settlements", "detail", id],
     queryFn: () => getDisposalSettlement(id),
@@ -782,8 +834,8 @@ export function SettlementLines({ id }: { id: string }) {
 }
 
 export function SettlementLinesTable({ settlement }: { settlement: DisposalSettlement }) {
-  const t = useTranslations("jb287");
-  const tAdjust = useTranslations("jb303");
+  const t = useSettlementWords("jb287");
+  const tAdjust = useSettlementWords("jb303");
   const df = useDateFormat();
   const [opened, setOpened] = useState<string | null>(null);
   return (
@@ -873,8 +925,8 @@ export function SettlementStep({ row }: { row: DisposalSettlementRow }) {
  * locked, saying why.
  */
 export function ConfirmSettledButton({ row }: { row: DisposalSettlementRow }) {
-  const t = useTranslations("jb287");
-  const w363 = useTranslations("jb363");
+  const t = useSettlementWords("jb287");
+  const w363 = useSettlementWords("jb363");
   const { can, user } = useAuth();
   const [pin, setPin] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -894,7 +946,9 @@ export function ConfirmSettledButton({ row }: { row: DisposalSettlementRow }) {
     setError("");
     setAsking(true);
     try {
-      const typed = await signOffBeforeEditing(DISPOSAL_SETTLE_PIN_ACTION);
+      const typed = await signOffBeforeEditing(
+        row.clearance_kind === "SCRAP" ? SCRAP_SETTLE_PIN_ACTION : DISPOSAL_SETTLE_PIN_ACTION,
+      );
       if (typed !== null) setPin(typed);
     } catch (reason) {
       if (!isSignOffCancelled(reason)) setError(reason instanceof ApiError ? reason.message : t("settlement.failed"));
@@ -916,8 +970,8 @@ export function ConfirmSettledButton({ row }: { row: DisposalSettlementRow }) {
 
 /** After a right PIN: what is being settled, and 【确认已结算】 once. */
 export function SettleDialog({ row, pin, onClose }: { row: DisposalSettlementRow; pin: string; onClose: () => void }) {
-  const t = useTranslations("jb287");
-  const w363 = useTranslations("jb363");
+  const t = useSettlementWords("jb287");
+  const w363 = useSettlementWords("jb363");
   const queryClient = useQueryClient();
   const [error, setError] = useState("");
   // One settlement per press: a double click must not send it twice (the
@@ -987,8 +1041,8 @@ export function SettleDialog({ row, pin, onClose }: { row: DisposalSettlementRow
  * people who 确认核对 may; anyone else sees it locked, saying why.
  */
 export function CancelReadyButton({ row }: { row: DisposalSettlementRow }) {
-  const t = useTranslations("jb402");
-  const t287 = useTranslations("jb287");
+  const t = useSettlementWords("jb402");
+  const t287 = useSettlementWords("jb287");
   const { can, user } = useAuth();
   const checkStep = useMoneyStep("check");
   const [open, setOpen] = useState(false);
@@ -1015,8 +1069,8 @@ export function CancelReadyButton({ row }: { row: DisposalSettlementRow }) {
 
 /** The confirm window of 【取消准备结算】: N 笔 back to 未核对, a reason if you like. */
 export function CancelReadyDialog({ row, onClose }: { row: DisposalSettlementRow; onClose: () => void }) {
-  const t = useTranslations("jb402");
-  const t287 = useTranslations("jb287");
+  const t = useSettlementWords("jb402");
+  const t287 = useSettlementWords("jb287");
   const queryClient = useQueryClient();
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
@@ -1082,15 +1136,19 @@ export function CancelReadyDialog({ row, onClose }: { row: DisposalSettlementRow
 
 /** 【查看】: the settlement whole - facts, its jobs, the A4 结算单. */
 export function DisposalSettlementWindow({ id, onClose }: { id: string; onClose: () => void }) {
-  const t = useTranslations("jb287");
-  const t402 = useTranslations("jb402");
-  const df = useDateFormat();
+  const shown = useSettlementKind();
   const settlement = useQuery({
     queryKey: ["disposal-settlements", "detail", id],
     queryFn: () => getDisposalSettlement(id),
   });
   const data = settlement.data;
+  // JB440: in the settlement's own words, whichever page opened it.
+  const kind = data?.clearance_kind ?? shown;
+  const t = useSettlementWords("jb287", kind);
+  const t402 = useSettlementWords("jb402", kind);
+  const df = useDateFormat();
   return (
+    <SettlementKindProvider value={kind}>
     <Dialog open onOpenChange={(next) => !next && onClose()}>
       <DialogContent data-slot="disposal-settlement-window" className="max-h-[92dvh] overflow-y-auto sm:max-w-5xl">
         <DialogHeader>
@@ -1145,6 +1203,7 @@ export function DisposalSettlementWindow({ id, onClose }: { id: string; onClose:
         ) : null}
       </DialogContent>
     </Dialog>
+    </SettlementKindProvider>
   );
 }
 

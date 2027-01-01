@@ -1702,7 +1702,9 @@ export type DisposalFeeState =
   | "running"
   | "no_fee"
   | "internal"
-  | "not_archived";
+  | "not_archived"
+  /** JB440: 废料处理 finished with no weight to price. */
+  | "no_weight";
 
 /** JB402: 「已从结算单 CS-… 退回（取消准备结算）」 - who, when, why. */
 export interface DisposalReturnedFrom {

@@ -81,9 +81,9 @@ for (const name of walkFiles("src", /\.tsx?$/)) {
   const translators = new Map();
   text.split("\n").forEach((line, index) => {
     for (const m of line.matchAll(
-      /const (\w+) = useTranslations\((?:"([^"]*)")?\)/g,
+      /const (\w+) = (?:useTranslations\((?:"([^"]*)")?\)|useSettlementWords\("([^"]*)"[^)]*\))/g,
     )) {
-      translators.set(m[1], m[2] ?? "");
+      translators.set(m[1], m[2] ?? m[3] ?? "");
     }
 
     const check = (name, key, kind, valuesPassed) => {

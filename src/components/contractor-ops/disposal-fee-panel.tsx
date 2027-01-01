@@ -22,12 +22,14 @@ import { Link2 } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
+import { useSettlementWords } from "@/components/contractor-ops/settlement-kind";
 import { useAuth } from "@/components/providers/auth-provider";
 import { StatusBadge } from "@/components/shared/page-primitives";
 import type { DisposalRequest } from "@/interfaces/contractor-ops";
 import { useDateFormat } from "@/lib/dates";
 import {
   DISPOSAL_FEES_HREF,
+  SCRAP_PRICES_HREF,
   disposalSettlementHref,
   feeStateTone,
   mayHandleDisposalFees,
@@ -39,7 +41,7 @@ type FeeRow = Pick<
   "cleared_on" | "fee_per_trip" | "fee_amount" | "fee_state" | "settlement" | "amounts_hidden" | "trip_count" | "actual_weight_kg"
 > &
   Partial<Pick<DisposalRequest, "returned_from">> &
-  Partial<Pick<DisposalRequest, "collector_supplier">>;
+  Partial<Pick<DisposalRequest, "collector_supplier" | "clearance_kind">>;
 
 /**
  * 「没有设费用」 on a job that has no supplier yet (a request still waiting,
@@ -50,24 +52,24 @@ function noSupplierYet(row: Pick<DisposalRequest, "fee_state"> & Partial<Pick<Di
   return row.fee_state === "no_fee" && row.collector_supplier === null;
 }
 
-/** 结算状态 as a badge; nothing on 废料处理 (no fee state). */
+/** 结算状态 as a badge; nothing without one. */
 export function FeeStateBadge({
   row,
 }: {
-  row: Pick<DisposalRequest, "fee_state"> & Partial<Pick<DisposalRequest, "collector_supplier">>;
+  row: Pick<DisposalRequest, "fee_state"> & Partial<Pick<DisposalRequest, "collector_supplier" | "clearance_kind">>;
 }) {
-  const t = useTranslations("jb287");
+  const t = useSettlementWords("jb287", row.clearance_kind);
   if (!row.fee_state) return <span className="text-muted-foreground">—</span>;
   if (noSupplierYet(row)) return <StatusBadge label={t("panel.noSupplierState")} tone="neutral" />;
   return <StatusBadge label={t(`state.${row.fee_state}`)} tone={feeStateTone(row.fee_state)} />;
 }
 
 /** 结算编号, opening the settlement; a dash before 确认核对. */
-export function SettlementNoLink({ row }: { row: Pick<DisposalRequest, "settlement"> }) {
+export function SettlementNoLink({ row }: { row: Pick<DisposalRequest, "settlement"> & Partial<Pick<DisposalRequest, "clearance_kind">> }) {
   if (!row.settlement) return <span className="text-muted-foreground">—</span>;
   return (
     <Link
-      href={disposalSettlementHref(row.settlement)}
+      href={disposalSettlementHref(row.settlement, row.clearance_kind)}
       className="font-medium whitespace-nowrap text-primary underline-offset-2 hover:underline"
       data-slot="disposal-settlement-link"
       onClick={(event) => event.stopPropagation()}
@@ -80,7 +82,7 @@ export function SettlementNoLink({ row }: { row: Pick<DisposalRequest, "settleme
 /** 费用金额 on the list: the amount, or why there is none. */
 export function FeeAmountText({ row }: { row: Pick<DisposalRequest, "fee_state" | "fee_amount"> }) {
   const t = useTranslations("jb287");
-  if (!row.fee_state || row.fee_state === "internal" || row.fee_state === "no_fee") {
+  if (!row.fee_state || row.fee_state === "internal" || row.fee_state === "no_fee" || row.fee_state === "no_weight") {
     return <span className="text-muted-foreground">—</span>;
   }
   return (
@@ -91,11 +93,12 @@ export function FeeAmountText({ row }: { row: Pick<DisposalRequest, "fee_state" 
   );
 }
 
-/** The record's 「清运费用与结算」 panel; nothing on 废料处理. */
+/** The record's 「清运费用与结算」 panel - 「废料收入与结算」 on 废料处理 (JB440). */
 export function DisposalFeePanel({ row }: { row: FeeRow }) {
-  const t = useTranslations("jb287");
-  const t299 = useTranslations("jb299");
+  const t = useSettlementWords("jb287", row.clearance_kind);
+  const t299 = useSettlementWords("jb299", row.clearance_kind);
   const t402 = useTranslations("jb402");
+  const scrap = row.clearance_kind === "SCRAP";
   const df = useDateFormat();
   const { can, user } = useAuth();
   // The way to set the fee only for whoever may set it (no dead link).
@@ -127,6 +130,14 @@ export function DisposalFeePanel({ row }: { row: FeeRow }) {
             <dt className="text-xs text-muted-foreground">{t("panel.trips")}</dt>
             <dd className="tabular">{row.trip_count}</dd>
           </div>
+          {scrap ? (
+            <div>
+              <dt className="text-xs text-muted-foreground">{t("col.weight")}</dt>
+              <dd className="tabular">
+                {row.actual_weight_kg ? t("settlement.weightValue", { weight: row.actual_weight_kg }) : "—"}
+              </dd>
+            </div>
+          ) : null}
           {noFee ? null : (
             <>
               <div>
@@ -165,12 +176,15 @@ export function DisposalFeePanel({ row }: { row: FeeRow }) {
           {maySetFee ? (
             <>
               {" "}
-              <Link href={DISPOSAL_FEES_HREF} className="font-medium text-primary underline underline-offset-2">
+              <Link href={scrap ? SCRAP_PRICES_HREF : DISPOSAL_FEES_HREF} className="font-medium text-primary underline underline-offset-2">
                 {t("panel.setFee")}
               </Link>
             </>
           ) : null}
         </p>
+      ) : null}
+      {row.fee_state === "no_weight" ? (
+        <p className="mt-2 text-sm text-destructive" data-slot="scrap-no-weight">{t("cannotTick.scrap_weight_missing")}</p>
       ) : null}
       {row.fee_state === "running" ? <p className="mt-2 text-xs text-muted-foreground">{t("panel.running")}</p> : null}
       {row.fee_state === "not_archived" ? <p className="mt-2 text-xs text-muted-foreground">{t("panel.notArchived")}</p> : null}
@@ -178,7 +192,7 @@ export function DisposalFeePanel({ row }: { row: FeeRow }) {
       {row.settlement ? (
         <p className="mt-2 text-sm">
           <Link
-            href={disposalSettlementHref(row.settlement)}
+            href={disposalSettlementHref(row.settlement, row.clearance_kind)}
             className="inline-flex items-center gap-1 font-medium text-primary underline-offset-2 hover:underline"
           >
             <Link2 className="size-3.5" />
@@ -190,7 +204,7 @@ export function DisposalFeePanel({ row }: { row: FeeRow }) {
         // JB402: back from a cancelled 准备结算 item - which, who, when, why.
         <p className="mt-2 rounded-md bg-muted/50 px-2 py-1.5 text-sm" data-slot="disposal-returned-from">
           <Link
-            href={disposalSettlementHref({ id: row.returned_from.id, status: "READY" })}
+            href={disposalSettlementHref({ id: row.returned_from.id, status: "READY" }, row.clearance_kind)}
             className="font-medium text-primary underline-offset-2 hover:underline"
           >
             {t402("returned", { number: row.returned_from.number })}

@@ -220,11 +220,11 @@ describe("清运费用设定 for one project (事项 5.3 / 5.4)", () => {
 
   it("the window reads and saves with the project", () => {
     const source = read("src/components/contractor-ops/disposal-fees.tsx");
-    expect(source).toContain("queryFn: () => getDisposalFees(project)");
+    expect(source).toContain("queryFn: () => getDisposalFees(project, kind)");
     expect(source).toContain("enabled: Boolean(project)");
-    expect(source).toContain("getDisposalFeeHistory(row.supplier.id, project)");
+    expect(source).toContain("getDisposalFeeHistory(row.supplier.id, project, kind)");
     expect(source).toMatch(/setDisposalFee\(\{\s*project,/);
-    expect(source).toContain("<LegacyFees />");
+    expect(source).toContain('{kind === "SCRAP" ? null : <LegacyFees />}');
   });
 });
 

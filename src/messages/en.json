@@ -4208,7 +4208,8 @@
       "auto_confirm_weigh_ticket": "Weighing ticket confirmed automatically",
       "queue_by_plate": "Lorry put in line by its plate",
       "disposal_lorry_exit_submitted": "Vehicle exit submitted (photos, plate and signatures)",
-      "record_archived_on_acceptance": "Archived by the last load check"
+      "record_archived_on_acceptance": "Archived by the last load check",
+      "scrap_price_set": "Scrap price per kg set"
     },
     "objectType": {
       "SignOffAssistant": "Assistant PIN",
@@ -10202,7 +10203,9 @@
       "weigh_no_empty_pass": "Ticket {session_no} has no empty weighing, so the empty lorry alone cannot be weighed again.",
       "weigh_empty_too_late": "The loaded weighing of ticket {session_no} is too long ago to weigh only the empty lorry. Weigh both again.",
       "settlement_covers_order": "Order {dispatch_no} already has settlement {settlement_no}, which covers every lorry, so one lorry cannot be settled on its own.",
-      "disposal_lorry_exit_locked": "The exit pass is approved: this lorry's exit photos, plate and signatures are locked. They can be read, not submitted again or changed."
+      "disposal_lorry_exit_locked": "The exit pass is approved: this lorry's exit photos, plate and signatures are locked. They can be read, not submitted again or changed.",
+      "scrap_price_missing": "{reference}: this supplier has no scrap price per kg yet",
+      "scrap_weight_missing": "{reference} has no weight yet, so it cannot be checked. Fill in the weight first."
     },
     "backToDashboard": "Back to dashboard",
     "field": {
@@ -18350,7 +18353,6 @@
       "REQUESTED": "Awaiting approval",
       "RETURNED": "Returned (earlier rule)"
     },
-    "subtitle": "Clear general site debris, soil and non-recyclable waste. Assign field staff directly or send an access-free task link to an external contractor.",
     "timeline": "Task timeline",
     "timelineEvent": {
       "APPROVED": "Request approved",
@@ -21383,7 +21385,10 @@
           "EXPORT": "Exported",
           "DELETE": "Removed"
         }
-      }
+      },
+      "archivedAt": "Archived · {when}",
+      "archivedBy": "Archived · {when} · {name}",
+      "rearchiveHint": "Every change needs your six-digit sign-off PIN. The report is archived again when you save."
     },
     "summary": {
       "new": "New summary",
@@ -22830,7 +22835,10 @@
       "trial_change_plan": "Change a trial company's package",
       "trial_modules": "Change a trial company's modules",
       "trial_pause": "Stop or restore a trial company",
-      "inventory_adjust": "Adjust the company stock"
+      "inventory_adjust": "Adjust the company stock",
+      "scrap_settlement_settle": "Mark a scrap settlement as settled",
+      "scrap_price_set": "Set or change a scrap price per kg",
+      "scrap_settlement_voucher": "Add the receipt voucher to a settled scrap settlement"
     },
     "firstTitle": "Set your sign-off PIN for the first time",
     "firstBanner": "This is your first time using a sign-off PIN",
@@ -23630,7 +23638,8 @@
       "MATERIAL_OUTGOING": "Material exit",
       "EQUIPMENT_MOVEMENT": "Equipment exit",
       "WASTE_OUTGOING": "Waste material exit request",
-      "DISPOSAL_REQUEST": "Site clearance"
+      "DISPOSAL_REQUEST": "Site clearance",
+      "SCRAP_DISPOSAL": "Scrap disposal"
     },
     "closed": {
       "archived": "This record is archived. The exit pass can no longer be signed or released.",
@@ -24377,6 +24386,14 @@
       "GARBAGE": "Waste clearance: {records} jobs · {trips} trips · {weight} kg",
       "SCRAP": "Scrap disposal: {records} jobs · {trips} trips · {weight} kg",
       "apart": "Counted separately; not added together."
+    },
+    "hint": {
+      "GARBAGE": "Not recyclable · we pay",
+      "SCRAP": "Recyclable · we get paid"
+    },
+    "about": {
+      "GARBAGE": "For things that cannot be recycled: soil, broken bricks, wood scraps and general rubbish. We pay to have it taken away, so it counts as a cost. For scrap that can be sold, use \"Scrap disposal\".",
+      "SCRAP": "For things that can be recycled and sold: scrap iron, copper, aluminium and so on. The scrap buyer pays us, so it counts as income. For rubbish that cannot be sold, use \"Waste clearance\"."
     }
   },
   "jb249": {
@@ -25311,7 +25328,7 @@
   },
   "jb287": {
     "tab": {
-      "settlement": "Clearance settlement"
+      "settlement": "Waste clearance settlement"
     },
     "fee": {
       "button": "Clearance fees",
@@ -25386,7 +25403,8 @@
       "running": "In progress",
       "no_fee": "No fee set",
       "internal": "Internal clearance",
-      "not_archived": "Not archived"
+      "not_archived": "Not archived",
+      "no_weight": "No weight"
     },
     "stage": {
       "unchecked": "Not checked",
@@ -25399,7 +25417,9 @@
     },
     "cannotTick": {
       "no_fee": "This supplier has no fee per lorry yet",
-      "disposal_fee_missing": "This supplier has no fee per lorry yet"
+      "disposal_fee_missing": "This supplier has no fee per lorry yet",
+      "scrap_price_missing": "This supplier has no price per kg yet",
+      "scrap_weight_missing": "This record has no weight yet; fill in the weight first"
     },
     "locked": "This clearance is checked and in settlement {number}; its lorries and amount can no longer be changed",
     "panel": {
@@ -25416,7 +25436,7 @@
       "noSupplierState": "No supplier yet",
       "setFee": "Set the clearance fee",
       "running": "Still running: worked out from today's fee and the lorries accepted so far; once finished, the fee of the clearance date applies.",
-      "notArchived": "Once finished and archived, it moves to Not checked in Clearance settlement by itself.",
+      "notArchived": "Once finished and archived, it moves to Not checked in Waste clearance settlement by itself.",
       "weightOnly": "Weight is only counted; it never enters the fee.",
       "openSettlement": "Open settlement",
       "hidden": "You do not have the amount view right, so amounts are not shown."
@@ -28952,5 +28972,141 @@
     "reweighEmptyTitle": "Re-weigh only the empty lorry?",
     "reweighEmptyDescription": "The loaded weight stays. This ticket is kept and marked void, a new ticket is opened, and the empty lorry drives onto the weighbridge again.",
     "status": "Waiting for review"
+  },
+  "scrapSettlement": {
+    "jb287": {
+      "tab": {
+        "settlement": "Scrap settlement"
+      },
+      "fee": {
+        "button": "Scrap prices",
+        "buttonHint": "Set each supplier's price per kg of scrap",
+        "noRight": "You do not have the right to review and arrange waste clearance, so you cannot set scrap prices.",
+        "title": "Scrap prices",
+        "what": "scrap prices",
+        "empty": "No suppliers yet. Add the company that takes the scrap under Suppliers first.",
+        "col": {
+          "fee": "Price per kg",
+          "oldFee": "Old price",
+          "newFee": "New price"
+        },
+        "perTrip": "RM {fee} / kg",
+        "upcoming": "RM {fee} / kg from {date}",
+        "nowIs": "Now: RM {fee} / kg",
+        "feeLabel": "Price per kg (RM)",
+        "feeHint": "What one kg of scrap is sold for, e.g. 1.20",
+        "effectiveHint": "The first time you may pick an earlier date, so scrap disposals already finished get their income too.",
+        "saved": "Price per kg saved"
+      },
+      "col": {
+        "reference": "Scrap record no.",
+        "clearedOn": "Disposal date",
+        "feePerTrip": "Price per kg",
+        "feeAmount": "Income",
+        "dateRange": "Disposal dates",
+        "tripTotal": "Total lorries"
+      },
+      "state": {
+        "no_fee": "No price set",
+        "internal": "Internal disposal"
+      },
+      "panel": {
+        "title": "Scrap income and settlement",
+        "clearedOn": "Disposal date",
+        "feePerTrip": "Price per kg",
+        "feeAmount": "Income",
+        "internal": "Internal disposal - no scrap income",
+        "noFee": "This supplier has no price per kg yet",
+        "noSupplier": "This scrap disposal has no supplier yet. Once a supplier is chosen, its price per kg is used.",
+        "setFee": "Set the scrap price",
+        "running": "Still running: worked out from today's price and the weight accepted so far; once finished, the price of the disposal date applies.",
+        "notArchived": "Once finished and archived, it moves to Not checked in Scrap settlement by itself.",
+        "weightOnly": "Income = actual weight × price per kg."
+      },
+      "settlement": {
+        "help": "Scrap income is settled here on its own: check in batches, create settlement numbers, prepare and finish settlement, and keep the history. It is never mixed with waste clearance costs.",
+        "filterHelp": "The project follows the Current project at the top. Supplier and dates (disposal date) only change the range shown.",
+        "figure": {
+          "trips": "Total lorries",
+          "weight": "Total weight",
+          "amount": "Total scrap income"
+        },
+        "figuresHelp": "The totals include checked and settled scrap disposals and do not go down after settlement. Income is weight × price per kg.",
+        "noFeeLine": "{count} scrap disposals are with a supplier that has no price per kg yet; they count as 0 for now.",
+        "noFeeLink": "Set the scrap price",
+        "pendingWhat": "scrap records not checked",
+        "what": "scrap settlement",
+        "tickFirst": "Tick the scrap records to check first",
+        "mixed": "Only scrap records of one project and one supplier can be checked together",
+        "confirmHint": "Tick scrap records of one project and one supplier, check them together and get one settlement number.",
+        "confirmBody": "Put the {count} ticked scrap records ({project} · {supplier}, {trips} lorries, {weight} kg, {amount}) into one settlement number.",
+        "confirmLock": "After the check they leave Not checked, and their lorries, weight and amounts can no longer be changed.",
+        "emptyUnchecked": "No scrap records waiting. Once a scrap disposal is finished and archived it appears here by itself.",
+        "emptyReady": "Nothing ready to settle. Tick scrap records under Not checked and press Confirm check; they appear here.",
+        "emptySettled": "Nothing settled yet. Under Ready to settle, upload the receipt voucher and confirm it settled; it is then filed here.",
+        "expand": "Show the scrap records and amounts",
+        "lines": "Scrap records in this settlement ({count})",
+        "linesHelp": "Press a record number to open the original record with all its photos and acceptance details.",
+        "pdfTitle": "Scrap settlement {number}",
+        "windowTitle": "Scrap settlement {number}",
+        "resultOnly": "Only the check and settlement result is recorded here - no money is received here."
+      },
+      "locked": "This scrap disposal is checked and in settlement {number}; its weight and amount can no longer change"
+    },
+    "jb299": {
+      "fee": {
+        "help": "Enter the price per kg of scrap for each project and supplier. The same supplier can have a different price in another project. Set it once; this project's scrap is then priced by its actual weight.",
+        "chooseProject": "Choose the project first. Scrap prices are set per project."
+      },
+      "col": {
+        "payment": "Receipt No."
+      },
+      "upload": {
+        "button": "Upload receipt voucher",
+        "more": "Add receipt voucher",
+        "again": "Add the missing receipt voucher",
+        "noRight": "You do not have the right to review and arrange clearances, so you cannot upload receipt vouchers.",
+        "title": "Upload receipt voucher: {number}",
+        "againTitle": "Add the missing receipt voucher: {number}",
+        "help": "After {supplier} has paid for the scrap, enter the receipt number and upload the receipt voucher (photo or PDF).",
+        "paymentNo": "Receipt No.",
+        "paymentNoMissing": "Enter the receipt number",
+        "files": "Receipt voucher (photo or PDF)",
+        "fileMissing": "Upload the receipt voucher (photo or PDF)",
+        "alreadyHas": "{count} receipt voucher(s) already uploaded. You can change only the receipt number, or add files.",
+        "keepNote": "Uploaded vouchers are kept for good and cannot be deleted. They are locked once settled.",
+        "saved": "Receipt voucher of {number} saved"
+      },
+      "voucherCount": "{count} receipt voucher(s)",
+      "voucherTitle": "Receipt voucher",
+      "evidenceOnly": "The system makes no transfer; it records the receipt evidence only.",
+      "inPdf": "The settlement sheet you preview, print, export or send carries the receipt vouchers after it - one file.",
+      "panel": {
+        "referenceHelp": "Not settled yet: this amount is for reference only.",
+        "paymentNo": "Receipt No."
+      }
+    },
+    "jb303": {
+      "help": "The price per kg for this project and supplier comes from Scrap prices, times the actual weight. If the real price differs, change it here before pressing Confirm check. It cannot be changed after the check.",
+      "price": "Price per kg (RM)",
+      "priceFor": "Price per kg for {reference}",
+      "badPrice": "The price per kg must be above 0, with at most two decimals.",
+      "reasonPlaceholder": "e.g. scrap iron market price changed: RM1.30 per kg this period",
+      "reasonFirst": "You changed a price per kg: write the reason first",
+      "settingStays": "Only this settlement's price changes; Scrap prices stay as they are.",
+      "reasonShown": "Price per kg changed at the check - reason: {reason}"
+    },
+    "jb363": {
+      "settlement": {
+        "confirmBody": "PIN correct. {number} of {supplier} ({trips} trips, {amount}, receipt No. {paymentNo}). Once confirmed it is filed under \"Settled\" and can no longer change."
+      }
+    },
+    "jb402": {
+      "body": "After cancelling, the {count} scrap records of this settlement go back to Unchecked and can be ticked and checked again.",
+      "done": "{number} cancelled; {count} scrap records are back in Unchecked.",
+      "cancelledNote": "Ready-to-settle cancelled: {name} · {time}. Its scrap records are back in Unchecked."
+    },
+    "weightTotal": "Total weight",
+    "noWeightLine": "{count} scrap disposals have no weight yet; they count as 0 and can be checked once the weight is filled in."
   }
 }
