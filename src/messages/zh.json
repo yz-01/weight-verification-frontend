@@ -18353,7 +18353,6 @@
       "REQUESTED": "等待审批",
       "RETURNED": "已退回更正（旧流程）"
     },
-    "subtitle": "普通工地杂物、泥土和非回收废弃物的清理任务。可直接指派现场工作人员，或发送免登录链接给外部清运商。",
     "timeline": "任务时间轴",
     "timelineEvent": {
       "APPROVED": "申请已批准",
@@ -23639,7 +23638,8 @@
       "MATERIAL_OUTGOING": "材料出场",
       "EQUIPMENT_MOVEMENT": "设备退场",
       "WASTE_OUTGOING": "环保材料出场申请",
-      "DISPOSAL_REQUEST": "垃圾清运"
+      "DISPOSAL_REQUEST": "垃圾清运",
+      "SCRAP_DISPOSAL": "废料处理"
     },
     "closed": {
       "archived": "这笔记录已归档，出门条不能再签名或放行。",
@@ -24386,6 +24386,14 @@
       "GARBAGE": "垃圾清运：{records} 笔 · {trips} 车次 · {weight} kg",
       "SCRAP": "废料处理：{records} 笔 · {trips} 车次 · {weight} kg",
       "apart": "两类分开统计，不合计。"
+    },
+    "hint": {
+      "GARBAGE": "不能回收 · 要付钱运走",
+      "SCRAP": "可以回收 · 能卖钱"
+    },
+    "about": {
+      "GARBAGE": "不能回收的东西：泥土、碎砖、木碎和普通垃圾。要付钱请人运走，算支出。能卖钱的废料，请用「废料处理」。",
+      "SCRAP": "可以回收卖钱的东西：废铁、废铜、废铝等。收废料的公司付钱给我们，算收入。不能卖的垃圾，请用「垃圾清运」。"
     }
   },
   "jb249": {

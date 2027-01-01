@@ -18353,7 +18353,6 @@
       "REQUESTED": "Menunggu kelulusan",
       "RETURNED": "Dikembalikan (peraturan lama)"
     },
-    "subtitle": "Bersihkan sampah am, tanah dan sisa tidak boleh dikitar semula. Tugaskan kakitangan tapak atau hantar pautan tanpa log masuk kepada kontraktor luar.",
     "timeline": "Garis masa tugas",
     "timelineEvent": {
       "APPROVED": "Permohonan diluluskan",
@@ -23639,7 +23638,8 @@
       "MATERIAL_OUTGOING": "Bahan keluar",
       "EQUIPMENT_MOVEMENT": "Peralatan keluar",
       "WASTE_OUTGOING": "Permohonan bahan buangan keluar",
-      "DISPOSAL_REQUEST": "Pembersihan tapak"
+      "DISPOSAL_REQUEST": "Pembersihan tapak",
+      "SCRAP_DISPOSAL": "Pelupusan bahan buangan"
     },
     "closed": {
       "archived": "Rekod ini telah diarkibkan. Pas keluar tidak boleh ditandatangani atau dilepaskan lagi.",
@@ -24386,6 +24386,14 @@
       "GARBAGE": "Pembersihan sisa: {records} tugas · {trips} trip · {weight} kg",
       "SCRAP": "Pelupusan bahan buangan: {records} tugas · {trips} trip · {weight} kg",
       "apart": "Dikira berasingan; tidak dijumlahkan."
+    },
+    "hint": {
+      "GARBAGE": "Tidak boleh dikitar semula · kita bayar",
+      "SCRAP": "Boleh dikitar semula · kita dibayar"
+    },
+    "about": {
+      "GARBAGE": "Untuk bahan yang tidak boleh dikitar semula: tanah, bata pecah, serpihan kayu dan sampah biasa. Kita bayar untuk diangkut, jadi dikira sebagai kos. Untuk bahan buangan yang boleh dijual, guna \"Pelupusan bahan buangan\".",
+      "SCRAP": "Untuk bahan yang boleh dikitar semula dan dijual: besi, tembaga, aluminium buruk dan sebagainya. Pembeli membayar kita, jadi dikira sebagai pendapatan. Untuk sampah yang tidak boleh dijual, guna \"Pembersihan sisa\"."
     }
   },
   "jb249": {

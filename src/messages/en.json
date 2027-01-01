@@ -18353,7 +18353,6 @@
       "REQUESTED": "Awaiting approval",
       "RETURNED": "Returned (earlier rule)"
     },
-    "subtitle": "Clear general site debris, soil and non-recyclable waste. Assign field staff directly or send an access-free task link to an external contractor.",
     "timeline": "Task timeline",
     "timelineEvent": {
       "APPROVED": "Request approved",
@@ -23639,7 +23638,8 @@
       "MATERIAL_OUTGOING": "Material exit",
       "EQUIPMENT_MOVEMENT": "Equipment exit",
       "WASTE_OUTGOING": "Waste material exit request",
-      "DISPOSAL_REQUEST": "Site clearance"
+      "DISPOSAL_REQUEST": "Site clearance",
+      "SCRAP_DISPOSAL": "Scrap disposal"
     },
     "closed": {
       "archived": "This record is archived. The exit pass can no longer be signed or released.",
@@ -24386,6 +24386,14 @@
       "GARBAGE": "Waste clearance: {records} jobs · {trips} trips · {weight} kg",
       "SCRAP": "Scrap disposal: {records} jobs · {trips} trips · {weight} kg",
       "apart": "Counted separately; not added together."
+    },
+    "hint": {
+      "GARBAGE": "Not recyclable · we pay",
+      "SCRAP": "Recyclable · we get paid"
+    },
+    "about": {
+      "GARBAGE": "For things that cannot be recycled: soil, broken bricks, wood scraps and general rubbish. We pay to have it taken away, so it counts as a cost. For scrap that can be sold, use \"Scrap disposal\".",
+      "SCRAP": "For things that can be recycled and sold: scrap iron, copper, aluminium and so on. The scrap buyer pays us, so it counts as income. For rubbish that cannot be sold, use \"Waste clearance\"."
     }
   },
   "jb249": {

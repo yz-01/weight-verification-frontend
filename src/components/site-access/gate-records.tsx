@@ -83,6 +83,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { exitShownKind } from "@/interfaces/exit-pass";
 import { ApiError } from "@/interfaces/api";
 import {
   type GateIncident,
@@ -1050,7 +1051,7 @@ export function GateIncidentDetailDialog({
                     value: (
                       <span className="flex flex-wrap items-center gap-2" data-exit-record-link={exitLink.reference}>
                         <span className="tabular">
-                          {te("gateRecord.linkedValue", { reference: exitLink.reference, kind: te(`kind.${exitLink.kind}`) })}
+                          {te("gateRecord.linkedValue", { reference: exitLink.reference, kind: te(`kind.${exitShownKind(exitLink)}`) })}
                         </span>
                         <Button size="sm" variant="outline" onClick={() => setOpenedOriginal(true)}>
                           <ExternalLink />

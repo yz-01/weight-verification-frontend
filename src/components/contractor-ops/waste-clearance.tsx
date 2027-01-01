@@ -155,6 +155,12 @@ export function WasteClearance() {
           </Link>
         ))}
       </nav>
+      {/* Lucas 2027-01-02: say what each kind is for, on the office page too. */}
+      {tab !== "abnormal" ? (
+        <p data-clearance-about className="max-w-4xl text-sm text-muted-foreground">
+          {words(`about.${tab === "scrap" || tab === "scrap-settlement" ? "SCRAP" : "GARBAGE"}`)}
+        </p>
+      ) : null}
 
       {tab === "settlement" || tab === "scrap-settlement" ? (
         <>

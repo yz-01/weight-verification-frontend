@@ -56,6 +56,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useListQuery } from "@/hooks/use-list-query";
 import { useUrlSelection } from "@/hooks/use-url-selection";
+import { exitShownKind } from "@/interfaces/exit-pass";
 import type { GateIncident } from "@/interfaces/site-access";
 import { useDateFormat } from "@/lib/dates";
 import { absoluteUrl } from "@/lib/share";
@@ -197,7 +198,7 @@ export function GateRecordsOffice() {
             <span className="line-clamp-2 max-w-72" data-exit-release-row={row.original.exit_record.reference}>
               {tRoot("exitPass.gateRecord.listNote", {
                 reference: row.original.exit_record.reference,
-                kind: tRoot(`exitPass.kind.${row.original.exit_record.kind}`),
+                kind: tRoot(`exitPass.kind.${exitShownKind(row.original.exit_record)}`),
               })}
             </span>
           ) : (

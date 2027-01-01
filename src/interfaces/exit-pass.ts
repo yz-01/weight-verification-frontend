@@ -28,6 +28,17 @@ export function isExitPassKind(kind: string | null | undefined): kind is ExitPas
 }
 
 /**
+ * The 「类别」 a pass is shown under: its kind, except that a 废料处理 job says
+ * so instead of 垃圾清运 (Lucas 2027-01-02). `kind` itself stays the one the
+ * pass is opened, signed and released by.
+ */
+export type ExitShownKind = ExitPassKind | "SCRAP_DISPOSAL";
+
+export function exitShownKind(row: { kind: ExitPassKind; shown_kind?: ExitShownKind }): ExitShownKind {
+  return row.shown_kind ?? row.kind;
+}
+
+/**
  * Where the pass is (contract §2 「state → what the screen shows」).
  * `not_applicable`: a 材料领用 or a machine's entry - no panel at all.
  */
@@ -136,6 +147,7 @@ export interface ExitPassRecordView {
 
 export interface ExitPass {
   kind: ExitPassKind;
+  shown_kind?: ExitShownKind;
   record: string;
   pass_id: string | null;
   project: string;
@@ -260,6 +272,7 @@ export interface ExitPassLorry {
 /** One row of the guard's 「待放行」 (contract §4.1). */
 export interface ExitPassWaiting {
   kind: ExitPassKind;
+  shown_kind?: ExitShownKind;
   record: string;
   reference: string;
   project: string;
@@ -278,6 +291,7 @@ export interface ExitPassWaiting {
 /** A gate record's 「关联原申请」 (contract §7). */
 export interface ExitRecordLink {
   kind: ExitPassKind;
+  shown_kind?: ExitShownKind;
   id: string;
   reference: string;
   project: string;

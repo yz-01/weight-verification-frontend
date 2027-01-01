@@ -262,7 +262,9 @@ export function SiteDisposalWorkspace({ initialProject = "", fieldTaskId, onReco
     <div className="flex flex-col gap-4">
       <ListHeader
         title={kindT(`kind.${clearanceKind}`)}
-        subtitle={t("subtitle")}
+        // What goes here and which way the money goes, each kind its own words
+        // (Lucas 2027-01-02: 「要在手机端和建筑商后台写好有什么不同，不然他们不会用」).
+        subtitle={kindT(`about.${clearanceKind}`)}
         action={can("disposal.submit") ? <Button onClick={() => setCreating(true)}><Plus />{t("action.new")}</Button> : undefined}
       />
       <FilterBar className="items-center">
@@ -443,6 +445,7 @@ function CreateDisposalDialog({ initialProject = "", fieldTaskId, clearanceKind,
                 ))}
               </div>
             )}
+            <p className="mt-1 text-xs text-muted-foreground">{kindT(`about.${kind}`)}</p>
           </FieldWrapper>
           <FieldWrapper label={t("field.project")} required className="sm:col-span-2"><ProjectPicker value={project} onValueChange={setProject} placeholder={t("field.project")} /></FieldWrapper>
           <FieldWrapper label={t("field.waste")} required className="sm:col-span-2"><Input value={description} onChange={(e) => setDescription(e.target.value)} /></FieldWrapper>

@@ -48,7 +48,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { usePhoneOffline } from "@/hooks/use-phone-offline";
 import { ApiError } from "@/interfaces/api";
-import type { ExitPass, ExitPassKind, ExitPassLorry, ExitPassReleaseBlock, ExitPassWaiting } from "@/interfaces/exit-pass";
+import { exitShownKind, type ExitPass, type ExitPassKind, type ExitPassLorry, type ExitPassReleaseBlock, type ExitPassWaiting } from "@/interfaces/exit-pass";
 import { useDateFormat } from "@/lib/dates";
 import { isRouteAllowed } from "@/lib/navigation";
 import { photoMeta } from "@/lib/photo-meta";
@@ -226,7 +226,7 @@ export function ExitPassWindowBody({
     ];
   });
   const head: ShellFact[] = [
-    { label: t("window.kind"), value: t(`kind.${pass.kind}`) },
+    { label: t("window.kind"), value: t(`kind.${exitShownKind(pass)}`) },
     { label: t("window.goes"), value: pass.summary },
     { label: t("window.plate"), value: pass.vehicle_plate },
     { label: t("window.project"), value: pass.project_name },
@@ -748,7 +748,7 @@ function WaitingRow({ row, onOpen }: { row: ExitPassWaiting; onOpen: () => void 
       <span className="min-w-0 flex-1 space-y-0.5">
         <span className="flex flex-wrap items-center gap-2">
           <span className="tabular font-semibold">{row.reference}</span>
-          <span className="text-xs text-muted-foreground">{t(`kind.${row.kind}`)}</span>
+          <span className="text-xs text-muted-foreground">{t(`kind.${exitShownKind(row)}`)}</span>
         </span>
         <span className="block break-words text-sm">{row.summary}</span>
         <span className="block text-xs text-muted-foreground">
