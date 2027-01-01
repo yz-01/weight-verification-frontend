@@ -332,6 +332,8 @@ export function DailyReportsTab() {
                     {/* I28: when it was written - the list's order. */}
                     <p className="text-xs tabular text-muted-foreground">
                       {t("reports.generatedAt", { when: df.dateTime(row.created_at) })}
+                      {/* JB440: archived by its save, again by every change. */}
+                      {row.archived_at ? ` · ${t("reports.archivedAt", { when: df.dateTime(row.archived_at) })}` : null}
                     </p>
                     {/* Its photographs themselves (J34-11); the row opens the report. */}
                     {(row.photo_thumbs ?? []).length > 0 && (
@@ -957,8 +959,8 @@ export function DailyReportDialog({
   // JB399 (客户 12-12 事项 2 「工程进度、日报告及其他业务报告，在开始填写、编辑及
   // 预览时，无需输入签核密码，完成后最终确认时才输入一次」): the editor opens at
   // once; 【保存】 (and 删除) ask for the PIN when the server answers
-  // `sign_off_pin_required` - once, and not again for the same person on the
-  // same report within the minutes MSE Admin set.
+  // `sign_off_pin_required`. JB440 (客户 2027-01-01 事项 1 「每次修改必须通过六位数
+  // 签名及密码验证」): at every change, whatever was signed a minute before.
   const today = localDay(null);
   const startDay = initialDays?.from || initialDays?.to || today;
   const [project, setProject] = useState(report?.project ?? initialProject);
@@ -1077,6 +1079,10 @@ export function DailyReportDialog({
           <DialogDescription>{t352("help")}</DialogDescription>
         </DialogHeader>
         <SignerNote report={report} />
+        {report ? (
+          // JB440 (客户 2027-01-01 事项 1): every change is signed, then archived again.
+          <p className="text-sm text-muted-foreground" data-slot="report-rearchive-hint">{t("reports.rearchiveHint")}</p>
+        ) : null}
         <div className="grid gap-3 sm:grid-cols-3">
           <FieldWrapper label={t("project")} required>
             {report ? (
@@ -1330,6 +1336,11 @@ function ReportSigners({ report }: { report: DailyReport }) {
             ? `${report.author_name} · ${when(report.created_at)}`
             : "—"}
       </p>
+      {report.archived_at ? (
+        <p className="text-success" data-slot="report-archived">
+          {t("reports.archivedBy", { when: when(report.archived_at), name: report.archived_by_name || "—" })}
+        </p>
+      ) : null}
       {history.length > 0 && (
         <details>
           <summary className="cursor-pointer font-medium">

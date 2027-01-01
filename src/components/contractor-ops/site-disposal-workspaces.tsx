@@ -32,6 +32,7 @@ import type { LocationValue } from "@/lib/field-location";
 import { AddToPackageButton } from "@/components/contractor-ops/add-to-package";
 import { DisposalFeePanel, FeeAmountText, FeeStateBadge, SettlementNoLink } from "@/components/contractor-ops/disposal-fee-panel";
 import { DisposalFeeButton } from "@/components/contractor-ops/disposal-fees";
+import { SettlementKindProvider, useSettlementWords } from "@/components/contractor-ops/settlement-kind";
 import {
   LorryExitButton,
   LorryExitDialog,
@@ -1243,7 +1244,7 @@ export function DisposalTripsPanel({
   // JB286: a blank filled by 【补录数字】 has no reason - it is worded 「补录」.
   const filled = useTranslations("jb286");
   // JB287: from 确认核对 on the lorries are the settlement's - 更正 says why not.
-  const settlementWords = useTranslations("jb287");
+  const settlementWords = useSettlementWords("jb287", row.clearance_kind);
   const lock = settlementLock(row);
   const [endArmed, setEndArmed] = useState(false);
   const [correcting, setCorrecting] = useState<DisposalTrip | null>(null);
@@ -1562,7 +1563,7 @@ function DisposalActions({
   const w = useTranslations("jb282");
   const w363 = useTranslations("jb363");
   const fillWords = useTranslations("jb286");
-  const settlementWords = useTranslations("jb287");
+  const settlementWords = useSettlementWords("jb287", row.clearance_kind);
   const w391 = useTranslations("jb391");
   const { can, user } = useAuth();
   const steps = disposalSteps(row, {
@@ -1859,7 +1860,7 @@ export function DisposalInPlace({ id, onClose }: { id: string; onClose: () => vo
 export function SiteDisposalOffice({ clearanceKind }: { clearanceKind?: DisposalClearanceKind } = {}) {
   const t = useTranslations("siteDisposal");
   const kindT = useTranslations("jb248");
-  const feeWords = useTranslations("jb287");
+  const feeWords = useSettlementWords("jb287", clearanceKind);
   const w363 = useTranslations("jb363");
   const tRoot = useTranslations();
   const df = useDateFormat();
@@ -2028,7 +2029,7 @@ export function SiteDisposalOffice({ clearanceKind }: { clearanceKind?: Disposal
       },
       // JB287 (客户 11-27): 费用金额｜结算编号｜结算状态 on 垃圾清运 - the job's
       // side of the two-way link with 清运结算管理.
-      ...(clearanceKind === "GARBAGE"
+      ...(clearanceKind
         ? ([
             {
               id: "fee_amount",
@@ -2072,9 +2073,12 @@ export function SiteDisposalOffice({ clearanceKind }: { clearanceKind?: Disposal
           // JB287: 「清运费用设定」 at the top right of 垃圾清运, for the office
           // that may set it. JB363: 【新增申请】 beside it is gone - the site
           // raises clearances on the phone.
-          clearanceKind === "GARBAGE" ? (
+          // JB440: 「废料单价设定」 on 废料处理.
+          clearanceKind ? (
             <div className="flex flex-wrap items-center gap-2">
-              <DisposalFeeButton />
+              <SettlementKindProvider value={clearanceKind}>
+                <DisposalFeeButton />
+              </SettlementKindProvider>
             </div>
           ) : undefined
         }
@@ -2157,7 +2161,7 @@ export function SiteDisposalOffice({ clearanceKind }: { clearanceKind?: Disposal
                       // JB287: 费用金额｜结算编号｜结算状态 on 垃圾清运's file too.
                       // 费用金额 is a money column: the server leaves it out
                       // for a reader without 金额查看.
-                      ...(clearanceKind === "GARBAGE" ? disposalFeeExportColumns(feeWords) : []),
+                      ...(clearanceKind ? disposalFeeExportColumns(feeWords) : []),
                     ],
                   })
                 }
@@ -2190,7 +2194,7 @@ export function SiteDisposalOffice({ clearanceKind }: { clearanceKind?: Disposal
 export function disposalFeeExportColumns(
   feeWords: (key: string) => string,
 ): { key: string; label: string; values?: Record<string, string> }[] {
-  const states = ["unchecked", "ready", "settled", "running", "no_fee", "internal", "not_archived"] as const;
+  const states = ["unchecked", "ready", "settled", "running", "no_fee", "internal", "not_archived", "no_weight"] as const;
   return [
     { key: "fee_amount", label: feeWords("col.feeAmount") },
     { key: "settlement_no", label: feeWords("col.settlementNo") },

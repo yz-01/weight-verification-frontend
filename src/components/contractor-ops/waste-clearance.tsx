@@ -25,7 +25,7 @@ import {
 } from "@/lib/waste-clearance-figures";
 import { getDisposalTotals } from "@/services/contractor-ops.service";
 
-const TABS: readonly ClearanceTab[] = ["settlement", "garbage", "scrap", "abnormal"];
+const TABS: readonly ClearanceTab[] = ["settlement", "scrap-settlement", "garbage", "scrap", "abnormal"];
 
 /**
  * 垃圾清运: a business menu of its own (JB248, 客户 11-23b 事项 1).
@@ -50,11 +50,15 @@ const TABS: readonly ClearanceTab[] = ["settlement", "garbage", "scrap", "abnorm
  * 管理」」 - the first tab is now 清运结算管理 (`ClearanceSettlement`); its old
  * links (`kind=all`, `kind=disposal`) open it, and a `?record=` they carry
  * opens that job over it. 「异常记录」 still lists both kinds.
+ *
+ * JB440 (客户 2027-01-01 事项 2): 「建议完善为两个独立的结算入口：垃圾清运结算。废料
+ * 处理结算。」 - two settlement tabs, each its own money, numbers and history.
  */
 export function WasteClearance() {
   const t = useTranslations("wasteClearance");
   const words = useTranslations("jb248");
   const settlementWords = useTranslations("jb287");
+  const scrapWords = useTranslations("scrapSettlement");
   const { can } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -143,18 +147,22 @@ export function WasteClearance() {
               option === "abnormal" && option !== tab && "text-destructive",
             )}
           >
-            {option === "settlement" ? settlementWords("tab.settlement") : words(`tab.${option}`)}
+            {option === "settlement"
+              ? settlementWords("tab.settlement")
+              : option === "scrap-settlement"
+                ? scrapWords("jb287.tab.settlement")
+                : words(`tab.${option}`)}
           </Link>
         ))}
       </nav>
 
-      {tab === "settlement" ? (
+      {tab === "settlement" || tab === "scrap-settlement" ? (
         <>
-          <ClearanceSettlement />
+          <ClearanceSettlement key={tab} kind={tab === "settlement" ? "GARBAGE" : "SCRAP"} />
           {recordId ? <DisposalInPlace id={recordId} onClose={() => setRecordId(null)} /> : null}
         </>
       ) : (
-        <SiteDisposalOffice clearanceKind={kind === "settlement" ? undefined : CLEARANCE_KIND_OF[kind]} />
+        <SiteDisposalOffice clearanceKind={kind === "settlement" || kind === "scrap-settlement" ? undefined : CLEARANCE_KIND_OF[kind]} />
       )}
     </div>
   );

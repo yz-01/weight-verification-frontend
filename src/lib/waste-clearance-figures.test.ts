@@ -87,14 +87,14 @@ describe("垃圾清运's tabs: 清运结算管理｜垃圾清运｜废料处理 
     expect(dispatchListHref(params("kind=dispatch"))).toBe("/waste-outgoing");
   });
 
-  it("the page offers the four tabs and lists the tab's kind", () => {
+  it("the page offers the five tabs (JB440: 废料处理结算 of its own) and lists the tab's kind", () => {
     const source = readFileSync(
       path.join(process.cwd(), "src/components/contractor-ops/waste-clearance.tsx"),
       "utf8",
     );
-    expect(source).toContain('const TABS: readonly ClearanceTab[] = ["settlement", "garbage", "scrap", "abnormal"];');
-    expect(source).toContain("<ClearanceSettlement />");
-    expect(source).toContain('<SiteDisposalOffice clearanceKind={kind === "settlement" ? undefined : CLEARANCE_KIND_OF[kind]} />');
+    expect(source).toContain('const TABS: readonly ClearanceTab[] = ["settlement", "scrap-settlement", "garbage", "scrap", "abnormal"];');
+    expect(source).toContain('<ClearanceSettlement key={tab} kind={tab === "settlement" ? "GARBAGE" : "SCRAP"} />');
+    expect(source).toContain('clearanceKind={kind === "settlement" || kind === "scrap-settlement" ? undefined : CLEARANCE_KIND_OF[kind]}');
     expect(source).toContain("<ClearanceStatsBar>");
   });
 });

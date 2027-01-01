@@ -4208,7 +4208,8 @@
       "auto_confirm_weigh_ticket": "Tiket timbang disahkan secara automatik",
       "queue_by_plate": "Lori didaftarkan mengikut plat",
       "disposal_lorry_exit_submitted": "Lori keluar dihantar (foto, plat dan tandatangan)",
-      "record_archived_on_acceptance": "Diarkibkan oleh semakan muatan terakhir"
+      "record_archived_on_acceptance": "Diarkibkan oleh semakan muatan terakhir",
+      "scrap_price_set": "Harga setiap kg bahan buangan ditetapkan"
     },
     "objectType": {
       "SignOffAssistant": "PIN pembantu",
@@ -10202,7 +10203,9 @@
       "weigh_no_empty_pass": "Tiket {session_no} tiada timbangan lori kosong, jadi lori kosong sahaja tidak boleh ditimbang semula.",
       "weigh_empty_too_late": "Timbangan bermuatan tiket {session_no} sudah terlalu lama untuk menimbang lori kosong sahaja. Timbang kedua-duanya semula.",
       "settlement_covers_order": "Pesanan {dispatch_no} sudah ada penyelesaian {settlement_no} yang merangkumi semua lori, jadi satu lori tidak boleh diselesaikan berasingan.",
-      "disposal_lorry_exit_locked": "Pas keluar sudah diluluskan: foto keluar, plat dan tandatangan lori ini dikunci. Ia boleh dilihat, tetapi tidak boleh dihantar semula atau diubah."
+      "disposal_lorry_exit_locked": "Pas keluar sudah diluluskan: foto keluar, plat dan tandatangan lori ini dikunci. Ia boleh dilihat, tetapi tidak boleh dihantar semula atau diubah.",
+      "scrap_price_missing": "{reference}: pembekal ini belum ada harga setiap kg bahan buangan",
+      "scrap_weight_missing": "{reference} belum ada berat, jadi tidak boleh disemak. Isi berat dahulu."
     },
     "backToDashboard": "Kembali ke papan pemuka",
     "field": {
@@ -21383,7 +21386,10 @@
           "EXPORT": "Dieksport",
           "DELETE": "Dipadam"
         }
-      }
+      },
+      "archivedAt": "Diarkibkan · {when}",
+      "archivedBy": "Diarkibkan · {when} · {name}",
+      "rearchiveHint": "Setiap perubahan memerlukan PIN pengesahan enam digit anda. Laporan diarkibkan semula apabila disimpan."
     },
     "summary": {
       "new": "Ringkasan baharu",
@@ -22830,7 +22836,10 @@
       "trial_change_plan": "Tukar pakej syarikat percubaan",
       "trial_modules": "Tukar modul syarikat percubaan",
       "trial_pause": "Hentikan atau pulihkan syarikat percubaan",
-      "inventory_adjust": "Laraskan stok syarikat"
+      "inventory_adjust": "Laraskan stok syarikat",
+      "scrap_settlement_settle": "Tandakan penyelesaian bahan buangan sebagai selesai",
+      "scrap_price_set": "Tetapkan atau ubah harga setiap kg bahan buangan",
+      "scrap_settlement_voucher": "Tambah baucar terimaan pada penyelesaian bahan buangan yang selesai"
     },
     "firstTitle": "Tetapkan PIN pengesahan buat kali pertama",
     "firstBanner": "Ini kali pertama anda menggunakan PIN pengesahan",
@@ -25311,7 +25320,7 @@
   },
   "jb287": {
     "tab": {
-      "settlement": "Penyelesaian pembersihan"
+      "settlement": "Penyelesaian pembersihan sisa"
     },
     "fee": {
       "button": "Yuran pembersihan",
@@ -25386,7 +25395,8 @@
       "running": "Sedang berjalan",
       "no_fee": "Tiada yuran",
       "internal": "Pembersihan dalaman",
-      "not_archived": "Belum diarkibkan"
+      "not_archived": "Belum diarkibkan",
+      "no_weight": "Tiada berat"
     },
     "stage": {
       "unchecked": "Belum disemak",
@@ -25399,7 +25409,9 @@
     },
     "cannotTick": {
       "no_fee": "Pembekal ini belum ada yuran setiap lori",
-      "disposal_fee_missing": "Pembekal ini belum ada yuran setiap lori"
+      "disposal_fee_missing": "Pembekal ini belum ada yuran setiap lori",
+      "scrap_price_missing": "Pembekal ini belum ada harga setiap kg",
+      "scrap_weight_missing": "Rekod ini belum ada berat; isi berat dahulu"
     },
     "locked": "Pembersihan ini sudah disemak dan dalam penyelesaian {number}; lori dan jumlahnya tidak boleh diubah lagi",
     "panel": {
@@ -25416,7 +25428,7 @@
       "noSupplierState": "Belum pilih pembekal",
       "setFee": "Tetapkan yuran pembersihan",
       "running": "Masih berjalan: dikira dengan yuran hari ini dan lori yang sudah diterima; selepas selesai, yuran pada tarikh pembersihan digunakan.",
-      "notArchived": "Selepas selesai dan diarkibkan, ia masuk ke Belum disemak dalam Penyelesaian pembersihan dengan sendiri.",
+      "notArchived": "Selepas selesai dan diarkibkan, ia masuk ke Belum disemak dalam Penyelesaian pembersihan sisa dengan sendiri.",
       "weightOnly": "Berat hanya untuk statistik; tidak dikira dalam yuran.",
       "openSettlement": "Buka penyelesaian",
       "hidden": "Anda tiada hak melihat jumlah wang, jadi jumlah tidak ditunjukkan."
@@ -28952,5 +28964,141 @@
     "reweighEmptyTitle": "Timbang semula lori kosong sahaja?",
     "reweighEmptyDescription": "Berat bermuatan kekal. Tiket ini disimpan dan ditanda batal, tiket baharu dibuka, dan lori kosong naik ke jambatan timbang sekali lagi.",
     "status": "Menunggu semakan"
+  },
+  "scrapSettlement": {
+    "jb287": {
+      "tab": {
+        "settlement": "Penyelesaian bahan buangan"
+      },
+      "fee": {
+        "button": "Harga bahan buangan",
+        "buttonHint": "Tetapkan harga setiap kg bahan buangan bagi setiap pembekal",
+        "noRight": "Anda tiada hak menyemak dan mengatur pembersihan sisa, jadi tidak boleh menetapkan harga bahan buangan.",
+        "title": "Harga bahan buangan",
+        "what": "harga bahan buangan",
+        "empty": "Belum ada pembekal. Tambah syarikat yang mengambil bahan buangan di Pembekal dahulu.",
+        "col": {
+          "fee": "Harga setiap kg",
+          "oldFee": "Harga lama",
+          "newFee": "Harga baharu"
+        },
+        "perTrip": "RM {fee} / kg",
+        "upcoming": "RM {fee} / kg mulai {date}",
+        "nowIs": "Sekarang: RM {fee} / kg",
+        "feeLabel": "Harga setiap kg (RM)",
+        "feeHint": "Harga jualan satu kg bahan buangan, contohnya 1.20",
+        "effectiveHint": "Kali pertama anda boleh pilih tarikh lebih awal, supaya pelupusan bahan buangan yang sudah selesai turut dikira.",
+        "saved": "Harga setiap kg disimpan"
+      },
+      "col": {
+        "reference": "No. rekod bahan buangan",
+        "clearedOn": "Tarikh pelupusan",
+        "feePerTrip": "Harga setiap kg",
+        "feeAmount": "Hasil",
+        "dateRange": "Tarikh pelupusan",
+        "tripTotal": "Jumlah lori"
+      },
+      "state": {
+        "no_fee": "Tiada harga",
+        "internal": "Pelupusan dalaman"
+      },
+      "panel": {
+        "title": "Hasil dan penyelesaian bahan buangan",
+        "clearedOn": "Tarikh pelupusan",
+        "feePerTrip": "Harga setiap kg",
+        "feeAmount": "Hasil",
+        "internal": "Pelupusan dalaman - tiada hasil bahan buangan",
+        "noFee": "Pembekal ini belum ada harga setiap kg",
+        "noSupplier": "Pelupusan bahan buangan ini belum ada pembekal. Selepas pembekal dipilih, harga setiap kgnya akan digunakan.",
+        "setFee": "Tetapkan harga bahan buangan",
+        "running": "Masih berjalan: dikira dengan harga hari ini dan berat yang sudah diterima; selepas selesai, harga pada tarikh pelupusan digunakan.",
+        "notArchived": "Selepas selesai dan diarkibkan, ia masuk ke Belum disemak dalam Penyelesaian bahan buangan dengan sendiri.",
+        "weightOnly": "Hasil = berat sebenar × harga setiap kg."
+      },
+      "settlement": {
+        "help": "Hasil bahan buangan diselesaikan di sini secara berasingan: semak berkelompok, jana nombor penyelesaian, sedia dan selesaikan, dan simpan sejarah. Ia tidak dicampur dengan kos pembersihan sisa.",
+        "filterHelp": "Projek mengikut Projek semasa di atas. Pembekal dan tarikh (tarikh pelupusan) hanya mengubah julat yang ditunjukkan.",
+        "figure": {
+          "trips": "Jumlah lori",
+          "weight": "Jumlah berat",
+          "amount": "Jumlah hasil bahan buangan"
+        },
+        "figuresHelp": "Jumlah termasuk pelupusan yang sudah disemak dan diselesaikan, dan tidak berkurang selepas penyelesaian. Hasil ialah berat × harga setiap kg.",
+        "noFeeLine": "{count} pelupusan bahan buangan dengan pembekal yang belum ada harga setiap kg; dikira 0 buat masa ini.",
+        "noFeeLink": "Tetapkan harga bahan buangan",
+        "pendingWhat": "rekod bahan buangan belum disemak",
+        "what": "penyelesaian bahan buangan",
+        "tickFirst": "Pilih rekod bahan buangan untuk disemak dahulu",
+        "mixed": "Hanya rekod bahan buangan satu projek dan satu pembekal boleh disemak bersama",
+        "confirmHint": "Pilih rekod bahan buangan satu projek dan satu pembekal, semak bersama dan dapatkan satu nombor penyelesaian.",
+        "confirmBody": "Gabungkan {count} rekod bahan buangan yang dipilih ({project} · {supplier}, {trips} lori, {weight} kg, {amount}) dalam satu nombor penyelesaian.",
+        "confirmLock": "Selepas semakan, rekod ini keluar dari Belum disemak, dan lori, berat serta jumlahnya tidak boleh diubah lagi.",
+        "emptyUnchecked": "Tiada rekod bahan buangan menunggu. Selepas pelupusan selesai dan diarkibkan, ia muncul di sini dengan sendiri.",
+        "emptyReady": "Tiada yang sedia diselesaikan. Pilih rekod di Belum disemak dan tekan Sahkan semakan; ia akan muncul di sini.",
+        "emptySettled": "Belum ada yang selesai. Di Sedia diselesaikan, muat naik baucar terimaan dan sahkan selesai; ia kemudian difailkan di sini.",
+        "expand": "Tunjuk rekod bahan buangan dan jumlah",
+        "lines": "Rekod bahan buangan dalam penyelesaian ini ({count})",
+        "linesHelp": "Tekan nombor rekod untuk membuka rekod asal dengan semua gambar dan butiran penerimaan.",
+        "pdfTitle": "Penyelesaian bahan buangan {number}",
+        "windowTitle": "Penyelesaian bahan buangan {number}",
+        "resultOnly": "Hanya keputusan semakan dan penyelesaian direkod di sini - tiada wang diterima di sini."
+      },
+      "locked": "Pelupusan bahan buangan ini sudah disemak dan dalam penyelesaian {number}; berat dan jumlahnya tidak boleh diubah lagi"
+    },
+    "jb299": {
+      "fee": {
+        "help": "Masukkan harga setiap kg bahan buangan untuk setiap projek dan pembekal. Pembekal yang sama boleh ada harga berbeza di projek lain. Tetapkan sekali; bahan buangan projek ini kemudian dikira mengikut berat sebenar.",
+        "chooseProject": "Pilih projek dahulu. Harga bahan buangan ditetapkan mengikut projek."
+      },
+      "col": {
+        "payment": "No. Terimaan"
+      },
+      "upload": {
+        "button": "Muat naik baucar terimaan",
+        "more": "Tambah baucar terimaan",
+        "again": "Muat naik baucar terimaan yang tiada",
+        "noRight": "Anda tiada hak menyemak dan mengatur pembersihan, jadi anda tidak boleh memuat naik baucar terimaan.",
+        "title": "Muat naik baucar terimaan: {number}",
+        "againTitle": "Muat naik baucar terimaan yang tiada: {number}",
+        "help": "Selepas {supplier} membayar bahan buangan, masukkan nombor terimaan dan muat naik baucar terimaan (foto atau PDF).",
+        "paymentNo": "No. Terimaan",
+        "paymentNoMissing": "Masukkan nombor terimaan",
+        "files": "Baucar terimaan (foto atau PDF)",
+        "fileMissing": "Muat naik baucar terimaan (foto atau PDF)",
+        "alreadyHas": "{count} baucar terimaan sudah dimuat naik. Anda boleh tukar nombor terimaan sahaja, atau tambah fail.",
+        "keepNote": "Baucar yang dimuat naik disimpan selama-lamanya dan tidak boleh dipadam. Ia dikunci selepas diselesaikan.",
+        "saved": "Baucar terimaan {number} disimpan"
+      },
+      "voucherCount": "{count} baucar terimaan",
+      "voucherTitle": "Baucar terimaan",
+      "evidenceOnly": "Sistem tidak membuat pemindahan wang; ia hanya merekod bukti terimaan.",
+      "inPdf": "Helaian penyelesaian yang dipratonton, dicetak, dieksport atau dihantar membawa baucar terimaan selepasnya - satu fail.",
+      "panel": {
+        "referenceHelp": "Belum diselesaikan: amaun ini untuk rujukan sahaja.",
+        "paymentNo": "No. Terimaan"
+      }
+    },
+    "jb303": {
+      "help": "Harga setiap kg bagi projek dan pembekal ini diambil daripada Harga bahan buangan, didarab dengan berat sebenar. Jika harga sebenar berbeza, ubah di sini sebelum menekan Sahkan semakan. Ia tidak boleh diubah selepas semakan.",
+      "price": "Harga setiap kg (RM)",
+      "priceFor": "Harga setiap kg untuk {reference}",
+      "badPrice": "Harga setiap kg mesti melebihi 0, paling banyak dua tempat perpuluhan.",
+      "reasonPlaceholder": "cth. harga pasaran besi buruk berubah: RM1.30 setiap kg tempoh ini",
+      "reasonFirst": "Anda mengubah harga setiap kg: tulis sebabnya dahulu",
+      "settingStays": "Hanya harga penyelesaian ini berubah; Harga bahan buangan kekal.",
+      "reasonShown": "Harga setiap kg diubah semasa semakan - sebab: {reason}"
+    },
+    "jb363": {
+      "settlement": {
+        "confirmBody": "PIN betul. {number} daripada {supplier} ({trips} trip, {amount}, No. terimaan {paymentNo}). Selepas disahkan ia difailkan di bawah \"Selesai\" dan tidak boleh diubah lagi."
+      }
+    },
+    "jb402": {
+      "body": "Selepas dibatalkan, {count} rekod bahan buangan dalam penyelesaian ini kembali ke Belum Disemak dan boleh ditanda serta disemak semula.",
+      "done": "{number} dibatalkan; {count} rekod bahan buangan kembali ke Belum Disemak.",
+      "cancelledNote": "Sedia diselesaikan dibatalkan: {name} · {time}. Rekod bahan buangannya kembali ke Belum Disemak."
+    },
+    "weightTotal": "Jumlah berat",
+    "noWeightLine": "{count} pelupusan bahan buangan belum ada berat; dikira 0 dan boleh disemak selepas berat diisi."
   }
 }

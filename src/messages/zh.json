@@ -4208,7 +4208,8 @@
       "auto_confirm_weigh_ticket": "系统自动确认地磅单",
       "queue_by_plate": "按车牌排上地磅",
       "disposal_lorry_exit_submitted": "提交车辆出场（照片、车牌和签名）",
-      "record_archived_on_acceptance": "最后一车验收，自动归档"
+      "record_archived_on_acceptance": "最后一车验收，自动归档",
+      "scrap_price_set": "设定废料每公斤单价"
     },
     "objectType": {
       "SignOffAssistant": "助理副密码",
@@ -10202,7 +10203,9 @@
       "weigh_no_empty_pass": "地磅单 {session_no} 没有称过空车，不能只重称空车。",
       "weigh_empty_too_late": "地磅单 {session_no} 的重车过磅太久了，不能只重称空车，请整张重新过磅。",
       "settlement_covers_order": "订单 {dispatch_no} 已经有结算单 {settlement_no}，里面包含了全部车，不能再单独开某一车的结算单。",
-      "disposal_lorry_exit_locked": "出门条已经批准，这一车的出场照片、车牌和签名已锁定，只能查看，不能再提交或修改。"
+      "disposal_lorry_exit_locked": "出门条已经批准，这一车的出场照片、车牌和签名已锁定，只能查看，不能再提交或修改。",
+      "scrap_price_missing": "{reference}：这个供应商还没有设废料每公斤单价",
+      "scrap_weight_missing": "{reference} 还没有重量，不能核对。请先补重量。"
     },
     "backToDashboard": "返回仪表板",
     "field": {
@@ -21383,7 +21386,10 @@
           "EXPORT": "导出",
           "DELETE": "删除"
         }
-      }
+      },
+      "archivedAt": "已归档 · {when}",
+      "archivedBy": "已归档 · {when} · {name}",
+      "rearchiveHint": "每次修改都要输入六位数签核密码。保存后自动重新归档。"
     },
     "summary": {
       "new": "新建摘要",
@@ -22830,7 +22836,10 @@
       "trial_change_plan": "更换试用公司的套餐",
       "trial_modules": "更改试用公司的业务模块",
       "trial_pause": "停用或恢复试用公司",
-      "inventory_adjust": "调整库存"
+      "inventory_adjust": "调整库存",
+      "scrap_settlement_settle": "废料处理结算完毕",
+      "scrap_price_set": "设定或修改废料每公斤单价",
+      "scrap_settlement_voucher": "补上传废料处理结算的收款凭证"
     },
     "firstTitle": "第一次设定签核密码",
     "firstBanner": "这是你第一次使用签核密码",
@@ -25311,7 +25320,7 @@
   },
   "jb287": {
     "tab": {
-      "settlement": "清运结算管理"
+      "settlement": "垃圾清运结算"
     },
     "fee": {
       "button": "清运费用设定",
@@ -25386,7 +25395,8 @@
       "running": "进行中",
       "no_fee": "没有设费用",
       "internal": "内部清运",
-      "not_archived": "未归档"
+      "not_archived": "未归档",
+      "no_weight": "没有重量"
     },
     "stage": {
       "unchecked": "未核对",
@@ -25399,7 +25409,9 @@
     },
     "cannotTick": {
       "no_fee": "这个供应商还没有设每车清运费用",
-      "disposal_fee_missing": "这个供应商还没有设每车清运费用"
+      "disposal_fee_missing": "这个供应商还没有设每车清运费用",
+      "scrap_price_missing": "这个供应商还没有设每公斤单价",
+      "scrap_weight_missing": "这笔记录还没有重量，请先补重量"
     },
     "locked": "这笔清运已经核对，进了结算 {number}，车次和金额不能再改",
     "panel": {
@@ -25416,7 +25428,7 @@
       "noSupplierState": "未选供应商",
       "setFee": "去设定清运费用",
       "running": "清运还在进行：先按今天的费用和已验收的车次算，清运完成后按清运日期的费用算。",
-      "notArchived": "清运完成并确认归档后，会自动进入「清运结算管理」的未核对。",
+      "notArchived": "清运完成并确认归档后，会自动进入「垃圾清运结算」的未核对。",
       "weightOnly": "重量只作统计，不参与费用计算。",
       "openSettlement": "打开结算",
       "hidden": "你没有金额查看权限，金额不显示。"
@@ -28952,5 +28964,141 @@
     "reweighEmptyTitle": "只重称空车吗？",
     "reweighEmptyDescription": "重车重量不变。这张地磅单会作废保留，系统开一张新的地磅单，请让空车再上磅一次。",
     "status": "等人工查看"
+  },
+  "scrapSettlement": {
+    "jb287": {
+      "tab": {
+        "settlement": "废料处理结算"
+      },
+      "fee": {
+        "button": "废料单价设定",
+        "buttonHint": "按供应商设定每公斤废料单价",
+        "noRight": "你没有「审核及安排垃圾清运」权限，不能设定废料单价。",
+        "title": "废料单价设定",
+        "what": "废料单价",
+        "empty": "还没有供应商。请先在供应商管理里新增收废料的公司。",
+        "col": {
+          "fee": "每公斤单价",
+          "oldFee": "原来单价",
+          "newFee": "新单价"
+        },
+        "perTrip": "RM {fee} / kg",
+        "upcoming": "{date} 起改为 RM {fee} / kg",
+        "nowIs": "现在：RM {fee} / kg",
+        "feeLabel": "每公斤单价（RM）",
+        "feeHint": "每一公斤废料的卖价，例如 1.20",
+        "effectiveHint": "第一次设定可以选以前的日期，以前完成的废料处理也会算上收入。",
+        "saved": "已保存每公斤单价"
+      },
+      "col": {
+        "reference": "废料处理记录编号",
+        "clearedOn": "处理日期",
+        "feePerTrip": "每公斤单价",
+        "feeAmount": "收入金额",
+        "dateRange": "处理日期范围",
+        "tripTotal": "总车次"
+      },
+      "state": {
+        "no_fee": "没有设单价",
+        "internal": "内部处理"
+      },
+      "panel": {
+        "title": "废料收入与结算",
+        "clearedOn": "处理日期",
+        "feePerTrip": "每公斤单价",
+        "feeAmount": "收入金额",
+        "internal": "内部处理，没有废料收入",
+        "noFee": "这个供应商还没有设每公斤单价",
+        "noSupplier": "这笔废料处理还没有选供应商。选好供应商后，才会按每公斤单价算出收入。",
+        "setFee": "去设定废料单价",
+        "running": "还在进行：先按今天的单价和已验收的重量算，完成后按处理日期的单价算。",
+        "notArchived": "完成并确认归档后，会自动进入「废料处理结算」的未核对。",
+        "weightOnly": "收入金额 = 实际重量 × 每公斤单价。"
+      },
+      "settlement": {
+        "help": "废料处理的收入在这里独立结算：批量核对、生成结算编号、准备结算、结算完毕及历史归档。不和垃圾清运的支出混在一起。",
+        "filterHelp": "项目跟着上方的「当前项目」。供应商和日期（处理日期）只改变显示的范围。",
+        "figure": {
+          "trips": "累计废料车次",
+          "weight": "累计废料重量",
+          "amount": "累计废料收入"
+        },
+        "figuresHelp": "累计数字包括已核对和已结算的废料处理，结算完毕后也不会减少。收入金额按重量 × 每公斤单价计算。",
+        "noFeeLine": "有 {count} 笔废料处理的供应商还没有设每公斤单价，这些记录暂时算 0。",
+        "noFeeLink": "去设定废料单价",
+        "pendingWhat": "未核对的废料处理记录",
+        "what": "废料处理结算",
+        "tickFirst": "先勾选要核对的废料处理记录",
+        "mixed": "一次只能核对同一个项目、同一个供应商的废料处理记录",
+        "confirmHint": "勾选同一个项目、同一个供应商的废料处理记录，一起核对，生成一个结算编号。",
+        "confirmBody": "把勾选的 {count} 笔废料处理记录（{project} · {supplier}，共 {trips} 车，{weight} kg，{amount}）整合成一个结算编号。",
+        "confirmLock": "核对后，这些记录会移出「未核对」，车次、重量和金额不能再改。",
+        "emptyUnchecked": "没有未核对的废料处理记录。废料处理完成并确认归档后，会自动出现在这里。",
+        "emptyReady": "没有准备结算的事项。在「未核对」里勾选废料处理记录，按「确认核对」后，会出现在这里。",
+        "emptySettled": "还没有结算完毕的事项。在「准备结算」里上传收款凭证，再按「确认已结算」后，会自动归档到这里。",
+        "expand": "展开废料处理记录及金额明细",
+        "lines": "这次结算包含的废料处理记录（{count} 笔）",
+        "linesHelp": "点记录编号打开原始记录，可以看完整照片及验收资料。",
+        "pdfTitle": "废料处理结算单 {number}",
+        "windowTitle": "废料处理结算 {number}",
+        "resultOnly": "这里只记录核对及结算结果，不涉及实际收款。"
+      },
+      "locked": "这笔废料处理已经核对，进了结算 {number}，重量和金额不能再改"
+    },
+    "jb299": {
+      "fee": {
+        "help": "按照「项目＋供应商」填写每公斤废料单价。同一家供应商在不同项目可以有不同单价。设定一次，以后这个项目的废料处理按实际重量自动算收入。",
+        "chooseProject": "先选项目。废料单价按项目分别设定。"
+      },
+      "col": {
+        "payment": "收款编号"
+      },
+      "upload": {
+        "button": "上传收款凭证",
+        "more": "补充收款凭证",
+        "again": "补上传收款凭证",
+        "noRight": "你没有「审核及安排垃圾清运」权限，不能上传收款凭证。",
+        "title": "上传收款凭证：{number}",
+        "againTitle": "补上传收款凭证：{number}",
+        "help": "收到 {supplier} 的废料款后，填写收款编号，再上传收款凭证（照片或 PDF）。",
+        "paymentNo": "收款编号",
+        "paymentNoMissing": "请填写收款编号",
+        "files": "收款凭证（照片或 PDF）",
+        "fileMissing": "请上传收款凭证（照片或 PDF）",
+        "alreadyHas": "已经上传了 {count} 份收款凭证。可以只改收款编号，或者再加文件。",
+        "keepNote": "上传后的收款凭证会一直保留，不能删除。确认结算完毕后会锁定。",
+        "saved": "{number} 的收款凭证已保存"
+      },
+      "voucherCount": "{count} 份收款凭证",
+      "voucherTitle": "收款凭证",
+      "evidenceOnly": "系统不涉及实际转账，只负责记录收款证据。",
+      "inPdf": "预览、打印、导出及发送的结算单，会把收款凭证附在后面，是同一份文件。",
+      "panel": {
+        "referenceHelp": "还没有结算完毕，这个金额只作参考。",
+        "paymentNo": "收款编号"
+      }
+    },
+    "jb303": {
+      "help": "系统按「废料单价设定」自动带出这个项目、这家供应商的每公斤单价，按实际重量算收入。如实际单价不同，可以在这里改，再按【确认核对】。确认核对后就不能再改。",
+      "price": "每公斤单价（RM）",
+      "priceFor": "{reference} 的每公斤单价",
+      "badPrice": "每公斤单价要大于 0，最多两位小数。",
+      "reasonPlaceholder": "例如：本期废铁市价调整，每公斤 RM1.30",
+      "reasonFirst": "改了每公斤单价，请先写调整原因",
+      "settingStays": "只改这次结算的单价，「废料单价设定」不会改变。",
+      "reasonShown": "核对时调整每公斤单价，原因：{reason}"
+    },
+    "jb363": {
+      "settlement": {
+        "confirmBody": "密码正确。{supplier} 的 {number}（共 {trips} 车，{amount}，收款编号 {paymentNo}）。确认以后自动归档到「结算完毕」，不能再改。"
+      }
+    },
+    "jb402": {
+      "body": "取消后，这张结算单的 {count} 笔废料处理记录会退回「未核对」，可以重新勾选核对。",
+      "done": "{number} 已取消，{count} 笔废料处理记录已退回「未核对」。",
+      "cancelledNote": "已取消准备结算：{name} · {time}。里面的废料处理记录已经退回「未核对」。"
+    },
+    "weightTotal": "总重量",
+    "noWeightLine": "有 {count} 笔废料处理还没有重量，暂时算 0，补上重量后才能核对。"
   }
 }

@@ -9,7 +9,7 @@
  * - whether a set of ticked rows is one project and one supplier;
  * - the lock once a job is in a settlement (「车次和金额不能再改」).
  */
-import type { DisposalFeeState, DisposalRequest } from "@/interfaces/contractor-ops";
+import type { DisposalClearanceKind, DisposalFeeState, DisposalRequest } from "@/interfaces/contractor-ops";
 
 /**
  * The permission behind 清运费用设定 and 清运结算 (decision 9: as JB278 did,
@@ -19,6 +19,9 @@ export const DISPOSAL_SETTLE_PERMISSION = "disposal.manage";
 
 /** The sign-off PIN's operation for 结算完毕 (`core.step_up.ACTIONS`). */
 export const DISPOSAL_SETTLE_PIN_ACTION = "disposal_settlement.settle";
+
+/** JB440: the same operation on a 废料处理结算. */
+export const SCRAP_SETTLE_PIN_ACTION = "scrap_settlement.settle";
 
 /** 清运费用设定 / 核对 / 结算: office only, with the permission. */
 export function mayHandleDisposalFees(
@@ -62,6 +65,15 @@ export function sumAmounts(values: readonly (string | null | undefined)[]): stri
   return (total / 100).toFixed(2);
 }
 
+/**
+ * 废料处理's money (JB440): 每公斤单价 × 重量, to the cent as the server rounds
+ * it; null without a weight.
+ */
+export function weightAmount(price: string, weight: string | null | undefined): string | null {
+  const grams = cents(weight);
+  return grams > 0 ? (Math.round((cents(price) * grams) / 100) / 100).toFixed(2) : null;
+}
+
 /** 「一次只能核对同一个项目、同一个供应商的清运记录」 holds for these rows. */
 export function sameProjectAndSupplier(
   rows: readonly { project: { id: string }; supplier: { id: string } }[],
@@ -81,6 +93,7 @@ export function feeStateTone(state: DisposalFeeState): "neutral" | "positive" | 
     case "unchecked":
       return "warning";
     case "no_fee":
+    case "no_weight":
       return "danger";
     default:
       return "neutral";
@@ -106,8 +119,12 @@ export function settlementStageOf(value: string | null): SettlementStage {
 /** 「去设定清运费用」: the 垃圾清运 page with the fee window open. */
 export const DISPOSAL_FEES_HREF = "/waste-clearance?kind=garbage&fees=1";
 
+/** 「去设定废料单价」: the 废料处理结算 page with its price window open (JB440). */
+export const SCRAP_PRICES_HREF = "/waste-clearance?kind=scrap-settlement&fees=1";
+
 /** Where a settlement opens, from the 垃圾清运 list or a record's panel. */
-export function disposalSettlementHref(settlement: { id: string; status: "READY" | "SETTLED" }): string {
+export function disposalSettlementHref(settlement: { id: string; status: "READY" | "SETTLED" }, kind?: DisposalClearanceKind): string {
   const stage = settlement.status === "SETTLED" ? "settled" : "ready";
-  return `/waste-clearance?kind=settlement&stage=${stage}&settlement=${settlement.id}`;
+  const tab = kind === "SCRAP" ? "scrap-settlement" : "settlement";
+  return `/waste-clearance?kind=${tab}&stage=${stage}&settlement=${settlement.id}`;
 }
